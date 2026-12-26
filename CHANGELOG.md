@@ -9,6 +9,35 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix27
+
+- Docs Buildings order: Defense Turret right after Kinetic/Twin
+  (its fork predecessors), Ultra Battery right after Battery.
+  Display order only, building ids unchanged, 29/29 rows.
+- Bounce trajectory accuracy audit (predicted vs actual headless,
+  Venus, 16 scenarios): single solar bounce was already accurate
+  (impact/tangential match, ~3-6 units error at +30-40s). Real
+  inaccuracies were repeat/state cases, now fixed:
+  * Repeat-bounce damping seeded from real bounce state with the
+    14s window (prediction restarted at 0.7 restitution even right
+    after real bounces; actual 0.45/0.25).
+  * Third moderate contact settle predicted (soft-touch, no
+    bounce) instead of a fake 0.25 bounce away.
+  * Post-bounce same-body cooldown 30 steps (up to ~5s blind,
+    repeat contact missed, line through planet) -> 0.12s.
+  * Other-earth bounce exact: dv cap max(16, 0.75*impact),
+    sunward softening r<1350, friction jt capped (was uncapped
+    share + flat 0.95 tangential keep).
+  * Asteroid bounce exact dv=(1+e)*impact*r^2/(r^2+Rme^2) capped
+    6/8 + tangential impulse (was flat 0.15*impact); target
+    recoil ephemeris shift is now the exact dv vector.
+  * Close-pass step <=4 units (was 8); under thrust, trajectory
+    recomputes at 30Hz on dv>2.5 (cached ballistic line lagged
+    the bounce point while steering).
+  Remaining known diffs: prediction is ballistic (no thrust term),
+  fog-gated gravity, asteroid dv instant vs bumpKick tau 0.18
+  smoothing, other players' thrust unknowable.
+
 ## 2026-12-27-beta1-fix26
 
 - Fighter drones smoother/consistent/commit (was ADHD sway):
