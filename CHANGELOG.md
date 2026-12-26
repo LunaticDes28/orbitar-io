@@ -9,6 +9,39 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix1
+
+- Satellite capture strict: assist only close (r+650) and rel speed
+  near escape (max(55,1.25*vesc)), blend .18/s; bound only r+900 and
+  rel<1.6*vesc. Old assist (whole r*7 influence, rel<240, .4/s)
+  vacuumed every satellite passing Venus. Fast flybys escape.
+  Captured/capturing satellite flashes cyan itself; big capture
+  circle + planet name removed.
+- Drone spawn at factory slotGeom position +30 outward (moon +16);
+  old centre-angle/R+94 spawn was inside slot ring, wrong offset.
+  Drone-drone solid: push apart, bounce, damage both on hard closing.
+- Rockets solid vs every planet incl. owner + solar bodies after
+  .35s arm delay; bad control = self splash damage.
+- Trajectory: recompute every frame from sim state, no render-offset
+  shift, no index-blending with previous path (that invented wrong
+  path = flicker), timestep cap matches real verlet subdivision,
+  bounce scrub matches real crash (.55 only hard impact). Single
+  neutral dashed color, alpha fade; red only fatal sun / planet
+  crash final segment + marker, green landing marker, no amber.
+  Fog rule: planet/moon/player bounce predicted only inside vision
+  union (own FOV or own satellite FOV); outside, line passes through
+  unknown position until it enters FOV. Sun always predicted.
+  Headless audit predicted-vs-actual error 10s/30s: earth-orbit
+  0.00/0.01 -> 0.000/0.000, venus-graze 0.01/0.09 -> 0.000/0.007,
+  sun-dive 0.01/0.82 -> 0.002/0.043, eccentric 0.00/0.01 -> 0/0.
+- Landing: traffic-light pill only (red/yellow/green), no numbers
+  in panel or landing/takeoff/crash/discovery messages; clear cyan
+  thrust-direction guide arrow when not safe, 'thrust this way'.
+- Messages: single pill queue, dedupe same-shape 6s, routine
+  throttled, max 3 queued; repetitive numeric/spam toasts removed
+  (shard/mining absorb, hit hp, rocket launched/hit, satellite/
+  drone produced, defense intercepted, moon capture counts).
+
 ## 2026-12-27-beta1-moon13
 
 - Trajectory uncertainty treatment: alpha fades exponentially with
