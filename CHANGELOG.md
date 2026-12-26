@@ -9,6 +9,36 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix24
+
+- Owned moon orbit slowed: omega 0.5 -> 0.22 rad/s
+  (period 12.6s -> 28.6s, tangent at max size 190 -> 84).
+  Restore prefers synced moon angle, so no angle jump.
+- Message audit: removed broadcast/minor/routine toasts
+  (other/roaming moon destroyed or knocked out, moon
+  respawn, other planet sun-crash/destroyed, drone or
+  satellite kill, drone sun crash, massive asteroid
+  destroyed, shield recharged, building built/moved/
+  swapped, satellite self-destruct, camera/invulnerable
+  toggle, mode/room/spawn entry, thruster aligning,
+  takeoff, Gravity Tractor off-while-landed nag).
+  Kept meaningful only: own moon capture/loss/warnings,
+  own satellite stable/crash, planet kill + score,
+  damage/collision/landing/discovery, research/upgrade/
+  engineering/achievement completion, build/research/
+  weapon errors explaining why an action failed,
+  shield down, sun-fall/leaving-system/no-gas warnings,
+  demolish refund, respawn/rejoin/link-copied, errors.
+- Slingshot audit (no physics change): sun+planet gravity
+  is real central gravity shared by physics and trajectory
+  prediction, so a tangential dive gains speed at
+  periapsis (headless: 49.9 -> 84.8, periapsis 3526 from
+  6000 at 0.72x circular) and thrust there is Oberth-
+  boosted; net speed at the same radius is conserved.
+  Moving-planet assist is weak by design numbers:
+  scripted planet speeds 3-10 vs player circular 65-92,
+  so planets deflect/capture more than they slingshot.
+
 ## 2026-12-27-beta1-fix23
 
 - Removed the satellite cyan triangle steering flame.
