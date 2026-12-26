@@ -9,6 +9,26 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix29
+
+- Bot laser audit (tech/build/fire, client + Worker parity):
+  tech sequence 1,2,3,10,16,19,5,4,6,7 reaches Lasers with
+  prerequisites met; build wish [12,1] then [12,2] gated
+  Turrets+Optics+Lasers, cost 200m/75g; fire arc-exact per
+  slot, gas 0.1 per 0.1/eff s = 1 gas/s per laser, damage 5
+  per tick = 50*eff DPS per laser, recoil 0.5 (moon zero).
+  Bug fixed: client bot laser and remote/worker-bot laser
+  shots set singular laserBeam, but renderer draws
+  laserBeams[] and phys resets laserBeam same step — bot
+  laser damage landed with no visible beam. Both now push
+  laserBeams (life 0.14, blocked endpoint); client bot laser
+  gains impactFx + hitMomentum queueKick parity with player
+  manual laser; remote laser damage default 18 -> 5.
+  Known limits, not changed: bot laser ignores asteroid
+  blocking (player ray pierces light / blocked by massive),
+  guaranteed hit inside fight range 620 if arc+gas+tech;
+  sandbox bots carry no Laser Turret in preset slots.
+
 ## 2026-12-27-beta1-fix28
 
 - Defense Turret reload nerf: aggregate cooldown 0.3/n -> 1.2/n
