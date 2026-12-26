@@ -5,8 +5,12 @@
 clone/remote URLs).
 **Live:** https://planetar-io-replica.pages.dev/
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** `2026-12-26-proto8-satbalance`, protocol 8, minProto 8.
-**Status:** proto8 almost finished; Beta 1 in preparation/design.
+**Current build:** beta1-fix series, protocol 9 (exact live slug: newest
+`CHANGELOG.md` entry; Pages + API `/health` must match).
+**Status:** Beta 1 Arena live (Mercury→Neptune, moons, landing/Engineering,
+Defense fork, Electrolyser, achievements/records). Solar Conquest is design
+only. This file was last fully reconciled against code 2026-12-27; where it
+and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
 [`../CHANGELOG.md`](../CHANGELOG.md) ·
@@ -52,7 +56,9 @@ GitHub repo (single source)
 
 - Vanilla JS + canvas, no build step. Fixed-step simulation (`H_STEP = 1/60`)
   with render interpolation.
-- Modes: Arena (public room), Singleplayer (8 local bots), Room code.
+- Modes: Play/Arena (public room), Singleplayer (local bots), Room code,
+  Sandbox (password-gated local test mode, full unlock, invulnerable toggle;
+  records/achievements do not count there).
 - Player planet is client-simulated; damage to other planets is predicted
   locally at projectile surface hit and confirmed through the Worker.
   A predicted HP ceiling prevents stale snapshots from re-adding HP
@@ -74,7 +80,7 @@ GitHub repo (single source)
   satellites/drones, projectile bodies for bot shots.
 - Validation: payload clamps, weapon slot/tech checks, damage caps, rate
   buckets (events 30/s, pair damage 600/s, received 900/s), shot relay dedup.
-- Protocol: `proto` / `minProto` in health and snapshots. Beta 1 bumps to 9.
+- Protocol: `proto` / `minProto` in health and snapshots; Beta 1 is proto 9.
 
 ### Known architecture limits
 
@@ -87,14 +93,17 @@ GitHub repo (single source)
 - Bot laser does not yet pierce/block on asteroids like the player laser.
   Worker asteroids are not simulated identically to client asteroids.
 
-## 3. World and physics (proto8)
+## 3. World and physics (beta1)
 
 | Constant | Value | Provenance |
 |---|---|---|
-| Sun radius | 525 | OVERRIDE scale (vanilla world is far larger) |
-| Spawn planet radius | 50, grows to 150 at 15 slots | OVERRIDE scale |
-| Asteroid belt radius | 2600, width 380 | OVERRIDE |
-| Far boundary | Damage ramps 6000 → 7500, max 100 DPS | OVERRIDE |
+| Sun radius | 1400 | OVERRIDE scale |
+| Solar system | Mercury orbit 2800 r260, Venus 4000 r340, Earth spawn 5600–7200, Mars 9000 r300, gas belt 11000 w1600, Jupiter 15000 r900, Saturn 22000 r800, Uranus 30000 r620, Neptune 40000 r600 | OVERRIDE; discovery score 500/700/1200/2500/4000/6500/10000 |
+| Moons | 6 roaming, r48, 750 HP, orbits 6000+4800k; captured moon +3 slots, orbits planet at radius+180, omega 0.22 rad/s; owned moon cannot be robbed | OVERRIDE |
+| Spawn planet radius | 50, grows with slots (15 Earth + 3 moon = 18 max) | OVERRIDE scale |
+| Far boundary | 50000; leaving-system damage ramps beyond it, max 100 DPS | OVERRIDE |
+| Fog/vision | World visible only inside union of own Earth + own satellite FOV (satellite 1100, stable captured 1700, fighter drone 300); enemy satellites never shine through fog | OVERRIDE |
+| Trajectory | Sun always predicted; out-of-FOV planets do not bend it; cross terminal only (green soft landing, red sun crash); landed = no trajectory; own moon excluded from prediction | OVERRIDE |
 | Gravity | `g(r) = 470 / r^0.7 + 50.6·exp(-(r-575)/170)`, accumulation `g/I`, `I = 4/3` | OVERRIDE tuned; vanilla `mu=800` in ms units |
 | Entity mass | `radius² / 100 × density` | OVERRIDE, Beta 1 foundation |
 | Earth density / mass | 1.0; mass 25 at spawn → 225 at max | OVERRIDE |
@@ -126,7 +135,8 @@ and laser blocking there. See `BETA1_DESIGN.md`.
 - Fuel capacity: **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
   Fuel drain scales with mass; Collector refuels near the star
   (range 2150, exponential falloff, profitable in the unstable inner zone).
-- Research: 16 technologies, upfront cost, no refund on cancel, paid research
+- Research: 19 technologies (each unlocks exactly one building; effect only
+  while that building is placed — no passive/stat-booster tier), upfront cost, no refund on cancel, paid research
   restarts free. Upgrades: 40s job, cost 4.5× minerals / 1.5× gas, converts
   every placed building of that type. Building an upgraded tier directly
   costs its normal base price.
@@ -147,7 +157,8 @@ vanilla weapon damage was not isolated in decompilation.
 | Machine Gun | 12 | 0.12s | — |
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing |
 | Rocket Launcher | 100, splash 50: 100→25 | 4s | 30 minerals + 15 gas + 600mAs spike, Battery required |
-| Satellite | 6 | 0.8s | Production 40m + 10g, 90s life, cap 3/launcher; exploration-first, battle weaker than Fighter Drone |
+| Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1100 / stable 1700 |
+| Defense Turret | 20 | 1.2s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > satellite > mining, never planets; arc ±120° |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
 | Fighter Drone | 12 | 0.8s | Production 45m, 90s life, cap 3; the dedicated battle unit |
 | Energy Shield | Blocks 25% | Passive tech | Upkeep 4 minerals/s; off at 0, recharge at 20 |
@@ -167,8 +178,13 @@ vanilla weapon damage was not isolated in decompilation.
 
 ## 6. Buildings and research
 
-21 buildings (ids 1–21; 21 = Geothermal Plant, OVERRIDE addition) and
-16 technologies. Costs/power are in `index.html` (`BLD` / `TECH` tables) with
+29 buildings (ids 1–22, 28–34; incl. Geothermal 21, Gravity Tractor 22,
+Shield Generator 28, drone factories 29/30, Defense Turret 31,
+Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
+Landing on a discovered planet + Sampler collects its special resource;
+5 engineers a permanent Engineering upgrade (7 planets). In-game
+**How to play** (Basics/Buildings/Research/Combat/Exploration/Records)
+is the player-facing source; **Records** holds local achievements. Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
 - Wind Turbine +50/s (vanilla +75). Battery 5000mAs (vanilla 1500).
@@ -225,20 +241,19 @@ diminishing returns versus VM measurement.
 - User play reports outrank builder claims. Screenshot/video evidence of a
   defect reopens the fix even if a harness passed.
 
-## 9. Known gaps before Beta 1
+## 9. Known gaps (beta1)
 
 1. Bot laser asteroid pierce/block parity (worker asteroid simulation).
-2. Room-mode bot satellites/drones are abstract, not rendered bodies.
-3. Human state not fully server-authoritative; validation must grow for
-   teams/capture/discovery in Beta 1.
+2. Room-mode bot satellites/drones are abstract counts, not rendered bodies.
+3. Human state not fully server-authoritative.
 4. Observatory/magnet exact magnitudes; kinetic/machine firing power cost.
-5. Documentation of every proto8 micro-build is in `CHANGELOG.md`; code
-   comments remain the finest-grained record.
+5. Landing/trajectory feel still in playtest iteration (see CHANGELOG fix
+   series); portrait leaderboard missing (landscape verified).
 6. Repo/Cloudflare naming still says `replica`; project name is
    planetar.io-remake.
 
-## 10. Next: Beta 1
+## 10. Next
 
-Arena becomes a full 8-planet solar system and a second mode, Solar
-Conquest, adds two solar systems and two teams. Full design, numbers,
-architecture and implementation phases: [`BETA1_DESIGN.md`](BETA1_DESIGN.md).
+Beta 1 Arena is live. Solar Conquest (two systems, two teams) remains
+design only: [`BETA1_DESIGN.md`](BETA1_DESIGN.md). New designs/expansions
+are previewed and approved before going live; asked-for fixes deploy fast.

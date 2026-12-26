@@ -1,9 +1,9 @@
 # Beta 1 Design — 8-Planet Arena + Solar Conquest
 
-**Status:** preparation/design, approved direction 2026-12-26. Not implemented.
-Proto8 finishes first. Beta 1 ships as protocol 9 (`proto9`, `minProto 9`)
-because world layout, discovery state and team/capture state change the wire
-format.
+**Status (2026-12-27):** Arena half is implemented and live as the
+beta1-fix series, protocol 9 (Mercury→Neptune, moons, landing/Engineering,
+achievements). Solar Conquest half below is still design only, not playable.
+Where this design and live code/CHANGELOG disagree, code + changelog win.
 
 Two deliverables, one shared foundation. **Both modes exist in all three
 play types** (owner direction 2026-12-26):
