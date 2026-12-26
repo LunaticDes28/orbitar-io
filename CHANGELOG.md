@@ -9,6 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix41
+
+- No instant takeoff after thruster alignment: alignment gives
+  a small rumble, then aligned outward thrust charges against
+  planet gravity potential energy to climb clear
+  (vReq = sqrt(2*mu*(1/d0 - 1/(d0+0.6R+30))), net thrust accel
+  above surface gravity, thrust-work rate x4). Shake gains
+  0.8 -> 5px / 16 -> 24Hz with charge, planet strains up to
+  14u off the surface with contact dust, liftoff only at full
+  charge with outward velocity vReq*0.6 plus takeoff shake.
+  Sequence 0.6-2.6s by body/mass/thruster count (Jupiter max
+  mass slowest, small planet 4 thrusters fastest). Releasing
+  thrust decays the charge.
+
 ## 2026-12-27-beta1-fix40
 
 - Defense Turret friendly fire fixed: all target pools
