@@ -9,6 +9,25 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix15
+
+- Satellite signal: own satellite emits the blue dot only in a
+  stable captured orbit (no red dot, no dot while capturing);
+  other players' satellites emit no blue/red signal and no
+  steering flame. Remaining blue aura/burst colours removed;
+  hit flash is tiny, destroyed satellite explodes small.
+- Captured satellite visibly orbits: station-keeping now targets
+  a fixed r+260 orbit (~140s period) instead of its capture
+  distance (up to r+1200, ~500s period, looked stationary).
+  Stable = within 140 of target radius, radial speed <8,
+  tangential within 10 of circular, held 2.5s; only then the
+  "stable orbit" message, blue dot and achievement.
+- Stable captured satellite FOV 1100 -> 1700 (fog punch, vision
+  clips, discovery, trajectory known-bodies all use satVision).
+- Satellite crashing into another planet (earth) is destroyed
+  on contact; owner planet and same-team planets only deflect
+  it. Previously it bounced off other earths with scaled damage.
+
 ## 2026-12-27-beta1-fix14
 
 - Satellite hit/capture blue aura circles removed (screen-constant
