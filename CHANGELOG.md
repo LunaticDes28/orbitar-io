@@ -9,6 +9,44 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix26
+
+- Fighter drones smoother/consistent/commit (was ADHD sway):
+  target decisions on a staggered 0.5s tick instead of every
+  frame (per-frame re-scoring + squad load penalty flip-flopped
+  targets), 3s commitment window (only higher tier or 500-score
+  better target breaks it after expiry, was 260 any time),
+  stable per-drone slot index (excursion cap/idle/formation no
+  longer jump when a squadmate dies/spawns), desired velocity
+  low-passed (tau 0.35s), steering gain 2.2 -> 1.4 and thrust
+  cap 160 -> 120 for fighters, gentler approach (110 cap, 0.9
+  arrival), formation angle ease 2.5 -> 1.2/s, separation push
+  95 -> 55, committed fighters shoot only their pursuit target
+  (opportunistic fire only when uncommitted). Headless commit
+  sim: better target at diff 300 during commitment ignored,
+  diff 600 after expiry switches once.
+- Rocket not launching fixed: (1) no homing target within 950
+  silently ate the launch — now launches toward the cursor
+  point; (2) rocket-only loadout was blocked by the kinetic/
+  laser "no turret" gate; (3) arc gate now from barrel mouth
+  like kinetic (was planet-centre cursor angle). Sandbox
+  battery starts full (5000) so the 600 spike is ready.
+- Ultra Battery same design as Battery, colour only: one shared
+  drawBatterySprite(coreColour) for both sprites; card overlay
+  core was Battery-only (card geometry differed), now identical
+  rect, green vs bright yellow.
+- Sandbox upgrades: Super and Ultra Wind Turbine no longer
+  appear together — only the next tier (Super first, Ultra
+  after Super done). Headless: []->[2,5,7,10,14],
+  [7]->[2,5,8,10,14], [7,8]->[2,5,10,14].
+- Sandbox: NO starting moon. Loadout 15 earth slots
+  [9,9,21,21,14,6,18,17,19,20,10,22,15,30,31] incl. exactly
+  1 Gravity Tractor, full battery; capture a roaming moon
+  yourself (+3 moon slots on capture, 15 -> 18).
+- Gemini trajectory audit packet prepared (one Markdown file,
+  code inline, exact logs, questions): trajectory code itself
+  unchanged since fix25.
+
 ## 2026-12-27-beta1-fix25
 
 - Trajectory contact-point audit: yes, radius targeting

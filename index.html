@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#a32727;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix25';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix26';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -299,16 +299,13 @@ sprite('b13',g=>{ // magnet: curved U, thick strand, red/blue heads
  [['#e5484d',-39],['#3b82c4',7]].forEach(h=>P(g,h[0],c=>{let x=h[1]; // coloured heads cover whole straight leg, no metal exposed under red/blue
   c.moveTo(x,16);c.lineTo(x,-36);c.arc(x+9,-36,9,Math.PI,Math.PI*1.5);c.lineTo(x+23,-45);
   c.arc(x+23,-36,9,Math.PI*1.5,0);c.lineTo(x+32,16)}))});
-sprite('b14',g=>{ // battery: thinner tank, pale interior, static green core for cards; in-world fill redrawn from real charge
+function drawBatterySprite(g,core){ // ONE battery design: Battery and Ultra Battery differ ONLY in core colour
  rect(g,'#7d8b96',-11,-52,22,12,4);
  rect(g,'#aebfca',-24,-40,48,90,4);
  rect(g,'#eef3f7',-17,-33,34,76,4);
- rect(g,'#3cb54a',-10,-7,20,32,2)});
-sprite('b34',g=>{ // Ultra Battery: same tank as b14, static bright yellow core for cards; in-world fill redrawn from real charge
- rect(g,'#7d8b96',-11,-52,22,12,4);
- rect(g,'#aebfca',-24,-40,48,90,4);
- rect(g,'#eef3f7',-17,-33,34,76,4);
- rect(g,'#ffe600',-10,-7,20,32,2)});
+ rect(g,core,-10,-7,20,32,2)}
+sprite('b14',g=>drawBatterySprite(g,'#3cb54a')); // Battery green core; in-world fill redrawn from real charge
+sprite('b34',g=>drawBatterySprite(g,'#ffe600')); // Ultra Battery bright yellow core, identical geometry
 sprite('b15',g=>{ // observatory: grounded dome + mount; telescope TUBE drawn dynamically (sway) in drawPlanet/paintCardSprites
  rect(g,'#7d8b96',-46,38,92,12);
  P(g,'#aebfca',c=>{c.moveTo(-42,38);c.arc(0,38,42,Math.PI,0);c.closePath()});
@@ -985,7 +982,7 @@ const TREE={17:[630,190],1:[0,120],2:[0,300],3:[210,10],10:[210,100],4:[210,190]
 const TECH_SPR={1:'b5',2:'b4',3:'b10',4:'b13',5:'b14',6:'b15',7:'b12',8:'b16',9:'b19',10:'b17',11:'b20',12:'techShield',13:'droneMine',14:'droneFight',15:'b21',16:'b18',17:'b22',19:'b32',20:'b33'};
 function name2(n){let w=n.split(' ');return w.length>2?w.slice(0,-1).join(' ')+'<br>'+w[w.length-1]:n} // two-line titles, never three
 function bldName(n,big){let lines=name2(n).split('<br>'),long=Math.max(...lines.map(x=>x.length))>11;return `<b class="out bldName${big?' big':''}${long?' long':''}">${name2(n)}</b>`}
-function paintCardSprites(root){root.querySelectorAll('canvas[data-spr]').forEach(c=>{let sp=SPR[c.dataset.spr];if(!sp)return;let g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(ATLAS,sp.x,sp.y,256,256,0,0,c.width,c.height);let id=+c.dataset.spr.slice(1);if(id===14){g.fillStyle='#3cb54a';g.fillRect(c.width*.37,c.height*.52,c.width*.26,c.height*.30)}if(id===7||id===8||id===9){let r=SPR['rotor'+(id-4)];g.drawImage(ATLAS,r.x,r.y,256,256,c.width*.16,c.height*.02,c.width*.68,c.height*.68)}
+function paintCardSprites(root){root.querySelectorAll('canvas[data-spr]').forEach(c=>{let sp=SPR[c.dataset.spr];if(!sp)return;let g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(ATLAS,sp.x,sp.y,256,256,0,0,c.width,c.height);let id=+c.dataset.spr.slice(1);if(id===14||id===34){g.fillStyle=id===34?'#ffe600':'#3cb54a';g.fillRect(c.width*.37,c.height*.52,c.width*.26,c.height*.30)} /*same card core geometry, colour only*/ if(id===7||id===8||id===9){let r=SPR['rotor'+(id-4)];g.drawImage(ATLAS,r.x,r.y,256,256,c.width*.16,c.height*.02,c.width*.68,c.height*.68)}
 if(id===15){let W=c.width,H=c.height,px=W*.5,py=H*.55,ang=-.62,dx=Math.sin(-ang),dy=-Math.cos(ang),nx=-dy,ny=dx,L=H*.46;
  let tube=(t0,t1,w0,w1,col)=>{g.beginPath();g.moveTo(px+dx*L*t0+nx*w0,py+dy*L*t0+ny*w0);g.lineTo(px+dx*L*t1+nx*w1,py+dy*L*t1+ny*w1);g.lineTo(px+dx*L*t1-nx*w1,py+dy*L*t1-ny*w1);g.lineTo(px+dx*L*t0-nx*w0,py+dy*L*t0-ny*w0);g.closePath();g.fillStyle=col;g.fill();g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.25)';g.stroke()};
  tube(-.18,1,W*.055,W*.075,'#aebfca');tube(.78,1,W*.082,W*.082,'#59636f');tube(-.30,-.16,W*.03,W*.04,'#59636f'); // tube + lens rim + eyepiece
@@ -1010,7 +1007,7 @@ p.querySelectorAll('[data-cat]').forEach(e=>e.onclick=()=>{cat=e.dataset.cat;ren
 p.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{let id=+e.dataset.b;if(selSlot!==null&&!me.slots[selSlot])buildNow(id,selSlot);else{selBuild=selBuild===id?null:id;renderPanel()}}); // click select, click other switch, click same deselect
 fitFonts(p);paintCardSprites(p);
 }else if(panelTab==='upgrades'){p.className='box research upg';p.style.background='#fff961';p.style.overflow='hidden';
-let ups=(mode==='sandbox'?[2,5,7,8,10,14].filter(id=>!(me.upgraded&&me.upgraded.has(id))):[...new Set(me.slots.filter(id=>UPGRADE[id]&&!(me.upgraded&&me.upgraded.has(id))))]).map(id=>({id,i:me.slots.indexOf(id)})); // sandbox: every uncompleted upgrade selectable regardless of placed tier; completed non-fork upgrades leave the list, Kinetic fork stays switchable
+let ups=(mode==='sandbox'?[2,5,7,8,10,14].filter(id=>!(me.upgraded&&me.upgraded.has(id))&&(id!==8||(me.upgraded&&me.upgraded.has(7)))) /*turbine chain: Super first, Ultra only after Super, never both*/ :[...new Set(me.slots.filter(id=>UPGRADE[id]&&!(me.upgraded&&me.upgraded.has(id))))]).map(id=>({id,i:me.slots.indexOf(id)})); // sandbox: every uncompleted upgrade selectable regardless of placed tier; completed non-fork upgrades leave the list, Kinetic fork stays switchable
 if(upgSlot&&!ups.some(o=>o.id===upgSlot)){upgSlot=null;upgChosen=0}
 let sel=ups.find(o=>o.id===upgSlot),from=sel?BLDMAP[sel.id]:null,opts=sel?(UPGRADE_CHOICES[sel.id]||[UPGRADE[sel.id]]):[],to=sel&&opts.includes(upgChosen)?BLDMAP[upgChosen]:null;
 let chosen=!!to,busy=!!upgradeFrom,uc=sel?upgradeCost(sel.id,upgChosen||opts[0]):[0,0],afford=mode==='sandbox'||(me.min>=uc[0]&&me.gas>=uc[1]),ready=chosen&&!busy&&afford;
@@ -1358,7 +1355,7 @@ function sandboxSetup(){let names=['Vega','Kepler','Aurora','Quasar','Pulsar','C
  while(bots.length<20){let i=bots.length;let sp=pickSpawn([me,...bots],i+1,Math.random()*6.283);let nb=newPlanet(names[i%names.length]+' '+(Math.floor(i/names.length)+2),sp.angle,sp.radius,true);nb.team=i%3;bots.push(nb)}
  for(let p of[me,...bots]){p.mass=271854;p.min=99999;p.gas=99999;p.hp=1250;p.tech=new Set(TECH.map(t=>t[0]));syncSlots(p);p.maxhp=1250}
  bots.forEach((b,i)=>sandboxBotMax(b,i)); // sandbox bots field rockets + fighter/mining drones from the start, staggered so Defense Turret interception is testable, not an instant volley
- me.slots=[9,9,21,21,14,6,18,17,19,20,10,22,15,16,31,28,29,30];me.moonSlots=[15,16,17];myMoon=MOONS[0];myMoon.owner=me;myMoon.capturedAt=simTime-999;myMoon.cap=0;myMoon.capState=null;me.moonPhase=myMoon.phase;
+ me.slots=[9,9,21,21,14,6,18,17,19,20,10,22,15,30,31];me.moonSlots=[];myMoon=null;me.moonPhase=0;me.batteryCharge=5000; // NO starting moon: 15 earth slots incl. exactly 1 Gravity Tractor (22) + full battery, capture a roaming moon yourself (+3 moon slots on capture)
  me.upgraded=new Set();me.upgChoice={};cam.x=me.x;cam.y=me.y;cam.z=cam.tz=.55;camFocus=true;fuelEndAt=performance.now()+60*60*1000;
  discovered=new Set(['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'])}
 
@@ -2085,7 +2082,7 @@ laserCd-=dt;laserBeam=null;laserBeams=laserBeams.filter(b=>(b.life-=dt)>0);manua
   // machine, laser, rocket). Cursor aim only; EVERY turret whose arc
   // contains the cursor fires independently on its own cooldown, so both
   // guns shoot when the aim is in both arcs. Out-of-arc turrets idle-sway.
- let hasKin=counts(me,10)||counts(me,11);
+ let hasKin=counts(me,10)||counts(me,11);let hasRocket=counts(me,20)&&me.tech.has(11);
  let hasLaser=counts(me,12)&&me.tech.has(3)&&me.tech.has(6)&&me.tech.has(7);
  let wp0=worldPoint(mouse),cursorAim=Math.atan2(wp0.y-(me.ry??me.y),wp0.x-(me.rx??me.x));
  if(camFocus){me.aimAng=cursorAim;me.aimPoint={x:wp0.x,y:wp0.y}}aimOwner='manual';me.aimOwner='manual'; // free mode: drag only, weapons directed in focus mode only
@@ -2093,7 +2090,7 @@ laserCd-=dt;laserBeam=null;laserBeams=laserBeams.filter(b=>(b.life-=dt)>0);manua
  for(let i=0;i<me.slots.length;i++)me._turretCd[i]=Math.max(0,(me._turretCd[i]||0)-dt);
  if(mouse.down&&!dead&&camFocus){
   manualUntil=simTime+0.9;
-  if(!hasKin&&!hasLaser){if(manualCd<=0){manualCd=.6;msg('⚠ No turret built')}}
+  if(!hasKin&&!hasLaser&&!hasRocket){if(manualCd<=0){manualCd=.6;msg('⚠ No turret built')}}
   else if(eff<=0){if(manualCd<=0){manualCd=.3;msg('No energy — turret cannot fire')}}
   else{
    let anyArc=false,anyReady=false;
@@ -2134,16 +2131,16 @@ pendingShots[pendingShots.length-1];if(_q&&_q.uid===_sid.split(':').pop()){_q.x=
    }
    // manual rocket launchers in arc (spike-gated), homing body
    rocketCd-=dt;rocketMsgCd-=dt;
-   if(counts(me,20)&&me.tech.has(11)){
-    let ri=-1;for(let i=0;i<me.slots.length;i++)if(me.slots[i]===20&&Math.abs(wrapAng(cursorAim-slotAngle(me,i)))<=TURRET_ARC){ri=i;break}
+   if(hasRocket){
+    let ri=-1;for(let i=0;i<me.slots.length;i++)if(me.slots[i]===20&&Math.abs(wrapAng(turretAimAngle(me,i,wp0.x,wp0.y)-slotAngle(me,i)))<=TURRET_ARC){ri=i;break} // arc from barrel mouth, same gate as kinetic
     if(ri>=0){anyArc=true;
      if(rocketCd<=0&&eff>0){let rc=isMoonSlot(me,ri)?[18,9]:[30,15]; // moon rocket launcher -40% cost
       if(me.min<rc[0]||me.gas<rc[1]){if(rocketMsgCd<=0){rocketMsgCd=4;msg('Rocket production needs '+rc[0]+' minerals + '+rc[1]+' gas (have '+Math.floor(me.min)+' minerals, '+Math.floor(me.gas)+' gas)')}}
       else if(!rocketSpikeReady(me)){if(rocketMsgCd<=0){rocketMsgCd=4;msg(batteryCount(me)?'Rocket needs battery spike: '+Math.floor(me.batteryCharge||0)+'/'+ROCKET_SPIKE+' mAs stored charge':'Rocket needs a Battery — launch spike exceeds stable voltage')}}
-      else{let _t=nearestTarget(950,true),tgt=_t?_t.o:null;
-       if(tgt){let ra=turretAimAngle(me,ri,wp0.x,wp0.y);me.min-=rc[0];me.gas-=rc[1];me.batteryCharge-=ROCKET_SPIKE;rocketCd=4/Math.max(eff,.05);
+      else{let _t=nearestTarget(950,true),tgt=_t?_t.o:{x:wp0.x,y:wp0.y,vx:0,vy:0,r:6}; // no homing target in 950: still launch, rocket flies to the cursor point (was silent no-launch)
+       {let ra=turretAimAngle(me,ri,wp0.x,wp0.y);me.min-=rc[0];me.gas-=rc[1];me.batteryCharge-=ROCKET_SPIKE;rocketCd=4/Math.max(eff,.05);
         recoil(me,ra,2.2);let rm=turretMuzzle(me,ri,ra);
-        rockets.push({x:rm.x,y:rm.y,px:rm.x,py:rm.y,vx:me.vx+Math.cos(ra)*60,vy:me.vy+Math.sin(ra)*60,head:ra,tgt,owner:me,life:12,shotId:queueShot('rocket',ri,ra,rm.x,rm.y,me.vx+Math.cos(ra)*60,me.vy+Math.sin(ra)*60,100,12,tgt.name)})}}}}}
+        rockets.push({x:rm.x,y:rm.y,px:rm.x,py:rm.y,vx:me.vx+Math.cos(ra)*60,vy:me.vy+Math.sin(ra)*60,head:ra,tgt,owner:me,life:12,shotId:queueShot('rocket',ri,ra,rm.x,rm.y,me.vx+Math.cos(ra)*60,me.vy+Math.sin(ra)*60,100,12,tgt.name||null)})}}}}}
    if(!anyArc&&manualCd<=0){manualCd=.25;msg('⚠ Outside firing arc')}
   }
  }else{rocketCd-=dt;rocketMsgCd-=dt}
@@ -2362,7 +2359,7 @@ for(let owner of[me,...(room?[]:bots)]){let n=counts(owner,31);if(!n)continue;
 drones=drones.filter(q=>{
  if(!q.owner||q.owner.hp<=0||!counts(q.owner,q.kind==='mine'?29:30))return false;if(Math.hypot(q.x,q.y)<SUN_R+10){droneBoom(q);return false}
  q.life-=dt;q.age=(q.age||0)+dt;q.flash=Math.max(0,(q.flash||0)-dt);q.ang+=dt*(q.kind==='mine'?.28:-.16);q.cd-=dt;
- let _fSquad=q.kind==='fight'?drones.filter(z=>z.owner===q.owner&&z.kind==='fight'):[],_fIdx=Math.max(0,_fSquad.indexOf(q)),_fTot=Math.max(1,_fSquad.length);
+ let _fSquad=q.kind==='fight'?drones.filter(z=>z.owner===q.owner&&z.kind==='fight'):[],_fTot=Math.max(1,_fSquad.length);if(q.kind==='fight'&&q.fSlot===undefined){q.fSlot=[0,1,2].find(k=>!_fSquad.some(z=>z!==q&&z.fSlot===k))??0}let _fIdx=q.kind==='fight'?q.fSlot:0; // stable per-drone slot: excursion cap/idle/formation no longer jump when a squadmate dies or spawns
  let _idleAng=q.ang+(q.kind==='fight'?_fIdx*6.2832/_fTot:0); // idle fighters spread around the earth (moving orbit slots, not guard posts)
  let tx=q.owner.x+Math.cos(_idleAng)*q.orbitR,ty=q.owner.y+Math.sin(_idleAng)*q.orbitR;
  if(q.kind==='fight'){let _vis=Math.max(700,vision(q.owner));
@@ -2373,18 +2370,20 @@ drones=drones.filter(q=>{
   let _load=t=>drones.filter(z=>z!==q&&z.owner===q.owner&&z.kind==='fight'&&z.fightTgt===t).length;
   let _score=t=>_tier(t)*100000+Math.hypot(t.x-q.owner.x,t.y-q.owner.y)+Math.hypot(t.x-q.x,t.y-q.y)*.35+_load(t)*450; // near-the-earth first, then near me, split load so the squad divides targets instead of all chasing one
   let _valid=t=>t&&t.hp>0&&t!==q.owner&&!sameTeam(q.owner,t.owner||t)&&Math.hypot(t.x-q.owner.x,t.y-q.owner.y)<=Math.max(_leash,700)&&(t.slots?allPlanets.includes(t):(t.isMoon?(!t.moon.dead&&t.moon.owner===t.owner):(t.kind==='fight'&&drones.includes(t))));
-  let _best=null,_bd=1e18;
-  for(let t of[...allPlanets,..._moonTgts,...drones.filter(z=>z.owner!==q.owner&&z.kind==='fight')]){if(t===q.owner||t.hp<=0||sameTeam(q.owner,t.owner||t))continue;let _od2=Math.hypot(t.x-q.owner.x,t.y-q.owner.y);if(_od2>_cap&&_od2>520)continue;let d=_score(t);if(d<_bd){_bd=d;_best=t}} // close threat (<=520 from earth) pulls every fighter; far targets only pull the outer-role fighters
-  if(!_valid(q.fightTgt)||(_best&&_best!==q.fightTgt&&(_tier(_best)<_tier(q.fightTgt)||_bd<_score(q.fightTgt)-260)))q.fightTgt=_best; // attentive: a much nearer / less-loaded target pre-empts (260 hysteresis, no flip-flop); nearer targets are not forgotten while chasing far ones
+  q.decideT=(q.decideT??(_fIdx*.17)) - dt;q.commitT=Math.max(0,(q.commitT||0)-dt); // staggered decision tick, not every frame (per-frame re-scoring + load penalty flip-flopped targets = ADHD sway)
+  if(!_valid(q.fightTgt)||q.decideT<=0){q.decideT=.5;let _best=null,_bd=1e18;
+   for(let t of[...allPlanets,..._moonTgts,...drones.filter(z=>z.owner!==q.owner&&z.kind==='fight')]){if(t===q.owner||t.hp<=0||sameTeam(q.owner,t.owner||t))continue;let _od2=Math.hypot(t.x-q.owner.x,t.y-q.owner.y);if(_od2>_cap&&_od2>520)continue;let d=_score(t);if(d<_bd){_bd=d;_best=t}} // close threat (<=520 from earth) pulls every fighter; far targets only pull the outer-role fighters
+   if(!_valid(q.fightTgt)){q.fightTgt=_best;q.commitT=_best?3:0} // acquire (or drop dead/out-of-leash target) immediately
+   else if(_best&&_best!==q.fightTgt&&q.commitT<=0&&(_tier(_best)<_tier(q.fightTgt)||_bd<_score(q.fightTgt)-500)){q.fightTgt=_best;q.commitT=3}} // commit: keep attacking for 3s; only a higher tier or a much better target (500 hysteresis) breaks commitment after it expires
   if(q.fightTgt){let best=q.fightTgt,rr=(best.slots?planetRadius(best):(best.isMoon?MOON_R:16))+90;
    let _squad=drones.filter(z=>z.owner===q.owner&&z.kind==='fight'&&z.fightTgt===best),_idx=Math.max(0,_squad.indexOf(q)),_tot=Math.max(1,_squad.length);
    let _arc=Math.min(2.4,64/Math.max(60,rr)),_want=Math.atan2(q.owner.y-best.y,q.owner.x-best.x)+(_idx-(_tot-1)/2)*_arc; // formation arc on owner side, ~64 units apart
-   if(q.formAng===undefined)q.formAng=_want;let _da=((_want-q.formAng+Math.PI*3)%(Math.PI*2))-Math.PI;q.formAng+=_da*Math.min(1,dt*2.5); // slot angle eases, no jump when squad size changes
+   if(q.formAng===undefined)q.formAng=_want;let _da=((_want-q.formAng+Math.PI*3)%(Math.PI*2))-Math.PI;q.formAng+=_da*Math.min(1,dt*1.2); // slot angle eases slowly, no sway when squad size/owner bearing changes
    let _rr=rr+(_idx%2)*36;tx=best.x+Math.cos(q.formAng)*_rr;ty=best.y+Math.sin(q.formAng)*_rr}}
  if(q.kind==='mine'){ // miner auto-collects dropped shards from destroyed asteroids
   if(!q.shard||!shards.includes(q.shard)){let bs=null,bd=500*500;for(let sh of shards){let d=(sh.x-q.x)**2+(sh.y-q.y)**2;if(d<bd){bd=d;bs=sh}}q.shard=bs}
   if(q.shard){tx=q.shard.x;ty=q.shard.y}} // magnet absorption below: shard is dragged in, never vanishes
- q.px=q.x;q.py=q.y;let dx2=tx-q.x,dy2=ty-q.y,dd2=Math.hypot(dx2,dy2)||1;let _bv=(q.kind==='fight'&&q.fightTgt)?q.fightTgt:q.owner;let desX=(_bv.vx||0)+dx2/dd2*Math.min(q.shard?170:130,dd2*1.4),desY=(_bv.vy||0)+dy2/dd2*Math.min(q.shard?170:130,dd2*1.4); // pursuit matches target velocity, not owner
+ q.px=q.x;q.py=q.y;let dx2=tx-q.x,dy2=ty-q.y,dd2=Math.hypot(dx2,dy2)||1;let _bv=(q.kind==='fight'&&q.fightTgt)?q.fightTgt:q.owner;let _spd=q.shard?170:(q.kind==='fight'?110:130),_arr=q.kind==='fight'?.9:1.4;let desX=(_bv.vx||0)+dx2/dd2*Math.min(_spd,dd2*_arr),desY=(_bv.vy||0)+dy2/dd2*Math.min(_spd,dd2*_arr); // pursuit matches target velocity; fighter approach gentler (110 cap, .9 arrival) so it settles on the formation point instead of overshooting back and forth
  let _odx=q.x-q.owner.x,_ody=q.y-q.owner.y,_od=Math.hypot(_odx,_ody)||1,_oR=planetRadius(q.owner);
  let _ext=(q.kind==='fight'&&q.fightTgt)||(q.kind==='mine'&&q.shard);
  q.ffx=0;q.ffy=0;if(_ext)q.transit=0;else if(_od>q.orbitR+120)q.transit=1; // return transit: far from owner ring with no external target re-enters scripted transit, no chord through planet
@@ -2396,9 +2395,10 @@ drones=drones.filter(q=>{
   if(Math.abs(_od-q.orbitR)<16){q.transit=0;q.ang=Math.atan2(_ody,_odx)}} // seamless handoff to normal orbit steering at ring velocity
  {let _om=MOONS.find(m=>m.owner===q.owner&&!m.dead);if(_om){let _mp=moonPos(_om,simTime),_mdx=q.x-_mp.x,_mdy=q.y-_mp.y,_md=Math.hypot(_mdx,_mdy)||1;if(_md<MOON_R+62){let _push=120*(1-Math.max(0,_md-MOON_R-14)/48);desX+=_mdx/_md*_push;desY+=_mdy/_md*_push}}} // moon surface avoidance propulsion
  for(let _sat of satellites){if(_sat.owner!==q.owner)continue;let _sdx=q.x-_sat.x,_sdy=q.y-_sat.y,_sd=Math.hypot(_sdx,_sdy)||1;if(_sd<90){let _push=130*(1-Math.max(0,_sd-22)/68);desX+=_sdx/_sd*_push;desY+=_sdy/_sd*_push}}
- if(q.kind==='fight')for(let _fd of drones){if(_fd===q||_fd.owner!==q.owner||_fd.kind!=='fight')continue;let _fdx=q.x-_fd.x,_fdy=q.y-_fd.y,_fdd=Math.hypot(_fdx,_fdy)||1;if(_fdd<56){let _push=95*(1-_fdd/56);desX+=_fdx/_fdd*_push;desY+=_fdy/_fdd*_push}} // formation spacing: friendly fighters keep ~56 units apart
+ if(q.kind==='fight')for(let _fd of drones){if(_fd===q||_fd.owner!==q.owner||_fd.kind!=='fight')continue;let _fdx=q.x-_fd.x,_fdy=q.y-_fd.y,_fdd=Math.hypot(_fdx,_fdy)||1;if(_fdd<56){let _push=55*(1-_fdd/56); /*soft spacing, was 95*/ desX+=_fdx/_fdd*_push;desY+=_fdy/_fdd*_push}} // formation spacing: friendly fighters keep ~56 units apart
  if(_od<_oR+84){let _push=150*(1-Math.max(0,_od-_oR-14)/70);desX+=_odx/_od*_push;desY+=_ody/_od*_push} // liftoff/avoidance propulsion away from own surface, thrust not anti-gravity
- let _ax=(desX-(q.dvx??q.owner.vx))*2.2+(q.ffx||0),_ay=(desY-(q.dvy??q.owner.vy))*2.2+(q.ffy||0),_am=Math.hypot(_ax,_ay),_cap=160;if(_am>_cap){_ax*=_cap/_am;_ay*=_cap/_am}q.dvx=(q.dvx??q.owner.vx)+_ax*dt;q.dvy=(q.dvy??q.owner.vy)+_ay*dt; // propulsion thrust cap 160 u/s^2, gravity applied next line at full strength
+ if(q.kind==='fight'){let _lp=1-Math.exp(-dt/.35);q.sdesX=q.sdesX===undefined?desX:q.sdesX+(desX-q.sdesX)*_lp;q.sdesY=q.sdesY===undefined?desY:q.sdesY+(desY-q.sdesY)*_lp;desX=q.sdesX;desY=q.sdesY} // fighter desired velocity low-passed (tau .35s): smooth committed lines, no frame-to-frame direction snaps
+ let _gain=q.kind==='fight'?1.4:2.2;let _ax=(desX-(q.dvx??q.owner.vx))*_gain+(q.ffx||0),_ay=(desY-(q.dvy??q.owner.vy))*_gain+(q.ffy||0),_am=Math.hypot(_ax,_ay),_cap=q.kind==='fight'?120:160;if(_am>_cap){_ax*=_cap/_am;_ay*=_cap/_am}q.dvx=(q.dvx??q.owner.vx)+_ax*dt;q.dvy=(q.dvy??q.owner.vy)+_ay*dt; // propulsion thrust cap 160 u/s^2, gravity applied next line at full strength
  {let[pgx,pgy]=accel(q.x,q.y);q.dvx+=pgx*dt;q.dvy+=pgy*dt} // uniform gravity: drones feel sun+planet gravity like everything else, steering is propulsion on top
  q.x+=q.dvx*dt;q.y+=q.dvy*dt;q.vx=q.dvx;q.vy=q.dvy;
  if(q.kind==='mine')for(let sh of[...shards]){let dx=sh.x-q.x,dy=sh.y-q.y,d=Math.hypot(dx,dy)||1;if(d<190){let pull=dt*(240+1500*Math.pow(1-d/190,2));sh.vx-=dx/d*pull;sh.vy-=dy/d*pull;let rvx=sh.vx-q.dvx,rvy=sh.vy-q.dvy,vr=(rvx*dx+rvy*dy)/d,damp=1-Math.exp(-3*dt);sh.vx-=(rvx-vr*dx/d)*damp;sh.vy-=(rvy-vr*dy/d)*damp;sh.shrink=Math.max(.25,Math.min(1,d/90))} // mini-magnet: accelerating pull, tangential damping, shrink as it nears
@@ -2407,7 +2407,7 @@ drones=drones.filter(q=>{
   q.mineTgt=ba;q.owner.min+=(ba?.8:.25)*dt;if(ba&&q.cd<=0){q.cd=.7;let a=Math.atan2(ba.y-q.y,ba.x-q.x);addBurst(q.x+Math.cos(a)*16,q.y+Math.sin(a)*16,q.vx,q.vy,3,['#e5484d','#ffffff'],35,.16,1.8);bullets.push({owner:q.owner,dmg:8,src:'mineDrone',x:q.x,y:q.y,px:q.x,py:q.y,vx:q.owner.vx+Math.cos(a)*320,vy:q.owner.vy+Math.sin(a)*320,life:1.6,age:0,shotId:null})}}
  else if(q.cd<=0){let best=null,bd=1e18;
   if(q.fightTgt&&q.fightTgt.hp>0&&(q.fightTgt.slots||q.fightTgt.isMoon||q.fightTgt.kind==='fight')&&(q.fightTgt.x-q.x)**2+(q.fightTgt.y-q.y)**2<430*430)best=q.fightTgt;
-  else{let _mt=MOONS.filter(m=>!m.dead&&m.owner&&m.owner!==q.owner&&!sameTeam(q.owner,m.owner)).map(m=>{let mp=moonPos(m,simTime);let t=m._ftgt||(m._ftgt={isMoon:true,moon:m});t.x=mp.x;t.y=mp.y;t.vx=mp.vx;t.vy=mp.vy;t.hp=m.hp;t.owner=m.owner;return t});for(let p of[...allPlanets,..._mt,...drones.filter(z=>z.owner!==q.owner&&z.kind==='fight')]){if(p===q.owner||p.hp<=0||sameTeam(q.owner,p.owner||p))continue;let _raw=(p.x-q.x)**2+(p.y-q.y)**2;if(_raw>=430*430)continue;let d=(p.slots?0:(p.isMoon?1:2))*1e12+_raw;if(d<bd){bd=d;best=p}}} // shoot earth > moon > enemy fighter drone; satellites/mining never targeted
+  else if(!q.fightTgt){let _mt=MOONS.filter(m=>!m.dead&&m.owner&&m.owner!==q.owner&&!sameTeam(q.owner,m.owner)) /*committed: shoot only pursuit target*/ .map(m=>{let mp=moonPos(m,simTime);let t=m._ftgt||(m._ftgt={isMoon:true,moon:m});t.x=mp.x;t.y=mp.y;t.vx=mp.vx;t.vy=mp.vy;t.hp=m.hp;t.owner=m.owner;return t});for(let p of[...allPlanets,..._mt,...drones.filter(z=>z.owner!==q.owner&&z.kind==='fight')]){if(p===q.owner||p.hp<=0||sameTeam(q.owner,p.owner||p))continue;let _raw=(p.x-q.x)**2+(p.y-q.y)**2;if(_raw>=430*430)continue;let d=(p.slots?0:(p.isMoon?1:2))*1e12+_raw;if(d<bd){bd=d;best=p}}} // shoot earth > moon > enemy fighter drone; satellites/mining never targeted
   if(best){q.cd=.8;let a=Math.atan2(best.y-q.y,best.x-q.x);addBurst(q.x+Math.cos(a)*16,q.y+Math.sin(a)*16,q.vx,q.vy,3,['#59d7f2','#ffffff'],35,.16,1.8);
    bullets.push({owner:q.owner,dmg:12,src:'drone',x:q.x,y:q.y,px:q.x,py:q.y,vx:q.owner.vx+Math.cos(a)*320,vy:q.owner.vy+Math.sin(a)*320,life:1.6,age:0,
     shotId:q.owner===me&&best.slots?queueShot('drone',-1,a,q.x,q.y,q.owner.vx+Math.cos(a)*320,q.owner.vy+Math.sin(a)*320,12,1.6,best.name):null})}}
