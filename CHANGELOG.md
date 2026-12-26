@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix16
+
+- Moon slot accounting: earth slots by mass (max 15) PLUS moon
+  3 separate slots (max 18 total). Previously moon slots sat
+  inside the 15 cap, so a max planet had only 12 earth slots,
+  capture at 15 added 0 moon slots, and moon death left 3 empty
+  earth slots. Capture always adds 3; sandbox preset is 15 earth
+  + 3 moon; Worker cleanSlots/cleanMoonSlots accept 18.
+- Free camera: click (no drag) selects/builds/recycles slots
+  normally at any zoom; drag still pans.
+- Fighter drones seek persistently like mining drones seek
+  shards: acquire nearest enemy planet/drone/satellite inside
+  owner vision, keep target until dead or beyond vision+300
+  leash, shoot it within 430 (same-team excluded).
+
 ## 2026-12-27-beta1-fix15
 
 - Satellite signal: own satellite emits the blue dot only in a

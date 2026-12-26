@@ -1,6 +1,6 @@
-const BUILD='2026-12-27-beta1-fix15';
+const BUILD='2026-12-27-beta1-fix16';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
-const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
+const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
 const SLOT_MASS=[15625,22799,32812,46136,63244,84610,110706,142005,178981,222106,271854],ACTIVE_MS=15000,RESTORE_MS=120000,IDLE_MS=300000,BELT_R=11000,BELT_W=1600;
 const MOMENTUM_INERTIA=4/3; // parity client escape-favored: gravity/I=0.75x accumulation, thruster full raw, thrust/(g/I)=1.333x old
@@ -95,7 +95,7 @@ function extrapolated(v,now){
  if(!dead&&(countId(v.slots,5)||countId(v.slots,6))&&out.gas>0){
   out.hp=Math.min(1000+25*Math.max(0,Math.min(15,(out.slots||[]).length)-5),out.hp+ea*((out.slots||[]).includes(6)?22:15)*eff); // converter heal, never resurrects dead
   out.mass=Math.min(271854,(v.mass||15626)+ea*eff*(countId(v.slots,5)*250+countId(v.slots,6)*370));
-  let target=slotLevel(out.mass).slots;
+  let target=Math.min(MAX_TOTAL_SLOTS,slotLevel(out.mass).slots+Math.min(3,(v.moonSlots||[]).length));
   out.slots=[...(v.slots||[])];
   while(out.slots.length<target)out.slots.push(0)}
  out.score=scoreOf(out);
@@ -104,8 +104,8 @@ function extrapolated(v,now){
  if(out.upgLeft!==undefined)out.upgLeft=dead?0:Math.max(0,out.upgLeft-ea);
  return out;
 }
-function cleanSlots(v){return Array.isArray(v)?v.slice(0,MAX_SLOTS).map(x=>{x=+x|0;return x>=0&&x<=34?x:0}):Array(5).fill(0)}
-function cleanMoonSlots(v,slots){return Array.isArray(v)?[...new Set(v.map(x=>+x|0).filter(x=>x>=0&&x<Math.min(MAX_SLOTS,(slots||[]).length)))].slice(0,3):[]} // 21=Geothermal Plant (was capped 20: sanitized to empty)
+function cleanSlots(v){return Array.isArray(v)?v.slice(0,MAX_TOTAL_SLOTS).map(x=>{x=+x|0;return x>=0&&x<=34?x:0}):Array(5).fill(0)}
+function cleanMoonSlots(v,slots){return Array.isArray(v)?[...new Set(v.map(x=>+x|0).filter(x=>x>=0&&x<Math.min(MAX_TOTAL_SLOTS,(slots||[]).length)))].slice(0,3):[]} // 21=Geothermal Plant (was capped 20: sanitized to empty)
 function cleanTech(v){return Array.isArray(v)?[...new Set(v.map(x=>+x|0).filter(x=>x>=1&&x<=20&&x!==18))].slice(0,20):[]}
 function respawnFixedTech(deathSlots){deathSlots=deathSlots|0;return deathSlots>=13?[1,2,10,16]:deathSlots>=10?[1,2]:[]} // death >=10 Mass+Gas, >=13 +Thrusters+Fuel Collection; derived from death slots, client tech list ignored
 function respawnSlotsFor(d){d=Math.max(5,Math.min(MAX_SLOTS,d|0||5));return d>=15?9:5+Math.round((d-5)/3)} // death5-15 -> 5,5,6,6,6,7,7,7,8,8,9
@@ -119,7 +119,7 @@ function stateFromPayload(p){
   min:clamp(p.min,0,1e6,130),gas:clamp(p.gas,0,1e6,25),shieldOn:!!p.shieldOn,discScore:clamp(p.discScore,0,25400,0),discovered:Array.isArray(p.discovered)?[...new Set(p.discovered.filter(x=>['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(x)))]:[],specialRes:(p.specialRes&&typeof p.specialRes==='object')?Object.fromEntries(Object.entries(p.specialRes).slice(0,12).map(([k,v])=>[String(k).slice(0,32),clamp(v,0,1e6,0)])):{},battleScore:clamp(p.battleScore,0,1e6,0),sats:Array.isArray(p.sats)?p.sats.slice(0,25).map(z=>({x:clamp(z.x,-42000,42000,0),y:clamp(z.y,-42000,42000,0),vx:clamp(z.vx,-400,400,0),vy:clamp(z.vy,-400,400,0),hp:clamp(z.hp,0,60,60),capName:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(z.capName)?z.capName:null,capStable:z.capStable?1:0,capAng:clamp(z.capAng,-7,7,0)})):[],tech:cleanTech(p.tech),
   mass:clamp(p.mass,15625,271854,15626),aimAng:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
   research:clamp(p.research,0,20,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:Number.isFinite(+p.moonAng)?clamp(p.moonAng,-3.2,3.2,0):null,moonPhase:Number.isFinite(+p.moonPhase)?clamp(p.moonPhase,-7,7,0):null,moonHp:Number.isFinite(+p.moonHp)?clamp(p.moonHp,0,750,750):null,upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14].includes(x)))]:[],
-  slots:slots.slice(0,MAX_SLOTS),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
+  slots:slots.slice(0,MAX_TOTAL_SLOTS),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
 }
 function b64url(bytes){let s='';for(let b of bytes)s+=String.fromCharCode(b);
  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -582,7 +582,7 @@ export class Room{
    if((countId(b.slots,5)||countId(b.slots,6))&&b.gas>0){
     b.gas=Math.max(0,b.gas-h*.05*eff);if(b.hp>0)b.hp=Math.min(1000+25*Math.max(0,Math.min(15,(b.slots||[]).length)-5),b.hp+h*(countId(b.slots,6)?22:15)*eff); // heal never resurrects hp<=0
     b.mass=Math.min(271854,(b.mass||15626)+h*eff*(countId(b.slots,5)*250+countId(b.slots,6)*370));
-    let target=slotLevel(b.mass).slots;
+    let target=Math.min(MAX_TOTAL_SLOTS,slotLevel(b.mass).slots+Math.min(3,(b.moonSlots||[]).length));
     while(b.slots.length<target)b.slots.push(0)}
    // Bot upgrades: same 4.5x/1.5x costs, reserve kept, 40s job converts all placed.
    b.upg=b.upg||[];

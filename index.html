@@ -117,9 +117,9 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#a32727;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix15';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix16';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
-const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
+const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
 const SOLAR_BODIES=[
 {name:'Mercury',disc:500,orbit:2800,r:260,density:1.4,col:'#b8a89a',res:'Heat Alloy',phase:.7},
@@ -407,7 +407,7 @@ const UPGRADE_COST={2:[225,225],5:[675,150],7:[225,0],8:[340,0],10:[790,75],14:[
 function upgradeCost(from,to){return (to&&UPGRADE_COST_TO[to])||UPGRADE_COST[from]||[0,0]}
 function buildCost(id){let b=BLDMAP[id];return b?[b[3],b[4]]:[0,0]} // 4.5x/1.5x multiplier applies ONLY to the upgrade job (upgradeCost); building an upgraded tier itself costs its normal base price (Ultra50/150 Quantum150/100 Super50 UltraT75 Machine175/50), UI/demolish/buildNow all read this
 let dragBld=null,hoverSlot=null,selOcc=null;let me, bots=[], asteroids=[], shards=[], bullets=[], remotes=[], cam={x:0,y:0,z:1.05,tz:1.05}, keys={}, mouse={x:0,y:0,down:false}, selBuild=null, selSlot=null, cat="Resources", panelMode=null, prevPanelMode=null, panelTab='research', upgSlot=null, thrust={x:0,y:0}, start=performance.now();
-let camFocus=true,camDrag=null,selSat=null;let rockets=[],rocketCd=0,rocketMsgCd=0,satellites=[],drones=[];const DRONE_R=6;function droneBoom(q){addBurst(q.x,q.y,q.dvx??q.vx??0,q.dvy??q.vy??0,14,['#ffd83d','#ff8c42','#ffffff'],85,.5,2.8)} // visual: sprite hex circumradius 42/256*34=5.6, hitbox 6 (was 14); small explosion on death
+let camFocus=true,camDrag=null,_freeClick=false,selSat=null;let rockets=[],rocketCd=0,rocketMsgCd=0,satellites=[],drones=[];const DRONE_R=6;function droneBoom(q){addBurst(q.x,q.y,q.dvx??q.vx??0,q.dvy??q.vy??0,14,['#ffd83d','#ff8c42','#ffffff'],85,.5,2.8)} // visual: sprite hex circumradius 42/256*34=5.6, hitbox 6 (was 14); small explosion on death
 const STARS=Array.from({length:110},(_,i)=>{let h=n=>{let x=Math.sin(i*127.1+n*311.7)*43758.5453;return x-Math.floor(x)};return[h(1),h(2)]}); let trajCache=[],trajFrame=0,hudCd=0,boardCd=0,fpsN=0,fpsT=performance.now(),fpsVal=0,frameMs=16,quality=1;const trajObj={x:0,y:0,px:0,py:0,vx:0,vy:0};const fpsEl=document.getElementById('fps');const trajPts=new Float32Array(16384);let effects=[],shakeAmp=0,shakeT=0,shakeDur=.45,dead=null,lifeStartAt=performance.now(),lastDamageSrc='';function addBurst(x,y,vx,vy,n,cols,spd,life,size){if(effects.length>220)return;for(let i=0;i<n;i++){let a=Math.random()*6.283,v=spd*(.25+Math.random()*.95);effects.push({x,y,vx:vx+Math.cos(a)*v,vy:vy+Math.sin(a)*v,t:0,life:life*(.5+Math.random()*.8),size:size*(.5+Math.random()),col:cols[i%cols.length]})}effects.push({ring:true,x,y,t:0,life:.55,size:size*3,col:cols[0]})}function addShake(amp,dur=.45){shakeAmp=Math.max(shakeAmp,Math.min(14,amp));shakeT=Math.max(shakeT,dur);shakeDur=Math.max(shakeDur,shakeT)}
 // Screen shake proportional to hit damage: amp=.8+.095*dmg cap14,
 // duration=.32+.035*amp cap.85s. Satellite15->2.2/.40s, bullet18->2.5/.41s,
@@ -670,7 +670,7 @@ function collectorFactor(p){return countsAt(p,18,false)+countsAt(p,18,true)*1.5}
 function batteryCount(p){return counts(p,14)+counts(p,34)}
 function batteryCap(p){let t=0;for(let i=0;i<p.slots.length;i++){let id=p.slots[i];if(id!==14&&id!==34)continue;t+=(id===34?12000:5000)*(isMoonSlot(p,i)?.8:1)}return t*(hasLab(p,'ring')?1.6:1)} // moon battery -20% (cold); upgraded 12000, moon 9600
 function slotLevel(mass){mass=Math.max(0,mass||0);let lvl=0;while(lvl<SLOT_MASS.length-1&&mass>=SLOT_MASS[lvl+1])lvl++;let cur=SLOT_MASS[lvl],next=SLOT_MASS[lvl+1];return{slots:5+lvl,frac:next===undefined?1:Math.max(0,Math.min(1,(mass-cur)/(next-cur))),next:next===undefined?null:next}}
-function slotTarget(p){let moon=(p&&Array.isArray(p.moonSlots)&&p.moonSlots.length)?Math.max(3,Math.max(...p.moonSlots)+1-slotLevel(p.mass).slots):0;return Math.min(MAX_SLOTS,slotLevel(p.mass).slots+moon)} // moon +3 slots persist by index; mass growth appends planet slots after them
+function earthSlotCount(p){return (p.slots||[]).filter((v,i)=>!isMoonSlot(p,i)).length}function slotTarget(p){let moon=p&&Array.isArray(p.moonSlots)?Math.min(3,new Set(p.moonSlots.filter(i=>i>=0&&i<MAX_TOTAL_SLOTS)).size):0;return Math.min(MAX_TOTAL_SLOTS,slotLevel(p.mass).slots+moon)} // earth slots by mass (max15) PLUS moon 3 separate (max18 total); moon never takes earth slots
 function maxHpOf(p){return 1000+25*Math.max(0,Math.min(15,(p.slots||[]).length)-5)} // HP cap scales 1000@5slots -> 1250@15slots, +25/slot, player=bot
 function syncSlots(p){let t=slotTarget(p);while(p.slots.length<t)p.slots.push(0)
 while(p.slots.length>t&&!p.slots[p.slots.length-1])p.slots.pop();p.maxhp=maxHpOf(p)}
@@ -1074,7 +1074,7 @@ function canvasPoint(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.l
 function worldPoint(pt){return{x:cam.x+(pt.x-W/2)/cam.z,y:cam.y+(pt.y-H/2)/cam.z}}
 cv.onwheel=e=>{e.preventDefault();let pt=canvasPoint(e),before=worldPoint(pt);cam.tz=Math.max(.018,Math.min(1.6,cam.tz*(e.deltaY<0?1.12:.89)));cam.z=cam.tz;cam.x=before.x-(pt.x-W/2)/cam.z;cam.y=before.y-(pt.y-H/2)/cam.z};
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#panel,#menu,#board,#lobby,#thr'))mouse.down=false},true);
-function toggleFocus(){camFocus=!camFocus;let b=document.getElementById('focusBtn');if(b)b.textContent=camFocus?'Focus':'Free';msg(camFocus?'Camera focused':'Free camera — drag to pan, F to refocus')}
+function toggleFocus(){camFocus=!camFocus;let b=document.getElementById('focusBtn');if(b)b.textContent=camFocus?'Focus':'Free';msg(camFocus?'Camera focused':'Free camera — drag to pan, click slot to build, F to refocus')}
 document.getElementById('focusBtn').onclick=toggleFocus;document.getElementById('invBtn').onclick=()=>{sandboxInvuln=!sandboxInvuln;document.getElementById('invBtn').textContent='Invulnerable: '+(sandboxInvuln?'ON':'OFF');document.getElementById('invBtn').style.background=sandboxInvuln?'#2b6cb0':'#7a2020';msg(sandboxInvuln?'Sandbox: invulnerable — no damage, cannot die':'Sandbox: vulnerable — damage and death apply normally')};
 document.getElementById('termBtn').onclick=()=>{let p=document.getElementById('termPop');p.style.display='flex'};
 document.getElementById('termNo').onclick=()=>document.getElementById('termPop').style.display='none';
@@ -1085,7 +1085,7 @@ cv.onpointerdown=e=>{let pt=canvasPoint(e);
    db.style.left=Math.max(150,Math.min(W-150,pt.x))+'px';db.style.top=Math.max(88,Math.min(H-120,pt.y+40))+'px';db.style.display='block';
    mouse.down=false;return}
   if(selSat){selSat=null;document.getElementById('destroyBox').style.display='none'}}
- if(!camFocus){camDrag={x:pt.x,y:pt.y,cx:cam.x,cy:cam.y};mouse.down=false;return}mouse.x=pt.x;mouse.y=pt.y;let w=worldPoint(pt),_ns=nearestSlot(me,w,false),best=_ns.best,bestD=_ns.bestD;
+ if(!camFocus&&!_freeClick){camDrag={x:pt.x,y:pt.y,cx:cam.x,cy:cam.y,moved:false};mouse.down=false;return}mouse.x=pt.x;mouse.y=pt.y;let w=worldPoint(pt),_ns=nearestSlot(me,w,false),best=_ns.best,bestD=_ns.bestD;
 if(bestD<_ns.thresh){mouse.down=false;
  if(selBuild){if(!me.slots[best])buildNow(selBuild,best);else{let be=nearestSlot(me,w,true).best;if(be>=0)buildNow(selBuild,be);else msg('No empty slot — recycle a building first')}} // armed build card: click places in nearest empty slot (planet or moon), never recycle popup
  else if(me.slots[best]){let wasSel=selOcc===best&&!anyPanelOpen();dragBld={slot:best,x:e.clientX,y:e.clientY,moved:false,toggle:wasSel};selOcc=best;selSlot=null;selBuild=null;panelMode=null;document.getElementById('thr').style.display='none';renderPanel();showRecycle(best)} // explicit occupied selection closes panel: recycle must show now, not after a research open/close cycle (overlay gating)
@@ -1093,8 +1093,8 @@ if(bestD<_ns.thresh){mouse.down=false;
  else{selOcc=null;document.getElementById('destroyBox').style.display='none';selSlot=best;panelMode='build';document.getElementById('thr').style.display='none';renderPanel()}return}
 selOcc=null;document.getElementById('destroyBox').style.display='none';
 mouse.down=true;manualCd=0;manualUntil=simTime+0.9}; // click fires immediately next phys step toward cursor, build panel or not; manual owns aim
-addEventListener('pointermove',e=>{if(camDrag){let pt=canvasPoint(e);cam.x=camDrag.cx-(pt.x-camDrag.x)/cam.z;cam.y=camDrag.cy-(pt.y-camDrag.y)/cam.z;let cr=Math.hypot(cam.x,cam.y);if(cr>FAR_R){cam.x*=FAR_R/cr;cam.y*=FAR_R/cr}}});
-addEventListener('pointerup',e=>{mouse.down=false;camDrag=null;let db=document.getElementById('destroyBox');
+addEventListener('pointermove',e=>{if(camDrag){let pt=canvasPoint(e);if(Math.hypot(pt.x-camDrag.x,pt.y-camDrag.y)>6)camDrag.moved=true;if(!camDrag.moved)return;cam.x=camDrag.cx-(pt.x-camDrag.x)/cam.z;cam.y=camDrag.cy-(pt.y-camDrag.y)/cam.z;let cr=Math.hypot(cam.x,cam.y);if(cr>FAR_R){cam.x*=FAR_R/cr;cam.y*=FAR_R/cr}}});
+addEventListener('pointerup',e=>{mouse.down=false;let _fc=camDrag&&!camDrag.moved&&e.target===cv;camDrag=null;if(_fc){_freeClick=true;cv.onpointerdown(e);_freeClick=false;mouse.down=false}let db=document.getElementById('destroyBox');
  if(dragBld){let wasDrag=dragBld.moved,r=db.getBoundingClientRect();
   if(wasDrag&&db.style.display==='block'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)demolish(dragBld.slot);
   else if(wasDrag){let pt=canvasPoint(e),w=worldPoint(pt); // drag to empty slot moves, drag onto occupied slot swaps, moon slots included
@@ -1310,7 +1310,7 @@ let records=Object.assign({games:0,deaths:0,bestScore:0,longestSec:0,ach:{}},loa
 function unlockAch(id){if(records.ach[id])return;records.ach[id]=Date.now();saveRecords(records);let a=ACH.find(x=>x[0]===id);if(a)msg('Achievement: '+a[1]+' — '+a[2])}
 function checkAchievements(){if(!me||mode==='menu')return;
  if(discovered&&discovered.size>=1)unlockAch('first_discovery');
- if(me.slots&&me.slots.length>=15)unlockAch('max_slots');
+ if(me.slots&&earthSlotCount(me)>=15)unlockAch('max_slots');
  if((me.score||0)>=10000)unlockAch('score10k');
  if(myMoon)unlockAch('moon');
  if(satellites.some(q=>q.owner===me&&q.capStable))unlockAch('satellite');
@@ -1349,7 +1349,7 @@ function sandboxSetup(){let names=['Vega','Kepler','Aurora','Quasar','Pulsar','C
  while(bots.length<20){let i=bots.length;let sp=pickSpawn([me,...bots],i+1,Math.random()*6.283);let nb=newPlanet(names[i%names.length]+' '+(Math.floor(i/names.length)+2),sp.angle,sp.radius,true);nb.team=i%3;bots.push(nb)}
  for(let p of[me,...bots]){p.mass=271854;p.min=99999;p.gas=99999;p.hp=1250;p.tech=new Set(TECH.map(t=>t[0]));syncSlots(p);p.maxhp=1250}
  bots.forEach((b,i)=>sandboxBotMax(b,i)); // sandbox bots field rockets + fighter/mining drones from the start, staggered so Defense Turret interception is testable, not an instant volley
- me.slots=[9,9,21,21,14,6,18,17,19,20,10,22,28,29,30];me.moonSlots=[12,13,14];myMoon=MOONS[0];myMoon.owner=me;myMoon.capturedAt=simTime-999;myMoon.cap=0;myMoon.capState=null;me.moonPhase=myMoon.phase;
+ me.slots=[9,9,21,21,14,6,18,17,19,20,10,22,15,16,31,28,29,30];me.moonSlots=[15,16,17];myMoon=MOONS[0];myMoon.owner=me;myMoon.capturedAt=simTime-999;myMoon.cap=0;myMoon.capState=null;me.moonPhase=myMoon.phase;
  me.upgraded=new Set();me.upgChoice={};cam.x=me.x;cam.y=me.y;cam.z=cam.tz=.55;camFocus=true;fuelEndAt=performance.now()+60*60*1000;
  discovered=new Set(['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'])}
 
@@ -1902,7 +1902,7 @@ function botBattleTick(b,dt,eff,targets){let tur=counts(b,10)+counts(b,11)*2+cou
 function maybeDie(now){if(dead||!(me.hp<=0||now>fuelEndAt)||!(mode==='solo'||room||(mode==='sandbox'&&!sandboxInvuln)))return false;
  let cause=now>fuelEndAt&&me.hp>0?'Out of fuel':lastDamageSrc==='sun'?'Crashed into the sun':lastDamageSrc==='far'?'Lost beyond the star system':lastDamageSrc?('Destroyed — '+lastDamageSrc):'Planet destroyed';
  let sunDeath=lastDamageSrc==='sun';
- let _surv=Math.max(0,(now-lifeStartAt)/1000),_score=Math.floor(me.score||0);dead={cause,score:_score,fuelLeft:Math.max(0,(fuelEndAt-now)/1000),survived:_surv,preMass:me.mass||0,fixedTech:respawnFixedTech(me.slots.length),deathSlots:me.slots.length,retainedMass:respawnRetainedMass(me.mass||0,me.slots.length),at:now,showAt:now+(sunDeath?1600:1100),shown:false,sun:sunDeath};respawnSel=new Set(dead.fixedTech);
+ let _surv=Math.max(0,(now-lifeStartAt)/1000),_score=Math.floor(me.score||0);dead={cause,score:_score,fuelLeft:Math.max(0,(fuelEndAt-now)/1000),survived:_surv,preMass:me.mass||0,fixedTech:respawnFixedTech(earthSlotCount(me)),deathSlots:earthSlotCount(me),retainedMass:respawnRetainedMass(me.mass||0,earthSlotCount(me)),at:now,showAt:now+(sunDeath?1600:1100),shown:false,sun:sunDeath};respawnSel=new Set(dead.fixedTech);
  thrust={x:0,y:0};boardCd=0;hudCd=0;me._emergency=false;document.getElementById('emergency').style.display='none';let _thr3=document.getElementById('thr');if(_thr3){_thr3.style.display='none';_thr3.classList.remove('emergency')}
  addBurst(me.x,me.y,me.vx,me.vy,sunDeath?90:64,sunDeath?['#fff3b0','#ffd83d','#ff8c42','#e5484d']:['#ffd83d','#ff8c42','#3cb54a','#6fc3e7','#e8eef4'],sunDeath?150:105,sunDeath?1.5:1.15,5);
  addShake(sunDeath?12:8);msg(cause);return true}
@@ -2042,7 +2042,7 @@ if(!dead)for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime);let d=
    cs.vx=me.vx+Math.cos(cs.ang)*_dwob-Math.sin(cs.ang)*cs.rad*MOON_OMEGA;cs.vy=me.vy+Math.sin(cs.ang)*_dwob+Math.cos(cs.ang)*cs.rad*MOON_OMEGA} // tangent + radial swing velocity, no teleport
   if(m.cap>=10){if(m.owner&&m.owner!==me)m.owner.moonSlots=[];
    m.phase=m.capState.ang-simTime*MOON_OMEGA;m.capState=null; // seamless: same angle, radius already owned orbit radius
-   m.owner=me;myMoon=m;m.cap=0;m.capturedAt=simTime;me.moonPhase=m.phase;let _base=me.slots.length,_add=Math.max(0,Math.min(3,MAX_SLOTS-_base));for(let k=0;k<_add;k++)me.slots.push(0);me.moonSlots=Array.from({length:_add},(_,k)=>_base+k);discScore+=1500;msg('Moon captured by your gravity field +1500 — extra '+_add+' moon slots · moon HP '+Math.ceil(m.hp??750)+'/750')}
+   m.owner=me;myMoon=m;m.cap=0;m.capturedAt=simTime;me.moonPhase=m.phase;syncSlots(me);let _base=me.slots.length,_add=3;for(let k=0;k<_add;k++)me.slots.push(0);me.moonSlots=Array.from({length:_add},(_,k)=>_base+k);discScore+=1500;msg('Moon captured by your gravity field +1500 — extra '+_add+' moon slots · moon HP '+Math.ceil(m.hp??750)+'/750')}
   else if(m.cap>0&&!m._capMsg){m._capMsg=1;msg('Capturing moon…')}}
  else if(!m.owner){if(m.cap>=2)msg('⚠ Moon lost — stay in range');m.cap=Math.max(0,m.cap-dt*2);
   if(m.capState&&(m.cap<=0||d>=fieldR)){m.release={x:m.capState.x,y:m.capState.y,vx:m.capState.vx,vy:m.capState.vy,t0:simTime};m.capState=null;m.cap=0}}} // released: blend back to roaming
@@ -2356,8 +2356,12 @@ drones=drones.filter(q=>{
  if(!q.owner||q.owner.hp<=0||!counts(q.owner,q.kind==='mine'?29:30))return false;if(Math.hypot(q.x,q.y)<SUN_R+10){droneBoom(q);if(q.owner===me)msg((q.kind==='mine'?'Mining':'Fighter')+' drone crashed into the sun');return false}
  q.life-=dt;q.age=(q.age||0)+dt;q.flash=Math.max(0,(q.flash||0)-dt);q.ang+=dt*(q.kind==='mine'?.28:-.16);q.cd-=dt;
  let tx=q.owner.x+Math.cos(q.ang)*q.orbitR,ty=q.owner.y+Math.sin(q.ang)*q.orbitR;
- if(q.kind==='fight'){let best=null,bd=500*500;for(let p of allPlanets){if(p===q.owner||p.hp<=0||sameTeam(q.owner,p))continue;let d=(p.x-q.owner.x)**2+(p.y-q.owner.y)**2;if(d<bd){bd=d;best=p}} // fighter seeks nearest enemy within 500 of owner (recalibrated down from 900), else orbits
-  q.fightTgt=best;if(best){let aa=Math.atan2(q.y-best.y,q.x-best.x),rr=planetRadius(best)+90;tx=best.x+Math.cos(aa)*rr;ty=best.y+Math.sin(aa)*rr}}
+ if(q.kind==='fight'){let _vis=Math.max(700,vision(q.owner)),_leash=_vis+300;
+  let _valid=t=>t&&t.hp>0&&t!==q.owner&&!sameTeam(q.owner,t.owner||t)&&Math.hypot(t.x-q.owner.x,t.y-q.owner.y)<=_leash&&(t.slots?allPlanets.includes(t):(drones.includes(t)||satellites.includes(t)));
+  if(!_valid(q.fightTgt)){let best=null,bd=1e18;
+   for(let t of[...allPlanets,...drones.filter(z=>z.owner!==q.owner),...satellites.filter(z=>z.owner!==q.owner)]){if(t===q.owner||t.hp<=0||sameTeam(q.owner,t.owner||t))continue;if(Math.hypot(t.x-q.owner.x,t.y-q.owner.y)>_vis)continue;let d=(t.x-q.x)**2+(t.y-q.y)**2;if(d<bd){bd=d;best=t}}
+   q.fightTgt=best} // persistent target like mining shard: seek enemy in owner vision, keep until dead or beyond leash
+  if(q.fightTgt){let best=q.fightTgt,aa=Math.atan2(q.y-best.y,q.x-best.x),rr=(best.slots?planetRadius(best):16)+90;tx=best.x+Math.cos(aa)*rr;ty=best.y+Math.sin(aa)*rr}}
  if(q.kind==='mine'){ // miner auto-collects dropped shards from destroyed asteroids
   if(!q.shard||!shards.includes(q.shard)){let bs=null,bd=500*500;for(let sh of shards){let d=(sh.x-q.x)**2+(sh.y-q.y)**2;if(d<bd){bd=d;bs=sh}}q.shard=bs}
   if(q.shard){tx=q.shard.x;ty=q.shard.y}} // magnet absorption below: shard is dragged in, never vanishes
@@ -2381,10 +2385,11 @@ drones=drones.filter(q=>{
  if(q.kind==='mine'){let ba=null,bdd=460*460;for(let a2 of asteroids){let d=(a2.x-q.x)**2+(a2.y-q.y)**2;if(d<bdd){bdd=d;ba=a2}}
   q.mineTgt=ba;q.owner.min+=(ba?.8:.25)*dt;if(ba&&q.cd<=0){q.cd=.7;let a=Math.atan2(ba.y-q.y,ba.x-q.x);addBurst(q.x+Math.cos(a)*16,q.y+Math.sin(a)*16,q.vx,q.vy,3,['#e5484d','#ffffff'],35,.16,1.8);bullets.push({owner:q.owner,dmg:8,src:'mineDrone',x:q.x,y:q.y,px:q.x,py:q.y,vx:q.owner.vx+Math.cos(a)*320,vy:q.owner.vy+Math.sin(a)*320,life:1.6,age:0,shotId:null})}}
  else if(q.cd<=0){let best=null,bd=430*430;
-  for(let p of allPlanets){if(p===q.owner)continue;let d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<bd){bd=d;best=p}}
+  if(q.fightTgt&&q.fightTgt.hp>0&&(q.fightTgt.x-q.x)**2+(q.fightTgt.y-q.y)**2<bd)best=q.fightTgt;
+  else for(let p of[...allPlanets,...drones.filter(z=>z.owner!==q.owner),...satellites.filter(z=>z.owner!==q.owner)]){if(p===q.owner||p.hp<=0||sameTeam(q.owner,p.owner||p))continue;let d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<bd){bd=d;best=p}}
   if(best){q.cd=.8;let a=Math.atan2(best.y-q.y,best.x-q.x);addBurst(q.x+Math.cos(a)*16,q.y+Math.sin(a)*16,q.vx,q.vy,3,['#59d7f2','#ffffff'],35,.16,1.8);
    bullets.push({owner:q.owner,dmg:12,src:'drone',x:q.x,y:q.y,px:q.x,py:q.y,vx:q.owner.vx+Math.cos(a)*320,vy:q.owner.vy+Math.sin(a)*320,life:1.6,age:0,
-    shotId:q.owner===me?queueShot('drone',-1,a,q.x,q.y,q.owner.vx+Math.cos(a)*320,q.owner.vy+Math.sin(a)*320,12,1.6,best.name):null})}}
+    shotId:q.owner===me&&best.slots?queueShot('drone',-1,a,q.x,q.y,q.owner.vx+Math.cos(a)*320,q.owner.vy+Math.sin(a)*320,12,1.6,best.name):null})}}
  q.impactCd=Math.max(0,(q.impactCd||0)-dt);
  for(let o of allPlanets){let R=planetRadius(o)+DRONE_R,dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy);if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=o.x+nx*R;q.y=o.y+ny*R;let vn=(q.dvx-o.vx)*nx+(q.dvy-o.vy)*ny;if(vn<0){q.dvx-=1.6*vn*nx;q.dvy-=1.6*vn*ny;
   if(vn<-18&&q.impactCd<=0&&o!==q.owner){q.impactCd=.8;q.hp=(q.hp??40)+vn*.8; // impact hurts both: drone and enemy planet (was vn<-35, drone only, enemy took nothing)
@@ -2668,7 +2673,7 @@ document.getElementById('resBtn').style.background=(mode==='sandbox'||counts(me,
 let cap=energyCap(me),use=energyUse(me),net=cap-use,battN=batteryCount(me),battMax=batteryCap(me);
 let capEl=document.getElementById('capacity');if(me.tech.has(5)||batteryCount(me)){let bm=batteryCap(me),frac=bm?Math.max(0,Math.min(1,(me.batteryCharge||0)/bm)):0;capEl.style.display='inline-flex';capEl.innerHTML='<svg width="15" height="29" viewBox="-28 -56 56 110" aria-hidden="true"><rect x="-11" y="-52" width="22" height="12" fill="#7d8b96" stroke="#65707a" stroke-width="4"/><rect x="-24" y="-40" width="48" height="90" fill="#aebfca" stroke="#8d9ba3" stroke-width="4"/><rect x="-17" y="-33" width="34" height="76" fill="#eef3f7" stroke="#c1c5c8" stroke-width="4"/><rect x="-10" y="'+(25-45*frac).toFixed(1)+'" width="20" height="'+(45*frac).toFixed(1)+'" fill="'+(counts(me,34)?'#ffe600':'#3cb54a')+'"/><path d="M-10 13.75H10M-10 2.5H10M-10 -8.75H10" stroke="rgba(30,90,45,.55)" stroke-width="1.4"/></svg><span>'+Math.floor(me.batteryCharge||0)+'/'+bm+' mAs'+(net<0&&me.batteryCharge>0?' ('+Math.floor(me.batteryCharge/-net)+'s)':'')+'</span>'}else capEl.style.display='none';
 hudEls.min.textContent=Math.floor(me.min);hudEls.gas.textContent=Math.floor(me.gas);hudEls.gas.style.color=Math.abs(Math.hypot(me.x,me.y)-BELT_R)<BELT_W/2?'#ffe98a':'';
-let en=hudEls.energy,rnet=Math.round(net);en.textContent=(rnet>0?'+':'')+rnet+'/s'+(net<0?' · '+(battN&&me.batteryCharge>0?100:Math.round(cap/use*100))+'%':'');en.className=net<0&&!(battN&&me.batteryCharge>0)?'neg':'';en.title='Production '+Math.round(cap)+'/s · use '+Math.round(use)+'/s · net '+(rnet>0?'+':'')+rnet+'/s'+(battN?' · battery '+Math.floor(me.batteryCharge||0)+'/'+battMax+'mAs':' · no battery')+(net<0?(battN&&me.batteryCharge>0?' — battery covering deficit':' — efficiency '+Math.round(cap/use*100)+'% buildings slowed'):'');let conv=document.getElementById('converter');if(counts(me,5)||counts(me,6)){conv.style.display='block';let atMax=me.slots.length>=MAX_SLOTS,frac=atMax?1:slotLevel(me.mass).frac;conv.querySelector('i').style.width=(frac*100)+'%';conv.querySelector('span').textContent='Mass - '+Math.floor(me.mass||15626)}else conv.style.display='none';
+let en=hudEls.energy,rnet=Math.round(net);en.textContent=(rnet>0?'+':'')+rnet+'/s'+(net<0?' · '+(battN&&me.batteryCharge>0?100:Math.round(cap/use*100))+'%':'');en.className=net<0&&!(battN&&me.batteryCharge>0)?'neg':'';en.title='Production '+Math.round(cap)+'/s · use '+Math.round(use)+'/s · net '+(rnet>0?'+':'')+rnet+'/s'+(battN?' · battery '+Math.floor(me.batteryCharge||0)+'/'+battMax+'mAs':' · no battery')+(net<0?(battN&&me.batteryCharge>0?' — battery covering deficit':' — efficiency '+Math.round(cap/use*100)+'% buildings slowed'):'');let conv=document.getElementById('converter');if(counts(me,5)||counts(me,6)){conv.style.display='block';let atMax=earthSlotCount(me)>=MAX_SLOTS,frac=atMax?1:slotLevel(me.mass).frac;conv.querySelector('i').style.width=(frac*100)+'%';conv.querySelector('span').textContent='Mass - '+Math.floor(me.mass||15626)}else conv.style.display='none';
 hudEls.fuelBar.style.width=Math.min(100,fuelLeft/fuelCapSeconds(me)*100)+'%';
 hudEls.fuelTxt.textContent='Fuel - '+Math.floor(fuelLeft/60)+':'+String(fuelLeft%60).padStart(2,'0');
 hudEls.hpBar.style.width=Math.max(0,me.hp/me.maxhp*100)+'%';hudEls.hpTxt.textContent=me.name;hudEls.hpBar.style.background=me.hp<300?'#e5484d':me.hp<600?'#f5a623':'#35c759';
