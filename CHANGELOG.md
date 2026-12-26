@@ -9,6 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix39
+
+- Screen shake on successful landing and takeoff, physically
+  scaled damped directional impulse (not generic jitter):
+  landing amplitude from impact speed (closing radial full,
+  tangential scrub 0.6) and planet mass (1x spawn -> 2x max),
+  direction along the stopped impact velocity, heavier planet
+  lower frequency (11Hz -> 6Hz) and longer ring-down
+  (tau 0.21s -> 0.28s), cap 7.5px below crash shake 9px.
+  Takeoff amplitude from actual thrust acceleration (thruster
+  count/spool/throttle, mass via thrust inertia), direction
+  opposite thrust (camera lag), 13Hz rumble tau 0.13s cap 7px.
+  Both fire once on the landed<->liftoff transition only.
+
 ## 2026-12-27-beta1-fix38
 
 - Trajectory through bounce: rendered curve now bends smoothly
