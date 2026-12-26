@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix3
+
+- Trajectory cross means terminal only: green cross = soft
+  successful landing (trajectory stops there), red cross = sun
+  crash (fatal, stops there). Hard planet crash keeps red approach
+  segment with a red dot marker, no cross, and the bounce
+  trajectory continues after it. Soft non-landing impacts (moon /
+  other earth / undiscovered planet) are a green dot, bounce
+  continues.
+
 ## 2026-12-27-beta1-fix2
 
 - Trajectory planet coloring binary: approach segment + impact marker
