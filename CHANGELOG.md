@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix42
+
+- Gradual landing attach: soft contact starts a settle phase
+  (1.3-2.25s, longer for heavier planet / harder touchdown)
+  with damped oscillation along the surface normal and settle
+  shake decaying as attach completes; extraction/mineral bonus
+  ramp with attach progress. Outward thrust during settle
+  pauses it (no instant detach); takeoff gravity-PE charge
+  only starts after settle completes.
+
 ## 2026-12-27-beta1-fix41
 
 - No instant takeoff after thruster alignment: alignment gives
