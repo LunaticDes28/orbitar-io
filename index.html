@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#a32727;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix8';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix9';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -2258,26 +2258,39 @@ satellites=satellites.filter(q=>{
   if(Math.abs(dd)<dt*.45){q.spinOrbit=0;q.vx=q.owner.vx+Math.cos(q.launchDir)*150;q.vy=q.owner.vy+Math.sin(q.launchDir)*150}}
  else{grav(q,dt); // real gravity: sun (verlet) + each solar body mu/d^2; capture = bound orbit energy<0, station-keeping nudges toward circular orbit
   let bound=null;
+  q.steerT=Math.max(0,(q.steerT||0)-dt);q.bounceCd=Math.max(0,(q.bounceCd||0)-dt);
   for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime),dx=bp.x-q.x,dy=bp.y-q.y,d=Math.hypot(dx,dy)||1;
-   if(d<=bd.r+10){addBurst(q.x,q.y,q.vx,q.vy,16,['#59d7f2','#ffffff'],80,.5,3);
-    if(q.owner===me)msg('Satellite crashed into '+bd.name);return false}
    let mu=bd.density*Math.pow(bd.r,3)*.0125;
+   if(d<=bd.r+14){let ux=-dx/d,uy=-dy/d,rvx=q.vx-bp.vx,rvy=q.vy-bp.vy,vr=rvx*ux+rvy*uy;
+    if(vr<-125){addBurst(q.x,q.y,q.vx,q.vy,16,['#59d7f2','#ffffff'],80,.5,3);
+     if(q.owner===me)msg('Satellite crashed into '+bd.name);return false}
+    // Grazing deflect instead of instant crash: push out, reflect normal component, scrub tangent, scaled damage.
+    q.x=bp.x+ux*(bd.r+16);q.y=bp.y+uy*(bd.r+16);
+    let tx=rvx-vr*ux,ty=rvy-vr*uy;
+    q.vx=bp.vx+tx*.85-ux*vr*.5;q.vy=bp.vy+ty*.85-uy*vr*.5;
+    if(q.bounceCd<=0){q.bounceCd=.8;q.hp=(q.hp??60)-Math.max(0,(-vr-35)*.35);q.flash=.18;addBurst(q.x,q.y,bp.vx,bp.vy,10,['#59d7f2','#ffffff'],55,.4,2.6)}
+    dx=bp.x-q.x;dy=bp.y-q.y;d=Math.hypot(dx,dy)||1}
    if(d<bd.r*7){let rvx=q.vx-bp.vx,rvy=q.vy-bp.vy,energy=(rvx*rvx+rvy*rvy)/2-mu/d,relSp=Math.hypot(rvx,rvy),vesc=Math.sqrt(2*mu/d);
-    // Capture ONLY when truly bound/slow: old assist (whole r*7 influence, rel<240, blend .4/s to circular)
-    // vacuumed every satellite passing Venus (launch rel speed ~150 << 240). Now assist needs close range
-    // AND rel speed near escape velocity; fast flybys escape untouched, owner satellites keep drifting.
-    if(d<bd.r+1100&&relSp<Math.max(90,1.6*vesc)&&energy>=0){let ux=-dx/d,uy=-dy/d,h=ux*rvy-uy*rvx,sgn=h>=0?1:-1,vc=Math.sqrt(mu/d);
-     q.capFlash=1;let k=1-Math.exp(-.30*dt);q.vx+=(bp.vx-uy*sgn*vc-q.vx)*k;q.vy+=(bp.vy+ux*sgn*vc-q.vy)*k;
-     rvx=q.vx-bp.vx;rvy=q.vy-bp.vy;energy=(rvx*rvx+rvy*rvy)/2-mu/d}
+    // Orbit-insertion thruster steering: near a planet the satellite visibly corrects toward circular-orbit
+    // velocity (accel capped 16 u/s^2, flame drawn), so it auto-adapts into capture orbit unless the
+    // approach is extreme (rel speed > max(230, 4.2x surface escape), or near head-on at speed, where
+    // authority drops to 4 and it may bounce hard or crash). Not a magic vacuum: correction takes seconds.
+    if(d<bd.r+1700&&relSp<=Math.max(230,4.2*Math.sqrt(2*mu/bd.r))){
+     let ux=-dx/d,uy=-dy/d,vr=rvx*ux+rvy*uy,vt=-rvx*uy+rvy*ux,sgn=vt>=0?1:-1;
+     let dT=Math.max(bd.r+180,Math.min(bd.r+900,d)),vc=Math.sqrt(mu/dT);
+     let rad=Math.max(-18,Math.min(18,(dT-d)*.08));
+     let dvx=(-uy*sgn*vc+ux*rad)-rvx,dvy=(ux*sgn*vc+uy*rad)-rvy;
+     let headOn=(vr<-170&&Math.abs(vt)<.18*relSp),cap=headOn?4:16;
+     let mag=Math.hypot(dvx,dvy)||1,a=Math.min(cap,mag*.55);
+     if(a>.6){q.vx+=dvx/mag*a*dt;q.vy+=dvy/mag*a*dt;q.steerA=Math.atan2(dvy,dvx);q.steerT=.12;q.capFlash=1;
+      rvx=q.vx-bp.vx;rvy=q.vy-bp.vy;relSp=Math.hypot(rvx,rvy);energy=(rvx*rvx+rvy*rvy)/2-mu/d}}
     if(energy<0&&d<bd.r+1200&&relSp<1.9*vesc)bound={bd,bp,dx,dy,d,mu,rvx,rvy}}}
   if(bound&&!q.captured){q.captured=bound.bd;q.capFlash=1;if(q.owner===me)msg('✓ Satellite captured by '+bound.bd.name,1)}
   if(!bound&&q.captured){q.captured=null}
   if(bound){let{bd,bp,dx,dy,d,mu,rvx,rvy}=bound;
    let ux=-dx/d,uy=-dy/d; // outward from body
    let h=ux*rvy-uy*rvx,sgn=h>=0?1:-1;
-   let vc=Math.sqrt(mu/d),tvx=-uy*sgn*vc,tvy=ux*sgn*vc; // circular-orbit velocity
-   q.capFlash=1;let k=1-Math.exp(-.30*dt); // station-keeping only for truly captured satellite
-   q.vx+=(bp.vx+tvx-q.vx)*k;q.vy+=(bp.vy+tvy-q.vy)*k;
+   q.capFlash=1; // station-keeping is the same visible thruster steering above, no velocity blend
    q.ang=Math.atan2(q.y-bp.y,q.x-bp.x)}}
  if(!q.spinOrbit){for(let o of allPlanets){let R=planetRadius(o)+16,dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy);if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=o.x+nx*R;q.y=o.y+ny*R;let vn=(q.vx-o.vx)*nx+(q.vy-o.vy)*ny;if(vn<0){q.vx-=1.6*vn*nx;q.vy-=1.6*vn*ny;if(vn<-35)q.hp=(q.hp??60)+vn*.8;q.flash=.15}}}
  for(let a2 of asteroids){let R=a2.r+16,dx=q.x-a2.x,dy=q.y-a2.y,d=Math.hypot(dx,dy);if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=a2.x+nx*R;q.y=a2.y+ny*R;let vn=(q.vx-a2.vx)*nx+(q.vy-a2.vy)*ny;if(vn<0){q.vx-=1.6*vn*nx;q.vy-=1.6*vn*ny;if(vn<-35)q.hp=(q.hp??60)+vn*.8;q.flash=.15}}}}
@@ -2597,6 +2610,7 @@ if(mode==='solo'||mode==='sandbox'||(room&&hasNetSnap)){let safeDraw=(p,isMe)=>{
   ctx.fillStyle='rgba(20,24,30,.88)';ctx.beginPath();ctx.roundRect(x-w/2,y-13/cam.z,w,22/cam.z,8/cam.z);ctx.fill();
   ctx.fillStyle=c.team>=0?TEAM_COLS[c.team]:'#fff';ctx.fillText(c.text,x,y+3/cam.z)}}
 {let drawSat=(q,own)=>{let sc=46*Math.min(1,.35+(q.age||0)*1.3);drawSpr((q.age||0)<.8?'satFold':'sat',q.rx,q.ry,sc,q.ang+Math.PI/2);
+ if(q.steerT>0&&Number.isFinite(q.steerA)){let fx=q.rx-Math.cos(q.steerA)*16,fy=q.ry-Math.sin(q.steerA)*16;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx-Math.cos(q.steerA)*14-Math.sin(q.steerA)*4,fy-Math.sin(q.steerA)*14+Math.cos(q.steerA)*4);ctx.lineTo(fx-Math.cos(q.steerA)*14+Math.sin(q.steerA)*4,fy-Math.sin(q.steerA)*14-Math.cos(q.steerA)*4);ctx.closePath();ctx.fillStyle='rgba(125,249,255,.85)';ctx.fill()} // visible orbit-insertion correction flame, opposite steering accel
  let _cap=q.captured||q.capFlash>0; // captured/capturing: satellite itself flashes cyan, no big circle, no planet name
  if(own&&Math.sin(performance.now()/280+q.ang*3)>0){ctx.beginPath();ctx.arc(q.rx,q.ry,3/cam.z,0,6.29);ctx.fillStyle=_cap?'#59d7f2':'#ff5a5a';ctx.fill()}
  if(_cap&&Math.sin(performance.now()/160)>0){ctx.beginPath();ctx.arc(q.rx,q.ry,10/cam.z,0,6.29);ctx.fillStyle='rgba(89,215,242,.45)';ctx.fill()}

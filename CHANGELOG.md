@@ -9,6 +9,23 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix9
+
+- Satellites auto-adapt into planet orbit: orbit-insertion
+  thruster steering near a solar body (accel capped 16 u/s^2
+  toward circular-orbit velocity, visible cyan correction
+  flame), replacing the velocity-blend capture assist and
+  station-keeping. Grazing surface contact deflects (push-out,
+  reflect, scaled damage) instead of instant crash; crash only
+  on extreme closing speed >125. Extreme approaches (rel speed
+  > max(230, 4.2x surface escape), or near head-on at speed with
+  authority cut to 4) can still crash/escape.
+- Headless balance (Mercury/Venus/Jupiter, rel 60/110/150/200/
+  260, impact offsets 0/.4/.8/1.2 radii): old captured only
+  rel60 reliably and crashed most rel>=110; new captures all
+  rel<=150, rel200 except Mercury head-on, rel260 crashes/
+  escapes at Mercury/Venus and captures at Jupiter.
+
 ## 2026-12-27-beta1-fix8
 
 - Trajectory fog rule now covers gravity, not just collision:
