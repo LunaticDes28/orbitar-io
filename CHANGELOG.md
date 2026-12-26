@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix11
+
+- Satellite solid collision push-out against all solar bodies in
+  every state (spin-orbit/captured/free): spin-orbit satellites
+  around a landed owner skipped solar collision and were drawn
+  inside Neptune. Now pushed to surface+16, inward velocity
+  reflected, extreme closing >125 still destroys. Capture orbit
+  target r+180..r+900 is always outside the surface.
+- No satellite production while landed (timer pauses, drones
+  unaffected).
+
 ## 2026-12-27-beta1-fix10
 
 - Green soft light now guarantees landing if held. Causes of
