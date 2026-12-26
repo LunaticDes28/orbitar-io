@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix35
+
+- Mining drones better FOV: seek shards/asteroids known inside
+  owner vision or own satellites' vision, up to 1500 from owner
+  (was shard 500 / asteroid shoot-only 460 from drone, ungated);
+  fly to asteroid standoff r+90 and mine, split targets between
+  miners, sticky target while known.
+- Fighter disappear audit: drones were drawn only within
+  vision(me) of owner centre, so a fighter crossing the edge
+  vanished instantly (satellite FOV ignored, own drones not
+  exempt). Own drones always drawn, enemy drones drawn when
+  seenByMe (owner + satellites). Fighter formation point
+  clamped to vision-40 and target must be known in owner/
+  satellite FOV, so it no longer seeks out past the fog edge.
+
 ## 2026-12-27-beta1-fix34
 
 - Defense Turret reload 1.2s -> 1.0s per turret (aggregate
