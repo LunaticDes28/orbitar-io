@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix37
+
+- Moon knockout before destruction: owned moon at HP <=225/750
+  is knocked out of capture (released, slots lost, HP floored
+  120, recapture 15s) instead of exploding; weapon/solar damage
+  previously only drained HP to explosion. Physical break
+  thresholds lowered planet 55->40, massive 45->32, solar
+  35->25, grace 20s->8s. Roaming moons still explode at 0 HP.
+- Moon impact visuals bigger: moon-planet crash FX scale 2.4x
+  (core/rings/debris, trigger imp>8 was >12) + shake;
+  asteroid-moon burst 14->38; moon destruction 70->120.
+- Release moon: click own moon disc (not a slot) shows
+  "Release moon" option; frees it, slots/buildings lost,
+  recapture cooldown 10s.
+
 ## 2026-12-27-beta1-fix36
 
 - Drone rings staggered: fighters outer ring (radius+118) at
