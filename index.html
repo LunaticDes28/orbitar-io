@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#a32727;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix17';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix18';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -847,6 +847,15 @@ function impactFx(hx,hy,nx,ny,dmg,shielded,bvx=0,bvy=0,anchor=null){let anch=anc
    size:1.2+Math.random()*1.4+Math.min(1.2,dmg/45),col:['#ffffff','#ffd83d','#e8eef4'][i%3]})} // small clean sparks, no orange ring/aura
  if(shielded){effects.push({...anch,shieldRipple:true,x:hx,y:hy,t:0,fresh:1,life:.85,size:26+Math.min(64,dmg*1.4)});effects.push({...anch,shieldRipple:true,x:hx,y:hy,t:-.16,fresh:1,life:.85,size:18+Math.min(44,dmg)});} // pale yellow ripple rings expanding over dome from hit point
  effects.push({...anch,x:hx,y:hy,vx:bvx,vy:bvy,t:0,fresh:1,life:.1,size:2.5+Math.min(3.5,dmg/20),col:'#ffffff'})} // small flash
+function rocketBoom(hx,hy,vx,vy){ // rocket explosion: bigger/fancier than bullet impact, clean core+rings+sparks, no aura
+ if(effects.length>180)return;
+ effects.push({boom:true,x:hx,y:hy,vx,vy,t:0,fresh:1,life:.55,size:24,col:'#ffffff'});
+ effects.push({ring:true,x:hx,y:hy,vx,vy,t:0,fresh:1,life:.6,size:20,col:'rgba(255,216,61,.95)'});
+ effects.push({ring:true,x:hx,y:hy,vx,vy,t:-.12,fresh:1,life:.75,size:14,col:'rgba(255,140,60,.85)'});
+ for(let i=0;i<46;i++){let a=Math.random()*6.283,v=90+Math.random()*170;
+  effects.push({x:hx,y:hy,vx:vx+Math.cos(a)*v,vy:vy+Math.sin(a)*v,t:0,fresh:1,life:.5+Math.random()*.55,size:3+Math.random()*2.6,col:['#fff3b0','#ffd83d','#ff8c42','#e5484d'][i%4]})}
+ for(let i=0;i<20;i++){let a=Math.random()*6.283,v=35+Math.random()*75;
+  effects.push({x:hx,y:hy,vx:vx+Math.cos(a)*v,vy:vy+Math.sin(a)*v,t:0,fresh:1,life:.8+Math.random()*.5,size:4+Math.random()*2.6,col:['#ff8c42','#e5484d','#ffd83d'][i%3]})}}
 // Projectile momentum: dv along projectile dir, scaled dmg/planet mass, capped (no catapult).
 function hitMomentum(p,dx,dy,dmg,cap=2.5){let l=Math.hypot(dx,dy)||1;
  let dv=Math.min(cap,dmg*.038/Math.pow(Math.max(.6,planetMass(p)),1.15))*sunwardCap(p,dx/l,dy/l); // nerfed; bot sunward impact capped near sun
@@ -2196,7 +2205,7 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
   for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0||o===r.tgt)continue;let h=sweptHit(r,o,planetRadius(o)+(shieldActive(o)?6:0));if(h&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitP=o}}
   let _hitB=null;for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime),bo={x:bp.x,y:bp.y,px:bp.x,py:bp.y,vx:bp.vx,vy:bp.vy};let h=sweptHit(r,bo,bd.r);if(h&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitB=bd;_hitP=null}}
   if(_hitH){let hx=_hitH.hx,hy=_hitH.hy;impactFx(hx,hy,_hitH.nx,_hitH.ny,90,!!(_hitP&&shieldActive(_hitP)),_hitP?_hitP.vx:0,_hitP?_hitP.vy:0,_hitP);
-   addBurst(hx,hy,0,0,30,['#ffd83d','#ff8c42','#e5484d','#fff3b0'],140,.7,4);
+   rocketBoom(hx,hy,_hitP?_hitP.vx||0:0,_hitP?_hitP.vy||0:0);
    for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0)continue;let d=Math.max(0,Math.hypot(o.x-hx,o.y-hy)-planetRadius(o));if(d>50)continue;
     let dmg=Math.round(100*(1-.75*d/50));let mom=hitMomentum(o,Math.cos(r.head),Math.sin(r.head),dmg*.9,2.6);queueKick(o,mom.dvx,mom.dvy);
     if(r.visualOnly||o===me||!room)damagePlanet(o,dmg,'rocket',hx,hy);else sendDamage(o,dmg,'rocket',hx,hy,mom.dvx,mom.dvy,null)}
@@ -2206,10 +2215,10 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
  if(rh){let hx=rh.hx,hy=rh.hy,nl=1;
   let isP=r.tgt.hp!==undefined;
   impactFx(hx,hy,rh.nx,rh.ny,isP?90:45,!!(isP&&shieldActive(r.tgt)),r.tgt.vx||0,r.tgt.vy||0,r.tgt);
-  addBurst(hx,hy,r.tgt.vx||0,r.tgt.vy||0,20,['#ffd83d','#ff8c42','#e5484d'],80,.7,3.6);
   {let rd=Math.hypot(hx-me.x,hy-me.y),rf=r.tgt===me?1:Math.max(0,1-rd/900)*.6; // heavy hit shake: full on me, proximity falloff nearby
    if(rf>0){let ramp=shakeAmpFor(isP?90:45)*rf;addShake(ramp,Math.min(.85,.32+ramp*.035))}}
-  {let splashR=50;effects.push({x:hx,y:hy,t:0,life:.45,ring:true,size:17,col:'rgba(255,140,60,.9)'});effects.push({x:hx,y:hy,t:0,life:.3,ring:true,size:11,col:'rgba(255,220,120,.95)'});addBurst(hx,hy,0,0,36,['#ffd83d','#ff8c42','#e5484d','#fff3b0'],150,.8,4); // rocket explosion: 100 centre decaying to 25 at edge (50 units), all planets+asteroids in range
+  rocketBoom(hx,hy,r.tgt.vx||0,r.tgt.vy||0);
+  {let splashR=50; // rocket splash: 100 centre decaying to 25 at edge (50 units), all planets+asteroids in range
    for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0)continue;let d=Math.max(0,Math.hypot(o.x-hx,o.y-hy)-planetRadius(o));if(d>splashR)continue;
     let dmg=Math.round(100*(1-.75*d/splashR));let mom=hitMomentum(o,Math.cos(r.head),Math.sin(r.head),dmg*.9,2.6);queueKick(o,mom.dvx,mom.dvy);
     if(r.visualOnly||o===me)damagePlanet(o,dmg,'rocket',hx,hy);
