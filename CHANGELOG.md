@@ -9,6 +9,33 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix40
+
+- Defense Turret friendly fire fixed: all target pools
+  (rockets/fighter/satellite/mining) team-filtered, was rockets
+  only, so teammate drones/satellites were killed. Defense
+  tracer is now visual-only in the bullet sim (dmg 0 fell
+  through to default 12/25 ghost hits along its path).
+- Rocket control natural: seeker-cone lock (target nearest aim
+  line within ~100deg of launch, was nearest in any direction
+  forcing U-turn around owner), boost motor straight along nose
+  0.45s with steering authority blending in 0.25-0.85s,
+  intercept lead by time-to-go, closing-speed profile 285
+  cruise -> 75 at surface (was >=100+target velocity, orbit
+  loops around small targets).
+- Rocket ghost collision removed: owner-avoidance waypoint
+  bubble (radius+110, side flipping; every launch started
+  inside it) replaced by soft tangential push only when
+  heading into owner disc+55, side locked; drone/satellite
+  damage deferred to final earliest hit (was applied to every
+  candidate during search); start-inside separating no longer
+  detonates; hit margin 4 -> 2.
+- Satellite vs enemy drone collision: all satellites solid to
+  drones (was own only, enemy drones phased through); enemy
+  impact >18 closing damages both (drone full, satellite 0.7x,
+  cap 35), free satellite takes momentum kick, own/teammate
+  push/bounce no damage.
+
 ## 2026-12-27-beta1-fix39
 
 - Screen shake on successful landing and takeoff, physically

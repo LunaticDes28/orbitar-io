@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#a32727;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix39';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix40';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -2181,8 +2181,10 @@ pendingShots[pendingShots.length-1];if(_q&&_q.uid===_sid.split(':').pop()){_q.x=
      if(rocketCd<=0&&eff>0){let rc=isMoonSlot(me,ri)?[18,9]:[30,15]; // moon rocket launcher -40% cost
       if(me.min<rc[0]||me.gas<rc[1]){if(rocketMsgCd<=0){rocketMsgCd=4;msg('Rocket production needs '+rc[0]+' minerals + '+rc[1]+' gas (have '+Math.floor(me.min)+' minerals, '+Math.floor(me.gas)+' gas)')}}
       else if(!rocketSpikeReady(me)){if(rocketMsgCd<=0){rocketMsgCd=4;msg(batteryCount(me)?'Rocket needs battery spike: '+Math.floor(me.batteryCharge||0)+'/'+ROCKET_SPIKE+' mAs stored charge':'Rocket needs a Battery — launch spike exceeds stable voltage')}}
-      else{let _t=nearestTarget(950,true),tgt=_t?_t.o:{x:wp0.x,y:wp0.y,vx:0,vy:0,r:6}; // no homing target in 950: still launch, rocket flies to the cursor point (was silent no-launch)
-       {let ra=turretAimAngle(me,ri,wp0.x,wp0.y);me.min-=rc[0];me.gas-=rc[1];me.batteryCharge-=ROCKET_SPIKE;rocketCd=4/Math.max(eff,.05);
+      else{let ra0=turretAimAngle(me,ri,wp0.x,wp0.y),tgt=null,_bs=1e18;
+       for(let o of[...asteroids,...bots,...remotes]){if(o.hp!==undefined&&o.hp<=0)continue;if(o.slots&&sameTeam(me,o))continue;let _dx=o.x-me.x,_dy=o.y-me.y,_d=Math.hypot(_dx,_dy);if(_d>1000)continue;let _ang=Math.abs(wrapAng(Math.atan2(_dy,_dx)-ra0));if(_ang>1.75)continue;let _sc=_ang*600+_d*.35;if(_sc<_bs){_bs=_sc;tgt=o}} // seeker cone: lock target nearest the aim line within ~100deg of launch (was nearest in ANY direction: rocket U-turned around owner to chase behind = unnatural/ghost bounce); no lock = cursor point
+       if(!tgt)tgt={x:wp0.x,y:wp0.y,vx:0,vy:0,r:6};
+       {let ra=ra0;me.min-=rc[0];me.gas-=rc[1];me.batteryCharge-=ROCKET_SPIKE;rocketCd=4/Math.max(eff,.05);
         recoil(me,ra,2.2);let rm=turretMuzzle(me,ri,ra);
         rockets.push({x:rm.x,y:rm.y,px:rm.x,py:rm.y,vx:me.vx+Math.cos(ra)*60,vy:me.vy+Math.sin(ra)*60,head:ra,tgt,owner:me,life:12,shotId:queueShot('rocket',ri,ra,rm.x,rm.y,me.vx+Math.cos(ra)*60,me.vy+Math.sin(ra)*60,100,12,tgt.name||null)})}}}}}
    if(!anyArc&&manualCd<=0){manualCd=.25;msg('⚠ Outside firing arc')}
@@ -2190,6 +2192,7 @@ pendingShots[pendingShots.length-1];if(_q&&_q.uid===_sid.split(':').pop()){_q.x=
  }else{rocketCd-=dt;rocketMsgCd-=dt}
 }
 bullets=bullets.filter(b=>{verlet(b,dt);b.life-=dt;b.age=(b.age||0)+dt;
+ if(b.src==='defense')return b.life>0; // defense tracer is visual only: hitscan already applied damage; body must not ghost-hit planets/drones along its path (dmg 0 fell through to ||12/25)
  // Swept relative-motion hit: PLANET SURFACE ONLY (shield surface if shielded),
  // never building slot circles; asteroid body. Bullet radius 4 = drawn size.
  let best=null,bestP=null,bestA=null,bestU=null;
@@ -2230,32 +2233,45 @@ bullets=bullets.filter(b=>{verlet(b,dt);b.life-=dt;b.age=(b.age||0)+dt;
   return false}
  return b.life>0&&Math.hypot(b.x,b.y)>SUN_R});
 rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
- // smooth homing: predictive intercept lead, turn rate ramps in after launch
- // boost so an opposite-direction launch arcs wide instead of reversing
- // through own planet; owner-avoidance steers tangentially around owner.
+ // Natural rocket flight: boost straight along launch head first, steering
+ // authority blends in; intercept lead by time-to-go; closing speed profile
+ // slows terminally so it does not orbit/overshoot the target; velocity
+ // matching damps inherited lateral drift without instant reversal.
  let dx=r.tgt.x-r.x,dy=r.tgt.y-r.y,dist=Math.hypot(dx,dy)||1;
- let lead=Math.min(1.6,dist/260),ax=r.tgt.x+(r.tgt.vx||0)*lead,ay=r.tgt.y+(r.tgt.vy||0)*lead; // full intercept lead (was .75 under-lead)
- if(r.owner&&r.owner!==r.tgt){let od=Math.hypot(r.x-r.owner.x,r.y-r.owner.y),safe=planetRadius(r.owner)+110;
-  if(od<safe){let oa=Math.atan2(r.y-r.owner.y,r.x-r.owner.x),side=((Math.atan2(ay-r.y,ax-r.x)-oa+Math.PI*3)%(Math.PI*2))-Math.PI>=0?1:-1;
-   ax=r.owner.x+Math.cos(oa+side*1.25)*safe*1.5;ay=r.owner.y+Math.sin(oa+side*1.25)*safe*1.5}}
- // PD velocity steering (was thrust-along-head only: inherited lateral velocity never damped = drifty sideslip orbit)
- let _spd=Math.min(260,100+dist*.35),_dvx=(ax-r.x)/(dist||1)*_spd+(r.tgt.vx||0)*.85,_dvy=(ay-r.y)/(dist||1)*_spd+(r.tgt.vy||0)*.85;
- let _sax=(_dvx-r.vx)*1.6,_say=(_dvy-r.vy)*1.6,_sam=Math.hypot(_sax,_say),_scap=70+80*Math.min(1,r.age/.9); // accel cap ramps 70->150 after launch
+ let _tgtR=r.tgt.r||planetRadius(r.tgt),_surf=Math.max(0,dist-_tgtR);
+ let _spd=Math.min(285,75+_surf*.6); // closing speed: 285 cruise, 195@200 out, 135@100, 75 at surface (was min 100+target vel: orbit loops)
+ let _tgo=Math.min(2.2,dist/Math.max(80,_spd)),ax=r.tgt.x+(r.tgt.vx||0)*_tgo,ay=r.tgt.y+(r.tgt.vy||0)*_tgo;
+ let _ad=Math.hypot(ax-r.x,ay-r.y)||1;
+ let _dvx=(r.tgt.vx||0)*.92+(ax-r.x)/_ad*_spd,_dvy=(r.tgt.vy||0)*.92+(ay-r.y)/_ad*_spd;
+ let _blend=Math.max(0,Math.min(1,(r.age-.25)/.6));_blend=_blend*_blend*(3-2*_blend); // steering authority 0 at .25s -> full .85s
+ let _sax=(_dvx-r.vx)*2.2*_blend,_say=(_dvy-r.vy)*2.2*_blend;
+ if(r.age<.45){let _bst=160*(1-r.age/.45*.4);_sax+=Math.cos(r.head)*_bst;_say+=Math.sin(r.head)*_bst} // boost motor along nose
+ // Soft owner avoidance ONLY when actually heading into the owner disc:
+ // tangential+outward push, side locked once (was waypoint replacement
+ // inside radius+110 bubble with side flipping = ghost bounce off nothing)
+ if(r.owner&&r.owner!==r.tgt){let _odx=r.x-r.owner.x,_ody=r.y-r.owner.y,od=Math.hypot(_odx,_ody)||1,safe=planetRadius(r.owner)+55;
+  if(od<safe){let _nx=_odx/od,_ny=_ody/od,_vn=(r.vx-r.owner.vx)*_nx+(r.vy-r.owner.vy)*_ny;
+   if(_vn<0){if(r._avSide===undefined)r._avSide=((ax-r.x)*_ny-(ay-r.y)*_nx)>=0?1:-1;
+    let _w=1-od/safe;_sax+=(-_ny*r._avSide*130+_nx*70)*_w;_say+=(_nx*r._avSide*130+_ny*70)*_w}}}
+ let _sam=Math.hypot(_sax,_say),_scap=175+35*_blend; // total accel cap 175 boost -> 210 steering
  if(_sam>_scap){_sax*=_scap/_sam;_say*=_scap/_sam}
  let _vh=Math.hypot(r.vx,r.vy)>20?Math.atan2(r.vy,r.vx):Math.atan2(ay-r.y,ax-r.x),_hd=((_vh-r.head+Math.PI*3)%(Math.PI*2))-Math.PI;
  r.head+=Math.max(-3.2*dt,Math.min(3.2*dt,_hd*(1-Math.exp(-dt*6)))); // nose tracks actual velocity, smooth
  verlet(r,dt,_sax,_say);r.life-=dt;
- if(r.age>.35){let _hitP=null,_hitH=null; // armed: rocket is solid vs EVERY planet incl. owner (bad control = self damage), solar bodies too; .35s arm delay so launch never instant self-hits
-  for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0||o===r.tgt)continue;let h=sweptHit(r,o,planetRadius(o)+(shieldActive(o)?6:0));if(h&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitP=o}}
-  for(let q of[...drones,...satellites]){if(q.hp!==undefined&&q.hp<=0)continue;let h=sweptHit(r,q,q.kind?DRONE_R:16);if(h&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitP=null;q.hp=(q.hp??50)-100;if(q.hp<=0&&q.kind)droneBoom(q)}} // rocket crashes into drones/satellites too: explosion + lethal drone damage
-  let _hitB=null;for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime),bo={x:bp.x,y:bp.y,px:bp.x,py:bp.y,vx:bp.vx,vy:bp.vy};let h=sweptHit(r,bo,bd.r);if(h&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitB=bd;_hitP=null}}
-  if(_hitH){let hx=_hitH.hx,hy=_hitH.hy;impactFx(hx,hy,_hitH.nx,_hitH.ny,90,!!(_hitP&&shieldActive(_hitP)),_hitP?_hitP.vx:0,_hitP?_hitP.vy:0,_hitP);
+ if(r.age>.35){let _hitP=null,_hitH=null,_hitQ=null; // armed: rocket is solid vs EVERY planet incl. owner (bad control = self damage), solar bodies too; .35s arm delay so launch never instant self-hits
+  let _sep=(h,o)=>h.t===0&&((r.vx-(o.vx||0))*h.nx+(r.vy-(o.vy||0))*h.ny)>0; // start-inside but separating = no ghost explosion (was t=0 hit regardless of direction)
+  for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0||o===r.tgt)continue;let h=sweptHit(r,o,planetRadius(o)+(shieldActive(o)?6:0),2);if(h&&!_sep(h,o)&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitP=o;_hitQ=null}}
+  for(let q of[...drones,...satellites]){if(q.hp!==undefined&&q.hp<=0)continue;let h=sweptHit(r,q,q.kind?DRONE_R:16,2);if(h&&!_sep(h,q)&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitP=null;_hitQ=q}} // damage deferred to final earliest hit only (was: every candidate drone took 100 during search, even if another hit won = ghost kill)
+  let _hitB=null;for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime),bo={x:bp.x,y:bp.y,px:bp.x,py:bp.y,vx:bp.vx,vy:bp.vy};let h=sweptHit(r,bo,bd.r,2);if(h&&!_sep(h,bo)&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitB=bd;_hitP=null;_hitQ=null}}
+  if(_hitH){if(_hitQ){_hitQ.hp=(_hitQ.hp??50)-100;if(_hitQ.hp<=0&&_hitQ.kind)droneBoom(_hitQ)} // rocket crashes into drones/satellites: explosion + lethal drone damage
+   let hx=_hitH.hx,hy=_hitH.hy;impactFx(hx,hy,_hitH.nx,_hitH.ny,90,!!(_hitP&&shieldActive(_hitP)),_hitP?_hitP.vx:0,_hitP?_hitP.vy:0,_hitP);
    rocketBoom(hx,hy,_hitP?_hitP.vx||0:0,_hitP?_hitP.vy||0:0);
    for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0)continue;let d=Math.max(0,Math.hypot(o.x-hx,o.y-hy)-planetRadius(o));if(d>50)continue;
     let dmg=Math.round(100*(1-.75*d/50));let mom=hitMomentum(o,Math.cos(r.head),Math.sin(r.head),dmg*.9,2.6);queueKick(o,mom.dvx,mom.dvy);
     if(r.visualOnly||o===me||!room)damagePlanet(o,dmg,'rocket',hx,hy);else sendDamage(o,dmg,'rocket',hx,hy,mom.dvx,mom.dvy,null)}
    return false}}
-{let rh=sweptHit(r,r.tgt,(r.tgt.r||planetRadius(r.tgt)+(shieldActive(r.tgt)?6:0)));
+{let rh=sweptHit(r,r.tgt,(r.tgt.r||planetRadius(r.tgt)+(shieldActive(r.tgt)?6:0)),2);
+ if(rh&&rh.t===0&&((r.vx-(r.tgt.vx||0))*rh.nx+(r.vy-(r.tgt.vy||0))*rh.ny)>0)rh=null; // inside target shell but separating: no ghost detonation
  if(rh){let hx=rh.hx,hy=rh.hy,nl=1;
   let isP=r.tgt.hp!==undefined;
   impactFx(hx,hy,rh.nx,rh.ny,isP?90:45,!!(isP&&shieldActive(r.tgt)),r.tgt.vx||0,r.tgt.vy||0,r.tgt);
@@ -2387,7 +2403,8 @@ for(let owner of[me,...(room?[]:bots)]){if(owner===me&&dead)continue;
 // Defense Turret: auto-intercept rockets, then fighter drones, then satellites. Never planets.
 for(let owner of[me,...(room?[]:bots)]){let n=counts(owner,31);if(!n)continue;
  owner.defCd=(owner.defCd||0)-dt;
- {let pools=[rockets.filter(r=>r.owner!==owner&&!(owner.team>=0&&r.owner&&r.owner.team===owner.team)),drones.filter(q=>q.owner!==owner&&q.kind==='fight'),satellites.filter(q=>q.owner!==owner),drones.filter(q=>q.owner!==owner&&q.kind==='mine')]; // priority rockets > fighter > satellite > mining
+ {let _foe=q=>q.owner&&q.owner!==owner&&!sameTeam(owner,q.owner); // friendly fire fix: ALL pools team-filtered (was rockets only; teammate drones/satellites were killed)
+  let pools=[rockets.filter(_foe),drones.filter(q=>_foe(q)&&q.kind==='fight'),satellites.filter(_foe),drones.filter(q=>_foe(q)&&q.kind==='mine')]; // priority rockets > fighter > satellite > mining
   let tgt=null,si=-1,bestD=1e9;for(let pool of pools){for(let q of pool){
     for(let i=0;i<owner.slots.length;i++){if(owner.slots[i]!==31)continue;let bb=turretBall(owner,i,false);if(Math.hypot(q.x-bb.x,q.y-bb.y)>=320+planetRadius(owner))continue;let dd=Math.abs(wrapAng(Math.atan2(q.y-bb.y,q.x-bb.x)-slotAngle(owner,i))); // range from the turret ball: moon defense covers the moon
      if(dd<=DEF_ARC&&dd<bestD){bestD=dd;tgt=q;si=i}}}if(tgt)break}
@@ -2468,7 +2485,9 @@ drones=drones.filter(q=>{
  for(let o of allPlanets){let R=planetRadius(o)+DRONE_R,dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy);if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=o.x+nx*R;q.y=o.y+ny*R;let vn=(q.dvx-o.vx)*nx+(q.dvy-o.vy)*ny;if(vn<0){q.dvx-=1.6*vn*nx;q.dvy-=1.6*vn*ny;
   if(vn<-18&&q.impactCd<=0&&o!==q.owner){q.impactCd=.8;q.hp=(q.hp??40)+vn*.8; // impact hurts both: drone and enemy planet (was vn<-35, drone only, enemy took nothing)
    if(o!==q.owner&&!sameTeam(q.owner,o)){let dmg=Math.min(40,(-vn-18)*1.2);if(o===me||!room)damagePlanet(o,dmg,'drone impact',q.x,q.y);else if(q.owner===me&&o.id)sendDamage(o,dmg,'drone impact',q.x,q.y)}}}}}
- for(let _sat of satellites){if(_sat.owner!==q.owner)continue;let dx=q.x-_sat.x,dy=q.y-_sat.y,d=Math.hypot(dx,dy),R=22;if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=_sat.x+nx*R;q.y=_sat.y+ny*R;let vn=(q.dvx-_sat.vx)*nx+(q.dvy-_sat.vy)*ny;if(vn<0){q.dvx-=1.6*vn*nx;q.dvy-=1.6*vn*ny}}}
+ for(let _sat of satellites){let dx=q.x-_sat.x,dy=q.y-_sat.y,d=Math.hypot(dx,dy),R=22;if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=_sat.x+nx*R;q.y=_sat.y+ny*R;let vn=(q.dvx-_sat.vx)*nx+(q.dvy-_sat.vy)*ny;if(vn<0){q.dvx-=1.6*vn*nx;q.dvy-=1.6*vn*ny; // ALL satellites solid (was own only: enemy drones phased through satellites)
+   if(_sat.owner!==q.owner&&!sameTeam(q.owner,_sat.owner)){if(!_sat.spinOrbit&&!_sat.spinMoon){_sat.vx+=vn*nx*.3;_sat.vy+=vn*ny*.3} // free satellite takes momentum kick; scripted spin-orbit position is owner-locked
+    if(vn<-18&&q.impactCd<=0){q.impactCd=.8;let _dmg=Math.min(35,(-vn-18)*1.1);q.hp=(q.hp??40)-_dmg;_sat.hp=(_sat.hp??60)-_dmg*.7;q.flash=_sat.flash=.15;addBurst(q.x,q.y,_sat.vx,_sat.vy,10,['#ffd83d','#ff8c42','#ffffff'],70,.4,2.6)}}}}}
  for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime),R=bd.r+DRONE_R,dx=q.x-bp.x,dy=q.y-bp.y,d=Math.hypot(dx,dy);if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=bp.x+nx*R;q.y=bp.y+ny*R;let vn=(q.dvx-bp.vx)*nx+(q.dvy-bp.vy)*ny;if(vn<0){q.dvx-=1.6*vn*nx;q.dvy-=1.6*vn*ny;if(vn<-35)q.hp=(q.hp??40)+vn*.8}}}
  for(let a2 of asteroids){let R=a2.r+DRONE_R,dx=q.x-a2.x,dy=q.y-a2.y,d=Math.hypot(dx,dy);if(d<R&&d>0){let nx=dx/d,ny=dy/d;q.x=a2.x+nx*R;q.y=a2.y+ny*R;let vn=(q.dvx-a2.vx)*nx+(q.dvy-a2.vy)*ny;if(vn<0){q.dvx-=1.6*vn*nx;q.dvy-=1.6*vn*ny;if(vn<-35)q.hp=(q.hp??40)+vn*.8}}}
  if(q.hp!==undefined&&q.hp<=0){droneBoom(q);return false}
