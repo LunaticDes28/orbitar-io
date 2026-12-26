@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix19
+
+- Fighter drones prioritize earths over enemy drones over
+  satellites, both for pursuit target (an earth entering vision
+  pre-empts a satellite target) and shooting. Pursuit uses a
+  formation arc on the owner side (~64 units apart, staggered
+  radius, eased slot angles), friendly-fighter separation
+  steering, and target-velocity matching.
+
 ## 2026-12-27-beta1-fix18
 
 - Rocket explosion bigger and slightly fancier: white-hot core,
