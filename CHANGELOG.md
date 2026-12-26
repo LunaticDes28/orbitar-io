@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix21
+
+- Fighter drones fight earths and enemy fighter drones only;
+  satellites and mining drones are never pursuit or shooting
+  targets. (Defense Turret interception unchanged.)
+
 ## 2026-12-27-beta1-fix20
 
 - Fighter FOV/target balance: near-the-earth targets first,
