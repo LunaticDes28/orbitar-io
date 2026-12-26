@@ -9,6 +9,45 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix28
+
+- Defense Turret reload nerf: aggregate cooldown 0.3/n -> 1.2/n
+  seconds (n = Defense Turrets placed). Damage stays 20.
+  Per-turret DPS 66.7 -> 16.7; aggregate DPS n=1/2/3:
+  66.7/133.3/200 -> 16.7/33.3/50. One turret kills a 50hp
+  fighter in 3 shots spanning 2.4s (was 0.6s), a 30hp rocket
+  in 2 shots spanning 1.2s (was 0.3s). Sniper cadence, was
+  machine-gun. Docs table updated 0.3s -> 1.2s per turret.
+- Gemini trajectory audit residuals (each claim judged):
+  * segRel start-inside: was null (marker vanished at grazing/
+    touchdown), now immediate contact t=0 only when closing
+    (B<0); unconditional 0 rejected — separating after push-out
+    would terminate the line. Normal now unit-length even at
+    depth<R (was /R: marker inside surface, vn scaled down).
+  * Repeat-bounce state: already seeded fix27, verified
+    (_bnState/_bnLastT, settle at >=2 within 14s).
+  * Marker drift: linear bvx*age advance removed; marker and
+    connector world-anchored like the path (predicted contact
+    is a fixed future world point; advance detached it from
+    the path end and drifted off orbiting targets).
+  * Traffic light: sim me.x/me.y everywhere (was render rx/ry
+    mixed with sim velocity); _predLand was always false
+    (_im.land is boolean, compared to body name) — landName
+    stored and compared.
+  * Asteroid: .88 grazing suppression removed (exact segRel,
+    real disc overlap bounces); normal dv now bumpKick-queued
+    in prediction (tau 0.18 release, sunward softening r<1350,
+    tangential instant — exact collideAsteroid split), pending
+    me._kick seeded at recompute, same-asteroid cooldown
+    0.12 -> 0.45s = real bumpCd.
+  * Recoil ephemeris shift clamped to 75s post-bounce horizon
+    (linear drift to 360s corrupted target orbit; prediction
+    stops at horizon anyway).
+  Headless: inside-closing t=0, inside-separating null,
+  outside hit t=0.5 exact, grazing ca=0.95R hit, kick release
+  63.2%/86.5%/95.0% at 0.18/0.36/0.54s. Syntax gate caught
+  and fixed comment-swallows in these edits before push.
+
 ## 2026-12-27-beta1-fix27
 
 - Docs Buildings order: Defense Turret right after Kinetic/Twin
