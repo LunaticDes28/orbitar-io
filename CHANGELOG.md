@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix36
+
+- Drone rings staggered: fighters outer ring (radius+118) at
+  phase + 0/120/240 degrees, miners inner ring (radius+82) at
+  phase + 60/180/300 degrees; 6 evenly spaced angles total,
+  same rotation rate/direction, stable per-drone slots.
+- Trajectory: removed centre-to-surface connector line at
+  impact marker (looked like a confusing branch off the red
+  dot); single path + surface dot/cross only.
+
 ## 2026-12-27-beta1-fix35
 
 - Mining drones better FOV: seek shards/asteroids known inside
