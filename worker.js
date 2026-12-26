@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix31';
+const BUILD='2026-12-27-beta1-fix32';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -532,11 +532,16 @@ export class Room{
  stepProjectiles(h,humans,now){
   this.projectiles=(this.projectiles||[]).filter(q=>{
    q.px=q.x;q.py=q.y;q.age+=h;q.life-=h;
+   let _rax=0,_ray=0;
    if(q.src==='rocket'){let tgt=q.targetId?humans.find(v=>v.id===q.targetId):this.bots.find(v=>v.name===q.targetName);
-    if(tgt&&tgt.hp>0){let want=Math.atan2(tgt.y-q.y,tgt.x-q.x),diff=wrapAng(want-q.head);
-     q.head+=Math.max(-1.8*h,Math.min(1.8*h,diff))}}
+    if(tgt&&tgt.hp>0){let dx=tgt.x-q.x,dy=tgt.y-q.y,dist=Math.hypot(dx,dy)||1,lead=Math.min(1.6,dist/260);
+     let axp=tgt.x+(tgt.vx||0)*lead,ayp=tgt.y+(tgt.vy||0)*lead,spd=Math.min(260,100+dist*.35);
+     _rax=((axp-q.x)/dist*spd+(tgt.vx||0)*.85-q.vx)*1.6;_ray=((ayp-q.y)/dist*spd+(tgt.vy||0)*.85-q.vy)*1.6; // PD velocity steering parity client, lateral damping
+     let sam=Math.hypot(_rax,_ray),scap=70+80*Math.min(1,q.age/.9);if(sam>scap){_rax*=scap/sam;_ray*=scap/sam}
+     let vh=Math.hypot(q.vx,q.vy)>20?Math.atan2(q.vy,q.vx):Math.atan2(ayp-q.y,axp-q.x),hd=wrapAng(vh-q.head);
+     q.head+=Math.max(-3.2*h,Math.min(3.2*h,hd*(1-Math.exp(-h*6))))}} // nose tracks velocity
    let d=Math.hypot(q.x,q.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(q.x,q.y,(now||Date.now())/1000); // uniform planet gravity on projectiles
-   let ax=k*q.x+pgx+(q.src==='rocket'?Math.cos(q.head)*55:0),ay=k*q.y+pgy+(q.src==='rocket'?Math.sin(q.head)*55:0);
+   let ax=k*q.x+pgx+_rax,ay=k*q.y+pgy+_ray;
    q.x+=q.vx*h+.5*ax*h*h;q.y+=q.vy*h+.5*ay*h*h;q.vx+=ax*h;q.vy+=ay*h;
    let best=null,bestP=null;
    for(let cand of[...humans,...this.bots]){if(!cand||cand.hp<=0)continue;

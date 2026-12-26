@@ -9,6 +9,26 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix32
+
+- Rocket homing natural steering: PD velocity control
+  (desired intercept velocity, full lead, speed profile
+  min(260,100+dist*.35), accel gain 1.6 capped 70->150
+  ramp) replaces thrust-along-head only, which never damped
+  inherited lateral velocity (drifty sideslip). Nose tracks
+  actual velocity. Worker projectile parity.
+- Rocket solid vs drones/satellites: swept crash, explosion,
+  100 drone damage. Own-body hit: real splash damage +
+  explosion, warning message removed.
+- Fighter drones regular ring: shared phase simTime*.28
+  (same direction/rate as mining, was -.16 reverse),
+  evenly spaced 120deg in 3 slots on outer adjacent ring
+  planetRadius+118 (mining +82), no per-drone phase drift.
+  Attention AI kept (earth>moon>fighter, near-first, split,
+  commit) but excursion/leash hard-capped at owner vision:
+  fighters never actively leave FOV (was 1.12x vision cap,
+  leash vision+180, acquire beyond cap close-threat).
+
 ## 2026-12-27-beta1-fix31
 
 - Moon capture slower + smoother initial swing: capture
