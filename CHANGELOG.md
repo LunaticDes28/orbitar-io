@@ -9,6 +9,29 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix12
+
+- Video audit (39s, Neptune): aligning 0-4s dead wait, satellite
+  crashed Neptune at ~18s/~31s despite fix11, repeated hard
+  touchdown, landed ~36s. Causes: spin-orbit satellites around a
+  landed/taking-off owner release toward/into the body and the
+  solid push-out killed scripted spin satellites; aligning killed
+  thrust and spool so takeoff was wait-then-lurch; hard bounce
+  restitution 0.7 looped under gravity; alternating messages
+  bypassed 6s dedupe.
+- Satellite: launch direction rejects headings into a nearby
+  solar body, spin release holds while the launch ray hits a
+  body, no crash within owner landed/takeoff range (deflect),
+  scripted spin satellites never killed by push-out.
+- Aligning/takeoff: faster landed slew, spool builds while
+  aligning, partial creep thrust above align 0.3, threshold
+  0.85 -> 0.75, takeoff message once per landing.
+- Landing: repeat bounces within 14s damped 0.7/0.45/0.25 with
+  stronger tangential scrub; third moderate contact settles and
+  lands instead of bouncing loop.
+- Messages: dedupe 6s -> 15s, no duplicate queued, queue max 2,
+  hard-touchdown/aligning messages cooldown-gated.
+
 ## 2026-12-27-beta1-fix11
 
 - Satellite solid collision push-out against all solar bodies in
