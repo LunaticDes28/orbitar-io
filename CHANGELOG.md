@@ -9,6 +9,24 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix10
+
+- Green soft light now guarantees landing if held. Causes of
+  green-but-fail: thrusting to hold the approach broke capture
+  (video frame: green at 82% thrust), 4s crash lockout blocked
+  capture while light ignored it, trajectory hysteresis painted
+  green up to closing22/tang31 which actually crashes, soft
+  contact bounced before capture, and green showed far out
+  where gravity hardens a ballistic approach before contact.
+  Fix: strict unified soft thresholds (closing 1-20, tang<28)
+  in light/trajectory/crash/capture; soft contact does not
+  bounce and captures regardless of crash lockout; only outward
+  takeoff thrust breaks landing; green only when close or
+  trajectory predicts soft landing.
+- First predicted hit point: marker snapped to prediction and
+  advances with the moving planet between recomputes (was
+  0.35-ease lag, world-anchored stale); impact time exact.
+
 ## 2026-12-27-beta1-fix9
 
 - Satellites auto-adapt into planet orbit: orbit-insertion
