@@ -9,6 +9,27 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix8
+
+- Trajectory fog rule now covers gravity, not just collision:
+  Neptune (or any solar body/moon) outside own/satellite FOV no
+  longer bends the predicted line (its gravity at 3000 units bent
+  the line ~200 units over 60s while invisible). Sun always
+  applies; ephemeris gravity likewise known-bodies only. Real
+  physics unchanged.
+- Drone/satellite spawn emergence: satellites spawn at the
+  launcher gate surface and spiral out to the spin ring over
+  1.6s (moon launcher 1.2s), was +26 above the building then
+  teleport to ring+46. Drones emerge at factory surface +8 with
+  scale .45->1 over ~0.5s, was +30 above building full-size
+  pop-in. Bot moon-launcher satellites now spin around their
+  moon (was me-only, bots teleported to planet ring). Spawn
+  render position initialised (no first-frame pop).
+- Audit note: room-mode worker bots' drones/satellites are
+  abstract counts with no client entities (damage can arrive
+  without a visible unit); syncing those is a protocol change,
+  not in this fix.
+
 ## 2026-12-27-beta1-fix7
 
 - Own moon was the trajectory flicker (user-confirmed: flicker
