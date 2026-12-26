@@ -9,6 +9,30 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix7
+
+- Own moon was the trajectory flicker (user-confirmed: flicker
+  gone after moon exploded). Prediction collided with own moon
+  (40/40 recomputes predicted an impact, place moving every
+  recompute) although real physics owner-exempts that collision,
+  and own-moon gravity in prediction was anchored at the start
+  point. Fix: own moon excluded from trajectory gravity+collision
+  (tradeoff: its real gravity on owner is <=0.011, zero at max
+  size where orbit 380 > influence 336). Enemy/roaming moons
+  still predicted, with analytic future centre.
+- Other-planet crash prediction accuracy: moving targets were
+  extrapolated in a straight line (p0+v*t), deviating ~1400 units
+  by 60s / ~18000 by 240s from their gravity-curved path, so
+  predicted crashes missed real ones and vice versa. Now known
+  planets/asteroids/enemy-moon owners get ballistic ephemerides
+  (verlet, sun + relevant solar/moon gravity, Hermite interp)
+  and collision uses relative-motion swept segments. Headless
+  27 scenarios: actual hits 12, old linear FP3/FN3, new FP0/FN0;
+  target centre deviation at 240s 18057 avg -> 0.6 avg.
+- Moon destroyed/knocked loose removes only moon-slot indices
+  (spliced out); earth buildings stay intact (5/5 headless cases
+  incl. sandbox 12-14 and early-capture middle slots).
+
 ## 2026-12-27-beta1-fix6
 
 - Trajectory flicker (user video, thrusting 100%): line/red dot

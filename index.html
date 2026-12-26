@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#a32727;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix6';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix7';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -135,17 +135,18 @@ const MOON_OMEGA=.5,MOON_R=48,MOON_SLOT_RING=62; // owned moon orbits clear of t
 function moonOrbitR(p){return planetRadius(p)+180}
 function moonAngOf(p){if(p===me&&myMoon)return simTime*MOON_OMEGA+myMoon.phase;if(Number.isFinite(p&&p.moonAng))return p.moonAng+(performance.now()-(p._moonAngAt||performance.now()))/1000*MOON_OMEGA;return simTime*MOON_OMEGA+((p&&p.moonPhase)||0)} // remotes: synced moonAng extrapolated, simTime is per-client
 function ownedMoonPos(p,render){let a=moonAngOf(p),or=moonOrbitR(p),cx=render?(p.rx??p.x):p.x,cy=render?(p.ry??p.y):p.y;return{x:cx+Math.cos(a)*or,y:cy+Math.sin(a)*or,vx:(p.vx||0)-Math.sin(a)*or*MOON_OMEGA,vy:(p.vy||0)+Math.cos(a)*or*MOON_OMEGA,angle:a,orbitR:or}}
-function moonPos(m,t){if(m.owner){let a=t*MOON_OMEGA+m.phase,or=moonOrbitR(m.owner);return{x:m.owner.x+Math.cos(a)*or,y:m.owner.y+Math.sin(a)*or,vx:m.owner.vx-Math.sin(a)*or*MOON_OMEGA,vy:m.owner.vy+Math.cos(a)*or*MOON_OMEGA,angle:a,orbitR:or}}
+function moonPos(m,t){if(m.owner){let a=t*MOON_OMEGA+m.phase,or=moonOrbitR(m.owner),_dt=t-simTime;return{x:m.owner.x+(m.owner.vx||0)*_dt+Math.cos(a)*or,y:m.owner.y+(m.owner.vy||0)*_dt+Math.sin(a)*or,vx:m.owner.vx-Math.sin(a)*or*MOON_OMEGA,vy:m.owner.vy+Math.cos(a)*or*MOON_OMEGA,angle:a,orbitR:or}}
  if(m.capState)return{x:m.capState.x,y:m.capState.y,vx:m.capState.vx,vy:m.capState.vy,angle:m.capState.ang,orbitR:m.capState.rad}; // tangent capture spin-orbit state, rendering/collision/field share it
  let period=m.period||240*Math.pow(m.orbit/850,1.5);let a=m.phase+6.283185307*(t/period);let ro={x:Math.cos(a)*m.orbit,y:Math.sin(a)*m.orbit,vx:-Math.sin(a)*6.283185307*m.orbit/period,vy:Math.cos(a)*6.283185307*m.orbit/period};
  if(m.release){let k=Math.min(1,Math.max(0,(t-m.release.t0)/(m.release.dur||2))),e=k*k*(3-2*k); // release: blend back to roaming orbit over 2s, no teleport pop
   let rx=m.release.x+m.release.vx*(t-m.release.t0),ry=m.release.y+m.release.vy*(t-m.release.t0);
   if(k>=1)m.release=null;else return{x:rx+(ro.x-rx)*e,y:ry+(ro.y-ry)*e,vx:ro.vx,vy:ro.vy}}
  return ro}
+function removeMoonSlots(owner){if(!owner||!Array.isArray(owner.slots))return;let idx=[...new Set((owner.moonSlots||[]).map(i=>i|0).filter(i=>i>=0&&i<owner.slots.length))].sort((a,b)=>b-a);for(let i of idx){owner.slots.splice(i,1);if(Array.isArray(owner._barrelSide))owner._barrelSide.splice(i,1)}owner.moonSlots=[];syncSlots(owner)} // moon loss removes ONLY moon-slot indices (spliced out); every earth building stays, shifted intact; syncSlots refills empty earth slots to mass target
 function damageMoon(m,dmg,src,hx,hy){if(!m||m.dead||!(dmg>0))return 0;m.hp=Math.max(0,(m.hp??750)-dmg);m.lastDmg=simTime;m.flashT=simTime;
  if(m.hp<=0){let mp=moonPos(m,simTime),owner=m.owner;m.dead=true;m.respawnAt=simTime+120;m.cap=0;m.capState=null;m.release=null;
   addBurst(mp.x,mp.y,mp.vx||0,mp.vy||0,70,['#ffd83d','#ff8c42','#c8ccd4','#ffffff'],130,1.1,4.5);
-  if(owner){for(let i of(owner.moonSlots||[]))if(owner.slots)owner.slots[i]=0;owner.moonSlots=[];if(owner===me){myMoon=null;msg('⚠ Moon destroyed')}else if(owner.bot)msg(owner.name+"'s moon was destroyed")}
+  if(owner){removeMoonSlots(owner);if(owner===me){myMoon=null;msg('⚠ Moon destroyed')}else if(owner.bot)msg(owner.name+"'s moon was destroyed")}
   else msg('Moon destroyed — respawns roaming in 120s');
   m.owner=null}
  return dmg}
@@ -156,8 +157,7 @@ function moonBreakCheck(m,imp,kind,ivx,ivy){if(!m||!m.owner||m.dead)return false
  if(simTime-(m.capturedAt??-999)<MOON_BREAK.grace){if(m.owner===me&&imp>=th&&(m.warnT||0)<simTime){m.warnT=simTime+4;msg('Heavy impact — gravity capture holding (grace '+Math.ceil(MOON_BREAK.grace-(simTime-m.capturedAt))+'s)')}return false}
  if(imp<th){if(m.owner===me&&(m.warnT||0)<simTime){m.warnT=simTime+4;msg('⚠ Heavy moon impact')}return false}
  let mp=moonPos(m,simTime),owner=m.owner;
- for(let i of(owner.moonSlots||[]))if(owner.slots)owner.slots[i]=0;
- owner.moonSlots=[];if(owner===me)myMoon=null;
+ removeMoonSlots(owner);if(owner===me)myMoon=null;
  m.owner=null;m.cap=0;m.capState=null;m.recapAt=simTime+MOON_BREAK.recapCd;
  m.release={x:mp.x,y:mp.y,vx:mp.vx+(ivx||0)*.35,vy:mp.vy+(ivy||0)*.35,t0:simTime,dur:6};
  addBurst(mp.x,mp.y,mp.vx,mp.vy,50,['#ffd83d','#ff8c42','#c8ccd4','#ffffff'],110,.9,4);
@@ -799,13 +799,13 @@ function msg(t,pri){if(!t)return;let now=performance.now();let key=String(t).rep
  if(_msgQueue.length>=3)_msgQueue.shift();_msgQueue.push(t);
  if(_msgBusy)return;_msgBusy=true;let show=()=>{let m=_msgQueue.shift();if(m===undefined){_msgBusy=false;msgEl.textContent='';return}msgEl.textContent=m;msgEl.style.border='2px solid '+(m.startsWith('⚠')?'#ff5252':m.startsWith('✓')?'#35c759':'rgba(255,255,255,.25)');_msgLastAt=performance.now();_msgTimer=setTimeout(show,2200)};show()}
 let _moonGravCache={t:null,pos:[]};
-function planetGrav(x,y,t=simTime){let gx=0,gy=0;for(let b of SOLAR_BODIES){let bp=bodyPos(b,t),dx=bp.x-x,dy=bp.y-y,dd=Math.hypot(dx,dy)||1,influence=b.r*7; // unified planet gravity: mu=density*r^3*0.0125, inverse-square, taper (1-0.35*d/influence), influence r*7
+function planetGrav(x,y,t=simTime,skipMoon=null){let gx=0,gy=0;for(let b of SOLAR_BODIES){let bp=bodyPos(b,t),dx=bp.x-x,dy=bp.y-y,dd=Math.hypot(dx,dy)||1,influence=b.r*7; // unified planet gravity: mu=density*r^3*0.0125, inverse-square, taper (1-0.35*d/influence), influence r*7
   if(dd<influence){let mu=b.density*Math.pow(b.r,3)*.0125;let g=mu/(Math.max(dd,b.r)*Math.max(dd,b.r))*(1-dd/influence*.35);gx+=dx/dd*g;gy+=dy/dd*g}}
  if(_moonGravCache.t!==t)_moonGravCache={t,pos:MOONS.map(m=>moonPos(m,t))}; // universal physics: moons gravitate too, same formula, positions cached per step
- for(let i=0;i<MOONS.length;i++){let m=MOONS[i];if(m.dead)continue;let mp=_moonGravCache.pos[i],dx=mp.x-x,dy=mp.y-y,dd=Math.hypot(dx,dy)||1,influence=m.r*7;
+ for(let i=0;i<MOONS.length;i++){let m=MOONS[i];if(m.dead||m===skipMoon)continue;let mp=_moonGravCache.pos[i],dx=mp.x-x,dy=mp.y-y,dd=Math.hypot(dx,dy)||1,influence=m.r*7;
   if(dd<influence){let mu=m.density*Math.pow(m.r,3)*.0125;let g=mu/(Math.max(dd,m.r)*Math.max(dd,m.r))*(1-dd/influence*.35);gx+=dx/dd*g;gy+=dy/dd*g}}
  return[gx,gy]}
-function accel(x,y,ax=0,ay=0,inertia=1,t=simTime){let d=Math.hypot(x,y)||1,k=-gravG(d)/(d*inertia);let[pgx,pgy]=planetGrav(x,y,t);
+function accel(x,y,ax=0,ay=0,inertia=1,t=simTime,skipMoon=null,sunOnly=false){let d=Math.hypot(x,y)||1,k=-gravG(d)/(d*inertia);let[pgx,pgy]=sunOnly?[0,0]:planetGrav(x,y,t,skipMoon);
  return[k*x+ax+pgx/inertia,k*y+ay+pgy/inertia]} // sun+planet gravity/inertia, thruster (ax,ay) full: favors escape; every verlet entity shares this
 function verlet(o,h,ax=0,ay=0,inertia=1){o.px=o.x;o.py=o.y;
  let r=Math.hypot(o.x,o.y)||1,v=Math.hypot(o.vx,o.vy)||1;
@@ -2430,26 +2430,39 @@ let _nowMs=performance.now(),trajStale=_nowMs-trajLastAt>=100||(_nowMs-trajLastA
 if(trajStale&&!dead&&!landedOn){trajLastAt=_nowMs;trajCacheX=me.x;trajCacheY=me.y;trajCacheVx=me.vx;trajCacheVy=me.vy;trajObj.x=me.x;trajObj.y=me.y;trajObj.vx=me.vx;trajObj.vy=me.vy;
 let x=me.x,y=me.y,vx=me.vx,vy=me.vy,x0=x,y0=y; // sim state, not interpolated render pos (velocity belongs to sim state)
 trajN=0;trajDanger=false;trajClosed=false;trajImpact=null;trajImpacts=[];trajDangerAt=1e9;trajSeg=null;let _bounces=0,_coolKey=null,_cool=0,_nearD=1e9,_horizon=1e9;
-let _knownSolar=SOLAR_BODIES.filter(bd=>{let bp=bodyPos(bd,simTime);return seenByMe(bp.x,bp.y,bd.r+220)}),_knownMoons=MOONS.filter(m=>!m.dead&&(m.owner===me||seenByMe(moonPos(m,simTime).x,moonPos(m,simTime).y,m.r+220))),_knownPlayers=[...bots,...remotes].filter(pl=>pl.hp>0&&seenByMe(pl.x,pl.y,planetRadius(pl)+220)),_knownAst=asteroids.filter(a=>!a.dead&&seenByMe(a.x,a.y,a.r+220)); // fog gate by CURRENT position: future position crossing current vision disc leaked dead-end cross in fog; asteroids were ungated entirely
+let _knownSolar=SOLAR_BODIES.filter(bd=>{let bp=bodyPos(bd,simTime);return seenByMe(bp.x,bp.y,bd.r+220)}),_knownMoons=MOONS.filter(m=>!m.dead&&m.owner!==me&&seenByMe(moonPos(m,simTime).x,moonPos(m,simTime).y,m.r+220)),_knownPlayers=[...bots,...remotes].filter(pl=>pl.hp>0&&seenByMe(pl.x,pl.y,planetRadius(pl)+220)),_knownAst=asteroids.filter(a=>!a.dead&&seenByMe(a.x,a.y,a.r+220)); // fog gate by CURRENT position: future position crossing current vision disc leaked dead-end cross in fog; asteroids were ungated entirely
 trajPts[trajN++]=x;trajPts[trajN++]=y;
 let sunHit=SUN_R+planetRadius(me),tAcc=0,swept=0,prevAng=Math.atan2(y,x),pathLen=0;
 let r0=Math.hypot(x,y)||1,period=2*Math.PI*Math.sqrt(MOMENTUM_INERTIA*r0/gravG(r0));
 let bound=Math.hypot(vx,vy)<Math.sqrt(2*gravG(r0)*r0*1.45/MOMENTUM_INERTIA); // shallow+exponential potential: escape approx, integrator below exact gravG
 let tMax=Math.round((bound?Math.min(period*1.12,460):200)/10)*10; // quantized horizon: no frame-to-frame horizon creep flicker // integrate past nominal period so closure is reached by swept angle, not chord
+let _skipMoon=(myMoon&&myMoon.owner===me&&!myMoon.dead)?myMoon:null; // own moon excluded from trajectory gravity+collision: real physics owner-exempts its collision, and its gravity on owner is <=0.011 (zero at max size, orbit380>influence336); including it anchored a spurious gravity well at the start point and predicted a bounce off it at a different place every recompute = flicker
+// Moving-target ephemerides: other planets/asteroids curve under gravity; linear p0+v*t extrapolation deviates ~1400 units by 60s and ~18000 by 240s, so predicted crashes missed real ones and vice versa. Integrate each known target ballistically (their thrust is unknowable, gravity curve is not), sun + only solar/moon bodies that can reach its path (relevant-body filter keeps cost ~0.17ms/target/recompute).
+let _mkEph=(o,inertia,h,tE)=>{let n=Math.ceil(tE/h)+1,ex=new Float32Array(n),ey=new Float32Array(n),evx=new Float32Array(n),evy=new Float32Array(n);let px=o.x,py=o.y,pvx=o.vx||0,pvy=o.vy||0,reach=(Math.hypot(pvx,pvy)+90)*tE;
+ let relS=SOLAR_BODIES.filter(bd=>{let bp=bodyPos(bd,simTime);return Math.hypot(bp.x-px,bp.y-py)<bd.r*7+reach});
+ let relM=MOONS.filter(m=>!m.dead&&m!==_skipMoon&&(()=>{let mp=moonPos(m,simTime);return Math.hypot(mp.x-px,mp.y-py)<m.r*7+reach})());
+ let accE=(qx,qy,t)=>{let d=Math.hypot(qx,qy)||1,k=-gravG(d)/(d*inertia),gx=k*qx,gy=k*qy;for(let bd of relS){let bp=bodyPos(bd,t),dx=bp.x-qx,dy=bp.y-qy,dd=Math.hypot(dx,dy)||1;if(dd<bd.r*7){let g=bd.density*Math.pow(bd.r,3)*.0125/(Math.max(dd,bd.r)*Math.max(dd,bd.r))*(1-dd/(bd.r*7)*.35)/inertia;gx+=dx/dd*g;gy+=dy/dd*g}}for(let m of relM){let mp=moonPos(m,t),dx=mp.x-qx,dy=mp.y-qy,dd=Math.hypot(dx,dy)||1;if(dd<m.r*7){let g=m.density*Math.pow(m.r,3)*.0125/(Math.max(dd,m.r)*Math.max(dd,m.r))*(1-dd/(m.r*7)*.35)/inertia;gx+=dx/dd*g;gy+=dy/dd*g}}return[gx,gy]};
+ for(let i=0;i<n;i++){ex[i]=px;ey[i]=py;evx[i]=pvx;evy[i]=pvy;if(i===n-1)break;let hh=Math.min(h,tE-i*h);let[a1x,a1y]=accE(px,py,simTime+i*h);px+=pvx*hh+.5*a1x*hh*hh;py+=pvy*hh+.5*a1y*hh*hh;let[a2x,a2y]=accE(px,py,simTime+i*h+hh);pvx+=.5*(a1x+a2x)*hh;pvy+=.5*(a1y+a2y)*hh}
+ return{x:ex,y:ey,vx:evx,vy:evy,h,tE,n}};
+let _ephAt=(e,t)=>{let f=Math.min(e.n-1.001,Math.max(0,t/e.h)),i=Math.floor(f),u=f-i,u2=u*u,u3=u2*u,H=e.h;let herm=(p0,m0,p1,m1)=>(2*u3-3*u2+1)*p0+(u3-2*u2+u)*H*m0+(-2*u3+3*u2)*p1+(u3-u2)*H*m1;return{x:herm(e.x[i],e.vx[i],e.x[i+1],e.vx[i+1]),y:herm(e.y[i],e.vy[i],e.y[i+1],e.vy[i+1]),vx:e.vx[i]+(e.vx[i+1]-e.vx[i])*u,vy:e.vy[i]+(e.vy[i+1]-e.vy[i])*u}}; // cubic Hermite between nodes: h=1 deviation <0.25 units over 240s
+let _plEph=new Map();for(let pl of _knownPlayers)_plEph.set(pl,_mkEph(pl,MOMENTUM_INERTIA,.5,Math.min(tMax,360)));
+let _astEph=new Map();for(let a of _knownAst)_astEph.set(a,_mkEph(a,1,1,Math.min(tMax,180)));
+let _moonEph=new Map();for(let m of _knownMoons)if(m.owner&&!_plEph.has(m.owner))_moonEph.set(m.owner,_mkEph(m.owner,MOMENTUM_INERTIA,.5,Math.min(tMax,360))); // enemy owned moon orbits its owner's ephemeris, not a straight line
 for(let i=0;i<6000;i++){let r=Math.hypot(x,y)||1,v=Math.hypot(vx,vy)||1;
  let h=Math.min(.25,Math.max(1/240,Math.min(8/v,.06*Math.sqrt(r/gravG(r)))));if(_nearD<900)h=Math.min(h,Math.max(1/240,(_nearD+40)/(v*3)));_nearD=1e9; // same subdivision cap as real verlet() (8/v, .06*sqrt(r/g)), no quantized 2s steps near bodies
- let[a1x,a1y]=accel(x,y,0,0,MOMENTUM_INERTIA,simTime+tAcc);
+ let[a1x,a1y]=accel(x,y,0,0,MOMENTUM_INERTIA,simTime+tAcc,_skipMoon);
  let ox2=x,oy2=y;
- x+=vx*h+.5*a1x*h*h;y+=vy*h+.5*a1y*h*h;let[a2x,a2y]=accel(x,y,0,0,MOMENTUM_INERTIA,simTime+tAcc+h);
+ x+=vx*h+.5*a1x*h*h;y+=vy*h+.5*a1y*h*h;let[a2x,a2y]=accel(x,y,0,0,MOMENTUM_INERTIA,simTime+tAcc+h,_skipMoon);
  vx+=.5*(a1x+a2x)*h;vy+=.5*(a1y+a2y)*h;tAcc+=h;pathLen+=Math.hypot(x-ox2,y-oy2);let d=Math.hypot(x,y)||1;
  let ang=Math.atan2(y,x),da=ang-prevAng;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;swept+=da;prevAng=ang;
- {let _segT=(cx,cy,R)=>{let ex=x-ox2,ey=y-oy2,fx=ox2-cx,fy=oy2-cy,A=ex*ex+ey*ey;if(A<1e-9)return null;let B=2*(fx*ex+fy*ey),C=fx*fx+fy*fy-R*R;if(C<=0)return null;let disc=B*B-4*A*C;if(disc<0)return null;let t=(-B-Math.sqrt(disc))/(2*A);return t>=0&&t<=1?t:null};
-  let _hit=null;let _st=_segT(0,0,sunHit);if(_st!==null)_hit={t:_st,cx:0,cy:0,R:sunHit,bvx:0,bvy:0,fatal:true}; // sun: stop at surface, fatal, never through body
-  // fog rule: planet/moon/player bounce predicted only inside vision union (own FOV or own satellite FOV); outside, line passes through unknown position. Sun always predicted.
-  {for(let bd of _knownSolar){let bp=bodyPos(bd,simTime+tAcc),R=bd.r+planetRadius(me),t=_segT(bp.x,bp.y,R);_nearD=Math.min(_nearD,Math.hypot(x-bp.x,y-bp.y)-R);if(t!==null&&(!_hit||t<_hit.t))_hit={t,cx:bp.x,cy:bp.y,R,bvx:bp.vx,bvy:bp.vy,land:bd.name,key:'bd'+bd.name}}
-   for(let m of _knownMoons){let mp=moonPos(m,simTime+tAcc),R=m.r+planetRadius(me);let mcx=mp.x+(m.owner?m.owner.vx*tAcc:0),mcy=mp.y+(m.owner?m.owner.vy*tAcc:0);let t=_segT(mcx,mcy,R);if(t!==null&&(!_hit||t<_hit.t))_hit={t,cx:mcx,cy:mcy,R,bvx:mp.vx,bvy:mp.vy,key:'moon'+m.id}} // known set fixed at recompute: no fog dead-end, no per-step vision scans
-   for(let pl of _knownPlayers){let cx=pl.x+pl.vx*tAcc,cy=pl.y+pl.vy*tAcc,R=planetRadius(pl)+planetRadius(me),t=_segT(cx,cy,R);if(t!==null&&(!_hit||t<_hit.t))_hit={t,cx,cy,R,bvx:pl.vx,bvy:pl.vy,key:'pl'+pl.name}}
-   for(let a of _knownAst){let cx=a.x+a.vx*tAcc,cy=a.y+a.vy*tAcc,R=a.r+planetRadius(me);if(Math.abs(cx-x)>R+80||Math.abs(cy-y)>R+80)continue;let t=_segT(cx,cy,R);let _ex=x-ox2,_ey=y-oy2,_el=_ex*_ex+_ey*_ey||1,_tp=Math.max(0,Math.min(1,((cx-ox2)*_ex+(cy-oy2)*_ey)/_el)),_ca=Math.hypot(ox2+_ex*_tp-cx,oy2+_ey*_tp-cy);if(t!==null&&_ca<R*.88&&(!_hit||t<_hit.t))_hit={t,cx,cy,R,bvx:a.vx,bvy:a.vy,key:'ast'+(a.id??a.seed)}}} // asteroids fog-gated like planets (was ungated: dead-end in fog)
+ {let _tPrev=tAcc-h;let _segRel=(c0,c1,R)=>{let ex=(x-c1.x)-(ox2-c0.x),ey=(y-c1.y)-(oy2-c0.y),fx=ox2-c0.x,fy=oy2-c0.y,A=ex*ex+ey*ey;if(A<1e-9)return null;let B=2*(fx*ex+fy*ey),C=fx*fx+fy*fy-R*R;if(C<=0)return null;let disc=B*B-4*A*C;if(disc<0)return null;let t=(-B-Math.sqrt(disc))/(2*A);return t>=0&&t<=1?t:null}; // relative-motion swept segment: target centre moves during the step too (was static end-of-step centre)
+  let _mkHit=(t,c0,c1,R,extra)=>({t,cx:c0.x+(c1.x-c0.x)*t,cy:c0.y+(c1.y-c0.y)*t,R,bvx:c0.vx+(c1.vx-c0.vx)*t,bvy:c0.vy+(c1.vy-c0.vy)*t,...extra});
+  let _hit=null;let _st=_segRel({x:0,y:0},{x:0,y:0},sunHit);if(_st!==null)_hit={t:_st,cx:0,cy:0,R:sunHit,bvx:0,bvy:0,fatal:true}; // sun: stop at surface, fatal, never through body
+  // fog rule: planet/moon/player bounce predicted only inside vision union (own FOV or own satellite FOV); outside, line passes through unknown position. Sun always predicted. Own moon never predicted (owner-exempt in real physics).
+  {for(let bd of _knownSolar){let b0=bodyPos(bd,simTime+_tPrev),b1=bodyPos(bd,simTime+tAcc),R=bd.r+planetRadius(me),t=_segRel(b0,b1,R);_nearD=Math.min(_nearD,Math.hypot(x-b1.x,y-b1.y)-R);if(t!==null&&(!_hit||t<_hit.t))_hit=_mkHit(t,b0,b1,R,{land:bd.name,key:'bd'+bd.name})}
+   for(let m of _knownMoons){let R=m.r+planetRadius(me),c0,c1;if(m.owner){let e=_plEph.get(m.owner)||_moonEph.get(m.owner),o0=_ephAt(e,_tPrev),o1=_ephAt(e,tAcc),or=moonOrbitR(m.owner),a0=(simTime+_tPrev)*MOON_OMEGA+m.phase,a1=(simTime+tAcc)*MOON_OMEGA+m.phase;c0={x:o0.x+Math.cos(a0)*or,y:o0.y+Math.sin(a0)*or,vx:o0.vx-Math.sin(a0)*or*MOON_OMEGA,vy:o0.vy+Math.cos(a0)*or*MOON_OMEGA};c1={x:o1.x+Math.cos(a1)*or,y:o1.y+Math.sin(a1)*or,vx:o1.vx-Math.sin(a1)*or*MOON_OMEGA,vy:o1.vy+Math.cos(a1)*or*MOON_OMEGA}}else{c0=moonPos(m,simTime+_tPrev);c1=moonPos(m,simTime+tAcc)}let t=_segRel(c0,c1,R);if(t!==null&&(!_hit||t<_hit.t))_hit=_mkHit(t,c0,c1,R,{key:'moon'+m.id})} // known set fixed at recompute: no fog dead-end, no per-step vision scans
+   for(let pl of _knownPlayers){let e=_plEph.get(pl);if(tAcc>e.tE)continue;let c0=_ephAt(e,_tPrev),c1=_ephAt(e,tAcc),R=planetRadius(pl)+planetRadius(me),t=_segRel(c0,c1,R);_nearD=Math.min(_nearD,Math.hypot(x-c1.x,y-c1.y)-R);if(t!==null&&(!_hit||t<_hit.t))_hit=_mkHit(t,c0,c1,R,{key:'pl'+pl.name})}
+   for(let a of _knownAst){let e=_astEph.get(a);if(tAcc>e.tE)continue;let c1=_ephAt(e,tAcc),R=a.r+planetRadius(me);if(Math.abs(c1.x-x)>R+80||Math.abs(c1.y-y)>R+80)continue;let c0=_ephAt(e,_tPrev),t=_segRel(c0,c1,R);let _ex=(x-c1.x)-(ox2-c0.x),_ey=(y-c1.y)-(oy2-c0.y),_el=_ex*_ex+_ey*_ey||1,_tp=Math.max(0,Math.min(1,(-(ox2-c0.x)*_ex-(oy2-c0.y)*_ey)/_el)),_ca=Math.hypot((ox2-c0.x)+_ex*_tp,(oy2-c0.y)+_ey*_tp);if(t!==null&&_ca<R*.88&&(!_hit||t<_hit.t))_hit=_mkHit(t,c0,c1,R,{key:'ast'+(a.id??a.seed)})}} // asteroids fog-gated like planets (was ungated: dead-end in fog)
   if(_hit&&_cool>0&&_hit.key===_coolKey)_hit=null;_cool--; // cooldown only for the body just bounced off, never blinds prediction to other masses
   if(_hit){x=ox2+(x-ox2)*_hit.t;y=oy2+(y-oy2)*_hit.t;trajImpact={x,y,fatal:!!_hit.fatal,idx:trajN/2,t:tAcc,key:_hit.key||'sun'};trajImpacts.push(trajImpact);if(_hit.fatal){trajDanger=true;trajDangerAt=Math.max(0,trajN/2-180);if(!trajSeg)trajSeg={from:trajDangerAt,to:trajN/2+1,col:'255,82,82'}} // red only final approach to fatal sun, bounce alone never paints whole line red
    if(trajN<16382){trajPts[trajN++]=x;trajPts[trajN++]=y}
