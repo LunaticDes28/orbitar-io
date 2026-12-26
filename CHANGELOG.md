@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix43
+
+- Thruster alignment rotation slightly faster: slew cap
+  0.55 -> 0.66 rad/s in flight, 0.85 -> 1.02 rad/s landed,
+  angular accel 1.4 -> 1.75 rad/s^2, ease gain 1.4 -> 1.7.
+
 ## 2026-12-27-beta1-fix42
 
 - Gradual landing attach: soft contact starts a settle phase
