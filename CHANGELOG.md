@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix22
+
+- Fighter drones can target enemy-owned moons. Priority is
+  earth > moon > enemy fighter drone for both pursuit and
+  shooting; satellites and mining drones are never targeted,
+  and roaming/own/same-team moons are never targeted.
+- Own satellite signal restored: red dot while navigating or
+  capturing, blue dot only in stable captured orbit. Other
+  players' satellites emit no red or blue signal.
+
 ## 2026-12-27-beta1-fix21
 
 - Fighter drones fight earths and enemy fighter drones only;
