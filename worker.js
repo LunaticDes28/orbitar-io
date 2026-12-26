@@ -1,11 +1,11 @@
-const BUILD='2026-12-27-beta1-fix29';
+const BUILD='2026-12-27-beta1-fix30';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
 const SLOT_MASS=[15625,22799,32812,46136,63244,84610,110706,142005,178981,222106,271854],ACTIVE_MS=15000,RESTORE_MS=120000,IDLE_MS=300000,BELT_R=11000,BELT_W=1600;
 const MOMENTUM_INERTIA=4/3; // parity client escape-favored: gravity/I=0.75x accumulation, thruster full raw, thrust/(g/I)=1.333x old
 function gravG(r){r=Math.max(1,r);return 470/Math.pow(r,.7)+50.6*Math.exp(-Math.max(0,r-575)/170)}
-const SOLAR_BODIES=[{name:'Mercury',orbit:2800,r:260,density:1.4,phase:.7},{name:'Venus',orbit:4000,r:340,density:1.1,phase:2.4},{name:'Mars',orbit:9000,r:300,density:.9,phase:4.1},{name:'Jupiter',orbit:15000,r:900,density:.35,phase:1.2},{name:'Saturn',orbit:22000,r:800,density:.3,phase:5.3},{name:'Uranus',orbit:30000,r:620,density:.45,phase:3.0},{name:'Neptune',orbit:40000,r:600,density:.5,phase:.2}];
+const SOLAR_BODIES=[{name:'Mercury',disc:500,orbit:2800,r:260,density:1.4,phase:.7},{name:'Venus',disc:700,orbit:4000,r:340,density:1.1,phase:2.4},{name:'Mars',disc:1200,orbit:9000,r:300,density:.9,phase:4.1},{name:'Jupiter',disc:2500,orbit:15000,r:900,density:.35,phase:1.2},{name:'Saturn',disc:4000,orbit:22000,r:800,density:.3,phase:5.3},{name:'Uranus',disc:6500,orbit:30000,r:620,density:.45,phase:3.0},{name:'Neptune',disc:10000,orbit:40000,r:600,density:.5,phase:.2}];
 function bodyPosOf(b,t){let period=240*Math.pow(b.orbit/850,1.5);let a=b.phase+6.283185307*(t/period);return{x:Math.cos(a)*b.orbit,y:Math.sin(a)*b.orbit}}
 const MOONS_OF=Array.from({length:6},(_,i)=>({orbit:6000+i*4800,r:48,density:1.1,phase:i*1.07,period:240*Math.pow((6000+i*4800)/850,1.5)}));
 function planetGravOf(x,y,t){let gx=0,gy=0;for(let b of SOLAR_BODIES){let bp=bodyPosOf(b,t),dx=bp.x-x,dy=bp.y-y,dd=Math.hypot(dx,dy)||1,influence=b.r*7; // parity client planetGrav: mu=density*r^3*0.0125 tapered, influence r*7
@@ -285,9 +285,16 @@ function botNavWant(b,eff,battleWant,stance){
   b.stance='collect'}
  else if(b.collect===2){targetR=1550;b.stance='collect-return'}
  else if(battleWant){if(r<1400){let inw=-(battleWant[0]*ux+battleWant[1]*uy);if(inw>0){battleWant=[battleWant[0]+ux*inw,battleWant[1]+uy*inw];if(Math.hypot(battleWant[0],battleWant[1])<.25)targetR=1500;else return battleWant}else return battleWant}else return battleWant}
- else if(r>2350)targetR=1750;
- else if(r<1080)targetR=1450;
- else if(Math.abs(vr)>22)targetR=r;
+ else{ // expedition parity client: role-staggered gas-farm/explore, was dive r1750 never belt/planets
+  let _role=(b.name.charCodeAt(0)+b.name.length)%3;
+  if(b.expedition&&(frac<.35||b.hp<350||b.gas<15))b.expedition=null;
+  if(!b.expedition&&_role>0&&frac>.5&&b.hp>450&&b.gas>40&&eff>=.65){
+   if(_role===1&&countId(b.slots,4)&&b.gas<350)b.expedition='gas';
+   else if(_role===2&&SOLAR_BODIES.some(bd=>bd.orbit<=15000&&!(b.disc||[]).includes(bd.name)))b.expedition='explore'}
+  if(b.expedition==='gas'){if(b.gas>750)b.expedition=null;else{targetR=BELT_R;b.stance='gas-farm'}}
+  else if(b.expedition==='explore'){let _und=SOLAR_BODIES.filter(bd=>bd.orbit<=15000&&!(b.disc||[]).includes(bd.name)).sort((a2,b2)=>Math.abs(a2.orbit-r)-Math.abs(b2.orbit-r));
+   if(!_und.length)b.expedition=null;else{targetR=_und[0].orbit;b.stance='explore-'+_und[0].name}}
+  if(targetR===null){if(r>2350)targetR=1750;else if(r<1080)targetR=1450;else if(Math.abs(vr)>22)targetR=r}}
  if(targetR===null)return null;
  let dir=vt>=0?1:-1;
  let vc=circVel(r)*Math.sqrt(2*targetR/(r+targetR)); // Hohmann transfer, parity client
@@ -576,7 +583,7 @@ export class Room{
    b.satProdT=Math.min(2,(b.satProdT||0)+h*eff);if(countId(b.slots,19)&&b.tech.includes(9)&&b.satProdT>=2&&b.satLife.length<countId(b.slots,19)*5&&b.min>=40&&b.gas>=10){b.satProdT=0;b.min-=40;b.gas-=10;b.satLife.push(1e9)}
    b.mineDroneT=Math.min(2,(b.mineDroneT||0)+h*eff);if(countId(b.slots,29)&&b.mineDroneT>=2&&b.mineDrones.length<3&&b.min>=30){b.mineDroneT=0;b.min-=30;b.mineDrones.push(90)}b.min+=b.mineDrones.length*.8*h;
    b.fightDroneT=Math.min(2,(b.fightDroneT||0)+h*eff);if(countId(b.slots,30)&&b.fightDroneT>=2&&b.fightDrones.length<3&&b.min>=45){b.fightDroneT=0;b.min-=45;b.fightDrones.push(90)}
-   botEconomyTick(b,h,eff);
+   botEconomyTick(b,h,eff);b.disc=b.disc||[];for(let bd of SOLAR_BODIES){if(b.disc.includes(bd.name))continue;let bp=bodyPosOf(bd,now/1000);if(Math.hypot(b.x-bp.x,b.y-bp.y)<1000+(countAt(b.slots,b.moonSlots,15,false)?600:countAt(b.slots,b.moonSlots,15,true)?1200:0)+bd.r){b.disc.push(bd.name);b.discScore=(b.discScore||0)+bd.disc}} // bot discovery parity client
    let belt=Math.abs(Math.hypot(b.x,b.y)-BELT_R)<BELT_W/2;
    b.gas+=gasRateOf(b.slots,b.moonSlots,belt)*eff*h;{let en=countId(b.slots,32);if(en&&b.tech.includes(19)){let conv=Math.min(en*eff*h,b.min/2);b.min-=conv*2;b.gas+=conv*1.5}}
    if((countId(b.slots,5)||countId(b.slots,6))&&b.gas>0){

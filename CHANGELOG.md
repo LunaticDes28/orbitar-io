@@ -9,6 +9,27 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix30
+
+- Bot gas-farm / planet-explore audit + fix (client + Worker):
+  bots spawned r5600-7200 then nav dived every bot to r1750;
+  gas condenser farmed base 1.05/s inner only, never the gas
+  belt (r11000, 2.1/s), never explored planets, no bot
+  discovery state/score at all. Now role-staggered by name
+  hash (0 inner / 1 gas farmer / 2 explorer): expedition
+  starts fuel>50%, hp>450, gas>40, eff>=0.65, thruster built;
+  gas farmer with condenser and gas<350 Hohmann-transfers to
+  BELT_R and farms until gas>750; explorer transfers to
+  nearest undiscovered planet orbit ring (Mercury..Jupiter,
+  orbit<=15000) and laps into vision. Abort fuel<35% /
+  hp<350 / gas<15; sun-escape, flee, collector dive and
+  battle still outrank expedition. Bot discovery parity
+  player: dist < vision + body radius, discScore += disc
+  (500..2500 Mercury..Jupiter), counted in bot score.
+  Limits: no bot landing/special-resource extraction, no
+  Saturn/Uranus/Neptune expedition (orbit>15000), rendezvous
+  is orbit-ring lap not phase-matched intercept.
+
 ## 2026-12-27-beta1-fix29
 
 - Bot laser audit (tech/build/fire, client + Worker parity):
