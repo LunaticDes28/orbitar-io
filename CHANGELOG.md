@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix2
+
+- Trajectory planet coloring binary: approach segment + impact marker
+  green when soft (closing<20 and tangential<28, same definition as
+  landing light), red when hard crash, neutral otherwise; sun fatal
+  red. Coloring only for planets known inside own/satellite FOV
+  (vision union); outside FOV trajectory passes through unknown
+  position neutral. Color bounded to final approach segment of first
+  impact, post-bounce line back to neutral faint. Soft undiscovered
+  planet = green soft bounce; actual landing capture still requires
+  discovery.
+
 ## 2026-12-27-beta1-fix1
 
 - Satellite capture strict: assist only close (r+650) and rel speed
