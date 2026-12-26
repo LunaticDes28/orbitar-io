@@ -145,7 +145,7 @@ function moonPos(m,t){if(m.owner){let a=t*MOON_OMEGA+m.phase,or=moonOrbitR(m.own
 function damageMoon(m,dmg,src,hx,hy){if(!m||m.dead||!(dmg>0))return 0;m.hp=Math.max(0,(m.hp??750)-dmg);m.lastDmg=simTime;m.flashT=simTime;
  if(m.hp<=0){let mp=moonPos(m,simTime),owner=m.owner;m.dead=true;m.respawnAt=simTime+120;m.cap=0;m.capState=null;m.release=null;
   addBurst(mp.x,mp.y,mp.vx||0,mp.vy||0,70,['#ffd83d','#ff8c42','#c8ccd4','#ffffff'],130,1.1,4.5);
-  if(owner){for(let i of(owner.moonSlots||[]))if(owner.slots)owner.slots[i]=0;owner.moonSlots=[];if(owner===me){myMoon=null;msg('Your moon was destroyed — moon slots and buildings lost. A new moon respawns in 120s')}else if(owner.bot)msg(owner.name+"'s moon was destroyed")}
+  if(owner){for(let i of(owner.moonSlots||[]))if(owner.slots)owner.slots[i]=0;owner.moonSlots=[];if(owner===me){myMoon=null;msg('⚠ Moon destroyed')}else if(owner.bot)msg(owner.name+"'s moon was destroyed")}
   else msg('Moon destroyed — respawns roaming in 120s');
   m.owner=null}
  return dmg}
@@ -154,7 +154,7 @@ function moonHpTick(dt){for(let m of MOONS){if(m.dead){if(simTime>=m.respawnAt){
 const MOON_BREAK={planet:55,planetWarn:40,massive:45,massiveWarn:32,solar:35,solarWarn:25,grace:20,recapCd:15};
 function moonBreakCheck(m,imp,kind,ivx,ivy){if(!m||!m.owner||m.dead)return false;let th=MOON_BREAK[kind],warn=MOON_BREAK[kind+'Warn'];if(!(imp>=warn))return false;
  if(simTime-(m.capturedAt??-999)<MOON_BREAK.grace){if(m.owner===me&&imp>=th&&(m.warnT||0)<simTime){m.warnT=simTime+4;msg('Heavy impact — gravity capture holding (grace '+Math.ceil(MOON_BREAK.grace-(simTime-m.capturedAt))+'s)')}return false}
- if(imp<th){if(m.owner===me&&(m.warnT||0)<simTime){m.warnT=simTime+4;msg('Warning: heavy moon impact '+Math.round(imp)+' — capture breaks at '+th+' closing speed')}return false}
+ if(imp<th){if(m.owner===me&&(m.warnT||0)<simTime){m.warnT=simTime+4;msg('⚠ Heavy moon impact')}return false}
  let mp=moonPos(m,simTime),owner=m.owner;
  for(let i of(owner.moonSlots||[]))if(owner.slots)owner.slots[i]=0;
  owner.moonSlots=[];if(owner===me)myMoon=null;
@@ -795,7 +795,7 @@ function msg(t,pri){if(!t)return;let now=performance.now();let key=String(t).rep
  if(now-(_msgLast[key]||0)<6000)return;_msgLast[key]=now;
  if(!pri&&now-_msgLastAt<1200)return; // routine toasts never flood; important state changes pass pri=1
  if(_msgQueue.length>=3)_msgQueue.shift();_msgQueue.push(t);
- if(_msgBusy)return;_msgBusy=true;let show=()=>{let m=_msgQueue.shift();if(m===undefined){_msgBusy=false;msgEl.textContent='';return}msgEl.textContent=m;_msgLastAt=performance.now();_msgTimer=setTimeout(show,2200)};show()}
+ if(_msgBusy)return;_msgBusy=true;let show=()=>{let m=_msgQueue.shift();if(m===undefined){_msgBusy=false;msgEl.textContent='';return}msgEl.textContent=m;msgEl.style.border='2px solid '+(m.startsWith('⚠')?'#ff5252':m.startsWith('✓')?'#35c759':'rgba(255,255,255,.25)');_msgLastAt=performance.now();_msgTimer=setTimeout(show,2200)};show()}
 let _moonGravCache={t:null,pos:[]};
 function planetGrav(x,y,t=simTime){let gx=0,gy=0;for(let b of SOLAR_BODIES){let bp=bodyPos(b,t),dx=bp.x-x,dy=bp.y-y,dd=Math.hypot(dx,dy)||1,influence=b.r*7; // unified planet gravity: mu=density*r^3*0.0125, inverse-square, taper (1-0.35*d/influence), influence r*7
   if(dd<influence){let mu=b.density*Math.pow(b.r,3)*.0125;let g=mu/(Math.max(dd,b.r)*Math.max(dd,b.r))*(1-dd/influence*.35);gx+=dx/dd*g;gy+=dy/dd*g}}
@@ -828,7 +828,7 @@ function sweptHit(b,o,surfaceR,bulletR=4){let cx0=Number.isFinite(o.px)?o.px:o.x
  return{t,hx:cx+nx*surfaceR,hy:cy+ny*surfaceR,nx,ny}}
 function dropPlan(a){if(a&&a.massive)return Array.from({length:24},(_,i)=>({kind:i%3===2?'gas':'min',amt:i%3===2?48:72}));let r=a?a.r:20,n=Math.max(3,Math.min(10,Math.round(r/9)));return Array.from({length:n},(_,i)=>({kind:i%3===2?'gas':'min',amt:i%3===2?6:8}))}
 function spawnDrops(a,frac=1){let plan=dropPlan(a),n=Math.max(1,Math.round(plan.length*frac));for(let i=0;i<n;i++){let d=plan[i],ang=Math.random()*6.28,sp=(a.massive?18:12)+Math.random()*(a.massive?42:28);shards.push({x:a.x,y:a.y,px:a.x,py:a.y,rx:a.x,ry:a.y,vx:a.vx+Math.cos(ang)*sp,vy:a.vy+Math.sin(ang)*sp,kind:d.kind,amt:d.amt,mass:d.amt/100,life:a.massive?240:120})}}
-function damageAsteroid(a,dmg,weapon){if(a.dead)return true;if(a.massive){let mult=weapon==='laser'?3:weapon==='rocket'?2:weapon==='satellite'?2:weapon==='bullet'?2.5:1;a.hp-=dmg*mult;if(Math.random()<.35)spawnDrops(a,.12);if(a.hp<=0){a.dead=true;spawnDrops(a,1);addBurst(a.x,a.y,a.vx,a.vy,90,['#ffd83d','#c9a26a','#59d7f2','#62e05a'],95,1.1,4.5);msg('Massive asteroid destroyed — large mineral/gas pieces dropped');return true}return false}a.r-=dmg;if(a.r<14){a.dead=true;spawnDrops(a,1);return true}if(Math.random()<.45)spawnDrops(a,.25);return false}
+function damageAsteroid(a,dmg,weapon){if(a.dead)return true;if(a.massive){let mult=weapon==='laser'?3:weapon==='rocket'?2:weapon==='satellite'?2:weapon==='bullet'?2.5:1;a.hp-=dmg*mult;if(Math.random()<.35)spawnDrops(a,.12);if(a.hp<=0){a.dead=true;spawnDrops(a,1);addBurst(a.x,a.y,a.vx,a.vy,90,['#ffd83d','#c9a26a','#59d7f2','#62e05a'],95,1.1,4.5);msg('Massive asteroid destroyed');return true}return false}a.r-=dmg;if(a.r<14){a.dead=true;spawnDrops(a,1);return true}if(Math.random()<.45)spawnDrops(a,.25);return false}
 function sunwardCap(p,dx,dy){if(!p.bot)return 1;let r=Math.hypot(p.x,p.y)||1;if((dx*p.x+dy*p.y)/r>=0||r>=1350)return 1;return Math.max(.12,Math.min(1,(r-680)/670))} // bot pushback toward sun capped near sun
 function queueKick(p,dvx,dvy){if(!p||!Number.isFinite(dvx)||!Number.isFinite(dvy))return;p._kickX=(p._kickX||0)+dvx;p._kickY=(p._kickY||0)+dvy} // knockback/recoil impulse queued, released smoothly (tau .18s), total dv preserved, never a velocity jump
 function bumpKick(p,dvx,dvy){let r=Math.hypot(p.x,p.y)||1;if(r<1350){let ux=p.x/r,uy=p.y/r,c=dvx*ux+dvy*uy;if(c<0){let f=Math.max(.15,Math.min(1,(r-680)/670));dvx-=ux*c*(1-f);dvy-=uy*c*(1-f)}}queueKick(p,dvx,dvy)} // collision shove: sunward radial part softened near sun (all planets), tangential preserved, smooth tau .18
@@ -853,7 +853,7 @@ function shieldActive(p){return !!(p&&p.tech&&p.tech.has&&counts(p,28)&&p.min>0&
 function shieldTick(p,dt){if(!counts(p,28)){p.shieldOn=false;return}
  if(p.shieldOn===undefined)p.shieldOn=p.min>0;
  if(!p.shieldOn&&p.min>=20){p.shieldOn=true;if(p===me)msg('Shield recharged — 4 minerals/s upkeep')}
- if(p.shieldOn){p.min=Math.max(0,p.min-dt*4);if(p.min<=0){p.shieldOn=false;if(p===me)msg('Shield down — minerals empty, recharges at 20 minerals')}}} // hysteresis: off at 0, back on only at 20, extractor income cannot flicker it
+ if(p.shieldOn){p.min=Math.max(0,p.min-dt*4);if(p.min<=0){p.shieldOn=false;if(p===me)msg('⚠ Shield down — no minerals')}}} // hysteresis: off at 0, back on only at 20, extractor income cannot flicker it
 let sandboxInvuln=true;function damagePlanet(p,dmg,src,hx,hy,noShake){if(!p||p.hp<=0)return 0;if(p===me&&mode==='sandbox'&&sandboxInvuln)return 0;let shield=shieldActive(p)?.75:1;dmg*=shield;if(hasLab(p,'heat'))dmg*=.6;if(p===me&&dmg>0&&!noShake)hitShake(dmg); // shake proportional actual (shielded) damage; noShake only when visual tracer/rocket already shook at surface // vanilla: buildings have no health of their own (Building = type/slot/power only), all damage hits the planet
  p.hp=Math.max(0,p.hp-dmg);if(p!==me&&room){p._hpCeil=p.hp;p._hpCeilMax=p.hp+dmg;p._hpCeilAt=performance.now();
   if(p.hp<=0&&performance.now()-(p._deathFxAt||0)>3000){p._deathFxAt=performance.now();addBurst(p.x,p.y,p.vx||0,p.vy||0,80,['#ffd83d','#ff8c42','#3cb54a','#6fc3e7','#e8eef4'],120,1.3,5);msg(p.name+(p.bot?' (bot)':'')+' destroyed')}} // predicted kill explosion
@@ -1358,7 +1358,7 @@ function startMode(m,code){
  if(room)terminateConnection(true); // switching mode ends the old connection now
  claimingIdentity=false;netHalted=false;
  mode=m;records.games++;saveRecords(records);dead=null;lifeStartAt=performance.now();document.getElementById('lobby').style.display='none';let _ds=document.getElementById('death');if(_ds)_ds.style.display='none';
- if(m==='sandbox'){roomClaimGen++;room='';resetWorldForMode(typedName,'local');sandboxSetup();needJoin=false;showRoom();msg('Sandbox — full level, 20 bots, everything unlocked')}
+ if(m==='sandbox'){roomClaimGen++;room='';resetWorldForMode(typedName,'local');sandboxSetup();needJoin=false;showRoom();msg('Sandbox')}
  else if(m==='solo'){
   roomClaimGen++;room='';
   resetWorldForMode(typedName,'local');if(respawnProg.pendingMass||respawnProg.pendingTech.length){me.mass=respawnRetainedMass(respawnProg.pendingPreMass||0,respawnProg.pendingDeathSlots||5);syncSlots(me);me.tech=new Set(respawnFixedTech(respawnProg.pendingDeathSlots||5));respawnProg.pendingMass=0;respawnProg.pendingTech=[];respawnProg.pendingPreMass=0;respawnProg.pendingDeathSlots=5;saveRespawnProg()}needJoin=false;showRoom();msg('Singleplayer')}
@@ -1932,13 +1932,13 @@ let _er=Math.hypot(me.x,me.y)||1,_evr=(me.vx*me.x+me.vy*me.y)/_er,_evt=Math.abs(
 let _emWas=!!me._emergency;
 if(!me._emergency){if(_eperi<SUN_R+_erad+190||(_er<1250&&_evr<0&&_evt<circVel(_er)*.85))me._emergency=true}
 else if(_eperi>SUN_R+_erad+340&&(_evt>circVel(_er)*.92||_er>1500))me._emergency=false;
-if(!!me._emergency!==_emWas){document.getElementById('emergency').style.display=me._emergency?'block':'none';document.getElementById('thr').classList.toggle('emergency',!!me._emergency);if(me._emergency)msg(batteryCount(me)&&(me.batteryCharge||0)>0?'EMERGENCY sun fall':'EMERGENCY sun fall — no stored capacity')}
+if(!!me._emergency!==_emWas){document.getElementById('emergency').style.display=me._emergency?'block':'none';document.getElementById('thr').classList.toggle('emergency',!!me._emergency);if(me._emergency)msg(batteryCount(me)&&(me.batteryCharge||0)>0?'⚠ Sun fall':'EMERGENCY sun fall — no stored capacity')}
 let _tl=Math.hypot(thrust.x,thrust.y),_maxL=(me._emergency&&batteryCount(me)&&(me.batteryCharge||0)>0)?1.5:1;
 if(_tl>_maxL){thrust.x*=_maxL/_tl;thrust.y*=_maxL/_tl;_tl=_maxL}
 let tax=0,tay=0,thrustOn=(thrust.x||thrust.y)&&me.gas>0&&counts(me,17);
 let _align=thrustOn?thrusterAlign(thrust.x,thrust.y):0;
-if(landedOn&&thrustOn&&_align<=.85){thrustOn=false;msg('Waiting for thruster alignment')} // thruster burns GAS, insufficient gas = no thrust; >100% only emergency+capacity
-if((thrust.x||thrust.y)&&counts(me,17)&&me.gas<=0)msg('No gas — thrusters cannot fire (build Gas Condensers / enter gas belt)');
+if(landedOn&&thrustOn&&_align<=.85){thrustOn=false;msg('Thruster aligning…')} // thruster burns GAS, insufficient gas = no thrust; >100% only emergency+capacity
+if((thrust.x||thrust.y)&&counts(me,17)&&me.gas<=0)msg('⚠ No gas — no thrust');
 spoolTick(me,dt,thrustOn);
 if(thrustOn){let ta=thrustAccel(me,counts(me,17))*me.spool*(landedOn?Math.max(.35,_align):1);
  if(landedOn){let bp0=bodyPos(landedOn,simTime),pv=Math.hypot(bp0.vx,bp0.vy)||1,pro=(thrust.x*bp0.vx+thrust.y*bp0.vy)/pv;ta*=1+.8*Math.max(0,pro);takeoffBody=landedOn;takeoffT=3;msg('Taking off from '+landedOn.name+(pro>.7?' — prograde slingshot!':pro>0?'':' — retrograde'),1)}
@@ -1983,12 +1983,12 @@ for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime);
     p.vx-=vn*nx*1.7;p.vy-=vn*ny*1.7;
     if(impact>20||tang>28){p.vx-=tangV*(-ny)*.45;p.vy-=tangV*nx*.45}
     let dmg=impact>20||tang>28?Math.min(420,Math.pow(Math.max(0,impact-20),1.35)*2.2+Math.pow(Math.max(0,tang-28),1.2)*1.4):0;
-    if(dmg>0){damagePlanet(p,dmg,'crash landing',bp.x+nx*bd.r,bp.y+ny*bd.r);addBurst(bp.x+nx*bd.r,bp.y+ny*bd.r,bp.vx,bp.vy,26,['#ffd83d','#ff8c42','#ffffff'],110,.7,3.4);if(p===me){me.crashT=4;addShake(9,.5);msg('Crash landing on '+bd.name+' — match velocity before retrying',1)}}
+    if(dmg>0){damagePlanet(p,dmg,'crash landing',bp.x+nx*bd.r,bp.y+ny*bd.r);addBurst(bp.x+nx*bd.r,bp.y+ny*bd.r,bp.vx,bp.vy,26,['#ffd83d','#ff8c42','#ffffff'],110,.7,3.4);if(p===me){me.crashT=4;addShake(9,.5);msg('⚠ Crash landing on '+bd.name,1)}}
     else if(p===me&&(impact>12||tang>20))msg('Hard touchdown on '+bd.name+' — slow down more to land')}}}
  if(!dead&&!discovered.has(bd.name)){
   let dMe=Math.hypot(me.x-bp.x,me.y-bp.y);
   let satSee=satellites.some(q=>q.owner===me&&Math.hypot(q.x-bp.x,q.y-bp.y)<1100);
-  if(dMe<vision(me)+bd.r||satSee){discovered.add(bd.name);discScore+=bd.disc;msg('Discovered '+bd.name+' — '+bd.res,1)}}
+  if(dMe<vision(me)+bd.r||satSee){discovered.add(bd.name);discScore+=bd.disc;msg('✓ Discovered '+bd.name,1)}}
  if(!dead&&discovered.has(bd.name)){let dMe=Math.hypot(me.x-bp.x,me.y-bp.y);
   if(dMe>bd.r+40&&dMe<bd.r+300){specialRes[bd.res]=(specialRes[bd.res]||0)+dt*.05*counts(me,33);
    }}}
@@ -2004,7 +2004,7 @@ if(!dead){let wasLanded=landedOn;landedOn=null;
    let nx=(me.x-bp.x)/(d||1),ny=(me.y-bp.y)/(d||1);
    me.x=bp.x+nx*(bd.r+planetRadius(me));me.y=bp.y+ny*(bd.r+planetRadius(me));me.vx=bp.vx;me.vy=bp.vy;
    specialRes[bd.res]=(specialRes[bd.res]||0)+dt*.2*counts(me,33);me.min+=dt*3;
-   if(wasLanded!==bd)msg('Landed on '+bd.name+' — extracting '+bd.res,1);
+   if(wasLanded!==bd)msg('✓ Landed on '+bd.name,1);
    break}}}
 else landedOn=null;
 landedT=landedOn?Math.min(1,landedT+dt*1.6):0;me.crashT=Math.max(0,(me.crashT||0)-dt);if(hasLab(me,'iron')&&me.hp>0)me.hp=Math.min(1250,me.hp+dt*2);
@@ -2019,7 +2019,7 @@ if(!dead)for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime);let d=
  let fieldR=planetRadius(me)+260,dSurf=d-planetRadius(me); // surface-relative field: centre 260 left only 12u shell at max size, capture impossible
  if(d<fieldR&&m.owner!==me){if(!me.tech.has(17)){m.cap=0;m.capState=null;m.toastT=(m.toastT||0)-dt;if(m.toastT<=0){m.toastT=4;msg('Moon capture requires Gravity Manipulation research')};continue}
   if(!counts(me,22)){m.cap=0;m.capState=null;m.toastT=(m.toastT||0)-dt;if(m.toastT<=0){m.toastT=4;msg('Build a Gravity Tractor to capture moons')};continue}
-  if(myMoon&&myMoon!==m){m.cap=0;m.capState=null;m.toastT=(m.toastT||0)-dt;if(m.toastT<=0){m.toastT=4;msg('Moon limit: 1 per player — you already have a moon')}continue}
+  if(myMoon&&myMoon!==m){m.cap=0;m.capState=null;m.toastT=(m.toastT||0)-dt;if(m.toastT<=0){m.toastT=4;msg('⚠ Moon limit reached')}continue}
   if(simTime<(m.recapAt||0)){m.cap=0;m.toastT=(m.toastT||0)-dt;if(m.toastT<=0){m.toastT=4;msg('Moon recapture cooldown — gravity field cannot hold it yet ('+Math.ceil(m.recapAt-simTime)+'s)')}continue}
   if(!m.capState){m.release=null;m.capState={ang:Math.atan2(mp.y-me.y,mp.x-me.x),rad0:d,rad:d,x:mp.x,y:mp.y,vx:mp.vx||0,vy:mp.vy||0,t:0,wobAmp:Math.min(95,Math.max(45,d*.3)),wob:0}} // enter tangent spin-orbit, heavy moon swings before settling
   m.cap+=dt*Math.max(.5,2-dSurf/260);
@@ -2033,8 +2033,8 @@ if(!dead)for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime);let d=
   if(m.cap>=10){if(m.owner&&m.owner!==me)m.owner.moonSlots=[];
    m.phase=m.capState.ang-simTime*MOON_OMEGA;m.capState=null; // seamless: same angle, radius already owned orbit radius
    m.owner=me;myMoon=m;m.cap=0;m.capturedAt=simTime;me.moonPhase=m.phase;let _base=me.slots.length,_add=Math.max(0,Math.min(3,MAX_SLOTS-_base));for(let k=0;k<_add;k++)me.slots.push(0);me.moonSlots=Array.from({length:_add},(_,k)=>_base+k);discScore+=1500;msg('Moon captured by your gravity field +1500 — extra '+_add+' moon slots · moon HP '+Math.ceil(m.hp??750)+'/750')}
-  else if(m.cap>0&&!m._capMsg){m._capMsg=1;msg('Gravity field capturing moon — hold it in the field')}}
- else if(m.owner!==me){if(m.cap>=2)msg('Gravity field lost the moon — stay in range');m.cap=Math.max(0,m.cap-dt*2);
+  else if(m.cap>0&&!m._capMsg){m._capMsg=1;msg('Capturing moon…')}}
+ else if(m.owner!==me){if(m.cap>=2)msg('⚠ Moon lost — stay in range');m.cap=Math.max(0,m.cap-dt*2);
   if(m.capState&&(m.cap<=0||d>=fieldR)){m.release={x:m.capState.x,y:m.capState.y,vx:m.capState.vx,vy:m.capState.vy,t0:simTime};m.capState=null;m.cap=0}}} // released: blend back to roaming
 function moonCollisions(dt){moonHpTick(dt); // universal physics: moon is a solid body, HP750, buildings lost only when moon destroyed
  for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime);
@@ -2074,7 +2074,7 @@ laserCd-=dt;laserBeam=null;laserBeams=laserBeams.filter(b=>(b.life-=dt)>0);manua
  for(let i=0;i<me.slots.length;i++)me._turretCd[i]=Math.max(0,(me._turretCd[i]||0)-dt);
  if(mouse.down&&!dead&&camFocus){
   manualUntil=simTime+0.9;
-  if(!hasKin&&!hasLaser){if(manualCd<=0){manualCd=.6;msg('No turret built — research Turrets and build a Kinetic Turret')}}
+  if(!hasKin&&!hasLaser){if(manualCd<=0){manualCd=.6;msg('⚠ No turret built')}}
   else if(eff<=0){if(manualCd<=0){manualCd=.3;msg('No energy — turret cannot fire')}}
   else{
    let anyArc=false,anyReady=false;
@@ -2125,7 +2125,7 @@ pendingShots[pendingShots.length-1];if(_q&&_q.uid===_sid.split(':').pop()){_q.x=
        if(tgt){let ra=turretAimAngle(me,ri,wp0.x,wp0.y);me.min-=rc[0];me.gas-=rc[1];me.batteryCharge-=ROCKET_SPIKE;rocketCd=4/Math.max(eff,.05);
         recoil(me,ra,2.2);let rm=turretMuzzle(me,ri,ra);
         rockets.push({x:rm.x,y:rm.y,px:rm.x,py:rm.y,vx:me.vx+Math.cos(ra)*60,vy:me.vy+Math.sin(ra)*60,head:ra,tgt,owner:me,life:12,shotId:queueShot('rocket',ri,ra,rm.x,rm.y,me.vx+Math.cos(ra)*60,me.vy+Math.sin(ra)*60,100,12,tgt.name)})}}}}}
-   if(!anyArc&&manualCd<=0){manualCd=.25;msg('Turret cannot aim there — outside its firing arc')}
+   if(!anyArc&&manualCd<=0){manualCd=.25;msg('⚠ Outside firing arc')}
   }
  }else{rocketCd-=dt;rocketMsgCd-=dt}
 }
@@ -2190,7 +2190,7 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
    for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0)continue;let d=Math.max(0,Math.hypot(o.x-hx,o.y-hy)-planetRadius(o));if(d>50)continue;
     let dmg=Math.round(100*(1-.75*d/50));let mom=hitMomentum(o,Math.cos(r.head),Math.sin(r.head),dmg*.9,2.6);queueKick(o,mom.dvx,mom.dvy);
     if(r.visualOnly||o===me||!room)damagePlanet(o,dmg,'rocket',hx,hy);else sendDamage(o,dmg,'rocket',hx,hy,mom.dvx,mom.dvy,null)}
-   if(_hitP&&_hitP===r.owner&&r.owner===me)msg('Your rocket hit your own planet',1);
+   if(_hitP&&_hitP===r.owner&&r.owner===me)msg('⚠ Rocket hit your own planet',1);
    return false}}
 {let rh=sweptHit(r,r.tgt,(r.tgt.r||planetRadius(r.tgt)+(shieldActive(r.tgt)?6:0)));
  if(rh){let hx=rh.hx,hy=rh.hy,nl=1;
@@ -2268,7 +2268,7 @@ satellites=satellites.filter(q=>{
      q.capFlash=1;let k=1-Math.exp(-.18*dt);q.vx+=(bp.vx-uy*sgn*vc-q.vx)*k;q.vy+=(bp.vy+ux*sgn*vc-q.vy)*k;
      rvx=q.vx-bp.vx;rvy=q.vy-bp.vy;energy=(rvx*rvx+rvy*rvy)/2-mu/d}
     if(energy<0&&d<bd.r+900&&relSp<1.6*vesc)bound={bd,bp,dx,dy,d,mu,rvx,rvy}}}
-  if(bound&&!q.captured){q.captured=bound.bd;q.capFlash=1;if(q.owner===me)msg('Satellite captured by '+bound.bd.name,1)}
+  if(bound&&!q.captured){q.captured=bound.bd;q.capFlash=1;if(q.owner===me)msg('✓ Satellite captured by '+bound.bd.name,1)}
   if(!bound&&q.captured){q.captured=null}
   if(bound){let{bd,bp,dx,dy,d,mu,rvx,rvy}=bound;
    let ux=-dx/d,uy=-dy/d; // outward from body
