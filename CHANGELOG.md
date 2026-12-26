@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-norob
+
+- Moon robbery banned (user decision, reversing beta1-rob1):
+  Gravity Tractor contested capture of an enemy-owned moon
+  removed client + Worker (moonRobWarn/moonRobbed events no
+  longer accepted), rob progress arc/swing/grace sync gone.
+  Owned moons cannot be robbed; roaming moon capture
+  unchanged. All beta1-fix4 fixes retained.
+
 ## 2026-12-27-beta1-fix4
 
 - Drones explode small on death (bullet/defense/collision/sun).
