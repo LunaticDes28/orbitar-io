@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix14
+
+- Satellite hit/capture blue aura circles removed (screen-constant
+  radius ballooned when zoomed out); hit is a tiny white flash,
+  capture keeps only the small cyan beacon dot. Destroyed
+  satellites get one small explosion on every death path.
+
 ## 2026-12-27-beta1-fix13
 
 - Gravity Tractor disabled while landed: capture field off,
