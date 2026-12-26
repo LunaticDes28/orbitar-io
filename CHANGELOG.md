@@ -9,6 +9,26 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix6
+
+- Trajectory flicker (user video, thrusting 100%): line/red dot
+  toggled wildly. Causes: velocity-change trigger recomputed
+  every frame while thrusting, cached path translated by own
+  movement each frame, known-body set flipping at vision edge,
+  grazing asteroid impacts flipping. Fix: recompute max 10Hz
+  (material change 50ms floor), cached path anchored in world
+  with connector from planet, known-set +220 margin, asteroid
+  impact needs deep approach (<0.88R closest), classification/
+  marker/horizon hysteresis kept.
+- Moon HP bar world-scaled small (64x5 world units, was 84 wide
+  with screen-constant 7/cam.z height = huge when zoomed out).
+- Drones avoid own satellites: steering push within 90, solid
+  push-out at 22, no self damage/phasing.
+- Satellite capture middle ground: assist range r+650->r+1100,
+  entry rel<max(90,1.6vesc) (cyan flash easier), blend .18->.30,
+  bound r+1200/1.9vesc. Headless: rel<=80 captured 3/3 Mercury/
+  Venus/Jupiter at +200/500/900, rel150+ escapes (not vacuum).
+
 ## 2026-12-27-beta1-fix5
 
 - URGENT black-world fix: comment-swallow on the droneBoom line
