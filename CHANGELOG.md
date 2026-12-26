@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix38
+
+- Trajectory through bounce: rendered curve now bends smoothly
+  through the exact surface impact marker (offset blended over
+  +-70 points around each impact, peak at contact), continuous
+  curved line first red dot -> second red -> green landing
+  cross, no branch/connector and no offside marker.
+
 ## 2026-12-27-beta1-fix37
 
 - Moon knockout before destruction: owned moon at HP <=225/750
