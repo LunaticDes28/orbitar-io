@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix5
+
+- URGENT black-world fix: comment-swallow on the droneBoom line
+  (`// ... explosion on deathconst STARS=...`) commented out the
+  whole rest of that line: STARS, trajPts/trajObj, effects,
+  shakeAmp/shakeT/shakeDur, dead, addBurst, addShake. draw()
+  threw `STARS is not defined` after the background fill and
+  phys() threw `shakeT is not defined`, so HUD (DOM) rendered
+  over a black canvas with no planet/stars/fog. Newline restored;
+  sweep found no other comment-swallowed declarations.
+
 ## 2026-12-27-beta1-norob
 
 - Moon robbery banned (user decision, reversing beta1-rob1):
