@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix17
+
+- Satellite/drone birth circle burst removed; units emerge
+  from the building with no creation effect.
+
 ## 2026-12-27-beta1-fix16
 
 - Moon slot accounting: earth slots by mass (max 15) PLUS moon
