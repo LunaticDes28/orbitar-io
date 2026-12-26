@@ -9,6 +9,19 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix34
+
+- Defense Turret reload 1.2s -> 1.0s per turret (aggregate
+  cooldown 1.0/n, damage 20 unchanged): per-turret DPS
+  16.7 -> 20.
+- Docs/achievements patch: How to play no longer opens blank
+  (click event was passed as section name), help scroll resets
+  per section; achievements 8 -> 17 with locked dimming and
+  unlock dates; Sandbox no longer counts toward records,
+  achievements, games or deaths; help adds Sampler/Engineering,
+  moon 750 HP + fighter priority, trajectory cross meaning,
+  fog, fuller Combat/Exploration.
+
 ## 2026-12-27-beta1-fix33
 
 - Fighter drones contribute no FOV/vision: seenByMe and fog

@@ -158,7 +158,7 @@ vanilla weapon damage was not isolated in decompilation.
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing |
 | Rocket Launcher | 100, splash 50: 100→25 | 4s | 30 minerals + 15 gas + 600mAs spike, Battery required |
 | Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1100 / stable 1700 |
-| Defense Turret | 20 | 1.2s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > satellite > mining, never planets; arc ±120° |
+| Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > satellite > mining, never planets; arc ±120° |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
 | Fighter Drone | 12 | 0.8s | Production 45m, 90s life, cap 3; the dedicated battle unit |
 | Energy Shield | Blocks 25% | Passive tech | Upkeep 4 minerals/s; off at 0, recharge at 20 |
