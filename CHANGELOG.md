@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix13
+
+- Gravity Tractor disabled while landed: capture field off,
+  in-progress capture released, no field ring drawn, tractor
+  energy draw refunded while landed. Re-enables on takeoff.
+
 ## 2026-12-27-beta1-fix12
 
 - Video audit (39s, Neptune): aligning 0-4s dead wait, satellite
