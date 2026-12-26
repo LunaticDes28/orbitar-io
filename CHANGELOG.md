@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix33
+
+- Fighter drones contribute no FOV/vision: seenByMe and fog
+  punch are owner vision + own satellites (1100, stable
+  captured 1700) only. Removed fighter 300 FOV from
+  targeting knowledge, trajectory known-set, discovery and
+  fog reveal. Fighter pursuit remains bounded by owner
+  vision (fix32).
+
 ## 2026-12-27-beta1-fix32
 
 - Rocket homing natural steering: PD velocity control
