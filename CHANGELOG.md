@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix20
+
+- Fighter FOV/target balance: near-the-earth targets first,
+  squad splits targets by load instead of all chasing one,
+  a much nearer target pre-empts a far chase (hysteresis),
+  staggered excursion caps so not all fighters fly to the far
+  edge (close threats still pull everyone), tighter pursuit
+  leash, idle fighters spread in moving orbit slots around
+  the earth (not guard posts).
+
 ## 2026-12-27-beta1-fix19
 
 - Fighter drones prioritize earths over enemy drones over
