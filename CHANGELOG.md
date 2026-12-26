@@ -9,6 +9,19 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix31
+
+- Moon capture slower + smoother initial swing: capture
+  target 10 -> 18 at same field rate (2/s deep to 1/s edge),
+  duration 5-10s -> 9-18s. Wobble envelope smoothstep ramp
+  over first 3s (was full amplitude at t=0 with radial
+  velocity derivative ~200 u/s instant), swing frequency
+  2.1 -> 1.4 rad/s, angular modulation 0.38 -> 0.25, radius
+  blend linear -> smoothstep. Heavy swing still peaks
+  mid-capture via (1-progress)^2 decay. Camera sway max
+  7 -> 4.5 screen px with same 3s ramp and 1.4 rad/s phase.
+  Progress ring rescaled to /18.
+
 ## 2026-12-27-beta1-fix30
 
 - Bot gas-farm / planet-explore audit + fix (client + Worker):

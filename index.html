@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#a32727;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix30';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix31';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -2046,14 +2046,15 @@ if(!dead)for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime);let d=
   if(simTime<(m.recapAt||0)){m.cap=0;m.toastT=(m.toastT||0)-dt;if(m.toastT<=0){m.toastT=4;msg('Moon recapture cooldown — gravity field cannot hold it yet ('+Math.ceil(m.recapAt-simTime)+'s)')}continue}
   if(!m.capState){m.release=null;m.capState={ang:Math.atan2(mp.y-me.y,mp.x-me.x),rad0:d,rad:d,x:mp.x,y:mp.y,vx:mp.vx||0,vy:mp.vy||0,t:0,wobAmp:Math.min(95,Math.max(45,d*.3)),wob:0}} // enter tangent spin-orbit, heavy moon swings before settling
   m.cap+=dt*Math.max(.5,2-dSurf/260);
-  {let cs=m.capState;cs.t+=dt;let _pr=Math.min(1,m.cap/10),_decay=(1-_pr)*(1-_pr); // damped oscillation: large swing early, stable at capture
-   cs.ang+=dt*MOON_OMEGA*(1+.38*_decay*Math.sin(cs.t*2.1+1.2));
-   cs.wob=cs.wobAmp*_decay*Math.sin(cs.t*2.1);
-   let _dwob=cs.wobAmp*_decay*2.1*Math.cos(cs.t*2.1);
-   cs.rad=cs.rad0+(moonOrbitR(me)-cs.rad0)*_pr+cs.wob;
+  {let cs=m.capState;cs.t+=dt;let _pr=Math.min(1,m.cap/18),_decay=(1-_pr)*(1-_pr); // capture target 18 (was 10): 9s deep field to 18s edge, was 5-10s too quick
+   let _u=Math.min(1,cs.t/3),_ramp=_u*_u*(3-2*_u),_env=_ramp*_decay; // smoothstep envelope 3s: swing builds gradually, heavy feel later, no instant wobble velocity at t=0
+   cs.ang+=dt*MOON_OMEGA*(1+.25*_env*Math.sin(cs.t*1.4+1.2));
+   cs.wob=cs.wobAmp*_env*Math.sin(cs.t*1.4);
+   let _dwob=cs.wobAmp*((2*_u*(1-_u)/3)*_decay*Math.sin(cs.t*1.4)+_env*1.4*Math.cos(cs.t*1.4));
+   cs.rad=cs.rad0+(moonOrbitR(me)-cs.rad0)*(_pr*_pr*(3-2*_pr))+cs.wob; // smoothstep radius blend: slow swing-in start/end
    cs.x=me.x+Math.cos(cs.ang)*cs.rad;cs.y=me.y+Math.sin(cs.ang)*cs.rad;
    cs.vx=me.vx+Math.cos(cs.ang)*_dwob-Math.sin(cs.ang)*cs.rad*MOON_OMEGA;cs.vy=me.vy+Math.sin(cs.ang)*_dwob+Math.cos(cs.ang)*cs.rad*MOON_OMEGA} // tangent + radial swing velocity, no teleport
-  if(m.cap>=10){if(m.owner&&m.owner!==me)m.owner.moonSlots=[];
+  if(m.cap>=18){if(m.owner&&m.owner!==me)m.owner.moonSlots=[];
    m.phase=m.capState.ang-simTime*MOON_OMEGA;m.capState=null; // seamless: same angle, radius already owned orbit radius
    m.owner=me;myMoon=m;m.cap=0;m.capturedAt=simTime;me.moonPhase=m.phase;syncSlots(me);let _base=me.slots.length,_add=3;for(let k=0;k<_add;k++)me.slots.push(0);me.moonSlots=Array.from({length:_add},(_,k)=>_base+k);discScore+=1500;msg('Moon captured by your gravity field +1500 — extra '+_add+' moon slots · moon HP '+Math.ceil(m.hp??750)+'/750')}
   else if(m.cap>0&&!m._capMsg){m._capMsg=1;msg('Capturing moon…')}}
@@ -2466,7 +2467,7 @@ if(now-fpsT>=500){fpsVal=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;
 cam.z+=(cam.tz-cam.z)*(1-Math.exp(-frameDt*10));
 if(camFocus!==false){cam.x=me.rx;cam.y=me.ry}
 let shx=0,shy=0;if(shakeAmp>0&&shakeT>0){let k=shakeAmp*(shakeT/Math.max(.45,shakeDur))/cam.z;shx=Math.sin(now*.09)*k;shy=Math.cos(now*.113)*k*.8}
-if(camFocus!==false){let _cm=MOONS.find(m=>m.capState&&m.owner!==me);if(_cm){let _inst=Math.pow(1-Math.min(1,_cm.cap/10),2),_amp=7*_inst/cam.z,_a=_cm.capState.ang,_ph=_cm.capState.t*2.1;shx+=(Math.cos(_a)*Math.sin(_ph)-Math.sin(_a)*.5*Math.cos(_ph))*_amp;shy+=(Math.sin(_a)*Math.sin(_ph)+Math.cos(_a)*.5*Math.cos(_ph))*_amp}} // capture sway: max 7 screen px early, damping to zero at capture, Focus only
+if(camFocus!==false){let _cm=MOONS.find(m=>m.capState&&m.owner!==me);if(_cm){let _cu=Math.min(1,_cm.capState.t/3),_inst=Math.pow(1-Math.min(1,_cm.cap/18),2)*(_cu*_cu*(3-2*_cu)),_amp=4.5*_inst/cam.z,_a=_cm.capState.ang,_ph=_cm.capState.t*1.4;shx+=(Math.cos(_a)*Math.sin(_ph)-Math.sin(_a)*.5*Math.cos(_ph))*_amp;shy+=(Math.sin(_a)*Math.sin(_ph)+Math.cos(_a)*.5*Math.cos(_ph))*_amp}} // capture sway: max 7 screen px early, damping to zero at capture, Focus only
 ctx.save();ctx.translate(W/2,H/2);ctx.scale(cam.z,cam.z);ctx.translate(-cam.x-shx,-cam.y-shy);
 {let bx0=Math.max(-14000,cam.x-W/2/cam.z),by0=Math.max(-14000,cam.y-H/2/cam.z),
  bx1=Math.min(14000,cam.x+W/2/cam.z),by1=Math.min(14000,cam.y+H/2/cam.z);
@@ -2631,7 +2632,7 @@ __prof.traj=__prof.traj*.85+(performance.now()-_tt)*.15}
    ctx.save();ctx.strokeStyle='rgba(89,215,242,.55)';ctx.lineWidth=3/cam.z;ctx.setLineDash([14/cam.z,9/cam.z]);ctx.beginPath();ctx.arc(me.rx,me.ry,fieldR,0,6.29);ctx.stroke();ctx.setLineDash([]);text('gravity field',me.rx,me.ry-fieldR-10/cam.z,11/cam.z,'rgba(89,215,242,.8)');
    ctx.restore()}
   if(m.owner!==me){ctx.beginPath();ctx.arc(mp.x,mp.y,m.r,0,6.29);ctx.fillStyle='#c8ccd4';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.3)';ctx.stroke();ctx.fillStyle='rgba(90,95,105,.5)';ctx.beginPath();ctx.arc(mp.x-10,mp.y-6,7,0,6.29);ctx.fill();ctx.beginPath();ctx.arc(mp.x+12,mp.y+10,5,0,6.29);ctx.fill()} // owned disc drawn in drawPlanet over building bases
-  if(m.cap>0&&m.owner!==me){ctx.beginPath();ctx.arc(mp.x,mp.y,m.r+12,-1.57,-1.57+6.29*m.cap/10);ctx.strokeStyle='#ffd83d';ctx.lineWidth=5/cam.z;ctx.stroke()}
+  if(m.cap>0&&m.owner!==me){ctx.beginPath();ctx.arc(mp.x,mp.y,m.r+12,-1.57,-1.57+6.29*Math.min(1,m.cap/18));ctx.strokeStyle='#ffd83d';ctx.lineWidth=5/cam.z;ctx.stroke()}
   if(m.owner===me||Math.hypot(mp.x-me.rx,mp.y-me.ry)<420){text('Moon',mp.x,mp.y-m.r-8/cam.z,10/cam.z,'rgba(255,255,255,.8)')}
   if(m.owner===me||(m.hp??750)<750){let _bw=64,_bh=5;ctx.fillStyle='#333';ctx.fillRect(mp.x-_bw/2,mp.y+m.r+4,_bw,_bh);ctx.fillStyle=m.hp<225?'#e5484d':m.hp<450?'#f5a623':'#35c759';ctx.fillRect(mp.x-_bw/2,mp.y+m.r+4,_bw*Math.max(0,m.hp/750),_bh)}}ctx.restore()}
 {let vr2=vision(me);for(let a of asteroids){if(!seenByMe(a.rx,a.ry,a.r))continue;let dx=a.rx-me.rx,dy=a.ry-me.ry;
