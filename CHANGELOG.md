@@ -9,6 +9,28 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix4
+
+- Drones explode small on death (bullet/defense/collision/sun).
+  Hitbox recalibrated to sprite: visual hex circumradius
+  42/256*34=5.6, hitbox 14 -> 6; bullet swept 18 -> 10,
+  drone-drone 28 -> 12, body contact +14 -> +6.
+- Fighter drone FOV recalibrated: seek range 900 -> 500, small
+  own-fighter vision contribution 300 (satellite 1100); mining
+  drone no vision, shard search vision+200 -> local 500.
+- Trajectory fog leak fixed: known bodies gated by CURRENT
+  position in vision union (future position crossing current
+  vision disc leaked dead-end cross in fog); asteroids were
+  ungated, now fog-gated like planets. Sun always predicted.
+- Trajectory flicker/lag: prediction capped 30Hz with cached
+  path anchored to planet (material velocity change recomputes
+  immediately), known-body set precomputed per recompute (no
+  per-step vision scans / player spread / full asteroid scan),
+  soft/hard classification hysteresis, persistent impact-marker
+  state, quantized horizon. Headless scan-portion benchmark
+  2000 steps: 9.87ms -> 0.29ms; cached shape deviation between
+  recomputes is zero by construction.
+
 ## 2026-12-27-beta1-rob1
 
 - Gravity Tractor can rob an enemy-owned moon: robber needs Gravity
