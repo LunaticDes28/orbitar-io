@@ -9,6 +9,33 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix25
+
+- Trajectory contact-point audit: yes, radius targeting
+  was the bug. Predicted centre stops at surfR +
+  planetRadius(me), and the landing/crash marker was
+  plotted at that centre point, floating 50-200 units
+  (own radius) above the true surface. Marker now at
+  exact surface point centre + normal*surfR (sun,
+  solar, moon, other earth, asteroid), with a short
+  connector from centre-contact point to surface point.
+  Headless Venus: centre dist 465.0 = 340+125 exact,
+  old marker 125 above surface, new 0.
+- Bounce restitution per body kind, matching real
+  collision (was solar 0.7/0.55-scrub for everything):
+  solar first 0.7, repeats 0.45/0.25, tangential
+  retained 0.55 then 0.3; other earth e 0.22/0.08
+  impulse shared by compressed mass (relative vn
+  after impact 60: 13.2, was 42) with target recoil
+  applied to its ephemeris; moon 0.4, no scrub
+  (24, was 42); asteroid planet dv capped 6/8
+  (was 42 bounce) with asteroid recoil in ephemeris.
+- Contact velocity interpolated at hit time t instead
+  of end-of-step velocity (soft/hard classification
+  and bounce direction). Soft solar contact no longer
+  predicts a bounce when undiscovered (real _softTouch
+  press/slide). Moon near-distance now refines steps.
+
 ## 2026-12-27-beta1-fix24
 
 - Owned moon orbit slowed: omega 0.5 -> 0.22 rad/s
