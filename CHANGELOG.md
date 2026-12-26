@@ -9,6 +9,27 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-rob1
+
+- Gravity Tractor can rob an enemy-owned moon: robber needs Gravity
+  Manipulation research + Tractor, no moon of their own, and must hold
+  the victim moon inside the gravity field. Contested capture builds
+  at half the roaming rate, the heavy moon swings in the field
+  (settling as progress rises), red progress arc on the moon, owner
+  warned ("Moon being robbed!"). On success the moon, its 3 slots
+  and their buildings transfer intact to the robber (+750 score);
+  victim loses moon and slots. Fresh captures keep the 20s
+  capture-break grace (synced as moonGraceLeft), so no instant
+  rob-back ping-pong. Local bots rob rarely (25% intent re-rolled
+  each minute, only when already in field range); room Worker bots
+  do not rob. Remote-human robbery is relayed through Worker events
+  (moonRobWarn/moonRobbed) validated for research, Tractor, moon
+  limit, grace, team and field range; Worker strips victim moon
+  state server-side and the victim client applies the same loss.
+  Headless harness: deep-field rob 8.7s (half rate), buildings and
+  moon HP transferred, grace blocked rob-back, bot rob-back with
+  warnings verified. Not yet play-verified.
+
 ## 2026-12-27-beta1-fix3
 
 - Trajectory cross means terminal only: green cross = soft
