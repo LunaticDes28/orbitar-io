@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix23
+
+- Removed the satellite cyan triangle steering flame.
+  Orbit-insertion steering physics unchanged; own satellite
+  signal remains red navigating / blue stable only.
+
 ## 2026-12-27-beta1-fix22
 
 - Fighter drones can target enemy-owned moons. Priority is
