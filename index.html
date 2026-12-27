@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix90">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix91">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -141,6 +141,11 @@ body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!importa
 #helpPopCard ol{margin:6px 0;padding-left:22px;line-height:1.5;font-size:14.5px}
 #helpPopCard .meta{color:#ffd83d;font-weight:700}
 #helpPopCard canvas{width:76px;height:76px}
+#helpPopBack{margin-top:14px;width:100%;height:42px;padding:0;background:#59636f;font-size:15px;border-radius:9px}
+.helpUpgRow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+.helpUpgBtn{pointer-events:auto;flex:1 1 150px;background:#2a323e;border-radius:11px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;text-align:center}
+.helpUpgBtn canvas{width:52px;height:52px;pointer-events:none}
+.helpUpgBtn .sub{font-size:11.5px;opacity:.75;font-weight:700}
 #helpPopClose{margin-top:14px;width:100%;height:42px;padding:0;background:#d92b2b;font-size:15px;border-radius:9px}
 .treeWrap{position:relative;overflow:auto;border:2px solid #2a323e;border-radius:12px;background:#171d26;min-height:300px}
 .treeInner{position:relative;width:760px;height:560px}
@@ -169,7 +174,7 @@ body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!importa
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix90';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix91';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -1957,9 +1962,11 @@ Basics:[
   {id:'aim',spr:'b10',name:'Aim and fire',body:'<p>Your turrets aim where you point. Keep your cursor on the enemy you want to hit.</p><p>The Combat tab explains each weapon, what it is good at, and how your drones choose targets.</p>'},
   {id:'survive',spr:'b28',name:'Stay alive',body:'<p>Watch three things: fuel, health, and energy. Running out of any of them can end your run.</p><p>If a fight is going badly, break away early. Gravity, distance, and a shield can save a planet that a brave last stand cannot.</p>'}]}],
 Combat:[
- {id:'turrets',spr:'b10',name:'Kinetic, Twin and Laser',body:'<p>These are your hand-aimed turrets. They fire where you point, so your aim decides the fight.</p><p>The Kinetic Turret is steady and reliable. The Twin Turret fires faster. The Laser Turret burns a continuous beam and uses gas while it fires.</p>'},
+ {id:'kinetic',spr:'b10',name:'Kinetic Turret',bld:10,body:'<p>Your first hand-aimed weapon. It fires steady shots where you point, so your aim decides the fight.</p><p class=meta>Cost: 125 minerals. Uses 10 energy per second. Needs the Turrets research.</p><p>Later you upgrade it, and that is a real choice: Twin Turret for much faster hand-aimed fire, or Defense Turret for automatic protection. You pick one for your whole planet, and the choice is permanent. Tap either upgrade below to compare them before you commit.</p>'},
+ {id:'twin',spr:'b11',name:'Twin Turret',bld:11,body:'<p>The Twin Turret fires much faster than the Kinetic Turret, still exactly where you point. Pick it if you like aiming your own shots and want raw damage.</p><p class=meta>Upgrade cost: 790 minerals and 75 gas. Building more costs 175 minerals and 50 gas. Uses 20 energy per second.</p><p>Choosing Twin means giving up the Defense Turret. The fork is permanent, so decide by how you play: Twin rewards good aim, Defense protects you while you are busy.</p>'},
+ {id:'laser',spr:'b12',name:'Laser Turret',bld:12,body:'<p>The Laser Turret burns a continuous beam where you point and uses gas while it fires. It is strong against big, slow targets that cannot dodge the beam.</p><p class=meta>Cost: 200 minerals and 75 gas. Uses 20 energy per second. Needs the Lasers research.</p><p><b>Tip:</b> watch your gas while lasering. A long burn can drain the fuel you need to escape.</p>'},
  {id:'rocket',spr:'rocketProj',name:'Rocket',body:'<p>Launch a rocket in any direction, then steer it with your mouse while it flies. If your cursor rests on a target, the rocket locks on to it.</p><p>Rockets crash into enemy drones and satellites and explode over a wide area, so they are great against groups.</p><p class=meta>Each rocket costs 30 minerals and 15 gas, and needs a charged Battery.</p><p><b>Tip:</b> a new rocket grows from the launcher after each shot. Protect the launcher while it reloads.</p>'},
- {id:'defense',spr:'b31',name:'Defense Turret',body:'<p>The Defense Turret guards you on its own, even while you are busy elsewhere. When you upgrade a Kinetic Turret you choose Twin for more hand-aimed firepower, or Defense for automatic protection. The choice is permanent.</p><p>It shoots in this order:</p><ol><li>Incoming rockets</li><li>Enemy fighter drones</li><li>Enemy mining drones</li></ol><p>It never shoots planets or satellites. Use your own turrets for those.</p>'},
+ {id:'defense',spr:'b31',name:'Defense Turret',bld:31,body:'<p>The Defense Turret guards you on its own, even while you are busy elsewhere. When you upgrade a Kinetic Turret you choose Twin for more hand-aimed firepower, or Defense for automatic protection. The choice is permanent.</p><p>It shoots in this order:</p><ol><li>Incoming rockets</li><li>Enemy fighter drones</li><li>Enemy mining drones</li></ol><p>It never shoots planets or satellites. Use your own turrets for those.</p>'},
  {id:'shield',spr:'b28',name:'Shield Generator',body:'<p>The shield softens every hit you take while you still have minerals to feed it.</p><p class=meta>Damage taken is reduced by 25 percent.</p><p><b>Tip:</b> keep a mineral reserve before a fight, or the shield will fade when you need it most.</p>'},
  {id:'fighters',spr:'droneFight',name:'Fighter drones',body:'<p>Fighter drones protect you and hunt nearby enemies. They choose targets in this order:</p><ol><li>Attackers hitting your planet</li><li>Attackers hitting your moon</li><li>Enemy planets</li><li>Enemy moons</li><li>Enemy fighter drones</li><li>Enemy mining drones</li></ol><p>Drones only work inside your own planet vision. Satellites help you see, but they do not guide your drones.</p>'},
  {id:'miners',spr:'droneMine',name:'Mining drones',body:'<p>Mining drones seek asteroids and loose shards inside your planet vision and bring the minerals home.</p><p>They keep a safe distance from the asteroid they are mining and fly around it to collect shards. If an enemy closes in, they run away and look for safer work.</p>'},
@@ -2031,18 +2038,29 @@ const HELP_TECH_DESC={
 const HELP_TREE_POS={1:[8,40],2:[8,300],3:[126,10],10:[126,110],4:[126,240],5:[126,350],16:[126,450],19:[126,500],6:[244,200],7:[362,60],20:[362,190],8:[244,350],15:[244,450],17:[362,330],9:[480,220],11:[244,80],12:[480,40],13:[598,150],14:[598,300]};
 function helpEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function helpBtn(spr,name,sub,attrs){return '<button class="helpBtn'+(helpState.sel===attrs.sel?' sel':'')+'" data-help="'+attrs.act+'" data-id="'+attrs.id+'"><canvas width=104 height=104 data-spr="'+spr+'"></canvas><span>'+helpEsc(name)+'</span>'+(sub?'<span class=sub>'+helpEsc(sub)+'</span>':'')+'</button>'}
-function helpPopOpen(spr,title,bodyHtml){let pop=document.getElementById('helpPop'),card=document.getElementById('helpPopCard');
- card.innerHTML='<canvas width=152 height=152 data-spr="'+spr+'"></canvas><h3>'+helpEsc(title)+'</h3>'+bodyHtml+'<button id=helpPopClose>Close</button>';
+let helpPopStack=[];
+function helpUpgHtml(id){let kids=UPGRADE_CHOICES[id]||(UPGRADE[id]?[UPGRADE[id]]:[]);let mom=Object.keys(UPGRADE).find(k=>UPGRADE[k]===id||(UPGRADE_CHOICES[k]||[]).includes(id));
+ let h='';
+ if(kids.length)h+='<p><b>'+(kids.length>1?'Choose one upgrade. Tap to read about each:':'Upgrade. Tap to read about it:')+'</b></p><div class=helpUpgRow>'+kids.map(cid=>{let c=BLDMAP[cid],uc=upgradeCost(id,cid);return '<button class=helpUpgBtn data-helpupg="'+cid+'"><canvas width=104 height=104 data-spr="b'+cid+'"></canvas><span>'+helpEsc(c[1])+'</span><span class=sub>Upgrade: '+uc[0]+' minerals'+(uc[1]?' and '+uc[1]+' gas':'')+'</span></button>'}).join('')+'</div>';
+ if(mom)h+='<div class=helpUpgRow><button class=helpUpgBtn data-helpupg="'+mom+'"><canvas width=104 height=104 data-spr="b'+mom+'"></canvas><span>Upgraded from '+helpEsc(BLDMAP[mom][1])+'</span><span class=sub>Tap to go back to the parent building</span></button></div>';
+ return h}
+function helpPopOpen(spr,title,bodyHtml,push){let pop=document.getElementById('helpPop'),card=document.getElementById('helpPopCard');
+ if(push)helpPopStack.push({spr,title,bodyHtml});else helpPopStack=[{spr,title,bodyHtml}];
+ let back=helpPopStack.length>1?'<button id=helpPopBack>Back to '+helpEsc(helpPopStack[helpPopStack.length-2].title)+'</button>':'';
+ card.innerHTML='<canvas width=152 height=152 data-spr="'+spr+'"></canvas><h3>'+helpEsc(title)+'</h3>'+bodyHtml+back+'<button id=helpPopClose>Close</button>';
  pop.style.display='flex';paintCardSprites(card);
+ card.querySelectorAll('[data-helpupg]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();helpBuildingPop(+btn.dataset.helpupg,true)});
+ let bb=document.getElementById('helpPopBack');if(bb)bb.onclick=e=>{e.stopPropagation();helpPopBack()};
  document.getElementById('helpPopClose').onclick=e=>{e.stopPropagation();helpPopClose()}}
-function helpPopClose(){let pop=document.getElementById('helpPop');if(pop)pop.style.display='none';helpState.sel=null;
+function helpPopBack(){if(helpPopStack.length<2)return;helpPopStack.pop();let t=helpPopStack[helpPopStack.length-1];helpPopStack.pop();helpPopOpen(t.spr,t.title,t.bodyHtml,true)}
+function helpPopClose(){let pop=document.getElementById('helpPop');if(pop)pop.style.display='none';helpState.sel=null;helpPopStack=[];
  document.querySelectorAll('.helpBtn.sel,.treeNode.sel').forEach(b=>b.classList.remove('sel'))}
 function helpTopicPop(sec,id){let list=sec==='Basics'?HELP_TOPICS.Basics.flatMap(g=>g.items):HELP_TOPICS[sec];
- let t=list.find(x=>x.id===id);if(!t)return;helpState.sel=id;helpPopOpen(t.spr,t.name,t.body)}
-function helpBuildingPop(id){let b=BLDMAP[id];if(!b)return;helpState.sel='b'+id;
+ let t=list.find(x=>x.id===id);if(!t)return;helpState.sel=id;helpPopOpen(t.spr,t.name,t.body+(t.bld?helpUpgHtml(t.bld):''))}
+function helpBuildingPop(id,push){let b=BLDMAP[id];if(!b)return;helpState.sel='b'+id;
  let needs=b[6]>0?(TECH.find(t=>t[0]===b[6])||[])[1]:b[6]===0?'Nothing, build it any time':'Upgrade only, reached from the Upgrades tab';
  let energy=id===16?'Makes 60 to 260 energy per second, stronger near the sun':b[5]>0?'Makes '+b[5]+' energy per second':b[5]<0?'Uses '+(-b[5])+' energy per second':'Uses no energy per second';
- helpPopOpen('b'+id,b[1],'<p>'+HELP_BLD_DESC[id]+'</p><p class=meta>Cost: '+b[3]+' minerals'+(b[4]?' and '+b[4]+' gas':'')+'. '+energy+'.</p><p>Needs: '+helpEsc(needs)+'.</p><p>Buildings only work while they are placed on your planet or moon.</p>')}
+ helpPopOpen('b'+id,b[1],'<p>'+HELP_BLD_DESC[id]+'</p><p class=meta>Cost: '+b[3]+' minerals'+(b[4]?' and '+b[4]+' gas':'')+'. '+energy+'.</p><p>Needs: '+helpEsc(needs)+'.</p><p>Buildings only work while they are placed on your planet or moon.</p>'+helpUpgHtml(id),push)}
 function helpTechPop(id){let t=TECH.find(x=>x[0]===id);if(!t)return;helpState.sel='t'+id;
  let unlock=(BLD.find(b=>b[6]===id)||[])[1];
  let needs=t[4].map(x=>(TECH.find(y=>y[0]===x)||[])[1]).join(' and ')||'Nothing, research it any time';
@@ -2095,7 +2113,7 @@ document.getElementById('helpBody').addEventListener('click',e=>{e.stopPropagati
 document.getElementById('helpPop').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='helpPop')helpPopClose()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
  let pop=document.getElementById('helpPop');
- if(pop&&pop.style.display==='flex'){helpPopClose();return}
+ if(pop&&pop.style.display==='flex'){if(helpPopStack.length>1)helpPopBack();else helpPopClose();return}
  let box=document.getElementById('helpBox');
  if(box&&box.style.display==='flex'&&helpState.sec==='Buildings'&&helpState.cat){helpBack();return}
  if(box&&box.style.display==='flex')box.style.display='none'});
