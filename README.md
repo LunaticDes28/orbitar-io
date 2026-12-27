@@ -60,7 +60,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Converter heal | Mass 15 HP/s, Quantum 22 HP/s, gas + energy efficiency required |
 | Geothermal Plant | 180 energy at full HP → 0 at 20% HP and below |
 | Collector | Range starts at Mercury orbit 2800 (gain 1.0/s break-even), 1.9 at 2400, inner gains unchanged (3.0 at 2000, 12.5 cap at 1500), zero at 3400 |
-| Emergency thruster | 150% overdrive when sun-falling; 125mAs/s per thruster at full overdrive |
+| Emergency thruster | 150% overdrive when sun-falling; 300mAs/s per thruster at full overdrive |
 | Entity mass | `radius² / 100 × density`; spawn Earth mass 25, max Earth 225 |
 | Laser vs asteroids | Pierces mass ≤ 25, blocked by mass > 25 and by planets |
 
