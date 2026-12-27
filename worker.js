@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix133';
+const BUILD='2026-12-28-beta2-fix134';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -94,7 +94,7 @@ function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('S
  let _ff=_sir?sirFieldFactor(sirPlanets,v.team,x,y,_mt0+age):1;let eff=(_sir?energyEffOf(v.slots,sirStarDist(v.x,v.y,_mt0),0,v.hp,v.moonSlots)*_ff:energyEffOf(v.slots,v.x,v.y,v.hp,v.moonSlots)),ea=dead?aliveAge:age; // fix133 enemy band -30% energy production in extrapolation; economy only while alive
  out.min=Math.max(0,(v.min||0)+(1+mineralRateOf(v.slots,v.moonSlots)*eff)*ea-((countId(v.slots,28)&&v.shieldOn)?4*ea:0));
  out.shieldOn=!!(countId(v.slots,28)&&(v.shieldOn?out.min>0:out.min>=20)); // hysteresis off0/on20, extractor cannot flicker shield
- let belt=_sir?Math.abs(sirStarDist(x,y,_mt0+ea)-12581)<5161/2:Math.abs(Math.hypot(x,y)-BELT_R)<BELT_W/2;
+ let belt=_sir?Math.abs(sirStarDist(x,y,_mt0+ea)-13950)<6000/2:Math.abs(Math.hypot(x,y)-BELT_R)<BELT_W/2;
  out.gas=Math.max(0,(v.gas||0)+gasRateOf(v.slots,v.moonSlots,belt)*eff*ea
   -((countId(v.slots,5)||countId(v.slots,6))?ea*.05*eff:0));
  out.hp=hp;
@@ -337,11 +337,11 @@ function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
 
 // fix98 Sirius authoritative match (Worker): ephemeris parity client fix96.
 const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=45161,SIR_STAR_R=1677,SIR_FAR=50000; /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
-const SIR_BODY_DEF=[['Mercury',5161,452,75],['Venus',6613,581,90],['Mars',10161,516,120],['Jupiter',12742,1290,180]]; /* fix133 planet capture base seconds at 1x power; fix127 scaled x50000/15500 */
+const SIR_BODY_DEF=[['Mercury',6450,452,75],['Venus',9450,581,90],['Mars',12450,516,120],['Jupiter',15450,1290,180]]; /* fix134 orbits = band centres, equal 3000 spacing; capture base seconds at 1x */
 const SIR_ANCHOR_DEF=[['Aegis',3871,300],['Lance',3226,420],['Crown',2581,600]]; /* fix133 progression inward: Aegis outer, Lance middle, Crown inner; base seconds at 1x */
-const SIR_BANDS=[[4950,5887],[5887,8387],[8387,11452],[11452,15000]]; /* fix133 vision/force-field annuli by planet index; band1 starts OUTSIDE spawn belt max 4800 (A1/B1 orbit 5161 just outside spawn), losing A1/B1 never reveals/debuffs spawn */
+const SIR_BANDS=[[4950,7950],[7950,10950],[10950,13950],[13950,16950]]; /* fix134 bands width 3000, centres 6450/9450/12450/15450; band1 inner 4950 outside spawn belt max 4800 */
 const SIR_ANCHOR_W=[100,200,300]; /* fix133 timeout tiebreak weights outer-to-inner, max total 600 */
-const SIR_SPAWN_R=[4200,4800]; /* fix133 spawn belt: outside outer anchor 3871, inside A1/B1 orbit 5161, below band1 inner 4950 */
+const SIR_SPAWN_R=[4200,4800]; /* spawn belt: outside outer anchor 3871, below band1 inner 4950, well inside A1/B1 orbit 6450 */
 function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/Math.log(271854/15626);return 1+2*Math.max(0,Math.min(1,f))} /* 1x spawn mass -> 3x max mass, log scale */
 function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)} /* diminishing teammates, cap 4x */
 function sirTotalsOf(st){let tot=[0,0],per=[[],[]];for(let team=0;team<2;team++)for(let k=0;k<3;k++){let an=st.anchors.find(a=>a.star===1-team&&a.kind===k);let pr=an?(an.destroyed?1:Math.max(0,Math.min(1,an.prog||0))):0;per[team].push(pr);tot[team]+=SIR_ANCHOR_W[k]*pr}return{totals:tot,perAnchor:per}} /* weighted anchor progress on ENEMY anchors */
@@ -676,7 +676,7 @@ export class Room{
    b.mineDroneT=Math.min(2,(b.mineDroneT||0)+h*eff);if(countId(b.slots,29)&&b.mineDroneT>=2&&b.mineDrones.length<3&&b.min>=30){b.mineDroneT=0;b.min-=30;b.mineDrones.push(90)}b.min+=b.mineDrones.length*.8*h;
    b.fightDroneT=Math.min(2,(b.fightDroneT||0)+h*eff);if(countId(b.slots,30)&&b.fightDroneT>=2&&b.fightDrones.length<3&&b.min>=45){b.fightDroneT=0;b.min-=45;b.fightDrones.push(90)}
    botEconomyTick(b,h,eff);b.disc=b.disc||[];for(let bd of this.isSir()?[]:SOLAR_BODIES){if(b.disc.includes(bd.name))continue;let bp=bodyPosOf(bd,now/1000);if(Math.hypot(b.x-bp.x,b.y-bp.y)<1000+(countAt(b.slots,b.moonSlots,15,false)?600:countAt(b.slots,b.moonSlots,15,true)?1200:0)+bd.r){b.disc.push(bd.name);b.discScore=(b.discScore||0)+bd.disc}} // bot discovery parity client
-   let belt=this.isSir()?Math.abs(_sd-12581)<5161/2:Math.abs(Math.hypot(b.x,b.y)-BELT_R)<BELT_W/2;
+   let belt=this.isSir()?Math.abs(_sd-13950)<6000/2:Math.abs(Math.hypot(b.x,b.y)-BELT_R)<BELT_W/2;
    b.gas+=gasRateOf(b.slots,b.moonSlots,belt)*eff*h;{let en=countId(b.slots,32);if(en&&b.tech.includes(19)){let conv=Math.min(en*eff*h,b.min/2);b.min-=conv*2;b.gas+=conv*1.5}}
    if((countId(b.slots,5)||countId(b.slots,6))&&b.gas>0){
     b.gas=Math.max(0,b.gas-h*.05*eff);if(b.hp>0)b.hp=Math.min(1000+25*Math.max(0,Math.min(15,(b.slots||[]).length)-5),b.hp+h*(countId(b.slots,6)?22:15)*eff); // heal never resurrects hp<=0

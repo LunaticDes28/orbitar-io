@@ -9,15 +9,39 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix134
+
+- Sirius planets re-distanced so every orbit sits exactly at its
+  band centre, equal 3000 spacing: A1/B1 orbit 6450 band
+  4950-7950, A2/B2 9450 / 7950-10950, A3/B3 12450 / 10950-13950,
+  A4/B4 15450 / 13950-16950. Every planet disc is fully inside its
+  band (A4 disc radial 14160-16740 inside 13950-16950). Spawn belt
+  unchanged 4200-4800, inside band-1 inner edge 4950. A4/B4 nearest
+  centre gap 14261, bands never overlap at the midpoint
+  (16950 < 22580).
+- Band boundary strokes: owned bands stroke both inner and outer
+  boundary circles in owner colour (~1.8px screen-constant, alpha
+  ~.58); a boundary shared by two same-owner bands is a fainter
+  separator so bands stay countable; a boundary between different
+  owners is a territory front (white core with both owner colours
+  dashed over it); neutral bands have no tint or stroke. Planet
+  orbit line is thinner/fainter than the boundaries. Contested
+  boundaries pulse.
+- Leaderboard team row compact horizontal: team name on one line
+  (no vertical letter wrap), anchor icons/rings and planet dots
+  inline, board widened in Sirius so the row fits.
+- fix133 reached Pages before this correction; fix134 is the first
+  build with client and Worker together on the rework.
+
 ## 2026-12-28-beta2-fix133
 
 - Sirius Assault planet/anchor rework. Planets are vision territory:
   only A1/B1 start owned, all 8 planets capturable (no permanent
   lock). A captured planet reveals its whole orbit band to the
-  owning team (bands 4950-5887 / 5887-8387 / 8387-11452 /
-  11452-15000 from that star) and enemies inside the band lose 30%
+  owning team (bands 4950-7950 / 7950-10950 / 10950-13950 /
+  13950-16950 from that star) and enemies inside the band lose 30%
   energy production (own band cancels, never stacks). Band 1 starts
-  outside the spawn belt (4200-4800, inside A1/B1 orbit 5161), so
+  outside the spawn belt (4200-4800), so
   losing A1/B1 never reveals or debuffs spawning players. No
   forward respawn, planet score or refuel: join/respawn is always
   the home belt, at the position furthest from existing Earths.

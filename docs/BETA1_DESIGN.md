@@ -3,8 +3,8 @@
 **Status (2026-12-28, fix133):** Beta 2 live as the beta2-fix series, protocol 9.
 Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
 6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war;
-planets = vision/force-field bands 4950-5887/5887-8387/8387-11452/
-11452-15000 with A1/B1 starting owned and all capturable, spawn belt
+planets = vision/force-field bands 4950-7950/7950-10950/10950-13950/
+13950-16950 with A1/B1 starting owned and all capturable, spawn belt
 4200-4800 inside A1/B1; anchors = permanent siege inward Aegis 3871 /
 Lance 3226 / Crown 2581, Crown locked until the other two are destroyed,
 Crown destroyed wins, weighted 100/200/300 anchor-progress tiebreak at
