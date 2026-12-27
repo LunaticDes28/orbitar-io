@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix86
+
+- Satellite launch SFX: removed low noise "foommph" (noise lowpass
+  400->1100 g.14 + sine 330->660 g.06); clean rising triangle chirp
+  520->1040 g.055 + sine harmonic 780->1560 g.022 + metallic tick
+  bandpass 2400->3400 g.018 + gentle highpass air 3200->4200 g.012,
+  wet .30 -> .22. Distinct from rocket whoosh and satStable chime.
+
 ## 2026-12-27-beta1-fix85
 
 - Landing/takeoff PROCESS feel: settle compression into surface first
