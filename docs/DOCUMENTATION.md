@@ -1,9 +1,10 @@
 # orbitar.io — Documentation
 
 **Project:** orbitar.io (renamed from planetar.io-remake in fix75;
-repository / Pages project still `planetar-io-replica` until owner
-account rename steps; Worker stays `planetar-api`).
-**Live:** https://planetar-io-replica.pages.dev/
+GitHub repository `LunaticDes28/orbitar-io`, Cloudflare Pages project
+`orbitar-io`; Worker stays `planetar-api` for compatibility).
+**Live:** https://orbitar-io.pages.dev/ (legacy
+https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
 **Current build:** beta1-fix series, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry; Pages + API `/health` must match).
@@ -47,7 +48,7 @@ GitHub repo (single source)
   worker.js    Cloudflare Worker + Durable Object Room
   README.md / CHANGELOG.md / docs/
         |
-        +-- Cloudflare Pages   planetar-io-replica.pages.dev  (client)
+        +-- Cloudflare Pages   orbitar-io.pages.dev  (client; legacy planetar-io-replica.pages.dev also live)
         +-- Cloudflare Worker  planetar-api...workers.dev     (multiplayer)
         +-- Muse artifact      iframe wrapper around Pages    (preview only)
 ```

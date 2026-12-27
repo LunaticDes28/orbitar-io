@@ -5,7 +5,7 @@ orbiting a star. Build on your surface, research technology, grow by converting
 mass, collect fuel from the star, fight other planets with turrets, lasers,
 rockets, satellites and drones — and do not fall into the sun.
 
-- **Play:** https://planetar-io-replica.pages.dev/
+- **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Current build:** beta1-fix series (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages + API
@@ -90,7 +90,7 @@ changes, then verified:
 
 ```sh
 # client: push to GitHub main, wait for Pages, then check build id
-curl -s https://planetar-io-replica.pages.dev/ | grep -o '2026-[0-9-]*-beta1-fix[0-9]*' | head -1
+curl -s https://orbitar-io.pages.dev/ | grep -o '2026-[0-9-]*-beta1-fix[0-9]*' | head -1
 curl -s https://planetar-api.tsaisteven1119.workers.dev/health
 ```
 
