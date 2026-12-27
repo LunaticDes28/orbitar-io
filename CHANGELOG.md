@@ -9,6 +9,24 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix58
+
+- Mining drone hesitation at FOV edge: acquire/drop used same FOV
+  boundary, target oscillating at edge flip-flopped (headless: 21
+  flips vs 0 with hysteresis). Now acquire inside FOV-80, retain
+  until FOV+80, unreachable target dropped after 14s + 10s ban,
+  return to ring via existing transit.
+- Observatory FOV scaling: fighter attention already used
+  vision(owner) (base 1000 caps 620/880/1000 clamp 960; Observatory
+  1600 caps 992/1408/1600 clamp 1560; moon Observatory 2200).
+  Mining seek was hard-capped 1500, now max(1500, vision): base
+  1500 (satellite extension), Observatory 1600, moon 2200.
+- Distance-decay target scoring (fighter within tier + mining):
+  score = 1000*(1-1/(1+d/400)) + load*300 (fighter +350 drone-dist
+  term, tier dominates). Close 200 = 333 vs far 1400 = 778; far
+  target still taken if nothing close. Fighter switch hysteresis
+  rescaled 500 -> 150.
+
 ## 2026-12-27-beta1-fix57
 
 - Rocket Launcher energy capacity cost 0 -> -50/s (was free; Kinetic
