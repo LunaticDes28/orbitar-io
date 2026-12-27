@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix64';
+const BUILD='2026-12-27-beta1-fix65';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -63,8 +63,8 @@ function energyCapOf(slots,x,y,hp,moonSlots){let d=Math.hypot(x||0,y||0),solar=6
  return countAt(slots,moonSlots,7,false)*75+countAt(slots,moonSlots,7,true)*25+countAt(slots,moonSlots,8,false)*100+countAt(slots,moonSlots,8,true)*35+countAt(slots,moonSlots,9,false)*125+countAt(slots,moonSlots,9,true)*45+countAt(slots,moonSlots,16,false)*solar+countAt(slots,moonSlots,16,true)*solar*1.5+geoTotalSplitOf(slots,moonSlots)}
 function energyUseOf(slots){return countId(slots,1)*30+countId(slots,2)*30+countId(slots,3)*90+countId(slots,4)*40
  +countId(slots,5)*50+countId(slots,6)*100+countId(slots,10)*10+countId(slots,11)*20
- +countId(slots,12)*20+countId(slots,13)*20+countId(slots,15)*40+countId(slots,17)*20+countId(slots,18)*100+countId(slots,22)*60+countId(slots,28)*60+countId(slots,29)*40+countId(slots,30)*40+countId(slots,31)*30+countId(slots,32)*50+countId(slots,20)*50+countId(slots,33)*40}
-const ROCKET_SPIKE=600; // parity client: rocket launch consumes 600mAs battery spike charge, Battery required
+ +countId(slots,12)*20+countId(slots,13)*20+countId(slots,15)*40+countId(slots,17)*20+countId(slots,18)*100+countId(slots,22)*60+countId(slots,28)*60+countId(slots,29)*40+countId(slots,30)*40+countId(slots,31)*30+countId(slots,32)*50+countId(slots,33)*40}
+const ROCKET_SPIKE=800; // parity client: rocket launch consumes 800mAs battery spike charge, Battery required
 function rocketSpikeReady(b){return batteryCountOf(b.slots)>0&&(b.batteryCharge||0)>=ROCKET_SPIKE}
 function energyEffOf(slots,x,y,hp,moonSlots){const cap=energyCapOf(slots,x,y,hp,moonSlots),use=energyUseOf(slots);
  return use<=0?1:Math.min(1,cap/use)}
@@ -260,7 +260,7 @@ function botEconomyTick(b,h,eff){
    let wb=BLD_COST[tier];if(!wb)continue;
    if(wb[2]>0&&!b.tech.includes(wb[2])){if(id===4||id===5)return;continue}
    if(id===12&&!(b.tech.includes(3)&&b.tech.includes(6)&&b.tech.includes(7)))continue;
-   if((id===18||id===20)&&energyCapOf(b.slots,b.x,b.y,b.hp)-energyUseOf(b.slots)<(id===20?50:40)&&botCountTier(b,7)<3){
+   if(id===18&&energyCapOf(b.slots,b.x,b.y,b.hp)-energyUseOf(b.slots)<40&&botCountTier(b,7)<3){
     let tt=7;while((b.upg||[]).includes(tt)&&UPGRADE[tt])tt=UPGRADE[tt];
     let bc=BLD_COST[tt];if(b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tt}
     return}
@@ -669,7 +669,7 @@ export class Room{
      if(cand.id){let ev={id:'bot'+now+'-'+b.shotId,shotId:b.shotId,type:'damage',target:cand.id,dmg,src,hx,hy,dvx:mom.dvx,dvy:mom.dvy,from:'bot:'+b.name,t:now};this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}
      else{let sd=countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false?dmg*.75:dmg;cand.hp=Math.max(0,cand.hp-sd);queueKick(cand,mom.dvx,mom.dvy)}return true};
     if(fight&&countId(b.slots,12)&&b.tech.includes(7)&&b.laserCd<=0){let _n=countId(b.slots,12),_hit=false;for(let _k=0;_k<_n;_k++){if(b.gas<.1)break;if(botHit(5,'laser',.95,[12],.5)){b.gas-=.1;_hit=true}}if(_hit)b.laserCd=.1/Math.max(eff,.05);else{b.laserCd=.3}} // laser gas 1/s per laser // laser slot arc only, kinetic arc does not authorize
-    if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=rocketSlotOf(b,Math.atan2(dy,dx)),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 600mAs spike // spike consumed only on actual launch, not arc-blocked
+    if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=rocketSlotOf(b,Math.atan2(dy,dx)),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 800mAs spike // spike consumed only on actual launch, not arc-blocked
     // satellites do not fight: vision/crash/discovery only
     b.droneCd=(b.droneCd||0)-h;if(countId(b.slots,30)&&(b.fightDrones||[]).length&&b.droneCd<=0&&dd<700&&eff>.3){b.droneCd=.8;botHit(12,'drone',.8,null,0)}
     let battleWant=null;

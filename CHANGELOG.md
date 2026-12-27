@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix65
+
+- Rocket cost correction (user): Rocket Launcher /s drain reverted
+  -50/s -> 0/s (client BLD + Worker energyUseOf + bot surplus guard
+  removed for rocket; Collector guard kept). Per-launch battery
+  spike 600 -> 800mAs, Battery required preserved, deducted on
+  launch only, cannot launch below 800 stored charge; minerals/gas
+  unchanged 30/15 (moon 18/9). Bots + Worker parity. No drone/shield
+  changes. Moonbase preset net energy -1/s -> +49/s after revert.
+
 ## 2026-12-27-beta1-fix64
 
 - Trajectory terminal classification: green segment/cross only for
