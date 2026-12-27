@@ -11,11 +11,13 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-27-beta1-fix67
 
-- Emergency overdrive drain 125 -> 300mAs/s per thruster at full
-  150% (user: "300 fair"). Player + client bots + Worker bots +
+- Emergency overdrive drain nonlinear squared (user: 101% ~0 to
+  150% 500): 500*((power-1)/0.5)^2 mAs/s per thruster — 101%=0.2,
+  110%=20, 125%=125, 140%=320, 150%=500 (was linear 125 at full).
+  Player + client bots + Worker bots (bots full 150% = 500) +
   thruster-pad spike readout + Battery/Thruster cards + README.
-  Per-thruster linear drain kept: Ultra Battery 12000mAs = 40s
-  overdrive with 1 thruster, 20s with 2 (thrust accel sqrt-scaled).
+  Per-thruster drain: Ultra Battery 12000mAs = 24s full overdrive
+  with 1 thruster, 12s with 2 (thrust accel sqrt-scaled).
 
 - Docs/achievements review: Buildings help gains an Effect column
   (was name/type/cost/energy only), Research help gains Unlocks
