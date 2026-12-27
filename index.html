@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix89">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix90">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -132,7 +132,9 @@ body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!importa
 .helpIntro{opacity:.88;margin:4px 0 10px}
 .helpBack{background:#59636f;border-radius:9px;padding:9px 14px;font-size:14px;margin:0 0 10px}
 .helpCrumb{font-size:13px;opacity:.8;margin:0 0 8px;font-weight:700}
-#helpPop{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center}
+#helpBox{pointer-events:auto;z-index:40}
+#helpBox button,#helpPop button,.helpBtn,.helpBack,.treeNode,.helpNav button{pointer-events:auto}
+#helpPop{pointer-events:auto;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center}
 #helpPopCard{background:#232b36;border:3px solid rgba(0,0,0,.35);border-radius:14px;padding:20px;width:min(480px,92vw);max-height:84vh;overflow:auto;color:#fff;text-align:left;box-sizing:border-box}
 #helpPopCard h3{margin:6px 0 8px;font-size:21px}
 #helpPopCard p{margin:8px 0;line-height:1.5;font-size:14.5px}
@@ -167,7 +169,7 @@ body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!importa
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix89';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix90';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -2032,7 +2034,7 @@ function helpBtn(spr,name,sub,attrs){return '<button class="helpBtn'+(helpState.
 function helpPopOpen(spr,title,bodyHtml){let pop=document.getElementById('helpPop'),card=document.getElementById('helpPopCard');
  card.innerHTML='<canvas width=152 height=152 data-spr="'+spr+'"></canvas><h3>'+helpEsc(title)+'</h3>'+bodyHtml+'<button id=helpPopClose>Close</button>';
  pop.style.display='flex';paintCardSprites(card);
- document.getElementById('helpPopClose').onclick=helpPopClose}
+ document.getElementById('helpPopClose').onclick=e=>{e.stopPropagation();helpPopClose()}}
 function helpPopClose(){let pop=document.getElementById('helpPop');if(pop)pop.style.display='none';helpState.sel=null;
  document.querySelectorAll('.helpBtn.sel,.treeNode.sel').forEach(b=>b.classList.remove('sel'))}
 function helpTopicPop(sec,id){let list=sec==='Basics'?HELP_TOPICS.Basics.flatMap(g=>g.items):HELP_TOPICS[sec];
@@ -2077,7 +2079,7 @@ function helpBuildingsCat(catName){let body=document.getElementById('helpBody');
 function helpBack(){helpPopClose();if(helpState.sec==='Buildings'&&helpState.cat)helpBuildingsHome()}
 function showHelp(sec){let b=document.getElementById('helpBox');b.style.display='flex';helpSection(sec||'Basics')}
 function showRecords(){showHelp('Records')}
-document.getElementById('helpBody').addEventListener('click',e=>{let btn=e.target.closest?e.target.closest('[data-help]'):null;if(!btn)return;
+document.getElementById('helpBody').addEventListener('click',e=>{e.stopPropagation();let btn=e.target.closest?e.target.closest('[data-help]'):null;if(!btn)return;
  let act=btn.dataset.help,id=btn.dataset.id;
  document.querySelectorAll('.helpBtn.sel,.treeNode.sel').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');
  if(act==='topic')helpTopicPop(helpState.sec,id);
@@ -2089,7 +2091,8 @@ document.getElementById('helpBody').addEventListener('click',e=>{let btn=e.targe
  else if(act==='ach'){let a=ACH.find(x=>x[0]===id);if(!a)return;helpState.sel='a'+id;
   let when=records.ach[id]?'<p class=meta>Unlocked on '+new Date(records.ach[id]).toLocaleDateString()+'.</p>':'<p class=meta>Not unlocked yet.</p>';
   helpPopOpen('techStar',a[1],'<p>'+helpEsc(a[2])+'.</p>'+when+'<p>Sandbox games do not count toward achievements.</p>')}});
-document.getElementById('helpPop').addEventListener('click',e=>{if(e.target.id==='helpPop')helpPopClose()});
+['helpBox','helpPop'].forEach(id=>document.getElementById(id).addEventListener('pointerdown',e=>e.stopPropagation()));
+document.getElementById('helpPop').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='helpPop')helpPopClose()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
  let pop=document.getElementById('helpPop');
  if(pop&&pop.style.display==='flex'){helpPopClose();return}
@@ -2147,10 +2150,11 @@ function startMode(m,code){
 document.getElementById('playBtn').onclick=()=>startMode('arena');
 document.getElementById('soloBtn').onclick=()=>startMode('solo');
 document.getElementById('helpBtn').onclick=()=>showHelp('Basics'); // was onclick=showHelp: click event became the section name, opening a blank help page
-document.querySelectorAll('.helpNav button[data-sec]').forEach(b=>{b.style.cssText='width:150px;height:44px;padding:0 12px;box-sizing:border-box;border-radius:9px;background:#2a323e;color:#fff;font-weight:700;font-size:14px;text-align:left;cursor:pointer';b.onclick=()=>{helpSection(b.dataset.sec);paintCardSprites(document.getElementById('helpBody'))}});
+document.querySelectorAll('.helpNav button[data-sec]').forEach(b=>{b.style.cssText='width:150px;height:44px;padding:0 12px;box-sizing:border-box;border-radius:9px;background:#2a323e;color:#fff;font-weight:700;font-size:14px;text-align:left;cursor:pointer';b.onclick=e=>{e.stopPropagation();helpSection(b.dataset.sec);paintCardSprites(document.getElementById('helpBody'))}});
 document.getElementById('helpClose').style.cssText='margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;border-radius:9px;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;cursor:pointer';
-document.getElementById('helpClose').onclick=()=>{helpPopClose();document.getElementById('helpBox').style.display='none'};
-document.getElementById('helpBox').onclick=e=>{if(e.target.id==='helpBox'){helpPopClose();e.target.style.display='none'}};
+document.getElementById('hud').appendChild(document.getElementById('helpBox'));document.getElementById('hud').appendChild(document.getElementById('helpPop'));
+document.getElementById('helpClose').onclick=e=>{e.stopPropagation();helpPopClose();document.getElementById('helpBox').style.display='none'};
+document.getElementById('helpBox').onclick=e=>{e.stopPropagation();if(e.target.id==='helpBox'){helpPopClose();e.target.style.display='none'}};
 document.getElementById('recordsBtn').onclick=showRecords;
 document.getElementById('sandboxBtn').onclick=()=>{let pw=prompt('Sandbox password');if(pw==='moonbase')startMode('sandbox');else document.getElementById('net').textContent='Wrong sandbox password'};
 document.getElementById('roomToggle').onclick=()=>{let r=document.getElementById('roomRow');r.style.display=r.style.display==='flex'?'none':'flex'};
