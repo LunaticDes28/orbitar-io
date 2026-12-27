@@ -866,7 +866,7 @@ export class Room{
   return accepted;
  }
 
- isSir(){return this.room==='SIRIUS'}
+ isSir(){return this.room==='SIRIUS'||this.room==='SIRIUS-BETA2'}
  isArena(){return this.room.startsWith('ARENA')}
  metaGet(key){if(!this.sql)return null;for(let row of this.sql.exec("SELECT val FROM room_meta WHERE key=?",key)){try{return JSON.parse(row.val)}catch(e){}}return null}
  metaSet(key,val){if(!this.sql)return;try{this.sql.exec(`INSERT INTO room_meta(key,val,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET val=excluded.val,updated_at=excluded.updated_at`,key,JSON.stringify(val),Date.now());this.stats.dbWrites++}catch(e){}}
@@ -1351,7 +1351,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261226-2037':parts[0]==='sirius'?'SIRIUS':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase();
+  this.room=parts[0]==='arena'?'ARENA-20261226-2037':parts[0]==='sirius'?'SIRIUS-BETA2':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase();
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    let now2=Date.now();this.cleanup(now2);this.advanceBots(now2);this.sirAdvance(now2);
@@ -1468,7 +1468,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-BETA2':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});

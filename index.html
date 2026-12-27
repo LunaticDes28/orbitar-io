@@ -119,8 +119,8 @@ body.inGame #changelogBtn{top:78px}
 #changelogPanel{pointer-events:auto;position:fixed;left:12px;top:58px;z-index:36;width:min(430px,calc(100vw - 24px));max-height:min(72vh,640px);overflow:auto;box-sizing:border-box;background:rgba(28,34,43,.98);border:3px solid rgba(0,0,0,.35);border-radius:12px;padding:14px 16px;display:none;color:#fff;text-align:left}
 body.inGame #changelogPanel{top:124px}
 #changelogPanel h3{margin:0 0 4px;font-size:18px}
-#changelogPanel h4{margin:14px 0 4px;font-size:14px;color:#8fd3ff}
-#changelogPanel ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45}
+#changelogPanel h4{margin:20px 0 10px;font-size:14px;color:#8fd3ff}
+#changelogPanel ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6}#changelogPanel li{margin-bottom:12px}
 #changelogClose{margin-top:14px;width:100%;height:40px;padding:0;background:#d92b2b;font-size:14px;border-radius:9px}
 body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!important}
 .helpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:8px 0 14px}
@@ -2217,12 +2217,10 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;
  if(box&&box.style.display==='flex')box.style.display='none'});
 /* Changelog: only big additions, player-facing. */
 const CHANGELOG_BIG=[
- ['27 Dec 2026 · Beta 2 — Sirius Assault','Beta 2 begins: Sirius Assault is a shared online twin-star war. Sirius A and Sirius B draw closer over 30 minutes; capture planets, then conquer all 3 Stellar Anchors around the enemy star. Bots fill both teams to 5v5, capture and score are server-run, and forward respawn drops you at your outermost captured planet. Solar Arena refreshes every 6 hours.','27 Dec 2026 · Sirius multiplayer','Sirius is now a shared online match: real players join the same 30-minute war, bots fill both teams to 5v5, capture progress and score are server-run, and forward respawn drops you at your outermost captured planet. Solar Arena now refreshes every 6 hours with a countdown in its preview.','27 Dec 2026 · Solar and Sirius','Sirius, the twin-star assault, is playable: two spinning stars draw closer over 30 minutes. Capture planets, then all 3 anchors around the enemy star.','27 Dec 2026 · Help and Changelog','New How to Play guide with tappable pictures, building categories, and an interactive research tree.','New Changelog button beside Settings, listing only big additions.'],
- ['27 Dec 2026 · Sound and music','Full sound effects for weapons, drones, landing, takeoff, moons, and milestones, with stereo positioning.','Two music moods: joyful exploration music, and dark heavy war music when fighting starts.','Settings button for sound and music volume, in the lobby and in game.'],
- ['27 Dec 2026 · Engineering planets','Engineering upgrades now show as small planet pictures above your name.'],
- ['26 to 27 Dec 2026 · Moons, drones and rockets','Capture a roaming moon for 3 extra building slots, with knockout and release.','Fighter and mining drones that guard, hunt, mine, and flee from danger.','Mouse-steered rockets, satellites that settle into orbit, and a Defense Turret choice when upgrading Kinetic Turrets.'],
- ['26 Dec 2026 · Sandbox and Engineering','Sandbox mode for testing builds freely.','Engineering: collect five special resources from a planet to permanently upgrade your own planet.','Achievements and play records.'],
- ['25 Dec 2026 · A living solar system','Explore Mercury to Neptune, land on planets, collect special resources, and grow from 5 building slots to 15.','Public arena, singleplayer, and private rooms with bots.']];
+ ['Beta 2 · 27 Dec 2026',
+  'Sirius Assault: a shared online twin-star war. Sirius A and Sirius B draw closer over 30 minutes — capture planets, then conquer all 3 Stellar Anchors around the enemy star. Bots fill both teams to 5v5, capture and score are server-run, and forward respawn drops you at your outermost captured planet.',
+  'Stellar Anchors: Aegis, Lance, and Crown orbit each star, evenly spaced. Capture Aegis and Lance before the Crown unlocks.',
+  'Solar Arena now refreshes every 6 hours, with a countdown in its preview.']];
 function changelogRender(){let panel=document.getElementById('changelogPanel');if(!panel)return;
  panel.innerHTML='<h3>Changelog</h3><p style="margin:0;opacity:.85;font-size:13px">Only big additions are listed here. Small fixes and tuning are not shown.</p>'
  +CHANGELOG_BIG.map(g=>'<h4>'+helpEsc(g[0])+'</h4><ul>'+g.slice(1).map(x=>'<li>'+helpEsc(x)+'</li>').join('')+'</ul>').join('')
