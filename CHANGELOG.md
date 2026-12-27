@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix122
+
+- Rocket crashes into non-Earth targets are smooth: the proximity
+  fuse no longer teleports the rocket to the target centre (up to
+  160 units on an overshoot fuse); it keeps flying that step and
+  detonates on its actual flown path. Rockets are now also solid
+  against asteroids and moons, not only planets, drones, satellites
+  and solar bodies, so they no longer pass through a rock and then
+  suddenly detonate behind or inside it.
+- Sirius sandbox is now 9v9 (you + 8 bots vs 9 bots). Online Sirius
+  stays 5v5.
+
 ## 2026-12-28-beta2-fix121
 
 - Laser beam origin exact on the blue orb: beam now starts at the orb
