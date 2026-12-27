@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix136';
+const BUILD='2026-12-28-beta2-fix137';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -238,8 +238,8 @@ function planetStrength(p){let tur=countId(p.slots,10)+countId(p.slots,11)*2+cou
 function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l2));return Math.hypot(x1+t*dx,y1+t*dy)<SUN_R+20}
 
 // ===== Bot minimum competence parity client: gun+thruster+collect+upgrade+tech
-const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[10,1],[17,1],[4,2],[18,1],[14,1],[20,1],[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
-const BOT_TECH_SEQ=[1,2,3,10,16,19,5,4,6,7,11,8,9,13,14,12,15,17]; // rockets right after lasers, mining/fighter before shields/geo/gravity
+const BOT_WISH=[[7,1],[2,1],[1,1],[4,1],[17,1],[7,2],[5,1],[10,1],[4,2],[18,1],[14,1],[20,1],[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
+const BOT_TECH_SEQ=[1,2,10,3,16,19,5,4,6,7,11,8,9,13,14,12,15,17]; /* fix137 Thrusters tech third parity client */ // rockets right after lasers, mining/fighter before shields/geo/gravity
 function botCountTier(b,id){let n=countId(b.slots,id),t=id;while(UPGRADE[t]){t=UPGRADE[t];n+=countId(b.slots,t)}return n}
 function botUpgradeWant(b){b.upg=b.upg||[];if(b.upgFrom)return 0;
  for(let from of[7,10,2,8,5,14]){if(countId(b.slots,from)&&!b.upg.includes(from))return from}return 0}
@@ -266,7 +266,7 @@ function botEconomyTick(b,h,eff){
    if(botCountTier(b,id)>=n)continue;
    let tier=id;while((b.upg||[]).includes(tier)&&UPGRADE[tier])tier=UPGRADE[tier];
    let wb=BLD_COST[tier];if(!wb)continue;
-   if(wb[2]>0&&!b.tech.includes(wb[2])){if(id===4||id===5)return;continue}
+   if(wb[2]>0&&!b.tech.includes(wb[2])){if(id===4||id===5||id===17)return;continue} /* fix137 reserve Thruster slot parity client */
    if(id===12&&!(b.tech.includes(3)&&b.tech.includes(6)&&b.tech.includes(7)))continue;
    if(id===18&&energyCapOf(b.slots,b.x,b.y,b.hp)-energyUseOf(b.slots)<40&&botCountTier(b,7)<3){
     let tt=7;while((b.upg||[]).includes(tt)&&UPGRADE[tt])tt=UPGRADE[tt];
@@ -752,13 +752,14 @@ export class Room{
     let want=botNavSlew(b,botNavWant(b,eff,null,'truce'),h);
     if(want){b.spool=Math.min(1,(b.spool||0)+.55*h);let wl=Math.hypot(want[0],want[1])||1,power=want[2]||1,od=(b.stance==='sun-escape'&&batteryCountOf(b.slots)&&(b.batteryCharge||0)>0)?1.5:1,ta=thrustAccel(b.x,b.y,countId(b.slots,17),b.mass,this.isSir())*.8*power*od*b.spool;moveX=want[0]/wl*ta;moveY=want[1]/wl*ta;if(od>1)b.batteryCharge=Math.max(0,b.batteryCharge-500*countId(b.slots,17)*b.spool*h);b.gas=Math.max(0,b.gas-h*1.1*b.spool*power*od)}
     else b.spool=Math.max(0,(b.spool||0)-.9*h)}
-   if(this.isSir()&&b.stance!=='fight'&&b.stance!=='flee'){ // group attack / capture / defend objective steering
+   if(this.isSir()&&b.stance!=='fight'&&b.stance!=='flee'&&countId(b.slots,17)&&b.gas>0){ // fix137 objective steering requires a real Thruster + gas like the player (was 45% free thrust with none: turbine-only bots landed/took off)
     let tg=this.sirBotTarget(b,now);
     if(tg){let dx=tg.x-b.x,dy=tg.y-b.y,dd=Math.hypot(dx,dy)||1;
      let dvx=(tg.vx||0)+dx/dd*Math.min(135,dd*.035)-b.vx,dvy=(tg.vy||0)+dy/dd*Math.min(135,dd*.035)-b.vy;
-     let dl=Math.hypot(dvx,dvy)||1,ta=thrustAccel(_sd,0,Math.max(1,countId(b.slots,17)),b.mass,true)*.8*(countId(b.slots,17)?1:.45);
-     let m=Math.min(ta,dl*1.4);moveX=dvx/dl*m;moveY=dvy/dl*m;b.spool=Math.min(1,(b.spool||0)+.55*h);
-     if(countId(b.slots,17))b.gas=Math.max(0,b.gas-h*1.1*b.spool)}}
+     let dl=Math.hypot(dvx,dvy)||1;b.spool=Math.min(1,(b.spool||0)+.55*h);
+     let ta=thrustAccel(_sd,0,countId(b.slots,17),b.mass,true)*.8*b.spool;
+     let m=Math.min(ta,dl*1.4);moveX=dvx/dl*m;moveY=dvy/dl*m;
+     b.gas=Math.max(0,b.gas-h*1.1*b.spool)}}
    let px0=b.x,py0=b.y;
    if(this.isSir()){let[gx,gy]=sirAccel(b.x,b.y,_mt,MOMENTUM_INERTIA);b.vx+=(gx+moveX)*h;b.vy+=(gy+moveY)*h}
    else{let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000,[...this.players.values()]);

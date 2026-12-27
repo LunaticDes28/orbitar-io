@@ -9,6 +9,23 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix137
+
+- Yes, bug: Sirius objective steering gave bots free thrust with no
+  Thruster building (Worker 45% thrust, sandbox client full thrust,
+  no gas burn), so a turbine-only bot could land on a planet and
+  take off. Removed both: no Thruster or no gas = no thrust, same
+  rule as the player, with spool + gas burn parity. Bot build/tech
+  order now earns flight early: Turbine, Extractor, Lab, Gas
+  Condenser, Thruster fills the first 5 slots (Thruster slot
+  reserved while tech-locked, Thrusters tech researched third).
+- Landed bots/remotes now show the landing supports (base plate,
+  struts, feet) like the player, easing in while settling and out
+  while lifting off; previously me-only.
+- Earth body stroke always redrawn on top of the disc: segmented
+  rim colours blended into a landed planet disc and the fallback
+  disc had no stroke, so a landed bot body looked strokeless.
+
 ## 2026-12-28-beta2-fix136
 
 - Research panel: removed the bounded black box behind the tech tree
