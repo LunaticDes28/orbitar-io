@@ -337,11 +337,11 @@ function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
 
 // fix98 Sirius authoritative match (Worker): ephemeris parity client fix96.
 const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=50000,SIR_STAR_R=1677,SIR_FAR=50000; /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
-const SIR_BODY_DEF=[['Mercury',6546,452,75],['Venus',10194,581,90],['Mars',14067,516,120],['Jupiter',20445,1290,180]]; /* fix136 orbits = band centres, band width ~7.06x planet radius, separation 50000; capture base seconds at 1x */
+const SIR_BODY_DEF=[['Mercury',7078,452,75],['Venus',11524,581,90],['Mars',16064,516,120],['Jupiter',21643,1290,180]]; /* fix136 orbits = band centres, band width ~7.06x planet radius, separation 50000; capture base seconds at 1x */
 const SIR_ANCHOR_DEF=[['Aegis',3871,300],['Lance',3226,420],['Crown',2581,600]]; /* fix133 progression inward: Aegis outer, Lance middle, Crown inner; base seconds at 1x */
-const SIR_BANDS=[[4950,8142],[8142,12245],[12245,15889],[15889,25000]]; /* fix136 widths 3192/4103/3644/9111 ~7.06x radius, centres 6546/10194/14067/20445; outer 25000 tangent at barycentre; disc+capture ring inside every band; band1 inner 4950 outside spawn max 4800 */
+const SIR_BANDS=[[4950,9207],[9207,13842],[13842,18287],[18287,25000]]; /* fix137 affine width prop (radius+1000) parity client */ /* fix136 widths 3192/4103/3644/9111 ~7.06x radius, centres 6546/10194/14067/20445; outer 25000 tangent at barycentre; disc+capture ring inside every band; band1 inner 4950 outside spawn max 4800 */
 const SIR_ANCHOR_W=[100,200,300]; /* fix133 timeout tiebreak weights outer-to-inner, max total 600 */
-const SIR_SPAWN_R=[4200,4800]; /* spawn belt: outside outer anchor 3871, below band1 inner 4950, well inside A1/B1 orbit 6546 */
+const SIR_SPAWN_R=[4200,4800]; /* spawn belt: outside outer anchor 3871, below band1 inner 4950, well inside A1/B1 orbit 7078 */
 function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/Math.log(271854/15626);return 1+2*Math.max(0,Math.min(1,f))} /* 1x spawn mass -> 3x max mass, log scale */
 function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)} /* diminishing teammates, cap 4x */
 function sirTotalsOf(st){let tot=[0,0],per=[[],[]];for(let team=0;team<2;team++)for(let k=0;k<3;k++){let an=st.anchors.find(a=>a.star===1-team&&a.kind===k);let pr=an?(an.destroyed?1:Math.max(0,Math.min(1,an.prog||0))):0;per[team].push(pr);tot[team]+=SIR_ANCHOR_W[k]*pr}return{totals:tot,perAnchor:per}} /* weighted anchor progress on ENEMY anchors */

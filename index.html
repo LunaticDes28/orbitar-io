@@ -280,10 +280,10 @@ function sameTeam(a,b){return !!(a&&b&&a.team>=0&&a.team===b.team)}
 /* fix96 Sirius Assault: dual-star ephemeris, anchors, capture */
 const SIR={active:false,t0:Date.now(),dur:3600,rot:1500,scale:50000/15500,sep:50000,starR:1677,far:50000,sim0:0,match0:0,anchors:[],kills:[0,0],over:false,banner:'',bannerUntil:0,myTeam:0,annSeen:new Set(),objective:[null,null],ending:null,endingKey:'',endingUntil:0};
 const SIR_COLS=['#22b6ff','#ffc93c'],SIR_NAMES=['Sirius A','Sirius B'];
-const SIR_BODY_DEF=[['Mercury',6546,452],['Venus',10194,581],['Mars',14067,516],['Jupiter',20445,1290]]; /* fix136 bands cover map: width ~7.06x planet radius, each orbit exactly at its band centre, separation 50000 */
+const SIR_BODY_DEF=[['Mercury',7078,452],['Venus',11524,581],['Mars',16064,516],['Jupiter',21643,1290]]; /* fix136 bands cover map: width ~7.06x planet radius, each orbit exactly at its band centre, separation 50000 */
 const SIR_CAP_TIME=[75,90,120,180]; /* fix133 planet base seconds at 1x power, by orbit index A1..A4/B1..B4 */
 const SIR_ANCHOR_DEF=[['Aegis',3871,300],['Lance',3226,420],['Crown',2581,600]]; /* fix133 inward: Aegis outer, Lance middle, Crown inner */
-const SIR_BANDS=[[4950,8142],[8142,12245],[12245,15889],[15889,25000]]; /* fix136 widths 3192/4103/3644/9111 ~7.06x radius 452/581/516/1290, centres = orbits 6546/10194/14067/20445; outer 25000 = half separation, A/B bands tangent at barycentre, far edge reaches boundary; disc+capture ring inside every band; band1 inner 4950 outside spawn max 4800 */
+const SIR_BANDS=[[4950,9207],[9207,13842],[13842,18287],[18287,25000]]; /* fix137 affine width prop (radius+1000): widths 4257/4635/4445/6713 sum20050, orbits=band centres 7078/11524/16064/21643, disc+capture ring inside, outer tangent barycentre/boundary, separation 50000 */ /* fix136 widths 3192/4103/3644/9111 ~7.06x radius 452/581/516/1290, centres = orbits 6546/10194/14067/20445; outer 25000 = half separation, A/B bands tangent at barycentre, far edge reaches boundary; disc+capture ring inside every band; band1 inner 4950 outside spawn max 4800 */
 const SIR_ANCHOR_W=[100,200,300]; /* timeout tiebreak weights outer-to-inner, max 600 */
 function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/Math.log(271854/15626);return 1+2*Math.max(0,Math.min(1,f))} /* 1x spawn -> 3x max mass */
 function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)}

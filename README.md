@@ -15,8 +15,8 @@ rockets, satellites and drones — and do not fall into the sun.
   Defense Turret fork, Electrolyser, achievements/records, 6-hour refresh.
   Sirius Assault: shared online 60-minute twin-star war, Sirius A vs Sirius B.
   Planets are vision territory (A1/B1 start owned, all capturable; a captured
-  planet reveals its whole orbit band 4950-8142/8142-12245/12245-15889/
-  15889-25000 (band width ~7.06x planet radius, bands cover most of the map, separation 50000, orbit at band centre) and enemies in the band lose 30% energy production; spawn belt
+  planet reveals its whole orbit band 4950-9207/9207-13842/13842-18287/
+  18287-25000 (band width proportional to radius+1000, widths 4257/4635/4445/6713, bands cover most of the map, separation 50000, orbit at band centre) and enemies in the band lose 30% energy production; spawn belt
   4200-4800 sits inside band 1 and outside every band). Anchors are permanent
   siege inward: Aegis 3871, Lance 3226, Crown 2581 (locked until the other
   two are destroyed); Crown destroyed wins, otherwise weighted anchor

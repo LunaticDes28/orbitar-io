@@ -11,6 +11,15 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-28-beta2-fix137
 
+- Sirius bands re-proportioned (user approved): width proportional
+  to (radius+1000), normalised 4950-25000. A1/B1 width 4257 band
+  4950-9207 orbit 7078; A2/B2 4635 / 9207-13842 / 11524; A3/B3
+  4445 / 13842-18287 / 16064; A4/B4 6713 / 18287-25000 / 21643.
+  First three bands now read similar, fourth wider but no longer
+  dominant. Disc + capture ring inside every band, orbit at band
+  centre, outer edge tangent at barycentre/boundary, separation
+  stays 50000.
+
 - Yes, bug: Sirius objective steering gave bots free thrust with no
   Thruster building (Worker 45% thrust, sandbox client full thrust,
   no gas burn), so a turbine-only bot could land on a planet and
