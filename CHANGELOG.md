@@ -17,6 +17,14 @@ clients older than `minProto` are told to reload.
   outside the top 5). Team header anchor icons / planet dots and
   fixed 5v5 bots with humans extra are unchanged. Sandbox Assault
   uses the same cap.
+- Earth body stroke cleaned up: the thick dark full-circle redraw
+  (6% of radius) over the segmented coloured rim looked uneven at
+  close zoom. Rim is back to flat ~4.5 width with only a thin
+  screen-sane outline separating the Earth from a landed-on planet.
+- Major lag on rejoin: bot catch-up after a gap ran up to 90
+  sub-steps synchronously inside the first join message. Catch-up
+  is now capped at 0.5s/15 steps per call and spreads over later
+  syncs instead of one freeze.
 
 ## 2026-12-28-beta2-fix138
 

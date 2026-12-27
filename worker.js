@@ -645,7 +645,7 @@ export class Room{
   if(now-this.botsT>30000){this.botsT=now;this.dirtyBots=true;return} // long idle: botsT=now, no catch-up jump (client tx/ty smoothing)
   let dtRaw=(now-this.botsT)/1000;
   if(dtRaw<0.01)return;
-  this.botsT=now;this.dirtyBots=true;
+  this.dirtyBots=true;
   /* fix133 freeze fix: bot catch-up is BOUNDED. Before: a 30s gap ran
      900 sub-steps (30s x 30Hz), each step every bot + collisions +
      projectiles, inside whichever snapshot/join/respawn request arrived
@@ -654,8 +654,15 @@ export class Room{
      gap is dropped exactly like the >30s case already dropped it all.
      While anyone is playing syncs arrive every ~0.25s, so dt is far
      below the cap and gameplay is unchanged. */
-  let dt=Math.min(3,dtRaw);
-  let steps=Math.min(90,Math.ceil(dt*30)),h=dt/steps; // h<=1/30: coarse .25s sub-steps let bot centre cross human, normal flipped, pass-through
+  /* fix139 rejoin lag: cap 3s/90 steps still ran synchronously inside the
+     first join/rejoin message after any gap, blocking the DO queue and
+     the joining client. Now at most 0.5s/15 steps per call; botsT only
+     advances by the simulated dt, so backlog spreads over later syncs
+     (catching up at ~2x while syncs arrive every 0.25s) instead of one
+     freeze. Normal play dt<=0.5 is unchanged. */
+  let dt=Math.min(.5,dtRaw);
+  this.botsT+=dt*1000;if(dtRaw<=.5)this.botsT=now;
+  let steps=Math.min(15,Math.ceil(dt*30)),h=dt/steps; // h<=1/30: coarse .25s sub-steps let bot centre cross human, normal flipped, pass-through
   // Humans extrapolated to now, bots simulated botsT->now: rewind human copy
   // by dt so both advance same interval, collision compares same-time positions.
   let humans=[...this.players.values()].filter(v=>!v.leftAt&&v.hp>0).map(v=>{let e=extrapolated(v,now,this.room,this.sir&&this.sir.planets);e.x-=(e.vx||0)*dt;e.y-=(e.vy||0)*dt;return e});
