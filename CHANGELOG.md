@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix61
+
+- Defense Turret no longer targets satellites: priority rockets >
+  fighters > mining. Only offense turrets (Kinetic/Twin/Laser/
+  Rocket manual) destroy satellites. Help/docs updated; Worker
+  bots have no Defense turret pool (abstract), no parity change.
+
 ## 2026-12-27-beta1-fix60
 
 - Fighter drone hierarchy: intercept attacker > Earth > Moon >
