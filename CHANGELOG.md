@@ -9,6 +9,44 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix56
+
+- Moonbase/Sandbox FOV freeze (user: worse after fix54/55, UI buttons
+  responsive, only FOV freezes; arena fine): root causes found by
+  headless sandbox harness (20 maxed bots, real phys/draw) + CPU
+  profile. (1) fix54 comment-swallow in collideAsteroid: the squared
+  -reject comment ate the whole contact response (`contactlet nx=`),
+  so phys threw ReferenceError on every asteroid-planet contact;
+  advance() catch skipped draw that frame. Sandbox 21 planets x 282
+  asteroids = constant throws = FOV freeze, UI alive. (2) Catch-up
+  spiral: 15 phys steps/frame of slow sandbox sim. Now max 5 steps,
+  frame clamp .12s (slow-mo beats freeze). (3) Trajectory recompute
+  spiral: ephemeris per known player/asteroid in FOV, recompute
+  slower than its 100ms interval so it recomputed every frame.
+  Nearest caps (8 players/20 asteroids), coarser ephemeris steps,
+  adaptive interval backoff to 400ms. (4) impactFx/addBurst spawned
+  effects+SFX for combat under fog everywhere; now fog-culled before
+  spawn (own anchor exempt), SFX max 3 non-own voices/frame.
+- Big perf pass (universal, density/gameplay preserved): planetRadius
+  mass cache, gravG sqrt-table (exact formula sampled), planetGrav
+  squared reject + mu cache, accel/planetGrav reused output arrays,
+  vision + own-satellite list .5s caches (seenByMe scanned all ~104
+  satellites), bodyPos per-step cache, energyCap/botPeriapsis .25s
+  caches, countsAt inline moon check, sameTeam inline, grid Map/
+  bucket reuse (A/B clustered: grid ~equal/slightly faster than
+  direct squared loops, kept), collidePlanets far reject, mining
+  seek satellite-cache + no includes() scans, shield hex LOD by
+  screen size, bot economy/upgrade/discovery staggered 15Hz dt*4.
+- Tiered fog simulation (real outcomes under fog, coarse rate):
+  far (>2600 from player) asteroids/shards 15Hz dt*4, far enemy
+  drones/satellites 15Hz dt*2; own assets and everything in/near
+  FOV full rate. Deaths/captures/economy still happen under fog.
+- Headless VM-CPU measurements (Safari will differ): sandbox phys
+  step avg 81-114ms -> 25ms early / 38ms steady-state full
+  drones+satellites; draw JS 286ms -> ~53-76ms (trajectory-bound,
+  adaptive interval in real 60fps play). No Chromium on VM, no FPS
+  screenshot; Moonbase feel is user verdict after refresh.
+
 ## 2026-12-27-beta1-fix55
 
 - Rocket exploding ~3s after launch (user: real bug; lifespan set
