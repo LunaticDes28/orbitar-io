@@ -9,6 +9,23 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix89
+
+- Help redesign live (approved preview): Basics in 4 phases (12 icon
+  buttons), Buildings category -> building options (29 buildings,
+  Economy/Energy/Combat/Utility/Moon slots) with Back to categories
+  button, Research interactable tree (19 techs, real costs/prereq
+  lines), Combat 7, Exploration 7, Records stats + 21 achievements.
+  Click icon/node opens pop-up description screen, selected
+  highlighted, Close/Esc/outside click returns to list. Player-facing
+  text, no arrows, priority as numbered lists, actual sprites.
+  Portrait: grid wraps, tree scrolls sideways.
+- Changelog button next to Settings (lobby + in-game, text only,
+  hidden while panel open like Settings): pop-up panel listing ONLY
+  big additions grouped by date, seeded with major history.
+- Headless DOM test: counts, category/back navigation, pop-up
+  open/Esc close, changelog toggle all pass. Syntax gate passed.
+
 ## 2026-12-27-beta1-fix88
 
 - Lobby fighting-sound leak fixed. Root causes: openMenu only set

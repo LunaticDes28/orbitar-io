@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix88">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix89">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -112,6 +112,44 @@ body.inGame #settingsPanel{top:124px}
 #settingsPanel .setRow input{flex:1;min-width:0;align-self:center;padding:0;border:0;background:transparent}
 body.panelOpen #settingsBtn,body.panelOpen #settingsPanel{display:none!important} /* fix87: Settings (in-game top:78 h40) overlapped research panel tabs (panel top:86); hidden while build/research panel open, back when closed */
 @media(max-width:700px){#settingsBtn{width:118px;height:38px;font-size:14px}#settingsPanel{top:56px}body.inGame #settingsPanel{top:122px}#settingsPanel .setRow button{flex-basis:104px}}
+
+/* fix89 help redesign + changelog */
+#changelogBtn{pointer-events:auto;position:fixed;left:152px;top:12px;z-index:35;width:132px;height:40px;padding:0;box-sizing:border-box;background:#37404c;font-size:15px;border-radius:9px;text-align:center}
+body.inGame #changelogBtn{top:78px}
+#changelogPanel{pointer-events:auto;position:fixed;left:12px;top:58px;z-index:36;width:min(430px,calc(100vw - 24px));max-height:min(72vh,640px);overflow:auto;box-sizing:border-box;background:rgba(28,34,43,.98);border:3px solid rgba(0,0,0,.35);border-radius:12px;padding:14px 16px;display:none;color:#fff;text-align:left}
+body.inGame #changelogPanel{top:124px}
+#changelogPanel h3{margin:0 0 4px;font-size:18px}
+#changelogPanel h4{margin:14px 0 4px;font-size:14px;color:#8fd3ff}
+#changelogPanel ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45}
+#changelogClose{margin-top:14px;width:100%;height:40px;padding:0;background:#d92b2b;font-size:14px;border-radius:9px}
+body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!important}
+.helpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:8px 0 14px}
+.helpBtn{background:#2a323e;border-radius:11px;padding:10px 8px 8px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13.5px;line-height:1.15;text-align:center}
+.helpBtn canvas{width:52px;height:52px;pointer-events:none}
+.helpBtn.sel{outline:3px solid #59d7f2;outline-offset:-3px;background:#23404f}
+.helpBtn .sub{font-size:11.5px;opacity:.75;font-weight:700}
+.helpPhase{margin:16px 0 2px;font-size:16px;color:#8fd3ff}
+.helpIntro{opacity:.88;margin:4px 0 10px}
+.helpBack{background:#59636f;border-radius:9px;padding:9px 14px;font-size:14px;margin:0 0 10px}
+.helpCrumb{font-size:13px;opacity:.8;margin:0 0 8px;font-weight:700}
+#helpPop{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center}
+#helpPopCard{background:#232b36;border:3px solid rgba(0,0,0,.35);border-radius:14px;padding:20px;width:min(480px,92vw);max-height:84vh;overflow:auto;color:#fff;text-align:left;box-sizing:border-box}
+#helpPopCard h3{margin:6px 0 8px;font-size:21px}
+#helpPopCard p{margin:8px 0;line-height:1.5;font-size:14.5px}
+#helpPopCard ol{margin:6px 0;padding-left:22px;line-height:1.5;font-size:14.5px}
+#helpPopCard .meta{color:#ffd83d;font-weight:700}
+#helpPopCard canvas{width:76px;height:76px}
+#helpPopClose{margin-top:14px;width:100%;height:42px;padding:0;background:#d92b2b;font-size:15px;border-radius:9px}
+.treeWrap{position:relative;overflow:auto;border:2px solid #2a323e;border-radius:12px;background:#171d26;min-height:300px}
+.treeInner{position:relative;width:760px;height:560px}
+.treeInner svg{position:absolute;inset:0;width:760px;height:560px}
+.treeNode{position:absolute;width:104px;min-height:64px;padding:5px 4px;background:#2a323e;border-radius:10px;font-size:11.5px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.treeNode canvas{width:30px;height:30px;pointer-events:none}
+.treeNode.sel{outline:3px solid #59d7f2;outline-offset:-3px;background:#23404f}
+.recStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 14px}
+.recStat{background:#2a323e;border-radius:11px;padding:12px;text-align:center}
+.recStat b{display:block;font-size:21px}
+@media(max-width:700px){#changelogBtn{left:138px;width:118px;height:38px;font-size:14px}#changelogPanel{top:56px}body.inGame #changelogPanel{top:122px}.helpGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.helpBtn{min-height:96px;font-size:12.5px}.treeInner{width:680px}.treeInner svg{width:680px}}
 </style></head><body>
 <canvas id=c></canvas>
 <div id=hud>
@@ -119,9 +157,9 @@ body.panelOpen #settingsBtn,body.panelOpen #settingsPanel{display:none!important
 <div id=roomBar class=box><span class="roomCode out" id=roomCode>Menu</span><button id=roomCopy>Copy link</button><button id=menuBtn>Menu</button></div>
 <div id=sys class=out><small>Star system</small>Gamma Serpens</div>
 <button id=invBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:384px;display:none;background:#2b6cb0">Invulnerable: ON</button><button id=termBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:422px;background:#a32727">Terminate</button><button id=focusBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:346px">FOV: Focus</button><div id=board class=box><h3 id=roomTitle class=out>9 Planets</h3><div id=boardRows></div></div>
-<button id=settingsBtn aria-expanded="false" aria-controls="settingsPanel">Settings</button><div id=settingsPanel role="dialog" aria-label="Settings"><h3>Settings</h3><div class=setRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume"></div><div class=setRow><button id=musicBtn>Music: On</button><input id=musicVol type=range min=0 max=100 value=45 title="Music volume (relative to sound)"></div></div>
+<button id=settingsBtn aria-expanded="false" aria-controls="settingsPanel">Settings</button><button id=changelogBtn aria-expanded="false" aria-controls="changelogPanel">Changelog</button><div id=changelogPanel role="dialog" aria-label="Changelog"></div><div id=settingsPanel role="dialog" aria-label="Settings"><h3>Settings</h3><div class=setRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume"></div><div class=setRow><button id=musicBtn>Music: On</button><input id=musicVol type=range min=0 max=100 value=45 title="Music volume (relative to sound)"></div></div>
 <div id=lobby><div class="sheet out"><svg width="210" height="150" viewBox="0 0 210 150" aria-hidden="true"><ellipse cx="105" cy="78" rx="98" ry="52" fill="none" stroke="#4a5260" stroke-width="4" stroke-dasharray="22 11"/><polygon points="18,28 34,20 42,34 30,44 16,40" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><polygon points="176,112 192,104 200,118 188,128 174,124" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><circle cx="105" cy="75" r="46" fill="#3cb54a"/><clipPath id="pc"><circle cx="105" cy="75" r="46"/></clipPath><g clip-path="url(#pc)" fill="#6fc3e7"><ellipse cx="82" cy="52" rx="24" ry="17"/><ellipse cx="128" cy="66" rx="20" ry="15"/><ellipse cx="94" cy="102" rx="22" ry="14"/><ellipse cx="132" cy="104" rx="13" ry="10"/></g><circle cx="105" cy="75" r="45" fill="none" stroke="#1e7a3a" stroke-width="5"/><path d="M68 48 A45 45 0 0 1 126 36" fill="none" stroke="#2f7fb8" stroke-width="5"/></svg><h1>orbitar.io</h1><div id=haltOverlay></div><input id=name value="Commander 1" maxlength="24" placeholder="Name"><button id=playBtn>Play</button><div class=modeRow><button id=soloBtn>Singleplayer</button><button id=roomToggle>Room</button></div><div class=modeRow><button id=sandboxBtn>Sandbox</button></div><div class=modeRow><button id=helpBtn>How to play</button><button id=recordsBtn>Records</button></div><div id=roomRow><input id=room placeholder="CODE" maxlength="12"><button id=createBtn>Create</button><button id=joinBtn>Join</button></div><div id=net>Play = public arena, everyone together</div><div id=helpBox style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);align-items:center;justify-content:center"><div style="background:#1c222b;border-radius:14px;padding:20px;max-width:min(920px,94vw);width:920px;max-height:88vh;display:flex;gap:16px;text-align:left;font-size:14px;line-height:1.5;color:#fff"><div class=helpNav style="display:flex;flex-direction:column;gap:8px;min-width:150px;align-self:stretch"><button data-sec=Basics>Basics</button><button data-sec=Buildings>Buildings</button><button data-sec=Research>Research</button><button data-sec=Combat>Combat</button><button data-sec=Exploration>Exploration</button><button data-sec=Records>Records</button><button id=helpClose style="margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;border-radius:9px;cursor:pointer">Close</button></div><div id=helpBody style="overflow:auto;flex:1;padding-right:6px"></div></div></div></div></div>
-<div id=panel class=box></div><div id=destroyBox class=out>Destroy</div><div id=slotTip class=out></div>
+<div id=helpPop><div id=helpPopCard role="dialog" aria-label="Help detail"></div></div><div id=panel class=box></div><div id=destroyBox class=out>Destroy</div><div id=slotTip class=out></div>
 <div id=emergency><div>EMERGENCY — sun fall</div></div>
 <div id=thr class="box out"><div>Adjust thrusters direction and power</div><div id=thrPad><div id=thrArrow></div></div><div id=thrInfo>Drag here · burns gas</div></div>
 <div id=menu class=box><button id=buildBtn>Build</button><button id=resBtn>Research</button><button id=thrBtn>Thrusters</button></div>
@@ -129,7 +167,7 @@ body.panelOpen #settingsBtn,body.panelOpen #settingsPanel{display:none!important
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix88';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix89';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -1513,7 +1551,7 @@ function anyPanelOpen(){let t=document.getElementById('thr');return !!panelMode|
 function clearSlotHover(){hoverSlot=null;dragBld=null;let db=document.getElementById('destroyBox');if(db)db.style.display='none';let tip=document.getElementById('slotTip');if(tip)tip.style.display='none';cv.style.cursor=''}
 function clearSelectionState(){selBuild=null;selSlot=null;selOcc=null;hoverSlot=null;dragBld=null;upgSlot=null;upgChosen=0;panelMode=null;prevPanelMode=null;panelTab='research';mouse.down=false;document.body.classList.remove('panelOpen');let p=document.getElementById('panel');if(p)p.style.display='none';let t=document.getElementById('thr');if(t)t.style.display='none';let db=document.getElementById('destroyBox');if(db)db.style.display='none';let tip=document.getElementById('slotTip');if(tip)tip.style.display='none';cv.style.cursor=''} // initial/respawn selection: nothing selected, no panel gating recycle/hover until user explicitly opens one
 function renderPanel(){if(panelMode!=='build')selBuild=null; // armed card only while build panel visibly open
-let p=document.getElementById('panel');document.body.classList.toggle('panelOpen',!!panelMode);if(panelMode&&window.settingsClose)settingsClose();let opening=!!panelMode&&panelMode!==prevPanelMode;prevPanelMode=panelMode;if(!panelMode){p.style.display='none';if(selOcc!==null&&me&&me.slots&&me.slots[selOcc]&&!anyPanelOpen())showRecycle(selOcc);return}if(opening)clearSlotHover();p.style.display='block';
+let p=document.getElementById('panel');document.body.classList.toggle('panelOpen',!!panelMode);if(panelMode&&window.settingsClose)settingsClose();if(panelMode&&window.changelogClose)changelogClose();let opening=!!panelMode&&panelMode!==prevPanelMode;prevPanelMode=panelMode;if(!panelMode){p.style.display='none';if(selOcc!==null&&me&&me.slots&&me.slots[selOcc]&&!anyPanelOpen())showRecycle(selOcc);return}if(opening)clearSlotHover();p.style.display='block';
 if(panelMode==='research'&&panelTab==='engineering'){me.labUp=me.labUp||new Set();p.className='box research';p.style.background='#1c222b';p.style.overflow='auto';
 let ENG_COL={"heat": "#c98a5a", "acid": "#e0b45a", "iron": "#d97a52", "he3": "#e0b184", "ring": "#e6cf9a", "exotic": "#8fd8d8", "deep": "#6f9fe8"};
 p.innerHTML='<div class=tabs><button class="tab off" id=tabRes>Research</button><button class="tab off" id=tabUpg>Upgrades</button><button class="tab on" id=tabEng>Engineering</button></div><div style="color:#fff;padding:10px 14px"><div style="opacity:.8;font-size:13px;margin-bottom:10px">Sampler collects planet resources · 5 engineers your Earth permanently</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">'+
@@ -1895,46 +1933,194 @@ function checkAchievements(){if(!me||mode==='menu'||mode==='sandbox')return; // 
  let sc=me.score||0;if(sc>records.bestScore){records.bestScore=Math.round(sc);saveRecords(records)}}
 setInterval(checkAchievements,2000);
 const icoHelp=spr=>'<canvas width=30 height=30 data-spr="'+spr+'" style="vertical-align:-9px;margin-right:4px"></canvas>';
-const HELP_TEXT=`
-<p>${icoHelp('planet')}<b>Goal:</b> grow, explore, outscore everyone. Fuel drains — refuel or die.</p>
-<p>${icoHelp('b7')}<b>Start:</b> Wind Turbine + Extractor + Research Lab. Mass Conversion → Mass Converter grows slots <b>5 → 15</b>.</p>
-<p>${icoHelp('b14')}<b>Energy:</b> use &gt; production = everything slows. Battery stores surplus.</p>
-<p>${icoHelp('b17')}<b>Move:</b> Thrusters research + Thruster building, hold <b>Thrusters</b> and drag. Dashed line = predicted orbit.</p>
-<p>${icoHelp('b18')}<b>Refuel:</b> Collector from Mercury orbit sunward — break-even at Mercury, stronger closer to the sun.</p>
-<p>${icoHelp('b33')}<b>Land:</b> trajectory = gravity path only, passes through planets (no collision prediction); circled red = sun crash; landing light green = safe approach. Sampler collects planet resource; <b>5 = permanent Engineering upgrade</b>.</p>
-<p>${icoHelp('b10')}<b>Combat:</b> turrets aim where you point. Details in <b>Combat</b> tab.</p>
-<p>${icoHelp('sat')}<b>Vision:</b> own Earth + satellites only. Satellite <b>red = navigating, blue = stable orbit</b>.</p>
-<p>${icoHelp('techMoon')}<b>Moon:</b> capture for <b>+3 slots</b>. Details in <b>Exploration</b> tab.</p>
-<p><b>Sound:</b> on by default, <b>N</b> mutes. Sound and music toggles/volumes live in the Settings button (top-left, lobby and in-game); music is quieter than effects.</p>`;
-function helpSection(name){let body=document.getElementById('helpBody');body.scrollTop=0;
+/* fix89 help redesign: icon buttons, pop-up descriptions, back navigation.
+   Player-facing text only. */
+let helpState={sec:'Basics',cat:null,sel:null};
+const HELP_TOPICS={
+Basics:[
+ {phase:'Phase 1 · Start and controls',items:[
+  {id:'goal',spr:'planet',name:'Your goal',body:'<p>You are a living planet. Grow your cities of buildings, explore the star system, and finish with a higher score than everyone else.</p><p>Your fuel is always draining. Keep an eye on it, and refuel before it runs out.</p><p><b>Tip:</b> a bigger planet earns more, but it is also a bigger target.</p>'},
+  {id:'first',spr:'b7',name:'First buildings',body:'<p>A good start is a Wind Turbine for energy, an Extractor for minerals, and a Research Lab to unlock new technology.</p><p>Research Mass Conversion early and build a Mass Converter. It grows your planet so you can fit more buildings, from 5 slots up to 15.</p>'},
+  {id:'move',spr:'b17',name:'Move',body:'<p>Research Thrusters, then build a Thruster. Hold the Thrusters button and drag in the direction you want to fly.</p><p>The dashed line shows the path gravity will carry you along. Use it to plan a safe orbit, a landing, or a swing past a planet.</p><p><b>Tip:</b> small burns are cheaper. Let gravity do most of the work.</p>'},
+  {id:'sound',spr:'b15',name:'Sound',body:'<p>Sound is on by default. Press N to mute, or use the Settings button at the top left to change sound and music volume.</p><p>The music is calm while you explore and turns dark and heavy when a fight breaks out, so you can hear danger coming.</p>'}]},
+ {phase:'Phase 2 · Economy',items:[
+  {id:'energy',spr:'b14',name:'Energy',body:'<p>Every building makes or uses energy. If you use more than you make, everything on your planet slows down.</p><p>A Battery stores spare energy for busy moments, such as launching rockets or flying at full power.</p>'},
+  {id:'grow',spr:'b5',name:'Grow',body:'<p>Mass is your size. A Mass Converter turns gas and energy into mass, which opens new building slots and slowly repairs your planet.</p><p>More slots mean more income, more weapons, and more choices. Growing early pays off all game.</p>'},
+  {id:'refuel',spr:'b18',name:'Refuel',body:'<p>A Collector gathers fuel from sunlight. It breaks even around Mercury orbit and works better the closer you fly to the sun.</p><p>Flying close to the sun is profitable and dangerous. Watch your fuel, your heat, and other players waiting there.</p>'}]},
+ {phase:'Phase 3 · Explore and land',items:[
+  {id:'vision',spr:'sat',name:'Vision',body:'<p>You can only see what your own planet and your satellites can see. The rest of the system stays hidden in fog.</p><p>A satellite with a red marker is still finding its orbit. When the marker turns blue, it has settled and watches a wider area.</p>'},
+  {id:'land',spr:'techLand',name:'Land',body:'<p>Fly slowly toward a planet and watch the landing light. Green means your approach is gentle enough to land safely. Red means you are coming in too fast or at a bad angle.</p><p>After you touch down you will settle for a moment, then you are landed. To leave, thrust outward and give your planet time to lift off.</p>'},
+  {id:'moonbasics',spr:'techMoon',name:'Moon',body:'<p>Capture a roaming moon to gain 3 extra building slots on the moon itself.</p><p>Your moon can be attacked, so defend it like part of your planet. The Exploration tab explains how capture works.</p>'}]},
+ {phase:'Phase 4 · Combat and survive',items:[
+  {id:'aim',spr:'b10',name:'Aim and fire',body:'<p>Your turrets aim where you point. Keep your cursor on the enemy you want to hit.</p><p>The Combat tab explains each weapon, what it is good at, and how your drones choose targets.</p>'},
+  {id:'survive',spr:'b28',name:'Stay alive',body:'<p>Watch three things: fuel, health, and energy. Running out of any of them can end your run.</p><p>If a fight is going badly, break away early. Gravity, distance, and a shield can save a planet that a brave last stand cannot.</p>'}]}],
+Combat:[
+ {id:'turrets',spr:'b10',name:'Kinetic, Twin and Laser',body:'<p>These are your hand-aimed turrets. They fire where you point, so your aim decides the fight.</p><p>The Kinetic Turret is steady and reliable. The Twin Turret fires faster. The Laser Turret burns a continuous beam and uses gas while it fires.</p>'},
+ {id:'rocket',spr:'rocketProj',name:'Rocket',body:'<p>Launch a rocket in any direction, then steer it with your mouse while it flies. If your cursor rests on a target, the rocket locks on to it.</p><p>Rockets crash into enemy drones and satellites and explode over a wide area, so they are great against groups.</p><p class=meta>Each rocket costs 30 minerals and 15 gas, and needs a charged Battery.</p><p><b>Tip:</b> a new rocket grows from the launcher after each shot. Protect the launcher while it reloads.</p>'},
+ {id:'defense',spr:'b31',name:'Defense Turret',body:'<p>The Defense Turret guards you on its own, even while you are busy elsewhere. When you upgrade a Kinetic Turret you choose Twin for more hand-aimed firepower, or Defense for automatic protection. The choice is permanent.</p><p>It shoots in this order:</p><ol><li>Incoming rockets</li><li>Enemy fighter drones</li><li>Enemy mining drones</li></ol><p>It never shoots planets or satellites. Use your own turrets for those.</p>'},
+ {id:'shield',spr:'b28',name:'Shield Generator',body:'<p>The shield softens every hit you take while you still have minerals to feed it.</p><p class=meta>Damage taken is reduced by 25 percent.</p><p><b>Tip:</b> keep a mineral reserve before a fight, or the shield will fade when you need it most.</p>'},
+ {id:'fighters',spr:'droneFight',name:'Fighter drones',body:'<p>Fighter drones protect you and hunt nearby enemies. They choose targets in this order:</p><ol><li>Attackers hitting your planet</li><li>Attackers hitting your moon</li><li>Enemy planets</li><li>Enemy moons</li><li>Enemy fighter drones</li><li>Enemy mining drones</li></ol><p>Drones only work inside your own planet vision. Satellites help you see, but they do not guide your drones.</p>'},
+ {id:'miners',spr:'droneMine',name:'Mining drones',body:'<p>Mining drones seek asteroids and loose shards inside your planet vision and bring the minerals home.</p><p>They keep a safe distance from the asteroid they are mining and fly around it to collect shards. If an enemy closes in, they run away and look for safer work.</p>'},
+ {id:'kills',spr:'techMoon',name:'Kills and your moon',body:'<p>Destroying an enemy drops shards you can collect and earns battle score.</p><p>Your moon has 750 health and can be attacked like a small planet. Losing it means losing the buildings on it, so do not leave it undefended.</p>'}],
+Exploration:[
+ {id:'discover',spr:'planet',name:'Discover planets',body:'<p>Fly out and find every planet from Mercury to Neptune. Each discovery earns score, and farther planets are worth more.</p><p>Planets also hold special resources. Land with a Sampler to collect them.</p>'},
+ {id:'sampler',spr:'b33',name:'Land and Sampler',body:'<p>Land gently, with the landing light green, and a Sampler will collect the planet special resource while you rest there.</p><p>Collect five of the same resource to engineer a permanent upgrade for your planet, such as tougher crust or better fuel use. Engineering lives in the Research panel.</p>'},
+ {id:'satellites',spr:'sat',name:'Satellites',body:'<p>Satellites drift out and settle into orbit around a planet, watching the space around it for you.</p><p>A red marker means the satellite is still navigating. A blue marker means it has settled and sees farther. Crashing into another planet destroys a satellite, so launch with care.</p>'},
+ {id:'moon',spr:'b22',name:'Capture a moon',body:'<p>Research Gravity Manipulation, build a Gravity Tractor, then fly close to a roaming moon. The tractor will pull it in and swing it into orbit around you.</p><p>Your moon gives you 3 extra building slots. Nobody can steal it from you. It has 750 health, and if it is beaten down to 225 health it is knocked out and lost. Click your own moon if you want to release it.</p>'},
+ {id:'gasbelt',spr:'b4',name:'Gas belt',body:'<p>There is a belt of rich gas between Mars and Jupiter. A Gas Condenser gathers gas twice as fast inside it.</p><p>When you are in the belt, your gas number turns yellow so you know you are in the right place.</p>'},
+ {id:'collector',spr:'b18',name:'Collector',body:'<p>The Collector turns sunlight into fuel. Around Mercury orbit it just breaks even, and closer to the sun it earns more than you burn.</p><p>It is the best refuelling spot in the system, which is exactly why other players hunt there.</p>'},
+ {id:'boundary',spr:'sun',name:'Edge of the system',body:'<p>The star system has an edge. Fly beyond it and the cold dark starts damaging your planet, worse the farther you go.</p><p>Use the mouse wheel to zoom in for careful flying and out for planning long journeys.</p>'}]};
+const HELP_BLD_DESC={
+1:'Opens the Research panel so you can learn new technology. Build one early, and keep it safe, because losing it pauses your progress.',
+2:'Digs minerals out of your planet, a steady income that never runs dry.',
+3:'A much stronger Extractor for planets that need minerals fast. It uses a lot of energy, so grow your power supply with it.',
+4:'Gathers gas from the space around you. It works twice as fast inside the gas belt, where your gas number turns yellow.',
+5:'Turns gas and energy into mass. Mass grows your planet, opens new building slots, and slowly repairs damage.',
+6:'A faster Mass Converter for big planets that want more slots and quicker repairs.',
+7:'Makes energy from the wind. Cheap, simple, and the first power source most planets build.',
+8:'A stronger Wind Turbine. Upgrade your turbines when your buildings start using more energy than you make.',
+9:'The strongest wind turbine. A row of these can power a large, hungry planet.',
+10:'Your first weapon. It fires where you point, so keep your cursor on the enemy.',
+11:'Fires much faster than the Kinetic Turret. Choose Twin when you upgrade if you like aiming your own shots.',
+12:'Burns a steady beam where you point and uses gas while firing. Strong against big, slow targets.',
+13:'Pulls loose shards and small asteroids toward you, so collecting loot takes less flying.',
+14:'Stores spare energy for busy moments, such as rocket launches and full-power flight.',
+15:'Lets your planet see farther, so you spot planets, loot, and enemies sooner.',
+16:'Makes energy from sunlight. It works anywhere, but it is far stronger near the sun.',
+17:'Lets you fly. Hold the Thrusters button and drag to burn gas and push your planet.',
+18:'Gathers fuel from sunlight. It breaks even near Mercury orbit and earns more closer to the sun.',
+19:'Launches satellites that settle into orbit and watch space for you.',
+20:'Launches rockets you steer with your mouse. Great against groups, drones, and satellites.',
+21:'Makes a lot of energy from heat inside your planet. It works best at full health and fades as you take damage.',
+22:'Pulls a roaming moon into orbit around you, giving you 3 extra building slots on the moon.',
+28:'Softens every hit you take while you have minerals to feed it. Damage taken is reduced by 25 percent.',
+29:'Builds mining drones that gather minerals from asteroids and shards near you.',
+30:'Builds fighter drones that guard you and hunt nearby enemies.',
+31:'Guards you on its own. It shoots incoming rockets first, then enemy fighter drones, then enemy mining drones.',
+32:'Turns minerals into gas anywhere, even far from the gas belt. Handy when gas is scarce.',
+33:'Collects a planet special resource while you are landed on it. Five of the same resource engineer a permanent upgrade.',
+34:'Stores a huge amount of spare energy, for rocket salvos and long full-power flights.'};
+const HELP_CATS=[
+ {name:'Economy',spr:'b2',ids:[2,3,4,5,6,18,29,32],blurb:'Income, growth, fuel and gas.'},
+ {name:'Energy',spr:'b7',ids:[7,8,9,14,34,16,21],blurb:'Power generation and storage.'},
+ {name:'Combat',spr:'b10',ids:[10,11,31,12,19,20,30],blurb:'Weapons, drones and satellites.'},
+ {name:'Utility',spr:'b1',ids:[1,13,15,17,22,28,33],blurb:'Research, movement, vision and special tools.'},
+ {name:'Moon slots',spr:'techMoon',ids:[],blurb:'The 3 extra slots on your moon.'}];
+const HELP_TECH_DESC={
+1:'Unlocks the Mass Converter, so your planet can grow and gain building slots.',
+2:'Unlocks the Gas Condenser, your first steady source of gas.',
+3:'Unlocks the Kinetic Turret, your first hand-aimed weapon.',
+4:'Unlocks the Magnet, which pulls shards and small asteroids toward you.',
+5:'Unlocks the Battery, so spare energy is saved instead of wasted.',
+6:'Unlocks the Observatory, so your planet can see farther.',
+20:'Unlocks the Sampler, so you can collect special resources from planets you land on.',
+7:'Unlocks the Laser Turret, a steady beam weapon that uses gas while firing.',
+8:'Unlocks the Solar Panel, which makes much more energy near the sun.',
+9:'Unlocks the Satellite Launcher, so you can place watching eyes around the system.',
+10:'Unlocks the Thruster, so you can fly where you choose instead of only drifting.',
+11:'Unlocks the Rocket Launcher, for mouse-steered rockets with a wide explosion.',
+12:'Unlocks the Shield Generator, which softens damage while you have minerals.',
+13:'Unlocks the Mining Drone Factory, so drones gather minerals for you.',
+14:'Unlocks the Fighter Drone Factory, so drones guard you and hunt enemies.',
+15:'Unlocks the Geothermal Plant, strong energy that fades as you take damage.',
+16:'Unlocks the Collector, so sunlight near the sun becomes fuel.',
+19:'Unlocks the Electrolyser, which turns minerals into gas anywhere.',
+17:'Lets a Gravity Tractor capture a roaming moon for 3 extra building slots.'};
+const HELP_TREE_POS={1:[8,40],2:[8,300],3:[126,10],10:[126,110],4:[126,240],5:[126,350],16:[126,450],19:[126,500],6:[244,200],7:[362,60],20:[362,190],8:[244,350],15:[244,450],17:[362,330],9:[480,220],11:[244,80],12:[480,40],13:[598,150],14:[598,300]};
+function helpEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function helpBtn(spr,name,sub,attrs){return '<button class="helpBtn'+(helpState.sel===attrs.sel?' sel':'')+'" data-help="'+attrs.act+'" data-id="'+attrs.id+'"><canvas width=104 height=104 data-spr="'+spr+'"></canvas><span>'+helpEsc(name)+'</span>'+(sub?'<span class=sub>'+helpEsc(sub)+'</span>':'')+'</button>'}
+function helpPopOpen(spr,title,bodyHtml){let pop=document.getElementById('helpPop'),card=document.getElementById('helpPopCard');
+ card.innerHTML='<canvas width=152 height=152 data-spr="'+spr+'"></canvas><h3>'+helpEsc(title)+'</h3>'+bodyHtml+'<button id=helpPopClose>Close</button>';
+ pop.style.display='flex';paintCardSprites(card);
+ document.getElementById('helpPopClose').onclick=helpPopClose}
+function helpPopClose(){let pop=document.getElementById('helpPop');if(pop)pop.style.display='none';helpState.sel=null;
+ document.querySelectorAll('.helpBtn.sel,.treeNode.sel').forEach(b=>b.classList.remove('sel'))}
+function helpTopicPop(sec,id){let list=sec==='Basics'?HELP_TOPICS.Basics.flatMap(g=>g.items):HELP_TOPICS[sec];
+ let t=list.find(x=>x.id===id);if(!t)return;helpState.sel=id;helpPopOpen(t.spr,t.name,t.body)}
+function helpBuildingPop(id){let b=BLDMAP[id];if(!b)return;helpState.sel='b'+id;
+ let needs=b[6]>0?(TECH.find(t=>t[0]===b[6])||[])[1]:b[6]===0?'Nothing, build it any time':'Upgrade only, reached from the Upgrades tab';
+ let energy=id===16?'Makes 60 to 260 energy per second, stronger near the sun':b[5]>0?'Makes '+b[5]+' energy per second':b[5]<0?'Uses '+(-b[5])+' energy per second':'Uses no energy per second';
+ helpPopOpen('b'+id,b[1],'<p>'+HELP_BLD_DESC[id]+'</p><p class=meta>Cost: '+b[3]+' minerals'+(b[4]?' and '+b[4]+' gas':'')+'. '+energy+'.</p><p>Needs: '+helpEsc(needs)+'.</p><p>Buildings only work while they are placed on your planet or moon.</p>')}
+function helpTechPop(id){let t=TECH.find(x=>x[0]===id);if(!t)return;helpState.sel='t'+id;
+ let unlock=(BLD.find(b=>b[6]===id)||[])[1];
+ let needs=t[4].map(x=>(TECH.find(y=>y[0]===x)||[])[1]).join(' and ')||'Nothing, research it any time';
+ helpPopOpen(TECH_SPR[id]||'b1',t[1],'<p>'+HELP_TECH_DESC[id]+'</p><p class=meta>Cost: '+t[2]+' minerals'+(t[3]?' and '+t[3]+' gas':'')+'. Research time: '+researchSecs(t)+' seconds.</p><p>Needs first: '+helpEsc(needs)+'.</p>'+(unlock?'<p>Unlocks building: '+helpEsc(unlock)+'.</p>':'')+'<p>Research is paid up front and is not refunded if you cancel.</p>')}
+function helpSection(name){let body=document.getElementById('helpBody');body.scrollTop=0;helpState.sec=name;helpState.cat=null;helpState.sel=null;helpPopClose();
  document.querySelectorAll('.helpNav button[data-sec]').forEach(b=>b.style.background=b.dataset.sec===name?'#2f9be8':'#2a323e');
- let tbl=(head,rows)=>'<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+head.map(h=>'<th align=left style="padding:6px;border-bottom:2px solid #3a4452">'+h+'</th>').join('')+'</tr>'+rows+'</table>';
- let td=v=>'<td style="padding:5px 6px;border-bottom:1px solid #2a323e">'+v+'</td>';
- if(name==='Basics')body.innerHTML='<h3>Basics</h3>'+HELP_TEXT;
- else if(name==='Buildings'){let _fx={1:'Unlocks Research panel',2:'+2.8 minerals/s',3:'+7.5 minerals/s',4:'+1.05 gas/s, 2.1 in gas belt',5:'Gas+energy to mass, slots, heal 15 HP/s',6:'Faster mass/slots, heal 22 HP/s',7:'Energy generation',8:'More energy',9:'Most wind energy',10:'Manual turret, 15 dmg / 0.20s',11:'Twin manual turret (Kinetic fork)',12:'Manual laser, 5 dmg / 0.10s, 1 gas/s firing',13:'Pulls in shards/asteroids',14:'Stores 5000mAs surplus energy',15:'Wider vision',16:'Energy +60/s far, up to +260/s near sun (moon x1.5)',17:'Move: burns gas 1.7/s at full thrust',18:'Refuel near sun, break-even at Mercury orbit',19:'Launches vision satellites (cap 5)',20:'Homing rockets, 100 dmg splash',21:'180 energy at full HP, 0 at 20% HP',22:'Captures a roaming moon (+3 slots)',28:'-25% damage while minerals last',29:'Mining drones +0.8 minerals/s each',30:'Fighter drones, 12 dmg / 0.8s',31:'Auto-intercept rockets/fighters/mining (Kinetic fork)',32:'2 minerals/s to 1.5 gas/s, anywhere, -50/s energy (same on moon)',33:'Collect planet resource when landed, 5 = Engineering upgrade',34:'Stores 12000mAs'};let _docOrder=[1,2,3,4,5,6,7,8,9,10,11,31,12,13,14,34,15,16,17,18,19,20,21,22,28,29,30,32,33];let rows=_docOrder.map(id=>BLDMAP[id]).filter(Boolean).map(x=>'<tr>'+td('<canvas width=44 height=44 data-spr="b'+x[0]+'" style="vertical-align:middle"></canvas> <b>'+x[1]+'</b>')+td(_fx[x[0]]||'')+td(x[3]+'m'+(x[4]?' '+x[4]+'g':''))+td(x[0]===16?'+60..260/s':(x[5]>0?'+'+x[5]:x[5])+'/s')+td(x[6]>0?(TECH.find(t=>t[0]===x[6])||[])[1]:x[6]===0?'—':'Upgrade only')+'</tr>').join('');
-  body.innerHTML='<h3>Buildings</h3><p>Effect only while placed. Energy <b>+ makes / − uses</b> per second.</p>'+tbl(['Building','Effect','Cost','Energy','Needs'],rows)}
- else if(name==='Research'){let rows=TECH.map(t=>'<tr>'+td('<canvas width=44 height=44 data-spr="'+(TECH_SPR[t[0]]||'b1')+'" style="vertical-align:middle"></canvas> <b>'+t[1]+'</b>')+td(t[2]+'m'+(t[3]?' '+t[3]+'g':''))+td(researchSecs(t)+'s')+td(t[4].map(id=>(TECH.find(x=>x[0]===id)||[])[1]).join(', ')||'—')+td((BLD.find(b=>b[6]===t[0])||[])[1]||'—')+'</tr>').join('');
-  body.innerHTML='<h3>Research</h3><p>Paid upfront, no refund on cancel. Kinetic → <b>Twin OR Defense</b> (permanent). Upgrades in the Upgrades tab.</p>'+tbl(['Research','Cost','Time','Needs','Unlocks building'],rows)}
- else if(name==='Combat')body.innerHTML='<h3>Combat</h3>'
- +'<p>'+icoHelp('b10')+'<b>Kinetic / Twin / Laser:</b> aim where you point.</p>'
- +'<p>'+icoHelp('rocketProj')+'<b>Rocket:</b> no /s drain, 30m + 15g + <b>800mAs</b> battery spike (Battery required), crashes into enemy drones/satellites, splash <b>range 100</b> (100 → 25 damage), aim any direction, <b>mouse steers it in flight</b> (cursor on a target locks on), <b>15s life, 50 HP</b>. New rocket emerges from launcher base over <b>4s reload</b>.</p>'
- +'<p>'+icoHelp('b31')+'<b>Defense Turret:</b> Kinetic fork instead of Twin, permanent. Auto-intercepts <b>rockets → fighters → mining</b>, never planets/satellites (only offense turrets destroy satellites). AFK defence; Twin = manual DPS.</p>'
- +'<p>'+icoHelp('b28')+'<b>Shield Generator:</b> <b>−25% damage</b> while minerals last.</p>'
- +'<p>'+icoHelp('droneFight')+'<b>Fighter drones:</b> intercept attackers on your Earth/moon → enemy Earth → enemy moon → enemy fighters → enemy mining. Drones/satellites/defense never target satellites; accidental projectile/body crashes still damage them physically. Only inside your Earth vision — satellites do not guide drones. Mining drones avoid enemies, flee if one closes in, and retarget faster than fighters.</p>'
- +'<p>'+icoHelp('droneMine')+'<b>Mining drones:</b> seek asteroids/shards inside your Earth vision only; they hold a standoff ring around the asteroid and route around it for shards instead of crashing through.</p>'
- +'<p>'+icoHelp('techMoon')+'<b>Kills</b> drop shards + battle score. Your moon (<b>750 HP</b>) can be attacked.</p>';
- else if(name==='Exploration')body.innerHTML='<h3>Exploration</h3>'
- +'<p>'+icoHelp('planet')+'<b>Discover Mercury → Neptune:</b> 500 → 10,000 score + special resources. Fog = own + satellite vision only; undiscovered planets do not bend your trajectory.</p>'
- +'<p>'+icoHelp('b33')+'<b>Land + Sampler:</b> trajectory = gravity path only, passes through planets (no collision prediction); circled red = sun crash; landing light green = safe approach. Collect resource; <b>5 = permanent Engineering upgrade</b> (Research → Engineering).</p>'
- +'<p>'+icoHelp('sat')+'<b>Satellites:</b> drift forever, give vision, settle into stable orbit. <b>Red = navigating, blue = stable</b> (wider vision). Crashing into another planet destroys it.</p>'
- +'<p>'+icoHelp('b22')+'<b>Moon:</b> Gravity Manipulation + Gravity Tractor captures a roaming moon, <b>+3 slots</b>, cannot be robbed. <b>750 HP</b>; knocked out at <b>225 HP</b>, click own moon to release.</p>'
- +'<p>'+icoHelp('b4')+'<b>Gas belt:</b> Gas Condenser faster there, gas number turns yellow.</p>'
- +'<p>'+icoHelp('b18')+'<b>Collector:</b> refuels from Mercury orbit sunward, break-even at Mercury.</p>'
- +'<p>'+icoHelp('sun')+'<b>Boundary 50,000:</b> beyond it, leaving-system damage ramps to 100 HP/s by 51,500. Zoom: mouse wheel (0.018-1.6).</p>';
- else if(name==='Records'){let rows=ACH.map(a=>{let un=records.ach[a[0]];return '<tr style="opacity:'+(un?'1':'.45')+'">'+td(un?'★':'☆')+td('<b>'+a[1]+'</b>'+(un?'':' (locked)'))+td(a[2]+(un?' — '+new Date(un).toLocaleDateString():''))+'</tr>'}).join('');
-  body.innerHTML='<h3>Play records</h3>'+tbl(['','Stat','Value'],'<tr>'+td('')+td('Games')+td(records.games)+'</tr><tr>'+td('')+td('Deaths')+td(records.deaths)+'</tr><tr>'+td('')+td('Best score')+td(records.bestScore)+'</tr><tr>'+td('')+td('Longest survival')+td(Math.floor(records.longestSec/60)+'m '+(records.longestSec%60)+'s')+'</tr>')+'<h3>Achievements '+ACH.filter(a=>records.ach[a[0]]).length+'/'+ACH.length+'</h3><p style="opacity:.75">★ unlocked, ☆ locked. Browser only. Sandbox does not count.</p>'+tbl(['','Achievement','How'],rows)}}
-function showHelp(sec){let b=document.getElementById('helpBox');b.style.display='flex';helpSection(sec||'Basics');paintCardSprites(document.getElementById('helpBody'))}
+ if(name==='Basics'){body.innerHTML='<h3>Basics</h3><p class=helpIntro>Learn the game in four phases. Tap any picture to read more.</p>'+HELP_TOPICS.Basics.map(g=>'<h4 class=helpPhase>'+g.phase+'</h4><div class=helpGrid>'+g.items.map(t=>helpBtn(t.spr,t.name,'',{act:'topic',id:t.id,sel:t.id})).join('')+'</div>').join('')}
+ else if(name==='Buildings')helpBuildingsHome();
+ else if(name==='Research'){let lines=TECH.flatMap(t=>t[4].map(pre=>{let a=HELP_TREE_POS[pre],b=HELP_TREE_POS[t[0]];if(!a||!b)return '';
+   return '<path d="M'+(a[0]+104)+' '+(a[1]+32)+' C '+(a[0]+150)+' '+(a[1]+32)+', '+(b[0]-46)+' '+(b[1]+32)+', '+b[0]+' '+(b[1]+32)+'" fill="none" stroke="#4a5a6a" stroke-width="3"/>'}));
+  body.innerHTML='<h3>Research</h3><p class=helpIntro>Follow the lines from left to right. Tap any technology to see what it unlocks, what it costs, and what it needs first. Scroll sideways on small screens.</p><div class=treeWrap><div class=treeInner><svg viewBox="0 0 760 560">'+lines.join('')+'</svg>'
+  +TECH.map(t=>{let pos=HELP_TREE_POS[t[0]]||[8,8];return '<button class="treeNode'+(helpState.sel==='t'+t[0]?' sel':'')+'" data-help="tech" data-id="'+t[0]+'" style="left:'+pos[0]+'px;top:'+pos[1]+'px"><canvas width=60 height=60 data-spr="'+(TECH_SPR[t[0]]||'b1')+'"></canvas><span>'+helpEsc(t[1])+'</span></button>'}).join('')
+  +'</div></div><p class=helpIntro>When you upgrade a Kinetic Turret, you choose Twin Turret or Defense Turret. That choice is permanent, so pick the style you enjoy.</p>'}
+ else if(name==='Combat'||name==='Exploration'){body.innerHTML='<h3>'+name+'</h3><p class=helpIntro>Tap any picture to read more.</p><div class=helpGrid>'
+  +HELP_TOPICS[name].map(t=>helpBtn(t.spr,t.name,'',{act:'topic',id:t.id,sel:t.id})).join('')+'</div>'}
+ else if(name==='Records'){let un=ACH.filter(a=>records.ach[a[0]]).length;
+  body.innerHTML='<h3>Play records</h3><div class=recStats>'
+  +[['Games',records.games],['Deaths',records.deaths],['Best score',records.bestScore],['Longest survival',Math.floor(records.longestSec/60)+'m '+(records.longestSec%60)+'s']]
+    .map(r=>'<div class=recStat><b>'+r[1]+'</b>'+r[0]+'</div>').join('')
+  +'</div><h4 class=helpPhase>Achievements '+un+' of '+ACH.length+'</h4><p class=helpIntro>Tap any achievement to see how to earn it. Records live in this browser, and Sandbox games do not count.</p><div class=helpGrid>'
+  +ACH.map(a=>helpBtn('techStar',a[1],records.ach[a[0]]?'Unlocked':'Locked',{act:'ach',id:a[0],sel:'a'+a[0]})).join('')+'</div>'}
+ paintCardSprites(body)}
+function helpBuildingsHome(){let body=document.getElementById('helpBody');body.scrollTop=0;helpState.cat=null;helpState.sel=null;
+ body.innerHTML='<h3>Buildings</h3><p class=helpIntro>Choose a category first, then choose a building to read about it. Buildings only work while they are placed.</p><div class=helpGrid>'
+ +HELP_CATS.map(c=>helpBtn(c.spr,c.name,c.blurb,{act:'cat',id:c.name,sel:'c'+c.name})).join('')+'</div>';
+ paintCardSprites(body)}
+function helpBuildingsCat(catName){let body=document.getElementById('helpBody');body.scrollTop=0;helpState.cat=catName;helpState.sel=null;
+ let cat=HELP_CATS.find(c=>c.name===catName);if(!cat)return helpBuildingsHome();
+ let head='<button class=helpBack data-help="back" data-id="">Back to categories</button><p class=helpCrumb>Buildings, then '+helpEsc(catName)+'</p><h3>'+helpEsc(catName)+'</h3>';
+ if(catName==='Moon slots'){body.innerHTML=head+'<div class=helpGrid>'+helpBtn('techMoon','Moon slots','3 extra slots',{act:'moon',id:'moon',sel:'moon'})+'</div>';paintCardSprites(body);return}
+ body.innerHTML=head+'<p class=helpIntro>Tap any building to read what it does, what it costs, and what it needs.</p><div class=helpGrid>'
+ +cat.ids.map(id=>{let b=BLDMAP[id];return helpBtn('b'+id,b[1],b[3]+' minerals'+(b[4]?' and '+b[4]+' gas':''),{act:'bld',id:id,sel:'b'+id})}).join('')+'</div>';
+ paintCardSprites(body)}
+function helpBack(){helpPopClose();if(helpState.sec==='Buildings'&&helpState.cat)helpBuildingsHome()}
+function showHelp(sec){let b=document.getElementById('helpBox');b.style.display='flex';helpSection(sec||'Basics')}
 function showRecords(){showHelp('Records')}
+document.getElementById('helpBody').addEventListener('click',e=>{let btn=e.target.closest?e.target.closest('[data-help]'):null;if(!btn)return;
+ let act=btn.dataset.help,id=btn.dataset.id;
+ document.querySelectorAll('.helpBtn.sel,.treeNode.sel').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');
+ if(act==='topic')helpTopicPop(helpState.sec,id);
+ else if(act==='cat')helpBuildingsCat(id);
+ else if(act==='back')helpBack();
+ else if(act==='bld')helpBuildingPop(+id);
+ else if(act==='tech')helpTechPop(+id);
+ else if(act==='moon'){helpState.sel='moon';helpPopOpen('techMoon','Moon slots','<p>Capturing a moon gives you 3 extra building slots on the moon itself, on top of the slots on your planet.</p><p>Most buildings work on the moon, and some work even better there. A Solar Panel, for example, makes half again as much energy on the moon. The Gravity Tractor cannot be built on the moon.</p><p><b>Tip:</b> moon slots are precious. Put buildings there that you want to keep even if your planet is in danger, and defend the moon like part of yourself.</p>')}
+ else if(act==='ach'){let a=ACH.find(x=>x[0]===id);if(!a)return;helpState.sel='a'+id;
+  let when=records.ach[id]?'<p class=meta>Unlocked on '+new Date(records.ach[id]).toLocaleDateString()+'.</p>':'<p class=meta>Not unlocked yet.</p>';
+  helpPopOpen('techStar',a[1],'<p>'+helpEsc(a[2])+'.</p>'+when+'<p>Sandbox games do not count toward achievements.</p>')}});
+document.getElementById('helpPop').addEventListener('click',e=>{if(e.target.id==='helpPop')helpPopClose()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+ let pop=document.getElementById('helpPop');
+ if(pop&&pop.style.display==='flex'){helpPopClose();return}
+ let box=document.getElementById('helpBox');
+ if(box&&box.style.display==='flex'&&helpState.sec==='Buildings'&&helpState.cat){helpBack();return}
+ if(box&&box.style.display==='flex')box.style.display='none'});
+/* Changelog: only big additions, player-facing. */
+const CHANGELOG_BIG=[
+ ['27 Dec 2026 · Help and Changelog','New How to Play guide with tappable pictures, building categories, and an interactive research tree.','New Changelog button beside Settings, listing only big additions.'],
+ ['27 Dec 2026 · Sound and music','Full sound effects for weapons, drones, landing, takeoff, moons, and milestones, with stereo positioning.','Two music moods: joyful exploration music, and dark heavy war music when fighting starts.','Settings button for sound and music volume, in the lobby and in game.'],
+ ['27 Dec 2026 · orbitar.io','The game is now called orbitar.io, with a new home at orbitar-io.pages.dev. Your records and settings carry over.','Engineering upgrades now show as small planet pictures above your name.'],
+ ['26 to 27 Dec 2026 · Moons, drones and rockets','Capture a roaming moon for 3 extra building slots, with knockout and release.','Fighter and mining drones that guard, hunt, mine, and flee from danger.','Mouse-steered rockets, satellites that settle into orbit, and a Defense Turret choice when upgrading Kinetic Turrets.'],
+ ['26 Dec 2026 · Sandbox and Engineering','Sandbox mode for testing builds freely.','Engineering: collect five special resources from a planet to permanently upgrade your own planet.','Achievements and play records.'],
+ ['25 Dec 2026 · A living solar system','Explore Mercury to Neptune, land on planets, collect special resources, and grow from 5 building slots to 15.','Public arena, singleplayer, and private rooms with bots.']];
+function changelogRender(){let panel=document.getElementById('changelogPanel');if(!panel)return;
+ panel.innerHTML='<h3>Changelog</h3><p style="margin:0;opacity:.85;font-size:13px">Only big additions are listed here. Small fixes and tuning are not shown.</p>'
+ +CHANGELOG_BIG.map(g=>'<h4>'+helpEsc(g[0])+'</h4><ul>'+g.slice(1).map(x=>'<li>'+helpEsc(x)+'</li>').join('')+'</ul>').join('')
+ +'<button id=changelogClose>Close</button>';
+ document.getElementById('changelogClose').onclick=changelogClose}
+function changelogClose(){let panel=document.getElementById('changelogPanel'),btn=document.getElementById('changelogBtn');
+ if(panel)panel.style.display='none';if(btn)btn.setAttribute('aria-expanded','false')}
+window.changelogClose=changelogClose;
+(function(){let btn=document.getElementById('changelogBtn'),panel=document.getElementById('changelogPanel');if(!btn||!panel)return;
+ changelogRender();
+ btn.onclick=()=>{let open=panel.style.display!=='block';
+  let sp=document.getElementById('settingsPanel'),sb=document.getElementById('settingsBtn');
+  if(open&&sp){sp.style.display='none';if(sb)sb.setAttribute('aria-expanded','false')}
+  panel.style.display=open?'block':'none';btn.setAttribute('aria-expanded',open?'true':'false')};
+ document.addEventListener('pointerdown',e=>{if(panel.style.display==='block'&&!panel.contains(e.target)&&e.target!==btn)changelogClose()},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')changelogClose()})})();
+
 function sandboxBotMax(b,i){b.mass=271854;b.min=99999;b.gas=99999;b.hp=1250;b.maxhp=1250;b.fuel=3600;b.tech=new Set(TECH.map(t=>t[0]));b.slots=[9,9,21,14,10,17,18,12,19,20,30,29,28,22,15];b.moonSlots=[];b.batteryCharge=5000;b.rocketCd=2+(i||0)*1.7;b.fightDroneT=0;b.mineDroneT=0;b.satT=0;b.upgraded=new Set();b.upgChoice={}} // sandbox bots always maxed, incl. respawn: rocket + fighter factory for defense testing
 function sandboxSetup(){let names=['Vega','Kepler','Aurora','Quasar','Pulsar','Corona','Eclipse','Halley','Meteor','Drifter','Solstice','Aphelion'];
  while(bots.length<20){let i=bots.length;let sp=pickSpawn([me,...bots],i+1,Math.random()*6.283);let nb=newPlanet(names[i%names.length]+' '+(Math.floor(i/names.length)+2),sp.angle,sp.radius,true);nb.team=i%3;bots.push(nb)}
@@ -1963,8 +2149,8 @@ document.getElementById('soloBtn').onclick=()=>startMode('solo');
 document.getElementById('helpBtn').onclick=()=>showHelp('Basics'); // was onclick=showHelp: click event became the section name, opening a blank help page
 document.querySelectorAll('.helpNav button[data-sec]').forEach(b=>{b.style.cssText='width:150px;height:44px;padding:0 12px;box-sizing:border-box;border-radius:9px;background:#2a323e;color:#fff;font-weight:700;font-size:14px;text-align:left;cursor:pointer';b.onclick=()=>{helpSection(b.dataset.sec);paintCardSprites(document.getElementById('helpBody'))}});
 document.getElementById('helpClose').style.cssText='margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;border-radius:9px;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;cursor:pointer';
-document.getElementById('helpClose').onclick=()=>document.getElementById('helpBox').style.display='none';
-document.getElementById('helpBox').onclick=e=>{if(e.target.id==='helpBox')e.target.style.display='none'};
+document.getElementById('helpClose').onclick=()=>{helpPopClose();document.getElementById('helpBox').style.display='none'};
+document.getElementById('helpBox').onclick=e=>{if(e.target.id==='helpBox'){helpPopClose();e.target.style.display='none'}};
 document.getElementById('recordsBtn').onclick=showRecords;
 document.getElementById('sandboxBtn').onclick=()=>{let pw=prompt('Sandbox password');if(pw==='moonbase')startMode('sandbox');else document.getElementById('net').textContent='Wrong sandbox password'};
 document.getElementById('roomToggle').onclick=()=>{let r=document.getElementById('roomRow');r.style.display=r.style.display==='flex'?'none':'flex'};
