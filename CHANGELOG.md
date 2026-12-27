@@ -11,6 +11,8 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-28-beta2-fix130
 
+- Sirius star outlines now use the consistent flat stroke: line
+  width 4, shade 0.81.
 - Sirius A and Sirius B orbit paths are now drawn: both stars circle
   the barycentre on one shared circle (equal separation, opposite
   phase), shown as alternating blue/gold dashes. Shadowed outside
