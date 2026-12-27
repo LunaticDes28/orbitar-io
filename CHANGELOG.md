@@ -9,6 +9,24 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix57
+
+- Rocket Launcher energy capacity cost 0 -> -50/s (was free; Kinetic
+  -10, Laser -20, Defense -30, Fighter Factory -40, Shield/Tractor
+  -60, Collector -100). Worker energyUse parity (+ Sampler -40 gap),
+  bot build surplus guard (turbine first if surplus <50, client+Worker).
+- Rocket crashes into enemy drones/satellites properly: lock
+  candidates now include enemy drones/satellites (was asteroids/
+  planets only, crash relied on 8-unit swept graze), splash range 100
+  damages enemy drones/satellites (was planets/asteroids/moons only).
+  Own/team exemption and premature-cause message preserved. Headless
+  matrix: direct swept hit fighter/mining/satellite, splash fighter
+  @50 killed, satellite @80 60->8 HP, own assets untouched.
+- Moonbase/Sandbox player preset: Collector -> Mining Drone Factory,
+  one Ultra Wind Turbine -> Shield Generator. Bots already field
+  Mining+Shield, unchanged. Player preset energy cap 449 vs use 450
+  (net -1/s, battery covers; was +174 before preset+rocket changes).
+
 ## 2026-12-27-beta1-fix56
 
 - Moonbase/Sandbox FOV freeze (user: worse after fix54/55, UI buttons
