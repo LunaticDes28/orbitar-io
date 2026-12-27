@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix51
+
+- Right-side button overlap fixed: Sound button was fixed at top:308
+  while Focus/Invulnerable/Terminate were repositioned below the
+  leaderboard, so a tall board covered Sound and Focus landed on it.
+  Whole stack now anchored below the leaderboard in 38px steps:
+  Sound, FOV: Focus/Free, Invulnerable (sandbox), Terminate — same
+  width/height/font/radius, only colour semantics differ. Help tab
+  buttons and red Close same size/alignment.
+
 ## 2026-12-27-beta1-fix50
 
 - Research sequence rearranged by research position: Sample Analysis
