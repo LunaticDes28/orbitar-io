@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix67
+
+- Docs/achievements review: Buildings help gains an Effect column
+  (was name/type/cost/energy only), Research help gains Unlocks
+  building column (research = exactly one building). Achievements
+  17 -> 21: Still Orbiting (10 min), Self-Sufficient (Electrolyser),
+  Shielded (Shield Generator), Sun Skimmer (Collector refuel at/inside
+  Mercury orbit). DOCUMENTATION Collector range corrected 2150 -> 3400
+  (break-even Mercury 2800). Stale meta build-id synced to slug
+  (workflow parity gate).
+
 ## 2026-12-27-beta1-fix66
 
 - Battery-empty visual smoothing only (user: minimal gameplay

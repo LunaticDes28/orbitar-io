@@ -136,7 +136,7 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   Mass 15 HP/s, Quantum 22 HP/s. No base heal. Heal never resurrects hp≤0.
 - Fuel capacity: **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
   Fuel drain scales with mass; Collector refuels near the star
-  (range 2150, exponential falloff, profitable in the unstable inner zone).
+  (range 3400, break-even 1.0/s at Mercury orbit 2800, 1.9 at 2400, 3.0 at 2000, 12.5 cap at 1500, zero beyond 3400).
 - Research: 19 technologies (each unlocks exactly one building; effect only
   while that building is placed — no passive/stat-booster tier), upfront cost, no refund on cancel, paid research
   restarts free. Upgrades: 40s job, cost 4.5× minerals / 1.5× gas, converts
@@ -190,7 +190,7 @@ Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
 Landing on a discovered planet + Sampler collects its special resource;
 5 engineers a permanent Engineering upgrade (7 planets). In-game
 **How to play** (Basics/Buildings/Research/Combat/Exploration/Records)
-is the player-facing source (concise icon rows; Sample Analysis after Optics, Electrolysis after Fuel Collection in research order/tree); **Records** holds local achievements. Costs/power are in `index.html` (`BLD` / `TECH` tables) with
+is the player-facing source (concise icon rows; Sample Analysis after Optics, Electrolysis after Fuel Collection in research order/tree); **Records** holds 21 local achievements (discovery/landing/Engineering, moon, satellite, Defense, drones, shield, Electrolyser, Collector refuel, score/survival tiers; Sandbox excluded). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
 - Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000mAs (vanilla 1500).
