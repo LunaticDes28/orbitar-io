@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix82
+
+- Laser too sharp / hurt ears (stable no-fluctuation kept): gain
+  .045 -> .028, pitch 1500 -> 1200Hz (sub 750 -> 600), 3000Hz harmonic
+  removed, bandpass Q8 -> lowpass 1600Hz Q1.2 soften. One-shot laser
+  definition matched. No other changes.
+
 ## 2026-12-27-beta1-fix81
 
 - Settings button could not open: it sits inside #hud
