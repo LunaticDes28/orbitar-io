@@ -11,6 +11,18 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-27-beta1-fix77
 
+- Milestone SFX pack: build placed, upgrade complete, demolish,
+  research complete, slot unlocked, planet discovered (pitch rises
+  Mercury->Neptune), Engineering unlocked, achievement, satellite
+  launch + stable-orbit confirmation, shield up/break, kill/assist
+  confirm, rocket reload-ready tick, asteroid break, shard collect
+  pitch ladder (rapid collects rise, resets after 1.2s), Gravity
+  Tractor tether engage, Collector refuelling soft loop, denied
+  buzz (can't afford/locked), low fuel/HP + sun proximity + energy
+  deficit/battery-empty warnings hard-throttled 9-10s, chat blip.
+  Own milestones clear; others' fog+distance gated and quieter.
+  Headless fake AudioContext: 50/50 kinds schedule, loops balanced.
+
 - Thruster sound: continuous loop only while thrusting (own planet
   prominent, nearest local bots distance-attenuated + fog-gated,
   hard cap 5 loops). Low rumble + filtered noise, gain/pitch scale
