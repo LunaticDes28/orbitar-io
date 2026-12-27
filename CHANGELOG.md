@@ -18,7 +18,21 @@ clients older than `minProto` are told to reload.
   panel, long node labels shrunk so they no longer touch costs.
   Help Research tree black box removed too. Upgrades (yellow) and
   Engineering (dark panel, no bounded box) checked, unchanged.
-  No gameplay/cost/prerequisite changes; timers not reset.
+  No gameplay/cost/prerequisite changes.
+- Contested capture rings now say why progress froze: both teams in
+  the ring (complete stall by design) shows a pulsing split blue/gold
+  ring + STALLED label on planets and anchors; progress arc remains
+  capturing-team colour.
+- Bands rescaled to cover most of the map: star separation
+  45161 -> 50000 (barycentre orbit radius 25000, boundary unchanged),
+  band widths ~7.06x planet radius: A1/B1 4950-8142 orbit 6546,
+  A2/B2 8142-12245 orbit 10194, A3/B3 12245-15889 orbit 14067,
+  A4/B4 15889-25000 orbit 20445. A/B band outer edges tangent at the
+  barycentre (no void between systems, no overlap), far edge reaches
+  the 50000 boundary, disc + capture ring inside every band,
+  A4/B4 centre gap 9110. Fresh Sirius instance
+  SIRIUS-20261228-FIX136 (Sirius timer reset 60:00); Solar Arena
+  instance/timer untouched.
 
 ## 2026-12-28-beta2-fix135
 

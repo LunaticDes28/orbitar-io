@@ -336,12 +336,12 @@ function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
  return names.map((nm,i)=>{let sp=spawnFor(i,placed,i*2.1+1.3);let b=freshBot(nm,sp.angle,sp.radius,i%3);placed.push(b);return b})}
 
 // fix98 Sirius authoritative match (Worker): ephemeris parity client fix96.
-const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=45161,SIR_STAR_R=1677,SIR_FAR=50000; /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
-const SIR_BODY_DEF=[['Mercury',5967,452,75],['Venus',8291,581,90],['Mars',10760,516,120],['Jupiter',14823,1290,180]]; /* fix135 orbits = band centres, band width 4.5x planet radius; capture base seconds at 1x */
+const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=50000,SIR_STAR_R=1677,SIR_FAR=50000; /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
+const SIR_BODY_DEF=[['Mercury',6546,452,75],['Venus',10194,581,90],['Mars',14067,516,120],['Jupiter',20445,1290,180]]; /* fix136 orbits = band centres, band width ~7.06x planet radius, separation 50000; capture base seconds at 1x */
 const SIR_ANCHOR_DEF=[['Aegis',3871,300],['Lance',3226,420],['Crown',2581,600]]; /* fix133 progression inward: Aegis outer, Lance middle, Crown inner; base seconds at 1x */
-const SIR_BANDS=[[4950,6984],[6984,9599],[9599,11921],[11921,17726]]; /* fix135 widths 2034/2615/2322/5805 = 4.5x radius, centres 5967/8291/10760/14823; disc+capture ring inside every band; band1 inner 4950 outside spawn belt max 4800 */
+const SIR_BANDS=[[4950,8142],[8142,12245],[12245,15889],[15889,25000]]; /* fix136 widths 3192/4103/3644/9111 ~7.06x radius, centres 6546/10194/14067/20445; outer 25000 tangent at barycentre; disc+capture ring inside every band; band1 inner 4950 outside spawn max 4800 */
 const SIR_ANCHOR_W=[100,200,300]; /* fix133 timeout tiebreak weights outer-to-inner, max total 600 */
-const SIR_SPAWN_R=[4200,4800]; /* spawn belt: outside outer anchor 3871, below band1 inner 4950, well inside A1/B1 orbit 5967 */
+const SIR_SPAWN_R=[4200,4800]; /* spawn belt: outside outer anchor 3871, below band1 inner 4950, well inside A1/B1 orbit 6546 */
 function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/Math.log(271854/15626);return 1+2*Math.max(0,Math.min(1,f))} /* 1x spawn mass -> 3x max mass, log scale */
 function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)} /* diminishing teammates, cap 4x */
 function sirTotalsOf(st){let tot=[0,0],per=[[],[]];for(let team=0;team<2;team++)for(let k=0;k<3;k++){let an=st.anchors.find(a=>a.star===1-team&&a.kind===k);let pr=an?(an.destroyed?1:Math.max(0,Math.min(1,an.prog||0))):0;per[team].push(pr);tot[team]+=SIR_ANCHOR_W[k]*pr}return{totals:tot,perAnchor:per}} /* weighted anchor progress on ENEMY anchors */
@@ -1465,7 +1465,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX135':parts[0]==='sirius'?'SIRIUS-20261228-FIX135':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX135':parts[0]==='sirius'?'SIRIUS-20261228-FIX136':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1587,7 +1587,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX135':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX135':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX136':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX135':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});
