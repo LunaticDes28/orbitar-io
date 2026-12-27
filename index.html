@@ -538,15 +538,15 @@ function circ(g,fill,x,y,r,lw=4,stroke=OL){P(g,fill,c=>c.arc(x,y,r,0,6.29),lw,st
 function line(g,col,lw,x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col==='#3c4652'?'#7d8b96':col===OL?'#8a6a4a':col;g.lineWidth=Math.min(lw,4);g.stroke()}
 // planet (healthy + damaged): irregular merged blue blobs, darker green patches
 const PLANET_BLOBS=[[-42,-24,20],[-8,-40,15],[36,-30,19],[44,16,16],[4,40,17],[-38,34,15],[16,-4,11]];
-function planetRim(g,dmg){g.lineWidth=4.5; /* fix139 flat lw4-ish rim, was 7 under a thick dark redraw */for(let i=0;i<64;i++){let a0=i/64*Math.PI*2,a1=(i+1.02)/64*Math.PI*2,am=(a0+a1)/2,x=Math.cos(am)*54,y=Math.sin(am)*54; // segmented rim stroke, redrawn on top of damage flash
+function planetRim(g,dmg,lw){g.lineWidth=lw||4.5; /* fix139 flat rim; direct draw caps screen width so grown bot Earths do not get a thick band (own small Earth looked normal, others wrong) */for(let i=0;i<64;i++){let a0=i/64*Math.PI*2,a1=(i+1.02)/64*Math.PI*2,am=(a0+a1)/2,x=Math.cos(am)*54,y=Math.sin(am)*54; // segmented rim stroke, redrawn on top of damage flash
   let blue=PLANET_BLOBS.some(b=>((x-b[0])/b[2])**2+((y-b[1])/(b[2]*.78))**2<1);
   g.strokeStyle=dmg?(blue?'#b08282':'#895e40'):(blue?'#5a9ecb':'#319744');
   g.beginPath();g.arc(0,0,53.5,a0,a1);g.stroke()}}
-function planetSpr(dmg){return g=>{let blobs=PLANET_BLOBS;
+function planetSpr(dmg){return (g,lw)=>{let blobs=PLANET_BLOBS;
  g.save();g.beginPath();g.arc(0,0,57,0,Math.PI*2);g.clip();g.fillStyle=dmg?'#a9744f':'#3cb54a';g.fillRect(-57,-57,114,114);
  g.fillStyle=dmg?'#d9a0a0':'#6fc3e7';
  blobs.forEach(b=>{g.beginPath();g.ellipse(b[0],b[1],b[2],b[2]*.78,b[0]*.05,0,Math.PI*2);g.fill()});g.restore();
- planetRim(g,dmg)}}
+ planetRim(g,dmg,lw)}}
 sprite('planet',planetSpr(false));sprite('planetDmg',planetSpr(true));
 // sun with spots
 sprite('sun',g=>{circ(g,'#f59f00',0,0,58,6,'#b35c00')});
@@ -2213,13 +2213,13 @@ if(id){ctx.translate(0,groundSink(id,p,g.moon)/(ss/38));let tNow=performance.now
 }}catch(e){if(window.__bldErr=(window.__bldErr||0)+1,window.__bldErr<3)console.error('building draw',e)}finally{ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.setLineDash([]);ctx.lineDashOffset=0}}
 {let pR=planetRadius(p);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.setLineDash([]);ctx.lineDashOffset=0;ctx.shadowBlur=0;if('filter' in ctx)ctx.filter='none';
  try{ctx.save();ctx.rotate(Number.isFinite(p.rrot)?p.rrot:(p.rot||0));ctx.scale(pR/57,pR/57);
-  (p.hp<400?PLANET_DMG_DRAW:PLANET_DRAW)(ctx);ctx.restore()}
+  (p.hp<400?PLANET_DMG_DRAW:PLANET_DRAW)(ctx,Math.min(pR*.04,3.5/cam.z)*57/pR);ctx.restore()} /* fix139 rim world width min(4% radius,3.5px screen) local/bot/remote parity */
  catch(e){try{ctx.restore()}catch(_){}ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,pR,0,6.29);ctx.fillStyle=p.hp<400?'#a9744f':'#3cb54a';ctx.fill();
   ctx.beginPath();ctx.arc(-pR*.3,-pR*.25,pR*.42,0,6.29);ctx.fillStyle='#6fc3e7';ctx.fill()}}
 {let pR=planetRadius(p);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.beginPath();ctx.arc(0,0,Math.max(1,pR-.5),0,6.29);ctx.strokeStyle=p.hp<400?'rgba(90,55,35,.85)':'rgba(30,86,49,.85)';ctx.lineWidth=Math.min(pR*.035,2.4/cam.z);ctx.stroke()} /* fix139 thin screen-sane outline only: fix137 max(3,6% radius) dark band over segmented rim looked uneven/thick at close zoom; rim itself is the body stroke, this just separates Earth from a landed-on planet disc */
 {let fAge=p.flash?performance.now()-p.flash:1e9;if(fAge<240){let fk=(1-fAge/240)*(p.flashAmp||.7),pR2=planetRadius(p); // damage flash UNDER overlay strokes, rim redrawn on top: flash fill was washing out rim + building-base strokes
   ctx.beginPath();ctx.arc(0,0,pR2,0,6.29);ctx.fillStyle=`rgba(255,255,255,${(.30*fk).toFixed(3)})`;ctx.fill();
-  ctx.save();ctx.rotate(Number.isFinite(p.rrot)?p.rrot:(p.rot||0));ctx.scale(pR2/57,pR2/57);planetRim(ctx,p.hp<400);ctx.restore()}} // direct vector disc, isolated, plain fallback
+  ctx.save();ctx.rotate(Number.isFinite(p.rrot)?p.rrot:(p.rot||0));ctx.scale(pR2/57,pR2/57);planetRim(ctx,p.hp<400,Math.min(pR2*.04,3.5/cam.z)*57/pR2);ctx.restore()}} // direct vector disc, isolated, plain fallback
 drawShieldDome(p);
 if((p.moonSlots&&p.moonSlots.length)||(p===me&&myMoon)||Number.isFinite(p.moonAng)){let mp=ownedMoonPos(p,true),mx=mp.x-(p.rx??p.x),my=mp.y-(p.ry??p.y); // moon disc over moon building bases, like planet disc over planet buildings
  drawMoonDisc(ctx,mx,my,MOON_R);
