@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix132
+
+- Sirius orbit lines no longer render inside either star disc:
+  barycentre orbit dashes, anchor orbit rings, anchor/planet
+  capture rings and progress arcs, planet orbit rings, the vision
+  ring and the dashed trajectory are clipped out of both current
+  star discs (even-odd clip), in both the dim shadow pass and the
+  bright FOV pass. Trajectory segments outside the discs still
+  show and resume after exit; the impact cross, ghost disc and
+  label, star stroke, anchor art/labels and Solar mode are
+  unchanged. Rendering only, no physics or capture change.
+
 ## 2026-12-28-beta2-fix131
 
 - Sirius emergency sun-fall false alarm fixed: periapsis now
