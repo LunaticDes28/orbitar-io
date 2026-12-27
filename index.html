@@ -2328,10 +2328,11 @@ function drawModeSirius(g,W,H,t){
   for(let r of[52,68,84]){g.beginPath();g.ellipse(x,y,r,r*.58,0,0,Math.PI*2);g.strokeStyle='rgba(150,170,195,.28)';g.lineWidth=2;g.stroke()}
   let glow=g.createRadialGradient(x,y,6,x,y,54);glow.addColorStop(0,st.col+'88');glow.addColorStop(1,st.col+'00');
   g.fillStyle=glow;g.beginPath();g.arc(x,y,54,0,Math.PI*2);g.fill();
+  let _anch=[52,68,84].map((r,k)=>{let aa=t*.45+k*2.094395102+st.phase;return{x:x+Math.cos(aa)*r,y:y+Math.sin(aa)*r*.58,k:k,behind:Math.sin(aa)<0}});
+  for(let q of _anch)if(q.behind)drawModeAnchor(g,q.x,q.y,17,q.k,st.col);
   modeDisc(g,x,y,34,st.col,st.dark);
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(x-8,y-7,5,0,Math.PI*2);g.fill();
-  [52,68,84].forEach((r,k)=>{let aa=t*.45+k*2.094395102+st.phase;
-   drawModeAnchor(g,x+Math.cos(aa)*r,y+Math.sin(aa)*r*.58,17,k,st.col)});
+  for(let q of _anch)if(!q.behind)drawModeAnchor(g,q.x,q.y,17,q.k,st.col);
   g.fillStyle=st.col;g.font='700 30px Ubuntu,system-ui,sans-serif';g.textAlign='center';
   g.fillText(st.name,Math.max(62,Math.min(W-62,x)),H-18);
  }
