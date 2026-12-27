@@ -1,4 +1,4 @@
-# Changelog — planetar.io-remake
+# Changelog — orbitar.io
 
 Version history for the remake. Dates/times are HKT. Build ids in the client
 look like `2026-12-26-proto8-fuelcap`: date + prototype generation + change slug.
@@ -8,6 +8,24 @@ clients older than `minProto` are told to reload.
 > Honesty rule: a version row says what changed and how it was verified.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
+
+## 2026-12-27-beta1-fix75
+
+- Renamed in-game branding planetar.io -> orbitar.io (title, lobby,
+  docs). GitHub repo / Cloudflare project rename pending owner
+  account steps; old link stays live, Worker stays planetar-api,
+  storage keys unchanged so records/settings survive.
+- Engineering icons: symbol icons rejected, panel now shows small
+  actual planet discs (Mercury craters, Venus bands, Mars red,
+  Jupiter bands + red spot, Saturn/Uranus rings, Neptune blue),
+  one shared disc routine, same 54px card footprint, no background.
+- Nameplate planets: engineered planets as small discs above each
+  player's name, max 8, Mercury->Neptune order, no background,
+  screen-space 11-14px, never bigger zoomed out. Name + HP bar
+  moved to screen-space with it (name 15px, HP clamp 84-128 x 7).
+  Worker now syncs labUp (whitelisted) so remote nameplates show.
+- No gameplay/physics/balance change; fix74 rocket/SFX/trajectory
+  untouched.
 
 ## 2026-12-27-beta1-fix74
 

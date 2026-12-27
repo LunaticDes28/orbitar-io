@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix74';
+const BUILD='2026-12-27-beta1-fix75';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -71,7 +71,7 @@ function energyEffOf(slots,x,y,hp,moonSlots){const cap=energyCapOf(slots,x,y,hp,
 function publicPlayer(v){
  return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:v.x,y:v.y,vx:v.vx,vy:v.vy,
   hp:v.hp,slots:v.slots,moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
-  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},battleScore:v.battleScore||0,discScore:v.discScore||0,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
+  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
 }
 function extrapolated(v,now){
  let age=Math.min(IDLE_MS/1000,Math.max(0,(now-v.t)/1000));
@@ -116,7 +116,7 @@ function stateFromPayload(p){
  const slots=cleanSlots(p.slots);
  return{x:clamp(p.x,-42000,42000,0),y:clamp(p.y,-42000,42000,0), // beyond far-damage 6000 so an ejected player can still thrust back, not clamped at the boundary
   vx:clamp(p.vx,-300,300,0),vy:clamp(p.vy,-300,300,0),hp:clamp(p.hp,0,1000,1000),
-  min:clamp(p.min,0,1e6,130),gas:clamp(p.gas,0,1e6,25),shieldOn:!!p.shieldOn,discScore:clamp(p.discScore,0,25400,0),discovered:Array.isArray(p.discovered)?[...new Set(p.discovered.filter(x=>['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(x)))]:[],specialRes:(p.specialRes&&typeof p.specialRes==='object')?Object.fromEntries(Object.entries(p.specialRes).slice(0,12).map(([k,v])=>[String(k).slice(0,32),clamp(v,0,1e6,0)])):{},battleScore:clamp(p.battleScore,0,1e6,0),sats:Array.isArray(p.sats)?p.sats.slice(0,25).map(z=>({x:clamp(z.x,-42000,42000,0),y:clamp(z.y,-42000,42000,0),vx:clamp(z.vx,-400,400,0),vy:clamp(z.vy,-400,400,0),hp:clamp(z.hp,0,60,60),capName:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(z.capName)?z.capName:null,capStable:z.capStable?1:0,capAng:clamp(z.capAng,-7,7,0)})):[],tech:cleanTech(p.tech),
+  min:clamp(p.min,0,1e6,130),gas:clamp(p.gas,0,1e6,25),shieldOn:!!p.shieldOn,discScore:clamp(p.discScore,0,25400,0),discovered:Array.isArray(p.discovered)?[...new Set(p.discovered.filter(x=>['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(x)))]:[],labUp:Array.isArray(p.labUp)?[...new Set(p.labUp.filter(x=>['heat','acid','iron','he3','ring','exotic','deep'].includes(x)))]:[],specialRes:(p.specialRes&&typeof p.specialRes==='object')?Object.fromEntries(Object.entries(p.specialRes).slice(0,12).map(([k,v])=>[String(k).slice(0,32),clamp(v,0,1e6,0)])):{},battleScore:clamp(p.battleScore,0,1e6,0),sats:Array.isArray(p.sats)?p.sats.slice(0,25).map(z=>({x:clamp(z.x,-42000,42000,0),y:clamp(z.y,-42000,42000,0),vx:clamp(z.vx,-400,400,0),vy:clamp(z.vy,-400,400,0),hp:clamp(z.hp,0,60,60),capName:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(z.capName)?z.capName:null,capStable:z.capStable?1:0,capAng:clamp(z.capAng,-7,7,0)})):[],tech:cleanTech(p.tech),
   mass:clamp(p.mass,15625,271854,15626),aimAng:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
   research:clamp(p.research,0,20,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:Number.isFinite(+p.moonAng)?clamp(p.moonAng,-3.2,3.2,0):null,moonPhase:Number.isFinite(+p.moonPhase)?clamp(p.moonPhase,-7,7,0):null,moonHp:Number.isFinite(+p.moonHp)?clamp(p.moonHp,0,750,750):null,upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14].includes(x)))]:[],
   slots:slots.slice(0,MAX_TOTAL_SLOTS),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
@@ -1018,7 +1018,7 @@ export class Room{
    while(this.players.has(id))id=randomId();
    issuedToken=randomToken();
    existing={id,tokenHash:await sha256Hex(issuedToken),session,seq:0,spawnIndex:0,
-    name:'Commander',t:now,joinedAt:now,leftAt:0,closedSession:'',...stateFromPayload(p),hp:1000,slots:[0,0,0,0,0],min:130,gas:25,tech:[],upg:[],mass:15626,fuel:1800,discScore:0,discovered:[],specialRes:{},battleScore:0,sats:[],research:0,researchLeft:0,upgFrom:0,upgLeft:0}; // new identity = fresh planet, client payload state never trusted (arena kill actually kills)
+    name:'Commander',t:now,joinedAt:now,leftAt:0,closedSession:'',...stateFromPayload(p),hp:1000,slots:[0,0,0,0,0],min:130,gas:25,tech:[],upg:[],mass:15626,fuel:1800,discScore:0,discovered:[],specialRes:{},labUp:[],battleScore:0,sats:[],research:0,researchLeft:0,upgFrom:0,upgLeft:0}; // new identity = fresh planet, client payload state never trusted (arena kill actually kills)
    this.players.set(id,existing);
   }
 
@@ -1045,7 +1045,7 @@ export class Room{
    restore={...extrapolated(existing,now),index:idx,name:existing.name};
    this.log('restore',{id,seq,sessTag:sessTag(session),activeN:this.active(now).length});
   }else{
-   let st=stateFromPayload(p);if(isNew)Object.assign(st,{hp:1000,slots:[0,0,0,0,0],min:130,gas:25,tech:[],upg:[],mass:15626,fuel:1800,discScore:0,discovered:[],specialRes:{},battleScore:0,sats:[],research:0,researchLeft:0,upgFrom:0,upgLeft:0});
+   let st=stateFromPayload(p);if(isNew)Object.assign(st,{hp:1000,slots:[0,0,0,0,0],min:130,gas:25,tech:[],upg:[],mass:15626,fuel:1800,discScore:0,discovered:[],specialRes:{},labUp:[],battleScore:0,sats:[],research:0,researchLeft:0,upgFrom:0,upgLeft:0});
    if(isNew||p.respawn){
     let rc=(this.respawns.get(id)||0)+(p.respawn?1:0);this.respawns.set(id,rc);
     spawn=spawnFor(idx,[...others.map(v=>extrapolated(v,now)),...this.bots],rc*1.7+idx); // separation vs real planets AND bots, at current extrapolated positions

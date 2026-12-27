@@ -1,4 +1,4 @@
-# planetar.io-remake
+# orbitar.io
 
 A browser remake and evolution of m28's **planetar.io**: you are a living planet
 orbiting a star. Build on your surface, research technology, grow by converting

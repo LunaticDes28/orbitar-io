@@ -1,8 +1,8 @@
-# planetar.io-remake — Documentation
+# orbitar.io — Documentation
 
-**Project:** planetar.io-remake (repository name remains
-`planetar-io-replica`; renaming is a pending owner decision because it changes
-clone/remote URLs).
+**Project:** orbitar.io (renamed from planetar.io-remake in fix75;
+repository / Pages project still `planetar-io-replica` until owner
+account rename steps; Worker stays `planetar-api`).
 **Live:** https://planetar-io-replica.pages.dev/
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
 **Current build:** beta1-fix series, protocol 9 (exact live slug: newest
@@ -255,8 +255,8 @@ diminishing returns versus VM measurement.
 4. Observatory/magnet exact magnitudes; kinetic/machine firing power cost.
 5. Landing/trajectory feel still in playtest iteration (see CHANGELOG fix
    series); portrait leaderboard missing (landscape verified).
-6. Repo/Cloudflare naming still says `replica`; project name is
-   planetar.io-remake.
+6. Repo/Cloudflare naming still says `replica`; game name is
+   orbitar.io since fix75, account rename pending.
 
 ## 10. Next
 
