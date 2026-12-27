@@ -34,8 +34,8 @@ rockets, satellites and drones — and do not fall into the sun.
   to 150% unlocks only when falling into the sun and drains battery capacity.
 - **Fight:** hold/click to fire every turret whose arc can aim at the cursor.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
-- **Survive:** fuel always drains. A Collector refuels near the star, but the
-  profitable zone is the unstable inner orbit. Fuel capacity grows from
+- **Survive:** fuel always drains. A Collector refuels from around Mercury's orbit (2800) sunward,
+  break-even at Mercury orbit and stronger closer to the star, zero beyond 3400. Fuel capacity grows from
   **30 minutes at 5 slots to 60 minutes at 15 slots**.
 - **Grow:** Mass Converter / Quantum Mass Converter turn gas + energy into mass,
   slots and healing. There is no passive base heal.
@@ -59,7 +59,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Energy Shield | Blocks 25% damage; upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
 | Converter heal | Mass 15 HP/s, Quantum 22 HP/s, gas + energy efficiency required |
 | Geothermal Plant | 180 energy at full HP → 0 at 20% HP and below |
-| Collector | Range 2150; strong only in the inner unstable zone |
+| Collector | Range starts at Mercury orbit 2800 (gain 1.0/s break-even), 1.9 at 2400, inner gains unchanged (3.0 at 2000, 12.5 cap at 1500), zero at 3400 |
 | Emergency thruster | 150% overdrive when sun-falling; 125mAs/s per thruster at full overdrive |
 | Entity mass | `radius² / 100 × density`; spawn Earth mass 25, max Earth 225 |
 | Laser vs asteroids | Pierces mass ≤ 25, blocked by mass > 25 and by planets |

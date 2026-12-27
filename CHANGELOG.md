@@ -9,6 +9,28 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix46
+
+- Collector range rescaled to the beta1 map: gain starts at Mercury's orbit
+  (r=2800 break-even 1.0/s per Collector vs fuel drain, 1.9 at 2400,
+  2.6 at 2150; inner gains unchanged from old curve: 3.0 at 2000, 5.7 at
+  1900, 7.8 at 1750, 10.7 at 1600, 12.5 cap at 1500 — buff is outer range
+  only, not general efficiency; taper to zero at 3400, no gain at
+  spawn/belt). Was range 2150, dead at Mercury.
+  Bot collect logic (client + Worker parity): projected balance at r=2600,
+  dive only to outermost sufficient radius (search 3200..1900), return to
+  3400. Bot target radius adjusts by need (1 Collector eff1 -> r2710,
+  eff0.65 -> r2470, 3 Collectors -> r2990, urgent fuel -> r2330).
+- Kill attribution ledger: hostile damage + impulse tags victim for 15s;
+  sun/far/crash/fuel(>=150 contribution) death credits highest contributor
+  (300+8% victim score, cause-named message), assist +100 for second
+  meaningful contributor; no self/teammate/double credit. Room mode:
+  client-predicted (Worker clamps battleScore, no award logic server-side).
+- Other planets' sun death FX much bigger in own+satellite FOV: 220-particle
+  flare plume, white core, shockwave ring, lingering glow, zoom-aware
+  minimum size; fog-gated, no leak. Includes all fix45 changes below (fix45 was pushed but superseded
+  before Worker deploy).
+
 ## 2026-12-27-beta1-fix45
 
 - Satellites hugging a planet surface (red) now migrate out to the stable

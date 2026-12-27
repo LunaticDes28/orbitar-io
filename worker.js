@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix45';
+const BUILD='2026-12-27-beta1-fix46';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -214,10 +214,11 @@ function collidePair(a,b,h,fixedA,positionalOnly){
    let jtMax=Math.max(Math.abs(jt)*invA,Math.abs(jt)*invB);if(jtMax>6)jt*=6/jtMax;
    if(!fixedA){a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv}b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}} // instant friction parity client
  return impact}
-const COLLECTOR_RANGE=2150; // parity global buff, zero at r>=2050
+const COLLECTOR_RANGE=3400; // range starts at Mercury orbit (2800) after map scale-up; inner gains unchanged from old curve, buff is outer range only
 function collectorGain(d){if(!Number.isFinite(d)||d>=COLLECTOR_RANGE)return 0;
- let taper=d<=1900?1:1-Math.pow((d-1900)/250,2)*(3-2*(d-1900)/250); // smoothstep to exactly 0 at 2150
- return 12.5*Math.exp(-Math.max(0,d-(SUN_R+125))/480)*taper} // global buff3 parity rate>range
+ if(d>2800)return Math.exp((2800-d)/592)*Math.max(0,(3400-d)/600); // taper beyond Mercury: 3100=0.30, 3400=0
+ const A=[[2800,1],[2400,1.9],[2150,2.6],[2000,3.0],[1900,5.7],[1750,7.8],[1600,10.7],[1500,12.5]]; // 2800 break-even; r<=2000 anchors = old curve (2000:3.0 1900:5.7 1750:7.8 1600:10.7 1500:12.5), no silent inner buff
+ if(d<=1500)return 12.5;for(let i=0;i<A.length-1;i++){let a=A[i],b=A[i+1];if(d<=a[0]&&d>=b[0])return Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*(a[0]-d)/(a[0]-b[0]))}return 1} // taper beyond Mercury orbit: 3100=0.29, 3400=0 // global buff3 parity rate>range
 function fuelDrainOf(p){return 1}function fuelCapSecondsOf(p){return (1800+180*Math.max(0,Math.min(15,(p.slots||[]).length||5)-5))}function fuelCapOf(p){return fuelCapSecondsOf(p)*fuelDrainOf(p)} // parity client 30min@5 slots -> 60min@15
 function planetStrength(p){let tur=countId(p.slots,10)+countId(p.slots,11)*2+countId(p.slots,12)*2;return (p.hp||0)/1000+tur*.45+builtCount(p.slots)*.08+((p.tech||[]).length)*.04}
 function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l2));return Math.hypot(x1+t*dx,y1+t*dy)<SUN_R+20}
@@ -274,16 +275,16 @@ function botNavWant(b,eff,battleWant,stance){
  let vr=b.vx*ux+b.vy*uy,vt=-b.vx*uy+b.vy*ux;
  let cap=fuelCapOf(b),frac=(b.fuel??cap)/cap;
  if(b.collect===1){if(frac>.85||b.hp<300||b.gas<8)b.collect=2}
- else if(b.collect===2){if(r>1350)b.collect=0}
- else if(countId(b.slots,18)&&b.tech.includes(16)&&frac<.55&&b.hp>350&&b.gas>30&&eff>=.65&&collectorGain(1100)*countId(b.slots,18)*eff>=fuelDrainOf(b)*.95)b.collect=1;
+ else if(b.collect===2){if(r>3200)b.collect=0}
+ else if(countId(b.slots,18)&&b.tech.includes(16)&&frac<.55&&b.hp>350&&b.gas>30&&eff>=.65&&collectorGain(2600)*countId(b.slots,18)*eff>=fuelDrainOf(b)*.95)b.collect=1;
  let targetR=null;
  if(r<SUN_R+radiusOf(b)+160||(r<1000&&vr<-24)||botPeriapsis(b)<SUN_R+radiusOf(b)+(b.collect===1?55:190)){targetR=1500;if(b.collect===1)b.collect=2;b.stance='sun-escape'}
  else if(stance==='flee'&&battleWant)return battleWant;
  else if(b.collect===1){
-  let need=fuelDrainOf(b)/(countId(b.slots,18)*Math.max(.3,eff))+.15;targetR=900;
-  for(let rr=1450;rr>=900;rr-=10){if(collectorGain(rr)>=need){targetR=rr;break}}
+  let need=(fuelDrainOf(b)/(countId(b.slots,18)*Math.max(.3,eff))+.15)*(frac<.2?1.8:frac<.35?1.35:1); // parity: urgent dives deepertargetR=2000;
+  for(let rr=3200;rr>=1900;rr-=10) // outermost sufficient radius: dive only to ~Mercury orbit/break-even, not deep sun{if(collectorGain(rr)>=need){targetR=rr;break}}
   b.stance='collect'}
- else if(b.collect===2){targetR=1550;b.stance='collect-return'}
+ else if(b.collect===2){targetR=3400;b.stance='collect-return'}
  else if(battleWant){if(r<1400){let inw=-(battleWant[0]*ux+battleWant[1]*uy);if(inw>0){battleWant=[battleWant[0]+ux*inw,battleWant[1]+uy*inw];if(Math.hypot(battleWant[0],battleWant[1])<.25)targetR=1500;else return battleWant}else return battleWant}else return battleWant}
  else{ // expedition parity client: role-staggered gas-farm/explore, was dive r1750 never belt/planets
   let _role=(b.name.charCodeAt(0)+b.name.length)%3;
