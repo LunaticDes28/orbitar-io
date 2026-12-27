@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix61';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix62';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -795,7 +795,7 @@ function rocketLaunchHead(p,i,aim){let n=slotAngle(p,i),g=slotGeom(p,i),m=turret
  // sin(theta) >= clear/muzzleDist for theta>90deg.
  let maxArc=d>clear?Math.min(ROCKET_ARC,Math.PI-Math.asin(Math.min(1,clear/d))):Math.PI/2;
  return n+Math.max(-maxArc,Math.min(maxArc,wrapAng(aim-n)))} // aim any direction: head clamped to disc-clearing cone, homing steering does the rest
-function satHit(q,dmg,hx,hy,weapon,opts){q.hp=(q.hp??60)-dmg;q.flash=.18;if(opts&&opts.noFx)return;let x=hx??q.x,y=hy??q.y,nl=Math.hypot(x-q.x,y-q.y);if(q.hp<=0){if(!q._boom){q._boom=1;deathFx('satellite',q.x,q.y,q.vx||0,q.vy||0)}return}impactFx({weapon:weapon||'body',entity:'satellite',dmg:Math.min(dmg,60),x,y,nx:nl?(x-q.x)/nl:1,ny:nl?(y-q.y)/nl:0,vx:q.vx||0,vy:q.vy||0})} // unified impact: same flash language as drones, weapon signature x satellite debris, no aura/message
+function satHit(q,dmg,hx,hy,weapon,opts){if(!(opts&&opts.conscious)){q.flash=.18;return}q.hp=(q.hp??60)-dmg;q.flash=.18;if(opts&&opts.noFx)return;let x=hx??q.x,y=hy??q.y,nl=Math.hypot(x-q.x,y-q.y);if(q.hp<=0){if(!q._boom){q._boom=1;deathFx('satellite',q.x,q.y,q.vx||0,q.vy||0)}return}impactFx({weapon:weapon||'body',entity:'satellite',dmg:Math.min(dmg,60),x,y,nx:nl?(x-q.x)/nl:1,ny:nl?(y-q.y)/nl:0,vx:q.vx||0,vy:q.vy||0})} // unified impact: same flash language as drones, weapon signature x satellite debris, no aura/message
 // Barrel visual angle for slot i: EXACT aim angle only if this slot is the
 // arc pick (aim inside its +-80deg arc). Otherwise IDLE SWAY: gentle
 // to-and-fro +-0.45rad (~26deg, well within arc) around radial, per-slot
@@ -1642,7 +1642,7 @@ function helpSection(name){let body=document.getElementById('helpBody');body.scr
  +'<p>'+icoHelp('rocketProj')+'<b>Rocket:</b> launcher <b>-50/s</b> capacity, 30m + 15g, crashes into enemy drones/satellites, splash <b>range 100</b> (100 → 25 damage), aim any direction, <b>15s life, 50 HP</b>. New rocket emerges from launcher base over <b>4s reload</b>.</p>'
  +'<p>'+icoHelp('b31')+'<b>Defense Turret:</b> Kinetic fork instead of Twin, permanent. Auto-intercepts <b>rockets → fighters → mining</b>, never planets/satellites (only offense turrets destroy satellites). AFK defence; Twin = manual DPS.</p>'
  +'<p>'+icoHelp('b28')+'<b>Shield Generator:</b> <b>−25% damage</b> while minerals last.</p>'
- +'<p>'+icoHelp('droneFight')+'<b>Fighter drones:</b> intercept attackers on your Earth/moon → enemy Earth → enemy moon → enemy fighters → enemy mining. Drones/satellites never target satellites. Only inside your + satellite vision.</p>'
+ +'<p>'+icoHelp('droneFight')+'<b>Fighter drones:</b> intercept attackers on your Earth/moon → enemy Earth → enemy moon → enemy fighters → enemy mining. Drones/satellites/defense never target satellites — only conscious offense turrets (Kinetic/Twin/Laser/locked Rocket) kill satellites. Only inside your + satellite vision.</p>'
  +'<p>'+icoHelp('droneMine')+'<b>Mining drones:</b> seek asteroids/shards inside your + satellite vision.</p>'
  +'<p>'+icoHelp('techMoon')+'<b>Kills</b> drop shards + battle score. Your moon (<b>750 HP</b>) can be attacked.</p>';
  else if(name==='Exploration')body.innerHTML='<h3>Exploration</h3>'
@@ -2465,17 +2465,19 @@ laserCd-=dt;laserBeam=null;laserBeams=laserBeams.filter(b=>(b.life-=dt)>0);manua
      for(let o of[...bots,...remotes]){if(o.hp<=0||sameTeam(me,o))continue;let R=planetRadius(o)+(shieldActive(o)?6:0);
       let t=segCircleT(lm.x,lm.y,lm.x+Math.cos(la)*820,lm.y+Math.sin(la)*820,o.x,o.y,R);
       if(t!==null)hits.push({t,R,o,planet:true,block:true})}
-         for(let o of asteroids){let t=segCircleT(lm.x,lm.y,lm.x+Math.cos(la)*820,lm.y+Math.sin(la)*820,o.x,o.y,o.r);
+         for(let o of satellites){if(!o.owner||sameTeam(me,o.owner))continue;let t=segCircleT(lm.x,lm.y,lm.x+Math.cos(la)*820,lm.y+Math.sin(la)*820,o.x,o.y,16);
+      if(t!==null)hits.push({t,R:16,o,planet:false,sat:true,block:false})}
+     for(let o of asteroids){let t=segCircleT(lm.x,lm.y,lm.x+Math.cos(la)*820,lm.y+Math.sin(la)*820,o.x,o.y,o.r);
       if(t!==null)hits.push({t,R:o.r,o,planet:false,block:entityMass(o)>25})}
      hits.sort((a,b)=>a.t-b.t);
      if(!isMoonSlot(me,i))recoil(me,la,.5); // moon laser: zero recoil
      let endT=null,shotSent=false,piercePts=[];
      for(let h of hits){let hx=lm.x+Math.cos(la)*820*h.t,hy=lm.y+Math.sin(la)*820*h.t;
       let nl=Math.hypot(hx-h.o.x,hy-h.o.y)||1;hx=h.o.x+(hx-h.o.x)/nl*h.R;hy=h.o.y+(hy-h.o.y)/nl*h.R;
-      impactFx({weapon:'laser',entity:h.planet?'earth':(h.o.massive?'massive':'asteroid'),dmg:18,x:hx,y:hy,nx:(hx-h.o.x)/h.R,ny:(hy-h.o.y)/h.R,shielded:!!(h.planet&&shieldActive(h.o)),vx:h.o.vx||0,vy:h.o.vy||0,anchor:h.o});
+      impactFx({weapon:'laser',entity:h.planet?'earth':(h.sat?'satellite':(h.o.massive?'massive':'asteroid')),dmg:18,x:hx,y:hy,nx:(hx-h.o.x)/h.R,ny:(hy-h.o.y)/h.R,shielded:!!(h.planet&&shieldActive(h.o)),vx:h.o.vx||0,vy:h.o.vy||0,anchor:h.o});
       if(h.planet){let mom=hitMomentum(h.o,Math.cos(la),Math.sin(la),18,1.3);queueKick(h.o,mom.dvx,mom.dvy);
        sendDamage(h.o,5,'laser',hx,hy,mom.dvx,mom.dvy,queueShot('laser',i,la,lm.x,lm.y,0,0,5,0,h.o.name,hx,hy));shotSent=true}
-      else if(!h.o.body)damageAsteroid(h.o,9,'laser');
+      else if(h.sat)satHit(h.o,18,hx,hy,'laser',{conscious:true});else if(!h.o.body)damageAsteroid(h.o,9,'laser');
       if(h.block){endT={x:hx,y:hy};break}else piercePts.push({x:hx,y:hy})}
      sfx('laser',{x:lm.x,y:lm.y,own:1,pri:1}); // hum-zap, throttled 280ms not per-tick
      if(endT){laserBeam={x:endT.x,y:endT.y,mx:lm.x,my:lm.y};laserBeams.push({mx:lm.x,my:lm.y,x:endT.x,y:endT.y,life:.14,blocked:true,pierce:piercePts})}
@@ -2521,7 +2523,7 @@ bullets=bullets.filter(b=>{verlet(b,dt);b.life-=dt;b.age=(b.age||0)+dt;
  let bestM=null;for(let m of MOONS){if(m.dead)continue;if(b.owner&&m.owner&&sameTeam(b.owner,m.owner))continue;let mp=moonPos(m,simTime);let bo={x:mp.x,y:mp.y,px:mp.x,py:mp.y,vx:mp.vx,vy:mp.vy};let h=sweptHit(b,bo,m.r);if(h&&(!best||h.t<best.t)){best=h;bestM=m;bestU=null;bestP=null;bestA=null}} // moon bullet hitbox, friendly moons do not block own team fire
  if(best){let hx=best.hx,hy=best.hy;b.x=hx;b.y=hy;
   if(bestM){let dmg=b.dmg||0;impactFx({weapon:bulletWeapon(b),entity:'moon',dmg:Math.max(dmg,6),x:hx,y:hy,nx:best.nx,ny:best.ny,vx:0,vy:0});if(dmg>0)damageMoon(bestM,dmg,b.src||'bullet');return false}
-  if(bestU){let dmg=b.dmg||12;if(bestU.kind){bestU.hp=(bestU.hp===undefined?50:bestU.hp)-dmg;bestU.flash=.15}else satHit(bestU,dmg,hx,hy,null,{noFx:1});
+  if(bestU){let dmg=b.dmg||12;if(bestU.kind){bestU.hp=(bestU.hp===undefined?50:bestU.hp)-dmg;bestU.flash=.15}else satHit(bestU,dmg,hx,hy,null,{noFx:1,conscious:!b.src});
    if(bestU.hp<=0){bestU.life=0;bestU.kind?droneBoom(bestU):(bestU._boom=1,deathFx('satellite',bestU.x,bestU.y,bestU.vx||0,bestU.vy||0))} // lethal: death tier only, no ordinary+death double
    else impactFx({weapon:bulletWeapon(b),entity:bestU.kind||'satellite',dmg,x:hx,y:hy,nx:best.nx,ny:best.ny,vx:bestU.vx||0,vy:bestU.vy||0});
    return false}
@@ -2547,7 +2549,7 @@ bullets=bullets.filter(b=>{verlet(b,dt);b.life-=dt;b.age=(b.age||0)+dt;
   else{tagHostile(bestP,b.owner,dmg+Math.hypot(mom.dvx,mom.dvy)*2,b.src||'bullet');damagePlanet(bestP,dmg,b.src||'bullet',hx,hy);queueKick(bestP,mom.dvx,mom.dvy)}
   return false}
  return b.life>0&&Math.hypot(b.x,b.y)>SUN_R});
-function rocketSplashSmall(hx,hy,owner,exclude){for(let q of[...drones,...satellites]){if(q===exclude||(q.hp!==undefined&&q.hp<=0))continue;if(q.owner&&owner&&(q.owner===owner||sameTeam(q.owner,owner)))continue;let d=Math.max(0,Math.hypot(q.x-hx,q.y-hy)-(q.kind?DRONE_R:16));if(d>ROCKET_SPLASH)continue;let dmg=Math.round(100*(1-.75*d/ROCKET_SPLASH));if(q.kind){q.hp=(q.hp??50)-dmg;q.flash=.15;if(q.hp<=0)droneBoom(q)}else satHit(q,dmg,q.x,q.y,null,{noFx:1})}}
+function rocketSplashSmall(hx,hy,owner,exclude,tgt){for(let q of[...drones,...satellites]){if(q===exclude||(q.hp!==undefined&&q.hp<=0))continue;if(q.owner&&owner&&(q.owner===owner||sameTeam(q.owner,owner)))continue;let d=Math.max(0,Math.hypot(q.x-hx,q.y-hy)-(q.kind?DRONE_R:16));if(d>ROCKET_SPLASH)continue;let dmg=Math.round(100*(1-.75*d/ROCKET_SPLASH));if(q.kind){q.hp=(q.hp??50)-dmg;q.flash=.15;if(q.hp<=0)droneBoom(q)}else satHit(q,dmg,q.x,q.y,null,{noFx:1,conscious:q===tgt})}}
 rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
  // Clean rocket control fix53 (deep audit): ONE controller, no competing
  // terms. Old stack (PD velocity gain + tangential waypoint + avoidance
@@ -2593,13 +2595,13 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
   for(let q of[...drones,...satellites]){if(q.hp!==undefined&&q.hp<=0)continue;if(q.owner&&r.owner&&(q.owner===r.owner||sameTeam(q.owner,r.owner)))continue; // own/team drones+satellites never explode own rocket (fighter ring R+118 sits on exit path)
    let h=sweptHit(r,q,q.kind?DRONE_R:16,2);if(h&&!_sep(h,q)&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitP=null;_hitQ=q}} // damage deferred to final earliest hit only (was: every candidate drone took 100 during search, even if another hit won = ghost kill)
   let _hitB=null;for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime),bo={x:bp.x,y:bp.y,px:bp.x,py:bp.y,vx:bp.vx,vy:bp.vy};let h=sweptHit(r,bo,bd.r,2);if(h&&!_sep(h,bo)&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitB=bd;_hitP=null;_hitQ=null}}
-  if(_hitH){if(_hitQ){if(_hitQ.kind){_hitQ.hp=(_hitQ.hp??50)-100;if(_hitQ.hp<=0)droneBoom(_hitQ)}else satHit(_hitQ,100,_hitH.hx,_hitH.hy,null,{noFx:1});if(_hitQ&&!_hitQ.kind)_hitQ._boom=1} // rocket crashes into drones/satellites: explosion tier only
+  if(_hitH){if(_hitQ){if(_hitQ.kind){_hitQ.hp=(_hitQ.hp??50)-100;if(_hitQ.hp<=0)droneBoom(_hitQ)}else satHit(_hitQ,100,_hitH.hx,_hitH.hy,null,{noFx:1,conscious:r.tgt===_hitQ});if(_hitQ&&!_hitQ.kind&&_hitQ.hp<=0)_hitQ._boom=1} // rocket crashes into drones/satellites: explosion tier only
    let hx=_hitH.hx,hy=_hitH.hy;if(r.owner===me)msg('Rocket hit '+(_hitP?'planet':_hitQ?(_hitQ.kind==='fight'?'fighter drone':_hitQ.kind==='mine'?'mining drone':'satellite'):'solar body')+' at '+r.age.toFixed(1)+'s');
    rocketBoom(hx,hy,_hitP?_hitP.vx||0:0,_hitP?_hitP.vy||0:0,_hitP?'earth':_hitQ?(_hitQ.kind||'satellite'):'solar');
    for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0)continue;let d=Math.max(0,Math.hypot(o.x-hx,o.y-hy)-planetRadius(o));if(d>ROCKET_SPLASH)continue;
     let dmg=Math.round(100*(1-.75*d/ROCKET_SPLASH));let mom=hitMomentum(o,Math.cos(r.head),Math.sin(r.head),dmg*.9,2.6);queueKick(o,mom.dvx,mom.dvy);
     tagHostile(o,r.owner,dmg+Math.hypot(mom.dvx,mom.dvy)*2,'rocket');if(r.visualOnly||o===me||!room)damagePlanet(o,dmg,'rocket',hx,hy);else sendDamage(o,dmg,'rocket',hx,hy,mom.dvx,mom.dvy,null)}
-   rocketSplashSmall(hx,hy,r.owner,_hitQ);gridEach(_gridAst,hx,hy,ROCKET_SPLASH+150,a=>{let d=Math.max(0,Math.hypot(a.x-hx,a.y-hy)-a.r);if(d<=ROCKET_SPLASH)damageAsteroid(a,Math.round(45*(1-.75*d/ROCKET_SPLASH)),'rocket')})
+   rocketSplashSmall(hx,hy,r.owner,_hitQ,r.tgt);gridEach(_gridAst,hx,hy,ROCKET_SPLASH+150,a=>{let d=Math.max(0,Math.hypot(a.x-hx,a.y-hy)-a.r);if(d<=ROCKET_SPLASH)damageAsteroid(a,Math.round(45*(1-.75*d/ROCKET_SPLASH)),'rocket')})
    for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime),d=Math.max(0,Math.hypot(mp.x-hx,mp.y-hy)-m.r);if(d<=ROCKET_SPLASH)damageMoon(m,Math.round(90*(1-.75*d/ROCKET_SPLASH)),'rocket')}
    return false}}
 {let rh=sweptHit(r,r.tgt,(r.tgt.r||planetRadius(r.tgt)+(shieldActive(r.tgt)?6:0)),2);
@@ -2617,7 +2619,7 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
     else sendDamage(o,dmg,'rocket',hx,hy,mom.dvx,mom.dvy,o===r.tgt?r.shotId||null:null);
     }
    if(r.shotId)appliedShotIds.set(r.shotId,Date.now());
-   rocketSplashSmall(hx,hy,r.owner,null);gridEach(_gridAst,hx,hy,splashR+150,a=>{let d=Math.max(0,Math.hypot(a.x-hx,a.y-hy)-a.r);if(d<=splashR)damageAsteroid(a,Math.round(45*(1-.75*d/splashR)),'rocket')})
+   rocketSplashSmall(hx,hy,r.owner,null,r.tgt);gridEach(_gridAst,hx,hy,splashR+150,a=>{let d=Math.max(0,Math.hypot(a.x-hx,a.y-hy)-a.r);if(d<=splashR)damageAsteroid(a,Math.round(45*(1-.75*d/splashR)),'rocket')})
    for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime),d=Math.max(0,Math.hypot(mp.x-hx,mp.y-hy)-m.r);if(d<=splashR)damageMoon(m,Math.round(90*(1-.75*d/splashR)),'rocket')}
    }
   return false}}

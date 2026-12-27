@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix62
+
+- No unconscious satellite kills: satHit gate requires conscious
+  offense intent. Allowed: Kinetic/Twin bullets, manual Laser
+  (satellite beam hits added), rocket locked onto that satellite
+  (direct+splash), bot offense turret bullets. Blocked: Defense,
+  fighter/mining/satellite bullets, drone body collision, stray
+  rocket crash/splash not locked on satellite, planet/moon/
+  asteroid/solar-body collision damage. Physical sun entry and
+  far-boundary drain still destroy a satellite that flies there.
+
 ## 2026-12-27-beta1-fix61
 
 - Defense Turret no longer targets satellites: priority rockets >
