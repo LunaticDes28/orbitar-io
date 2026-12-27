@@ -9,6 +9,50 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix53
+
+- Rocket clean control (deep audit; user: still spinning/stuck).
+  Reproduced headless: cursor point inside owner disc = rocket orbited
+  owner forever (1300deg nose spin, 15s stuck); small/fast asteroid
+  lock = PD steering oscillation (111-210 nose reversals, no hit in
+  19s); lock also grabbed any target within 100deg of aim line even
+  far from cursor. One controller now: boost straight .35s, then
+  turn-rate-limited velocity steering to intercept (2.4/1.8/2.6
+  rad/s), cruise 275 terminal 110, nose follows world velocity
+  capped 3 rad/s, single radial safety push inside R+70, proximity
+  fuse for point/small targets, cursor point clamped outside owner
+  disc, lock must be near cursor or aim line. Sweep 111 cases
+  (R50/125/200, aim 0-180, point/planet/drone/asteroid, owner speed
+  to 150): before 97/111 hit, 7 spin>540deg, max nose 1455deg;
+  after 111/111, max nose 173deg, zero stuck. Worker bot parity.
+  Life 19s, HP 50, splash 100, reload emergence unchanged.
+- SFX not playing (Safari): resume() may return undefined, .catch on
+  it threw; sounds were also dropped while context state was not
+  'running', and stored vol 0 parsed as silent with Sound On label.
+  Unlock on pointerdown/touchend/click/keydown with audible click
+  proof, schedule-while-suspended (plays on resume), invalid/zero
+  stored volume falls back to 50%, first sound not throttle-eaten.
+  Fake-Safari-context test passed.
+- Drone orbit weak + sudden disappear: idle drones chased the moving
+  slot point with no slot-velocity feedforward (104-unit lag at
+  R200, chord-cutting cluster), phase fixed .28 rad/s (47 u/s at
+  spawn ring), mining ring radius stale from spawn, mining ring
+  inside surface-avoidance zone. Now slot feedforward + centripetal
+  feedforward, phase scaled to ~95 u/s tangential at every radius,
+  ring recomputed, F-M-F-M-F-M stagger preserved: sim slot error
+  104 -> 2 at R200. Disappear root cause: 90s life expiry (and
+  factory loss) removed drones silently; now explosion FX. Own
+  drones always drawn after planet, death always explosion.
+- Asteroids/free resources scarce outside one region: spawn radii
+  were never rescaled and spawn() clamps r>=3800, so all 90
+  asteroids + 180 shards + 3 massive sat on one ring at r=3800;
+  zero at spawn lane/belt/outer, normal asteroids never respawned.
+  Radial bands 1800-45000 maintained: 282 asteroids + 346 shards,
+  belt richest density (72 ast / 84 shards at 10200-11800, gas-rich),
+  size/hp/loot scale with radius (inner ~0.87x, belt ~1.9x, outer
+  cap 2.6x; massive 5 distributed inner/spawn/belt/outer, loot
+  scales with size). Per-band respawn maintains counts.
+
 ## 2026-12-27-beta1-fix52
 
 - Help wording corrected (user: red cross is not necessarily a sun

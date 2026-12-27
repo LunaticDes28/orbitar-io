@@ -107,8 +107,8 @@ GitHub repo (single source)
 | Gravity | `g(r) = 470 / r^0.7 + 50.6·exp(-(r-575)/170)`, accumulation `g/I`, `I = 4/3` | OVERRIDE tuned; vanilla `mu=800` in ms units |
 | Entity mass | `radius² / 100 × density` | OVERRIDE, Beta 1 foundation |
 | Earth density / mass | 1.0; mass 25 at spawn → 225 at max | OVERRIDE |
-| Normal asteroid | Radius 10–32, density 0.8, mass ≈0.8–8.2 | OVERRIDE |
-| Massive asteroid | Radius 50–75, density 1.0, mass 25–56.25, HP ≈850–1025, drops 24 pieces | OVERRIDE |
+| Normal asteroid | Radius scales with spawn region (~7–21 inner, ~19–57 belt, cap ~26–78 outer), density 0.8; radial bands 1800–45000 maintained, belt richest | OVERRIDE |
+| Massive asteroid | 5 distributed inner/spawn/belt/outer, radius/hp/loot scale with region, drops 24 pieces scaled by size | OVERRIDE |
 | Laser asteroid rule | Pierces mass ≤ 25; blocked by mass > 25 and planets | OVERRIDE |
 | Collision | Swept disc collision, impulse, restitution ≈0.22, damage capped, shake ∝ damage | OVERRIDE; vanilla elastic impulse verified |
 | Buildings | No individual HP/hitbox; all damage hits the planet | VANILLA |
@@ -166,11 +166,12 @@ vanilla weapon damage was not isolated in decompilation.
 - Manual fire: every turret whose arc can aim at the cursor fires on its own
   cooldown. Barrel mouth and facing are calculated per slot; machine-gun twin
   mouths alternate. Barrel sway starts from the last in-arc angle.
-- Rocket homing: predictive intercept, soft owner avoidance, steering
-  authority blends in 0.12-0.55s. Launch is not arc-gated like a fixed
-  turret: nearest launcher fires, head clamped ±130° from its slot normal
-  (never through own planet), steering turns it to target/cursor. 19s
-  life, 50 HP. Splash includes the owner if standing in the blast.
+- Rocket homing: boost straight .35s, then turn-rate-limited velocity
+  steering to predictive intercept, proximity fuse on point/small
+  targets. Launch is not arc-gated like a fixed turret: nearest
+  launcher fires, head clamped to disc-clearing cone, lock must be
+  near cursor. 19s life, 50 HP. Splash includes the owner if
+  standing in the blast.
 - Laser: thin blue core / cyan glow. Pierces light asteroids with entry glow,
   blocked endpoint blast on large masses and planets.
 - Shield hysteresis: off at 0 minerals, upkeep stops, extractor income

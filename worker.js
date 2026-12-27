@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix52';
+const BUILD='2026-12-27-beta1-fix53';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -542,27 +542,25 @@ export class Room{
    let _rax=0,_ray=0;
    if(q.src==='rocket'){let tgt=q.targetId?humans.find(v=>v.id===q.targetId):this.bots.find(v=>v.name===q.targetName);
     if(tgt&&tgt.hp>0){let dx=tgt.x-q.x,dy=tgt.y-q.y,dist=Math.hypot(dx,dy)||1;
-     let surf=Math.max(0,dist-radiusOf(tgt)),spd=Math.min(285,75+surf*.6),lead=Math.min(2.2,dist/Math.max(80,spd));
-     let axp=tgt.x+(tgt.vx||0)*lead,ayp=tgt.y+(tgt.vy||0)*lead,ad=Math.hypot(axp-q.x,ayp-q.y)||1;
-     let blend=Math.max(0,Math.min(1,(q.age-.12)/.43));blend=blend*blend*(3-2*blend); // parity client fix47 steering authority .12->.55s
-     let _dvx=(axp-q.x)/ad*spd+(tgt.vx||0)*.92,_dvy=(ayp-q.y)/ad*spd+(tgt.vy||0)*.92;
-     {let _own0=[...humans,...this.bots].find(c=>c&&c.name===q.ownerName);
-      if(_own0&&!q._clearedOwner){let _odx0=q.x-_own0.x,_ody0=q.y-_own0.y,_od0=Math.hypot(_odx0,_ody0)||1;
-       if(_od0<radiusOf(_own0)+175){let _nx0=_odx0/_od0,_ny0=_ody0/_od0,_td=Math.hypot(axp-q.x,ayp-q.y)||1;
-        if((_nx0*(axp-q.x)+_ny0*(ayp-q.y))/_td<.35){
-         if(q._avSide===undefined)q._avSide=(_nx0*(ayp-q.y)-_ny0*(axp-q.x))>=0?1:-1;
-         _dvx=(_own0.vx||0)+(-_ny0*q._avSide)*spd*.88+_nx0*75;_dvy=(_own0.vy||0)+(_nx0*q._avSide)*spd*.88+_ny0*75}}}} // tangential launch waypoint parity client
-     _rax=(_dvx-q.vx)*3.0*blend;_ray=(_dvy-q.vy)*3.0*blend;
-     if(q.age<.45){let bst=215*(1-q.age/.45*.4);_rax+=Math.cos(q.head)*bst;_ray+=Math.sin(q.head)*bst} // boost along nose, parity client fix49
-     {let _own=[...humans,...this.bots].find(c=>c&&c.name===q.ownerName);
-      if(_own){let _odx=q.x-_own.x,_ody=q.y-_own.y,_od=Math.hypot(_odx,_ody)||1,_oR=radiusOf(_own),_safe=_oR+95;
-       if(_od>_oR+90)q._clearedOwner=true;
-       if(_od<_safe){let _nx=_odx/_od,_ny=_ody/_od,_vn=(q.vx-(_own.vx||0))*_nx+(q.vy-(_own.vy||0))*_ny;
-        if(_vn<30){if(q._avSide===undefined)q._avSide=(_nx*(ayp-q.y)-_ny*(axp-q.x))>=0?1:-1;
-         let _w=Math.max(.25,1-_od/_safe);_rax+=(-_ny*q._avSide*240+_nx*260)*_w;_ray+=(_nx*q._avSide*240+_ny*260)*_w}}}} // launch avoidance parity client
-     let sam=Math.hypot(_rax,_ray),scap=190+75*blend;if(sam>scap){_rax*=scap/sam;_ray*=scap/sam}
-     let vh=Math.hypot(q.vx,q.vy)>20?Math.atan2(q.vy,q.vx):Math.atan2(ayp-q.y,axp-q.x),hd=wrapAng(vh-q.head);
-     q.head+=Math.max(-3.2*h,Math.min(3.2*h,hd*(1-Math.exp(-h*6))))}} // nose tracks velocity
+     let surf=Math.max(0,dist-radiusOf(tgt));
+     // Clean control parity client fix53: boost .35s, then turn-rate-limited
+     // velocity steering to intercept, nose follows velocity, radial safety only.
+     if(q.age<.35){_rax=Math.cos(q.head)*230;_ray=Math.sin(q.head)*230}
+     else{let spd=Math.max(110,Math.min(275,110+surf*.45)),lead=Math.min(2.0,dist/Math.max(90,spd));
+      let ix=tgt.x+(tgt.vx||0)*lead,iy=tgt.y+(tgt.vy||0)*lead,want=Math.atan2(iy-q.y,ix-q.x);
+      let dvx=(tgt.vx||0)+Math.cos(want)*spd,dvy=(tgt.vy||0)+Math.sin(want)*spd;
+      let cur=Math.atan2(q.vy,q.vx),sp=Math.hypot(q.vx,q.vy);
+      let omega=q.age<1.5?2.4:1.8;if(surf<180)omega=2.6;
+      let turn=Math.max(-omega*h,Math.min(omega*h,wrapAng(Math.atan2(dvy,dvx)-cur)));
+      let nsp=sp+Math.max(-260*h,Math.min(260*h,Math.hypot(dvx,dvy)-sp));
+      q.vx=Math.cos(cur+turn)*nsp;q.vy=Math.sin(cur+turn)*nsp;
+      let own=[...humans,...this.bots].find(c=>c&&c.name===q.ownerName);
+      if(own){let odx=q.x-own.x,ody=q.y-own.y,od=Math.hypot(odx,ody)||1,oR=radiusOf(own);
+       if(od>oR+90)q._clearedOwner=true;
+       if(od<oR+70){let nx=odx/od,ny=ody/od,vn=(q.vx-(own.vx||0))*nx+(q.vy-(own.vy||0))*ny;
+        if(vn<0){q.vx+=nx*300*h;q.vy+=ny*300*h}}}}
+     let vh=Math.hypot(q.vx,q.vy)>30?Math.atan2(q.vy,q.vx):q.head;
+     q.head+=Math.max(-3*h,Math.min(3*h,wrapAng(vh-q.head)))}}
    let d=Math.hypot(q.x,q.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(q.x,q.y,(now||Date.now())/1000); // uniform planet gravity on projectiles
    let ax=k*q.x+pgx+_rax,ay=k*q.y+pgy+_ray;
    q.x+=q.vx*h+.5*ax*h*h;q.y+=q.vy*h+.5*ay*h*h;q.vx+=ax*h;q.vy+=ay*h;
