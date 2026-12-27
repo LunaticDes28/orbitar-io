@@ -9,6 +9,37 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix71
+
+- SFX space/echo (user: too clear, lacking echo feel in a vacuum
+  universe): generated stereo convolution reverb impulse (1.8s
+  noise decay, darkened 2600Hz tail), wet send per kind
+  (boom/deathBig .55, crash .50, laser .38, kinetic .28,
+  click/UI 0 dry), subtle feedback delay (.24s, fb .30,
+  lowpassed repeats), master lowpass 8200Hz. Distance muffling
+  stronger: per-voice lowpass 10000Hz at source -> ~1100Hz at
+  3400 out, far sounds relatively wetter (wet +.25 by distance,
+  dry reduced). Fix69 scifi-war palette, fog/voice caps, Safari
+  unlock, volume unchanged. Also fixed comment-swallowed
+  _sfxLast assignment (per-kind throttle never recorded).
+- Original generative ambient space-opera music (user asked
+  Star Wars theme; that melody is copyrighted, NOT copied):
+  synthesized slow string pads (Dm-Bb-F-C), sparse brass-like
+  saw+filter original motif (D-F-A-G-F-E-D), choir-ish detuned
+  octave saws, timpani + brighter pads as combat intensity
+  rises, reverb send. Ambient, default gain 30% of SFX level
+  (.15 vs .5), ducks to .32 under explosions with slow return.
+  Separate Music toggle + volume slider in lobby, persisted
+  (planetarMusic), starts after first gesture. No assets.
+- Small bullet hits on drones/satellites silent (user): non-lethal
+  kinetic/twin/defense/drone-bullet hits on fighter/mining/
+  satellite make no sound; lethal/explosion, rocket, laser and
+  planet/moon/asteroid hits stay audible. Less hit spam.
+- Headless fake-AudioContext graph test: IR stereo 1.8s,
+  click wet 0/dry 1, boom wet .55 echo .19, kinetic wet .31,
+  far hit muffle 1099Hz vs near 8077Hz and wetter (.50 vs .33),
+  delay .24s, music gain .15, duck targets [.32,1].
+
 ## 2026-12-27-beta1-fix70
 
 - Trajectory red circled X in empty space (user screenshot zoomed

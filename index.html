@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>planetar.io</title><meta name=build-id content="2026-12-27-beta1-fix70">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>planetar.io</title><meta name=build-id content="2026-12-27-beta1-fix71">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -108,7 +108,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=roomBar class=box><span class="roomCode out" id=roomCode>Menu</span><button id=roomCopy>Copy link</button><button id=menuBtn>Menu</button></div>
 <div id=sys class=out><small>Star system</small>Gamma Serpens</div>
 <button id=invBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:384px;display:none;background:#2b6cb0">Invulnerable: ON</button><button id=termBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:422px;background:#a32727">Terminate</button><button id=sfxBtnGame class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:308px">Sound</button><button id=focusBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:346px">FOV: Focus</button><div id=board class=box><h3 id=roomTitle class=out>9 Planets</h3><div id=boardRows></div></div>
-<div id=lobby><div class="sheet out"><svg width="210" height="150" viewBox="0 0 210 150" aria-hidden="true"><ellipse cx="105" cy="78" rx="98" ry="52" fill="none" stroke="#4a5260" stroke-width="4" stroke-dasharray="22 11"/><polygon points="18,28 34,20 42,34 30,44 16,40" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><polygon points="176,112 192,104 200,118 188,128 174,124" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><circle cx="105" cy="75" r="46" fill="#3cb54a"/><clipPath id="pc"><circle cx="105" cy="75" r="46"/></clipPath><g clip-path="url(#pc)" fill="#6fc3e7"><ellipse cx="82" cy="52" rx="24" ry="17"/><ellipse cx="128" cy="66" rx="20" ry="15"/><ellipse cx="94" cy="102" rx="22" ry="14"/><ellipse cx="132" cy="104" rx="13" ry="10"/></g><circle cx="105" cy="75" r="45" fill="none" stroke="#1e7a3a" stroke-width="5"/><path d="M68 48 A45 45 0 0 1 126 36" fill="none" stroke="#2f7fb8" stroke-width="5"/></svg><h1>planetar.io</h1><div id=haltOverlay></div><input id=name value="Commander 1" maxlength="24" placeholder="Name"><button id=playBtn>Play</button><div class=modeRow><button id=soloBtn>Singleplayer</button><button id=roomToggle>Room</button></div><div class=modeRow><button id=sandboxBtn>Sandbox</button></div><div class=modeRow><button id=helpBtn>How to play</button><button id=recordsBtn>Records</button></div><div class=modeRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume" style="flex:1;align-self:center"></div><div id=roomRow><input id=room placeholder="CODE" maxlength="12"><button id=createBtn>Create</button><button id=joinBtn>Join</button></div><div id=net>Play = public arena, everyone together</div><div id=helpBox style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);align-items:center;justify-content:center"><div style="background:#1c222b;border-radius:14px;padding:20px;max-width:min(920px,94vw);width:920px;max-height:88vh;display:flex;gap:16px;text-align:left;font-size:14px;line-height:1.5;color:#fff"><div class=helpNav style="display:flex;flex-direction:column;gap:8px;min-width:150px;align-self:stretch"><button data-sec=Basics>Basics</button><button data-sec=Buildings>Buildings</button><button data-sec=Research>Research</button><button data-sec=Combat>Combat</button><button data-sec=Exploration>Exploration</button><button data-sec=Records>Records</button><button id=helpClose style="margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;border-radius:9px;cursor:pointer">Close</button></div><div id=helpBody style="overflow:auto;flex:1;padding-right:6px"></div></div></div></div></div>
+<div id=lobby><div class="sheet out"><svg width="210" height="150" viewBox="0 0 210 150" aria-hidden="true"><ellipse cx="105" cy="78" rx="98" ry="52" fill="none" stroke="#4a5260" stroke-width="4" stroke-dasharray="22 11"/><polygon points="18,28 34,20 42,34 30,44 16,40" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><polygon points="176,112 192,104 200,118 188,128 174,124" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><circle cx="105" cy="75" r="46" fill="#3cb54a"/><clipPath id="pc"><circle cx="105" cy="75" r="46"/></clipPath><g clip-path="url(#pc)" fill="#6fc3e7"><ellipse cx="82" cy="52" rx="24" ry="17"/><ellipse cx="128" cy="66" rx="20" ry="15"/><ellipse cx="94" cy="102" rx="22" ry="14"/><ellipse cx="132" cy="104" rx="13" ry="10"/></g><circle cx="105" cy="75" r="45" fill="none" stroke="#1e7a3a" stroke-width="5"/><path d="M68 48 A45 45 0 0 1 126 36" fill="none" stroke="#2f7fb8" stroke-width="5"/></svg><h1>planetar.io</h1><div id=haltOverlay></div><input id=name value="Commander 1" maxlength="24" placeholder="Name"><button id=playBtn>Play</button><div class=modeRow><button id=soloBtn>Singleplayer</button><button id=roomToggle>Room</button></div><div class=modeRow><button id=sandboxBtn>Sandbox</button></div><div class=modeRow><button id=helpBtn>How to play</button><button id=recordsBtn>Records</button></div><div class=modeRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume" style="flex:1;align-self:center"></div><div class=modeRow><button id=musicBtn>Music: On</button><input id=musicVol type=range min=0 max=100 value=30 title="Music volume (relative to sound)" style="flex:1;align-self:center"></div><div id=roomRow><input id=room placeholder="CODE" maxlength="12"><button id=createBtn>Create</button><button id=joinBtn>Join</button></div><div id=net>Play = public arena, everyone together</div><div id=helpBox style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);align-items:center;justify-content:center"><div style="background:#1c222b;border-radius:14px;padding:20px;max-width:min(920px,94vw);width:920px;max-height:88vh;display:flex;gap:16px;text-align:left;font-size:14px;line-height:1.5;color:#fff"><div class=helpNav style="display:flex;flex-direction:column;gap:8px;min-width:150px;align-self:stretch"><button data-sec=Basics>Basics</button><button data-sec=Buildings>Buildings</button><button data-sec=Research>Research</button><button data-sec=Combat>Combat</button><button data-sec=Exploration>Exploration</button><button data-sec=Records>Records</button><button id=helpClose style="margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;border-radius:9px;cursor:pointer">Close</button></div><div id=helpBody style="overflow:auto;flex:1;padding-right:6px"></div></div></div></div></div>
 <div id=panel class=box></div><div id=destroyBox class=out>Destroy</div><div id=slotTip class=out></div>
 <div id=emergency><div>EMERGENCY — sun fall</div></div>
 <div id=thr class="box out"><div>Adjust thrusters direction and power</div><div id=thrPad><div id=thrArrow></div></div><div id=thrInfo>Drag here · burns gas</div></div>
@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix70';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix71';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -874,17 +874,89 @@ function msg(t,pri){if(!t)return;let now=performance.now();let key=String(t).rep
 // no music, no assets. AudioContext only after a user gesture.
 const SFX_MAX_VOICES=12;
 let _ac=null,_master=null,_noiseBuf=null,_sfxVoices=[],_sfxLast={},_sfxBucket=0,_sfxBucketN=0;
+let _verbIn=null,_echoIn=null,_masterLP=null; // vacuum space buses: convolution reverb + feedback delay sends
 let _sfxPrefs={vol:.5,muted:false}; // default on, 50% master volume
 try{let _p=JSON.parse(localStorage.getItem('planetarSfx')||'null');if(_p&&Number.isFinite(+_p.vol)&&+_p.vol>0){_sfxPrefs.vol=Math.max(.05,Math.min(1,+_p.vol));_sfxPrefs.muted=!!_p.muted}}catch(e){} // invalid/zero stored vol falls back to default .5 (was +vol||0: label said Sound On at vol 0 = silent forever)
 function sfxSave(){try{localStorage.setItem('planetarSfx',JSON.stringify(_sfxPrefs))}catch(e){}}
+// Original generative ambient space-opera music, synthesized, no assets.
+// Slow string pads + sparse brass-like motif + choir detune + timpani in
+// combat. Motif is original (D-F-A-G-F-E-D), not any film theme.
+let _musicPrefs={vol:.30,muted:false}; // default 30% of SFX level, ambient under effects
+try{let _mp=JSON.parse(localStorage.getItem('planetarMusic')||'null');if(_mp&&Number.isFinite(+_mp.vol)){_musicPrefs.vol=Math.max(0,Math.min(1,+_mp.vol));_musicPrefs.muted=!!_mp.muted}}catch(e){}
+function musicSave(){try{localStorage.setItem('planetarMusic',JSON.stringify(_musicPrefs))}catch(e){}}
+let _musicGain=null,_musicDuck=null,_musicTimer=null,_musicBar=0,_musicNextT=0,_musicIntensity=0;
+function musicGainUpdate(){if(_musicGain)_musicGain.gain.value=_musicPrefs.muted?0:_sfxPrefs.vol*_musicPrefs.vol}
+function musicDuck(){if(!_ac||!_musicDuck)return;let t=_ac.currentTime;
+ try{_musicDuck.gain.cancelScheduledValues(t);_musicDuck.gain.setTargetAtTime(.32,t,.03);
+  _musicDuck.gain.setTargetAtTime(1,t+.45,.55)}catch(e){}} // explosions push music down, slow return
+function _midi(m){return 440*Math.pow(2,(m-69)/12)}
+function _musicVoice(midi,t,dur,type,peak,lpHz,detune){let o=_ac.createOscillator();o.type=type;
+ o.frequency.value=_midi(midi);if(detune)o.detune.value=detune;
+ let fl=_ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lpHz;fl.Q.value=.5;
+ let g=_ac.createGain();g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+Math.min(1.2,dur*.35));
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(fl);fl.connect(g);g.connect(_musicDuck);
+ let wet=_ac.createGain();wet.gain.value=.5;g.connect(wet);if(_verbIn)wet.connect(_verbIn);
+ o.start(t);o.stop(t+dur+.1)}
+function _musicTimpani(t,peak){let o=_ac.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(92,t);o.frequency.exponentialRampToValueAtTime(44,t+.5);
+ let g=_ac.createGain();g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(peak,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+ o.connect(g);g.connect(_musicDuck);
+ let wet=_ac.createGain();wet.gain.value=.6;g.connect(wet);if(_verbIn)wet.connect(_verbIn);
+ o.start(t);o.stop(t+.8)}
+const MUSIC_CHORDS=[[50,53,57],[46,50,53],[53,57,60],[48,52,55]]; // Dm Bb F C pads
+const MUSIC_MOTIF=[62,0,65,0,69,67,65,0,64,0,62,0,60,62,0,0]; // original slow motif, half-note steps
+function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%4],inten=_musicIntensity;
+ for(let m of chord){_musicVoice(m,t,4.4,'sawtooth',.030,650+850*inten,-6);
+  _musicVoice(m,t,4.4,'sawtooth',.030,650+850*inten,6);
+  _musicVoice(m+12,t,4.4,'sawtooth',.008,1200+900*inten,9)} // choir-ish detuned octave
+ _musicVoice(chord[0]-12,t,4.4,'triangle',.055,420,0); // bass root
+ if(bar%2===0){let base=(bar/2%2)*8;
+  for(let i=0;i<4;i++){let m=MUSIC_MOTIF[base+i*2];if(m)
+   _musicVoice(m,t+i*1.0,1.5,'sawtooth',.030+.045*inten,1100+1100*inten,0)}} // brass-like, sparse
+ if(inten>.32){_musicTimpani(t,.10*inten);_musicTimpani(t+2,.08*inten);
+  if(inten>.65)_musicTimpani(t+3,.07*inten)}
+ _musicIntensity*=.80}
+function musicStart(){if(_musicPrefs.muted)return;if(!sfxInit()||!_ac)return;
+ if(!_musicGain){_musicGain=_ac.createGain();_musicDuck=_ac.createGain();_musicDuck.gain.value=1;
+  _musicDuck.connect(_musicGain);_musicGain.connect(_masterLP);musicGainUpdate()}
+ if(_musicTimer)return;_musicNextT=Math.max(_ac.currentTime+.1,_musicNextT||0);
+ _musicTimer=setInterval(()=>{if(_musicPrefs.muted||!_ac)return;
+  while(_musicNextT<_ac.currentTime+1.2){_musicScheduleBar(_musicBar++,_musicNextT);_musicNextT+=4.0}},300)}
+function musicUi(){let b=document.getElementById('musicBtn'),v=document.getElementById('musicVol');
+ if(b)b.textContent=(_musicPrefs.muted||_musicPrefs.vol<=0)?'Music: Off':'Music: On';
+ if(v)v.value=Math.round(_musicPrefs.vol*100)}
+function musicToggle(){_musicPrefs.muted=!_musicPrefs.muted;musicSave();musicGainUpdate();musicUi();
+ if(!_musicPrefs.muted){if(_musicPrefs.vol<=0)_musicPrefs.vol=.30;musicSave();musicUi();musicStart()}}
 let _sfxUnlocked=false;
 function sfxResume(){if(!_ac)return;try{let r=_ac.resume&&_ac.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}} // Safari: resume() may not return a promise; .catch on undefined threw and audio never unlocked
 function sfxInit(){if(_ac){if(_ac.state!=='running')sfxResume();return true}
  try{let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   _ac=new AC();_master=_ac.createGain();_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;
-  let comp=_ac.createDynamicsCompressor();_master.connect(comp);comp.connect(_ac.destination);
+  let comp=_ac.createDynamicsCompressor();
+  let masterLP=_ac.createBiquadFilter();_masterLP=masterLP;masterLP.type='lowpass';masterLP.frequency.value=8200;masterLP.Q.value=.5;
+  _master.connect(masterLP);masterLP.connect(comp);comp.connect(_ac.destination);
+  // Generated stereo impulse: 1.8s noise decay, darkened tail. No assets.
+  let irLen=Math.floor(_ac.sampleRate*1.8),ir=_ac.createBuffer(2,irLen,_ac.sampleRate);
+  for(let c=0;c<2;c++){let ch=ir.getChannelData(c);
+   for(let i=0;i<irLen;i++){let t=i/irLen;ch[i]=(Math.random()*2-1)*Math.pow(1-t,2.6)*.55}}
+  let verb=_ac.createConvolver();verb.buffer=ir;
+  let verbLP=_ac.createBiquadFilter();verbLP.type='lowpass';verbLP.frequency.value=2600;verbLP.Q.value=.4;
+  let verbOut=_ac.createGain();verbOut.gain.value=.85;
+  _verbIn=_ac.createGain();_verbIn.gain.value=1;
+  _verbIn.connect(verb);verb.connect(verbLP);verbLP.connect(verbOut);verbOut.connect(_master);
+  // Subtle feedback echo, lowpassed each repeat so repeats darken and die.
+  let echo=_ac.createDelay(1);echo.delayTime.value=.24;
+  let echoLP=_ac.createBiquadFilter();echoLP.type='lowpass';echoLP.frequency.value=1600;echoLP.Q.value=.4;
+  let echoFb=_ac.createGain();echoFb.gain.value=.30;
+  let echoOut=_ac.createGain();echoOut.gain.value=.42;
+  _echoIn=_ac.createGain();_echoIn.gain.value=1;
+  _echoIn.connect(echo);echo.connect(echoLP);echoLP.connect(echoFb);echoFb.connect(echo);
+  echo.connect(echoOut);echoOut.connect(_master);
   if(_ac.state!=='running')sfxResume();return true}catch(e){return false}}
-function sfxUnlock(){sfxInit();if(_ac&&_ac.state!=='running')sfxResume();
+function sfxUnlock(){sfxInit();if(_ac&&_ac.state!=='running')sfxResume();musicStart();
  if(!_sfxUnlocked&&!_sfxPrefs.muted){_sfxUnlocked=true;sfx('click',{own:1,pri:2,vol:1.4})}} // first gesture: audible click proof; scheduled while suspended, plays the moment context resumes
 addEventListener('pointerdown',sfxUnlock,{passive:true});
 addEventListener('touchend',sfxUnlock,{passive:true});
@@ -916,19 +988,34 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  warn:{thr:4000,layers:[{t:'tone',w:'triangle',f:147,f2:139,dur:.24,g:.13}]},
  crunch:{thr:320,layers:[{t:'noise',ft:'lowpass',f:700,f2:220,dur:.19,g:.20}]},
  collect:{thr:150,layers:[{t:'tone',w:'sine',f:784,f2:1046,dur:.07,g:.03}]}};
+const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.18,crunch:.20,twin:.22,defense:.24,zap:.26,kinetic:.28,hit:.30,thud:.30,thump:.32,whoosh:.35,rumble:.35,descend:.35,laser:.38,shield:.40,deathSmall:.42,swell:.45,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
 function sfx(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
+ if(kind==='boom'||kind==='deathBig'||kind==='crash'){_musicIntensity=Math.min(1,_musicIntensity+.45);musicDuck()}
+ else if(kind==='kinetic'||kind==='laser'||kind==='hit'||kind==='deathSmall')_musicIntensity=Math.min(1,_musicIntensity+.12);
  if(!opts.own&&opts.x!==undefined){if(!me||!seenByMe(opts.x,opts.y||0,120))return false} // fog: own+satellite FOV only, no leak
  if(!sfxInit()||!_ac)return false;if(_ac.state!=='running')sfxResume(); // schedule anyway: currentTime is frozen while suspended, nodes play on resume (was: state!=='running' dropped every sound until a resume that Safari never granted outside the exact gesture stack)
  let now=performance.now(),key=opts.key||kind,thr=opts.thr!==undefined?opts.thr:def.thr;
  if(!(opts.pri>=2)){let _b=(now/16)|0;if(_sfxBucket!==_b){_sfxBucket=_b;_sfxBucketN=0}if(++_sfxBucketN>3)return false} // max 3 non-own voices/frame: Safari node creation per hit in sandbox combat
- if(thr&&key in _sfxLast&&now-_sfxLast[key]<thr&&!(opts.pri>=2))return false; // first-ever sound not throttled by performance.now() epoch_sfxLast[key]=now; // identical events merge
- let att=1;if(!opts.own&&opts.x!==undefined&&me){let d=Math.hypot(opts.x-me.x,(opts.y||0)-me.y);att=Math.max(.06,1/(1+d/850))}
+ if(thr&&key in _sfxLast&&now-_sfxLast[key]<thr&&!(opts.pri>=2))return false; // first-ever sound not throttled by performance.now() epoch
+ _sfxLast[key]=now; // identical events merge
+ let att=1,dist=0;if(!opts.own&&opts.x!==undefined&&me){dist=Math.hypot(opts.x-me.x,(opts.y||0)-me.y);att=Math.max(.06,1/(1+dist/850))}
  let vol=(opts.vol!==undefined?opts.vol:1)*att;if(vol<.015)return false;
  _sfxVoices=_sfxVoices.filter(v=>v.until>_ac.currentTime);
  if(_sfxVoices.length>=SFX_MAX_VOICES){if(!(opts.pri>=2))return false;
   let old=_sfxVoices.shift();try{old.gain.gain.cancelScheduledValues(_ac.currentTime);old.gain.gain.setTargetAtTime(0,_ac.currentTime,.01)}catch(e){}} // own priority evicts oldest
  let t0=_ac.currentTime+(opts.delay||0),pitch=opts.pitch||1;
- let vg=_ac.createGain();vg.gain.value=vol;vg.connect(_master);let maxDur=0;
+ let vg=_ac.createGain();vg.gain.value=vol;let maxDur=0;
+ // Vacuum space: per-voice distance muffling, dry/wet split. Far sounds
+ // lose highs and gain relative echo; own/UI stay clear and dry.
+ let muffle=_ac.createBiquadFilter();muffle.type='lowpass';muffle.Q.value=.4;
+ muffle.frequency.value=Math.max(650,10000/(1+dist/420));
+ let wet=Math.min(.75,(SFX_WET[kind]||0)+(dist>0?(1-att)*.25:0));
+ let dryG=_ac.createGain();dryG.gain.value=1-wet*.45;
+ let wetG=_ac.createGain();wetG.gain.value=wet;
+ let echoG=_ac.createGain();echoG.gain.value=wet*.35;
+ vg.connect(muffle);muffle.connect(dryG);dryG.connect(_master);
+ if(_verbIn){muffle.connect(wetG);wetG.connect(_verbIn)}
+ if(_echoIn){muffle.connect(echoG);echoG.connect(_echoIn)}
  for(let L of def.layers){let t=t0+(L.delay||0),dur=L.dur;maxDur=Math.max(maxDur,(L.delay||0)+dur);
   let lg=_ac.createGain(),atk=L.atk||.005;
   lg.gain.setValueAtTime(.0001,t);lg.gain.exponentialRampToValueAtTime(Math.max(.0002,L.g),t+atk);
@@ -944,7 +1031,11 @@ function sfx(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.m
     src.frequency.setValueAtTime((L.ff||L.f)*pitch,t);src.frequency.exponentialRampToValueAtTime(Math.max(20,(L.ff2||L.f2)*pitch),t+dur);
     if(L.ft){let fl=_ac.createBiquadFilter();fl.type=L.ft;if(L.q)fl.Q.value=L.q;fl.frequency.setValueAtTime(L.f*pitch,t);fl.frequency.exponentialRampToValueAtTime(Math.max(30,L.f2*pitch),t+dur);src.connect(fl);fl.connect(lg)}else src.connect(lg)}
   src.start(t);src.stop(t+dur+.05)}
- _sfxVoices.push({until:t0+maxDur+.05,gain:vg,pri:opts.pri||0});return true}
+ _sfxVoices.push({until:t0+maxDur+.05,gain:vg,pri:opts.pri||0});
+ let _cleanup=()=>{if(_ac.currentTime<t0+maxDur){setTimeout(_cleanup,250);return}
+  try{vg.disconnect();muffle.disconnect();dryG.disconnect();wetG.disconnect();echoG.disconnect()}catch(e){}};
+ setTimeout(_cleanup,(maxDur+(opts.delay||0))*1000+300); // tail lives in shared buses, voice nodes can go
+ return true}
 function sfxImpact(o,dmg,delay){ // hit/death sound from the same matrix as impactFx
  let x=o.x,y=o.y,own=!!(o.anchor&&o.anchor===me),pri=own?2:(o.lethal?1:0);
  let vol=Math.max(.25,Math.min(1.25,.35+dmg/70));
@@ -953,21 +1044,27 @@ function sfxImpact(o,dmg,delay){ // hit/death sound from the same matrix as impa
   return sfx(big?'deathBig':'deathSmall',{x,y,vol:Math.min(1.15,vol*(o.tier||1)),pri,delay,key:'death:'+o.entity})}
  if(o.shielded&&o.entity==='earth')return sfx('shield',{x,y,vol,pri,delay});
  if(o.entity==='earth')return sfx(o.weapon==='collision'&&dmg>=40?'crash':'thump',{x,y,vol,pri,delay,key:'earthhit:'+(o.weapon||'')});
+ if((o.entity==='fight'||o.entity==='mine'||o.entity==='satellite')&&o.weapon!=='laser'&&o.weapon!=='rocket')return false; // small bullet hits on drones/satellites silent: only lethal/explosion/rocket/laser/planet hits audible, no hit spam
  let pitch={fight:1.05,mine:.9,satellite:1.15,rocket:1,moon:.6,asteroid:.5,massive:.42,solar:.75}[o.entity]||1;
  return sfx('hit',{x,y,vol:vol*.8,pitch,pri,delay,key:'hit:'+o.entity+':'+(o.weapon||'')})}
 function sfxUi(){let b=document.getElementById('sfxBtn'),g=document.getElementById('sfxBtnGame'),v=document.getElementById('sfxVol');
  let label=(_sfxPrefs.muted||_sfxPrefs.vol<=0)?'Sound: Off':'Sound: On';if(b)b.textContent=label;if(g)g.textContent=label;
  if(v)v.value=Math.round(_sfxPrefs.vol*100)}
 function sfxToggle(){_sfxPrefs.muted=!_sfxPrefs.muted;sfxSave();
- if(_master)_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;sfxUi();
+ if(_master)_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;sfxUi();musicGainUpdate();
  if(!_sfxPrefs.muted){if(_sfxPrefs.vol<=0)_sfxPrefs.vol=.5;sfxUnlock();sfx('click',{own:1,pri:2,vol:1.4})}}
 {let b=document.getElementById('sfxBtn'),g=document.getElementById('sfxBtnGame'),v=document.getElementById('sfxVol');
  if(b)b.onclick=sfxToggle;if(g)g.onclick=sfxToggle;
  if(v)v.oninput=()=>{_sfxPrefs.vol=Math.max(0,Math.min(1,v.value/100));if(_sfxPrefs.vol>0)_sfxPrefs.muted=false;
-  if(_master)_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;sfxSave();sfxUi();sfxUnlock()}; // slider drag is a gesture: unlock + click proof
+  if(_master)_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;sfxSave();sfxUi();musicGainUpdate();sfxUnlock()}; // slider drag is a gesture: unlock + click proof
  sfxUi();
+ let mb=document.getElementById('musicBtn'),mv=document.getElementById('musicVol');
+ if(mb)mb.onclick=musicToggle;
+ if(mv)mv.oninput=()=>{_musicPrefs.vol=Math.max(0,Math.min(1,mv.value/100));if(_musicPrefs.vol>0)_musicPrefs.muted=false;
+  musicSave();musicUi();musicGainUpdate();sfxUnlock()};
+ musicUi();
  document.addEventListener('click',e=>{let btn=e.target&&e.target.closest?e.target.closest('button'):null;
-  if(btn&&btn.id!=='sfxBtn'&&btn.id!=='sfxBtnGame')sfx('click',{own:1})})} // subtle UI click, one pattern everywhere
+  if(btn&&btn.id!=='sfxBtn'&&btn.id!=='sfxBtnGame'&&btn.id!=='musicBtn')sfx('click',{own:1})})} // subtle UI click, one pattern everywhere
 // === SFX SYSTEM END ===
 
 let _moonGravCache={t:null,pos:[]};
@@ -1635,7 +1732,7 @@ const HELP_TEXT=`
 <p>${icoHelp('b10')}<b>Combat:</b> turrets aim where you point. Details in <b>Combat</b> tab.</p>
 <p>${icoHelp('sat')}<b>Vision:</b> own Earth + satellites only. Satellite <b>red = navigating, blue = stable orbit</b>.</p>
 <p>${icoHelp('techMoon')}<b>Moon:</b> capture for <b>+3 slots</b>. Details in <b>Exploration</b> tab.</p>
-<p><b>Sound:</b> on by default, <b>N</b> mutes.</p>`;
+<p><b>Sound:</b> on by default, <b>N</b> mutes. Ambient music has its own lobby toggle/volume, quieter than effects.</p>`;
 function helpSection(name){let body=document.getElementById('helpBody');body.scrollTop=0;
  document.querySelectorAll('.helpNav button[data-sec]').forEach(b=>b.style.background=b.dataset.sec===name?'#2f9be8':'#2a323e');
  let tbl=(head,rows)=>'<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+head.map(h=>'<th align=left style="padding:6px;border-bottom:2px solid #3a4452">'+h+'</th>').join('')+'</tr>'+rows+'</table>';
