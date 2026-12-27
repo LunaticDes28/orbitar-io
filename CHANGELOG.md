@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix60
+
+- Fighter drone hierarchy: intercept attacker > Earth > Moon >
+  enemy fighter > enemy mining (mining lowest tier, was never
+  targeted). Distance decay within tier, FOV-only, near/split/
+  commitment preserved; close Earth (<=700) still shares tier0
+  for squad split.
+- Drones and satellites never target satellites (verified: fighter/
+  mining candidate pools contain no satellites; satellite weapons
+  target planets/drones/asteroids only). Rocket crash into enemy
+  satellite (collision) and Defense anti-satellite unchanged.
+
 ## 2026-12-27-beta1-fix59
 
 - Mining drone hesitation at FOV edge: acquire/drop used same FOV
