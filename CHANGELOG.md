@@ -9,6 +9,26 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix47
+
+- Rocket control/survival: launch no longer gated by the fixed-turret
+  ±80° arc or first-in-arc launcher. Nearest launcher to aim fires, launch
+  head clamped ±130° from its slot normal (never through own planet),
+  homing steering turns it to target/cursor. Steering authority blends in
+  0.12-0.55s (was 0.25-0.85), gain 2.2->3.0, accel cap 175-210 ->
+  190-265 (client + Worker bot projectile parity). Headless sim: close
+  off-axis (60°) hit 2.02s -> 1.77s; ahead/side/behind-ish/moving/cursor
+  all hit. Life 12s -> 19s, HP 30 -> 50 (Defense 20dmg: 2 hits -> 3 hits,
+  time-to-kill 1.0s -> 2.0s at 1.0s reload, still interceptable).
+  Bot rockets same arc/life/HP logic client + Worker; room shot life 19s.
+- Satellite hit animation: minimal white flash now zoom-aware
+  (max(10, 9/cam.z), alpha .35, like drones; was 8 world units alpha .3,
+  invisible zoomed out) plus small spark burst via central satHit() on
+  bullet, Defense, rocket crash, drone impact, moon impact, solar grazing,
+  asteroid and other-planet paths. No aura, no message. Laser does not
+  target satellites.
+- Play-unverified: rocket feel/survival, satellite flash visibility.
+
 ## 2026-12-27-beta1-fix46
 
 - Collector range rescaled to the beta1 map (deliberate buff: at current

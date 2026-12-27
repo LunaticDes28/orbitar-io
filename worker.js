@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix46';
+const BUILD='2026-12-27-beta1-fix47';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -139,7 +139,8 @@ const BLD_COST={1:[50,0,0],2:[50,0,0],3:[50,150,0],4:[75,0,2],5:[75,0,1],6:[150,
 const UPGRADE={2:3,5:6,7:8,8:9,10:11,14:34},UPGRADE_COST={2:[225,225],5:[675,150],7:[225,0],8:[340,0],10:[790,75],14:[450,100]}; // 4.5x mineral/1.5x gas, upgrade job ONLY
 const TECH_COST={1:[50,0,[]],2:[75,0,[]],3:[100,25,[1]],4:[200,75,[2]],5:[150,75,[2]],6:[200,150,[4]],7:[400,200,[3,6]],8:[150,75,[5]],9:[300,250,[6,8,10]],10:[125,50,[1]],11:[300,400,[3,10]],12:[900,0,[7]],13:[500,500,[11,9]],14:[600,500,[7,13]],15:[200,100,[5]],16:[50,50,[2]],17:[600,300,[4,10]],19:[200,75,[2]],20:[250,100,[6]]};
 
-const TURRET_ARC=80*Math.PI/180; // parity client: +-80deg from slot outward normal, outside = no fire
+const TURRET_ARC=80*Math.PI/180;
+const ROCKET_ARC=130*Math.PI/180,ROCKET_LIFE=19; // parity client fix47: rocket launch head clamped +-130deg from launcher normal, life 19s (was +-80deg arc gate, 12s) // parity client: +-80deg from slot outward normal, outside = no fire
 function wrapAng(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 function slotGeomOf(p,i){ // parity client slotGeom: planet ring, or moon surface (orbit radius+180, slot ring 62, 120deg apart)
  if(isMoonIdx(p.moonSlots,i)){let ma=p.moonAng||0,or=radiusOf(p)+180,mx=p.x+Math.cos(ma)*or,my=p.y+Math.sin(ma)*or,rank=p.moonSlots.indexOf(i),a=ma+rank*6.283185307179586/3;
@@ -152,6 +153,8 @@ function turretSlotInArc(p,aim,ids){for(let i=0;i<(p.slots||[]).length;i++){let 
  if(!ids.includes(id))continue;
  if(Math.abs(wrapAng(aim-slotAngleOf(p,i)))<=TURRET_ARC)return i}return -1} // exact weapon slot or -1: recoil/shot/cooldown ONLY on >=0
 function turretInArc(p,aim,ids=[10,11,12]){return turretSlotInArc(p,aim,ids)>=0}
+function rocketSlotOf(p,aim){let best=-1,bd=1e9;for(let i=0;i<(p.slots||[]).length;i++){if(p.slots[i]!==20)continue;let d=Math.abs(wrapAng(aim-slotAngleOf(p,i)));if(d<bd){bd=d;best=i}}return best} // nearest launcher, no arc gate
+function rocketLaunchHeadOf(p,i,aim){let n=slotAngleOf(p,i);return n+Math.max(-ROCKET_ARC,Math.min(ROCKET_ARC,wrapAng(aim-n)))}
 function groundSinkOf(id,p,moon){let n=Math.max(1,(p.slots||[]).filter((v,i)=>!isMoonIdx(p.moonSlots,i)).length),ring=moon?62:radiusOf(p)*1.28,ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
  let tang=({10:24,11:23,12:24,20:30}[id]||30)*sc,surfR=moon?48:radiusOf(p),baseY=(id>=10&&id<=12)?52:50;
  let want=Math.sqrt(Math.max(120,surfR*surfR-tang*tang))-1.5;
@@ -169,7 +172,7 @@ function turretMuzzleOf(p,i,aim,advance){let n=Math.max(1,(p.slots||[]).filter((
 function turretAimAngleOf(p,i,tx,ty){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
  let g=slotGeomOf(p,i),a=g.angle,rad=g.ring-groundSinkOf(p.slots[i],p,g.moon)-28*sc,bx=g.cx+Math.cos(a)*rad,by=g.cy+Math.sin(a)*rad,aim=Math.atan2(ty-by,tx-bx);
  for(let k=0;k<4;k++){let m=turretMuzzleOf(p,i,aim,false);aim=Math.atan2(ty-m.y,tx-m.x)}return aim} // barrel mouth -> target point, parity client
-function botWeaponInArc(b,aim){return ((countId(b.slots,10)||countId(b.slots,11))&&turretInArc(b,aim,[10,11]))||(countId(b.slots,12)&&turretInArc(b,aim,[12]))||(countId(b.slots,20)&&rocketSpikeReady(b)&&turretInArc(b,aim,[20]))} // owned weapon exact arc, never another turret's arc
+function botWeaponInArc(b,aim){return ((countId(b.slots,10)||countId(b.slots,11))&&turretInArc(b,aim,[10,11]))||(countId(b.slots,12)&&turretInArc(b,aim,[12]))||(countId(b.slots,20)&&rocketSpikeReady(b))} // rocket: any aim direction, head clamped +-130deg // owned weapon exact arc, never another turret's arc
 function hitMomentumDv(p,dx,dy,dmg,cap=2.5){let l=Math.hypot(dx,dy)||1,R=radiusOf(p);
  let dv=Math.min(cap,dmg*.038/Math.pow(Math.max(.6,R*R/2500),1.15));let rr=Math.hypot(p.x,p.y)||1;if(p.bot&&(dx*p.x+dy*p.y)/(l*rr)<0&&rr<1350)dv*=Math.max(.12,Math.min(1,(rr-680)/670));return{dvx:dx/l*dv,dvy:dy/l*dv}} // bot sunward impact capped
 function planetMassOf(p){let R=radiusOf(p);return R*R/2500}
@@ -535,10 +538,13 @@ export class Room{
    q.px=q.x;q.py=q.y;q.age+=h;q.life-=h;
    let _rax=0,_ray=0;
    if(q.src==='rocket'){let tgt=q.targetId?humans.find(v=>v.id===q.targetId):this.bots.find(v=>v.name===q.targetName);
-    if(tgt&&tgt.hp>0){let dx=tgt.x-q.x,dy=tgt.y-q.y,dist=Math.hypot(dx,dy)||1,lead=Math.min(1.6,dist/260);
-     let axp=tgt.x+(tgt.vx||0)*lead,ayp=tgt.y+(tgt.vy||0)*lead,spd=Math.min(260,100+dist*.35);
-     _rax=((axp-q.x)/dist*spd+(tgt.vx||0)*.85-q.vx)*1.6;_ray=((ayp-q.y)/dist*spd+(tgt.vy||0)*.85-q.vy)*1.6; // PD velocity steering parity client, lateral damping
-     let sam=Math.hypot(_rax,_ray),scap=70+80*Math.min(1,q.age/.9);if(sam>scap){_rax*=scap/sam;_ray*=scap/sam}
+    if(tgt&&tgt.hp>0){let dx=tgt.x-q.x,dy=tgt.y-q.y,dist=Math.hypot(dx,dy)||1;
+     let surf=Math.max(0,dist-radiusOf(tgt)),spd=Math.min(285,75+surf*.6),lead=Math.min(2.2,dist/Math.max(80,spd));
+     let axp=tgt.x+(tgt.vx||0)*lead,ayp=tgt.y+(tgt.vy||0)*lead,ad=Math.hypot(axp-q.x,ayp-q.y)||1;
+     let blend=Math.max(0,Math.min(1,(q.age-.12)/.43));blend=blend*blend*(3-2*blend); // parity client fix47 steering authority .12->.55s
+     _rax=((axp-q.x)/ad*spd+(tgt.vx||0)*.92-q.vx)*3.0*blend;_ray=((ayp-q.y)/ad*spd+(tgt.vy||0)*.92-q.vy)*3.0*blend;
+     if(q.age<.45){let bst=160*(1-q.age/.45*.4);_rax+=Math.cos(q.head)*bst;_ray+=Math.sin(q.head)*bst} // boost along nose, parity client
+     let sam=Math.hypot(_rax,_ray),scap=190+75*blend;if(sam>scap){_rax*=scap/sam;_ray*=scap/sam}
      let vh=Math.hypot(q.vx,q.vy)>20?Math.atan2(q.vy,q.vx):Math.atan2(ayp-q.y,axp-q.x),hd=wrapAng(vh-q.head);
      q.head+=Math.max(-3.2*h,Math.min(3.2*h,hd*(1-Math.exp(-h*6))))}} // nose tracks velocity
    let d=Math.hypot(q.x,q.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(q.x,q.y,(now||Date.now())/1000); // uniform planet gravity on projectiles
@@ -630,14 +636,14 @@ export class Room{
       b.shotAt=now;b.shotTx=tx;b.shotTy=ty;b.shotAng=bAng;b.shotSlot=i;b.shotKind='bullet';b.shotTarget=cand.name;b.shotDmg=dmg;
       b.shotId=this.spawnProjectile(b,i,bAng,340,dmg,'bullet',2.2,1.3,cand,now);if(!isMoonIdx(b.moonSlots,i))botRecoil(b,bAng,.35)}} // moon turret zero recoil
     // Higher weapons: laser (instant, arc), rocket (heavy, cd), satellite (orbit gun)
-    let botHit=(dmg,src,hitP,arcIds,recoilDv)=>{let ang=Math.atan2(dy,dx),slot=arcIds?turretSlotInArc(b,ang,arcIds):-2;
+    let botHit=(dmg,src,hitP,arcIds,recoilDv)=>{let ang=Math.atan2(dy,dx),slot=src==='rocket'?rocketSlotOf(b,ang):(arcIds?turretSlotInArc(b,ang,arcIds):-2);
      if(slot===-1)return false;
-     if(slot>=0)ang=turretAimAngleOf(b,slot,cand.x,cand.y); // barrel mouth -> target centre
+     if(slot>=0)ang=src==='rocket'?rocketLaunchHeadOf(b,slot,turretAimAngleOf(b,slot,cand.x,cand.y)):turretAimAngleOf(b,slot,cand.x,cand.y); // barrel mouth -> target centre; rocket head clamped +-130deg
      if(!sunPeaceFire(b,ang,recoilDv))return false; // no recoilable fire sunward near sun; satellite recoil0 exempt
      if(recoilDv&&!(src==='laser'&&slot>=0&&isMoonIdx(b.moonSlots,slot)))botRecoil(b,ang,recoilDv); // moon laser zero recoil, rocket recoil unchanged
      let tr=radiusOf(cand),hx=cand.x-Math.cos(ang)*tr,hy=cand.y-Math.sin(ang)*tr;
      b.shotAt=now;b.shotTx=hx;b.shotTy=hy;b.shotAng=ang;b.shotSlot=slot;b.shotKind=src;b.shotTarget=cand.name;b.shotDmg=dmg;
-     if(src==='rocket'){b.shotId=this.spawnProjectile(b,slot,ang,60,dmg,'rocket',12,2.6,cand,now);return true}
+     if(src==='rocket'){b.shotId=this.spawnProjectile(b,slot,ang,60,dmg,'rocket',ROCKET_LIFE,2.6,cand,now);return true}
      if(src==='satellite'||src==='drone'){b.shotId=this.spawnProjectile(b,slot,ang,320,dmg,src,1.6,1.3,cand,now);return true}
      b.shotId='s'+(++this.shotSeq);
      this.recordShot({shotId:b.shotId,src,slot,ang,head:ang,
@@ -648,7 +654,7 @@ export class Room{
      if(cand.id){let ev={id:'bot'+now+'-'+b.shotId,shotId:b.shotId,type:'damage',target:cand.id,dmg,src,hx,hy,dvx:mom.dvx,dvy:mom.dvy,from:'bot:'+b.name,t:now};this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}
      else{let sd=countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false?dmg*.75:dmg;cand.hp=Math.max(0,cand.hp-sd);queueKick(cand,mom.dvx,mom.dvy)}return true};
     if(fight&&countId(b.slots,12)&&b.tech.includes(7)&&b.laserCd<=0){let _n=countId(b.slots,12),_hit=false;for(let _k=0;_k<_n;_k++){if(b.gas<.1)break;if(botHit(5,'laser',.95,[12],.5)){b.gas-=.1;_hit=true}}if(_hit)b.laserCd=.1/Math.max(eff,.05);else{b.laserCd=.3}} // laser gas 1/s per laser // laser slot arc only, kinetic arc does not authorize
-    if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=turretSlotInArc(b,Math.atan2(dy,dx),[20]),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 600mAs spike // spike consumed only on actual launch, not arc-blocked
+    if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=rocketSlotOf(b,Math.atan2(dy,dx)),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 600mAs spike // spike consumed only on actual launch, not arc-blocked
     // satellites do not fight: vision/crash/discovery only
     b.droneCd=(b.droneCd||0)-h;if(countId(b.slots,30)&&(b.fightDrones||[]).length&&b.droneCd<=0&&dd<700&&eff>.3){b.droneCd=.8;botHit(12,'drone',.8,null,0)}
     let battleWant=null;
@@ -714,7 +720,7 @@ export class Room{
   // damage event arrived, enemy human bullets were never rendered.
   let list=Array.isArray(p.shots)?p.shots.slice(0,40):[];
   const W={bullet:{slots:[10,11],dmg:15,life:2.2},laser:{slots:[12],dmg:5,life:0},
-   rocket:{slots:[20],dmg:100,life:12},satellite:{slots:[19],dmg:6,life:1.6},drone:{slots:[],tech:14,dmg:12,life:1.6}};
+   rocket:{slots:[20],dmg:100,life:ROCKET_LIFE},satellite:{slots:[19],dmg:6,life:1.6},drone:{slots:[],tech:14,dmg:12,life:1.6}};
   for(let sh of list){
    if(!sh||!W[sh.src]||!sh.uid)continue;
    let rule=W[sh.src];
@@ -794,7 +800,7 @@ export class Room{
    you:self?{...self}:null,bots:this.bots.map(b=>({...b,team:this.room.startsWith('ARENA')?b.team:-1,score:scoreOf(b)})),chats:(this.chats||[]).filter(c=>now-c.t<15000).slice(-20),
    // Shot queue (every enemy shot) + in-flight authoritative projectiles
    // fallback: client spawns each unseen shotId body exactly once.
-   shots:(this.shotEvents||[]).filter(q=>now-q.t<(q.src==='rocket'?13000:3000)).slice(-96),
+   shots:(this.shotEvents||[]).filter(q=>now-q.t<(q.src==='rocket'?20000:3000)).slice(-96),
    projectiles:(this.projectiles||[]).map(q=>({shotId:q.shotId,src:q.src,ang:q.head,head:q.head,
     x:q.x,y:q.y,vx:q.vx,vy:q.vy,dmg:q.dmg,life:Math.max(0,q.life),current:true,
     ownerName:q.ownerName,ownerId:null,ownerVx:q.ownerVx,ownerVy:q.ownerVy,

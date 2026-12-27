@@ -156,7 +156,7 @@ vanilla weapon damage was not isolated in decompilation.
 | Kinetic Turret | 15 | 0.20s | — |
 | Machine Gun | 12 | 0.12s | — |
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing |
-| Rocket Launcher | 100, splash 50: 100→25 | 4s | 30 minerals + 15 gas + 600mAs spike, Battery required |
+| Rocket Launcher | 100, splash 50: 100→25 | 4s | 30 minerals + 15 gas + 600mAs spike, Battery required; aim any direction, launch head clamped ±130° from launcher slot normal then homing steering; 19s life, 50 HP (3 Defense hits) |
 | Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1100 / stable 1700 |
 | Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > satellite > mining, never planets; arc ±120° |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
@@ -166,8 +166,11 @@ vanilla weapon damage was not isolated in decompilation.
 - Manual fire: every turret whose arc can aim at the cursor fires on its own
   cooldown. Barrel mouth and facing are calculated per slot; machine-gun twin
   mouths alternate. Barrel sway starts from the last in-arc angle.
-- Rocket homing: predictive intercept, owner-avoidance waypoint, turn/boost
-  ramp. Splash includes the owner if standing in the blast.
+- Rocket homing: predictive intercept, soft owner avoidance, steering
+  authority blends in 0.12-0.55s. Launch is not arc-gated like a fixed
+  turret: nearest launcher fires, head clamped ±130° from its slot normal
+  (never through own planet), steering turns it to target/cursor. 19s
+  life, 50 HP. Splash includes the owner if standing in the blast.
 - Laser: thin blue core / cyan glow. Pierces light asteroids with entry glow,
   blocked endpoint blast on large masses and planets.
 - Shield hysteresis: off at 0 minerals, upkeep stops, extractor income
