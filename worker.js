@@ -433,10 +433,10 @@ export class Room{
    }catch(e){}
   }
   for(let row of this.sql.exec("SELECT val FROM room_meta WHERE key='bots'")){
-   try{let b=JSON.parse(row.val);if(Array.isArray(b.bots)&&b.bots.length===BOT_COUNT){
-    if(b.build===BUILD&&Array.isArray(b.bots)){this.bots=b.bots;this.botsT=b.botsT||0}
-     else{this.bots=freshBots();this.botsT=Date.now();
-      this.log('bot_reset',{reason:'build_mismatch',from:String(b.build||'').slice(0,40)})}}}catch(e){}
+   try{let b=JSON.parse(row.val); /* fix136 restore saved roster any valid length/build: names/score/mass/position/hp persist across DO restart */
+    if(Array.isArray(b.bots)&&b.bots.length<=12&&b.bots.every(q=>q&&typeof q.name==='string'&&Number.isFinite(q.x)&&Number.isFinite(q.y))){
+     this.bots=b.bots.map(q=>({...freshBot(q.name,0,3000,q.team),...q}));this.botsT=b.botsT||0;
+     if(b.build!==BUILD)this.log('bot_restore',{reason:'build_update',from:String(b.build||'').slice(0,40),count:this.bots.length})}}catch(e){}
   }
   for(let row of this.sql.exec('SELECT * FROM events WHERE created_at>? ORDER BY created_at',now-EVENT_TTL_MS)){
    try{let e=JSON.parse(row.payload_json);this.events.push(e);
@@ -972,30 +972,37 @@ export class Room{
   this.log('sirius_reset',{winner,why})}
  sirEnsureBots(now,forcePlace){
   if(!this.isSir())return;
+  /* fix136 bot roster persists per match: human leave/rejoin never adds,
+     pops, teleports, team-flips or resets existing bots. Backfill only a
+     genuine roster deficit (match start / reload), placing only new bots.
+     forcePlace is match-reset only. */
   let humans=this.active(now).filter(v=>!v.leftAt);
-  let target=Math.max(0,Math.min(10,10-humans.length));
+  let mt=this.sir?Math.max(0,(now-this.sir.t0)/1000):0;
+  /* backfill only at match start / empty roster: a human leaving mid-match
+     must not spawn a replacement bot */
+  let target=(forcePlace||mt<10||this.bots.length===0)?Math.max(0,Math.min(10,10-humans.length)):this.bots.length;
   let usedNames=new Set([...humans.map(v=>v.name),...this.bots.map(b=>b.name)]);
-  while(this.bots.length<target){let nm=BOT_NAMES.find(n=>!usedNames.has(n))||('Bot '+(this.bots.length+1));usedNames.add(nm);
-   let b=freshBot(nm,0,3000,0);b.min=160;b.gas=40;this.bots.push(b);forcePlace=true}
-  while(this.bots.length>target)this.bots.pop();
-  // Fill each team to 5 total (humans+bots) where possible: group roles by team order.
-  let humanTeam=[0,0];for(let v of humans)if(v.team===0||v.team===1)humanTeam[v.team]++;
-  let slots=[Math.max(0,5-humanTeam[0]),Math.max(0,5-humanTeam[1])];
-  if(slots[0]+slots[1]<target)slots[humanTeam[0]<=humanTeam[1]?0:1]+=target-(slots[0]+slots[1]);
-  let mt=this.sir?Math.max(0,(now-this.sir.t0)/1000):0,perTeam=[0,0];
-  // Preserve existing bot teams where slots allow (no teleport churn when humans join/leave).
-  let ordered=[...this.bots.filter(b=>(b.team===0||b.team===1)),...this.bots.filter(b=>b.team!==0&&b.team!==1)];
-  let assign=new Map();
-  for(let b of ordered){if((b.team===0||b.team===1)&&perTeam[b.team]<slots[b.team]){assign.set(b,b.team);perTeam[b.team]++}}
-  for(let b of ordered){if(assign.has(b))continue;let team=perTeam[0]<slots[0]?0:1;assign.set(b,team);perTeam[team]++}
-  perTeam=[0,0];
-  this.bots.forEach((b,i)=>{
-   let team=assign.get(b);
-   let rank=perTeam[team]++;
-   if(b.team!==team||forcePlace||sirStarDist(b.x,b.y,mt)>29032){
-    let sp=sirSpawnAt(team,rank+humanTeam[team],mt,[...humans,...this.bots.filter(q=>q!==b)]);Object.assign(b,sp);b.team=team; /* fix133 furthest home-belt placement */
-    if(forcePlace){b.hp=1000;b.fuel=1800}}
-   b.team=team;b.role=rank%5;b.sirRank=rank});
+  let teamTotal=[0,0];
+  for(let v of humans)if(v.team===0||v.team===1)teamTotal[v.team]++;
+  for(let b of this.bots)if(b.team===0||b.team===1)teamTotal[b.team]++;
+  while(this.bots.length<target){
+   let nm=BOT_NAMES.find(n=>!usedNames.has(n))||('Bot '+(this.bots.length+1));usedNames.add(nm);
+   let team=teamTotal[0]<=teamTotal[1]?0:1;teamTotal[team]++;
+   let b=freshBot(nm,0,3000,team);b.min=160;b.gas=40;
+   let sp=sirSpawnAt(team,teamTotal[team],mt,[...humans,...this.bots]);
+   Object.assign(b,sp);b.team=team;b.hp=1000;b.fuel=1800;
+   this.bots.push(b)}
+  let perTeam=[0,0];
+  for(let b of this.bots){
+   if(b.team!==0&&b.team!==1){b.team=teamTotal[0]<=teamTotal[1]?0:1;teamTotal[b.team]++;
+    let sp=sirSpawnAt(b.team,perTeam[b.team],mt,[...humans,...this.bots.filter(q=>q!==b)]);
+    Object.assign(b,sp);b.hp=b.hp>0?b.hp:1000}
+   if(forcePlace){let sp=sirSpawnAt(b.team,perTeam[b.team],mt,[...humans,...this.bots.filter(q=>q!==b)]);
+    Object.assign(b,sp);b.hp=1000;b.fuel=1800}
+   else if(!Number.isFinite(b.x)||!Number.isFinite(b.y)){
+    let sp=sirSpawnAt(b.team,perTeam[b.team],mt,[...humans,...this.bots.filter(q=>q!==b)]);
+    Object.assign(b,sp)}
+   b.role=perTeam[b.team]%5;b.sirRank=perTeam[b.team];perTeam[b.team]++}
   this.dirtyBots=true}
  sirHomeSpawn(team,now,self){
   let st=this.sirEnsure(now),mt=st?Math.max(0,(now-st.t0)/1000):0;
@@ -1463,7 +1470,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX135':parts[0]==='sirius'?'SIRIUS-20261228-FIX136':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX136':parts[0]==='sirius'?'SIRIUS-20261228-FIX136':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1585,7 +1592,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX136':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX135':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX136':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX136':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});

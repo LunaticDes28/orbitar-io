@@ -31,8 +31,13 @@ clients older than `minProto` are told to reload.
   barycentre (no void between systems, no overlap), far edge reaches
   the 50000 boundary, disc + capture ring inside every band,
   A4/B4 centre gap 9110. Fresh Sirius instance
-  SIRIUS-20261228-FIX136 (Sirius timer reset 60:00); Solar Arena
-  instance/timer untouched.
+  SIRIUS-20261228-FIX136 (Sirius timer reset 60:00) and
+  ARENA-20261228-FIX136 (Solar timer reset 6h): both reset.
+- Sirius bot roster persists per match: a human leaving/rejoining no
+  longer adds, deletes, teleports, team-flips or resets bots (old
+  backfill did all of those silently, no death announcement), and
+  saved bots restore across DO restart/build update at any roster
+  length (old length-9/build check reset the whole roster).
 - Bug fix: Sirius planet angle on the client used page-local simTime
   while the Worker used match elapsed, so rendered planets/rings sat
   thousands of units from their authoritative capture position (an
