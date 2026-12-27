@@ -924,18 +924,26 @@ function _musicTimpani(t,peak){let o=_ac.createOscillator();o.type='sine';
  o.connect(g);g.connect(_musicDuck);
  let wet=_ac.createGain();wet.gain.value=.6;g.connect(wet);if(_verbIn)wet.connect(_verbIn);
  o.start(t);o.stop(t+.8)}
-const MUSIC_CHORDS=[[50,53,57],[46,50,53],[53,57,60],[48,52,55]]; // Dm Bb F C pads
+const MUSIC_CHORDS=[[50,53,57],[46,50,53],[53,57,60],[48,52,55],[50,53,57],[46,50,53],[43,46,50],[45,49,52]]; // 8-bar arc Dm Bb F C | Dm Bb Gm A(dominant)->resolve Dm, original
 const MUSIC_MOTIF=[62,0,65,0,69,67,65,0,64,0,62,0,60,62,0,0]; // original slow motif, half-note steps
-function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%4],inten=_musicIntensity;
- for(let m of chord){_musicVoice(m,t,4.4,'sawtooth',.042,650+850*inten,-6);
-  if(inten>.3)_musicVoice(m+12,t,4.4,'sawtooth',.008,1200+900*inten,9)} // fix72: one pad voice/note (was detune pair+choir = 10 continuous voices, Safari hitch)
+const MUSIC_ANSWER=[65,0,69,0,72,70,69,0,67,0,65,0,64,0,62,0]; // answer phrase: motif developed higher, resolves down
+const MUSIC_COUNTER=[57,0,60,0,62,60,58,0,57,0,55,0,53,55,0,0]; // counter-melody under motif in combat
+function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%8],inten=_musicIntensity;
+ for(let m of chord){_musicVoice(m,t,4.4,'sawtooth',.040+.018*inten,650+950*inten,-6); // pad swell grows with combat
+  if(inten>.3)_musicVoice(m+12,t,4.4,'sawtooth',.008,1200+900*inten,9)} // octave shimmer in combat
+ if(inten>.45)_musicVoice(chord[0]+19,t,4.4,'triangle',.013,900+700*inten,5); // choir fifth above root, epic weight
  _musicVoice(chord[0]-12,t,4.4,'triangle',.055,420,0); // bass root
- if(bar%2===0){let base=(bar/2%2)*8;
-  for(let i=0;i<4;i++){let m=MUSIC_MOTIF[base+i*2];if(m)
-   _musicVoice(m,t+i*1.0,1.5,'sawtooth',.030+.045*inten,1100+1100*inten,0)}} // brass-like, sparse
- if(inten>.32){_musicTimpani(t,.10*inten);_musicTimpani(t+2,.08*inten);
-  if(inten>.65)_musicTimpani(t+3,.07*inten)}
- _musicIntensity*=.80}
+ _musicVoice(chord[0]-5,t+2,2.2,'triangle',.038+.02*inten,460,0); // bass fifth movement mid-bar
+ if(inten>.55)_musicVoice(chord[0],t+3,1.1,'triangle',.030,520,0); // bass octave approach into next bar
+ if(bar%2===0){let phrase=(bar/2)%4,src=phrase===2?MUSIC_ANSWER:MUSIC_MOTIF,base=(phrase%2)*8;
+  for(let i=0;i<4;i++){let m=src[base+i*2];if(!m)continue;
+   _musicVoice(m,t+i*1.0,1.5,'sawtooth',.030+.050*inten,1100+1200*inten,0); // brass motif, develops to answer phrase bar 5-6
+   if(inten>.5)_musicVoice(m-7,t+i*1.0,1.5,'sawtooth',.016+.02*inten,900+800*inten,-4)} // brass harmony fifth below
+  if(inten>.25){for(let i=0;i<4;i++){let m=MUSIC_COUNTER[base+i*2];if(m)
+   _musicVoice(m,t+i*1.0+.5,1.2,'triangle',.014+.02*inten,800+600*inten,3)}}} // counter-melody off-beats
+ if(inten>.32){_musicTimpani(t,.11*inten);_musicTimpani(t+2,.09*inten);
+  if(inten>.65){_musicTimpani(t+3,.08*inten);_musicTimpani(t+3.5,.06*inten)}}
+ _musicIntensity*=.86} // slower decay: explore->combat->resolve arc breathes
 function musicStart(){if(_musicPrefs.muted)return;if(!sfxInit(true)||!_ac)return;
  if(!_musicGain){_musicGain=_ac.createGain();_musicDuck=_ac.createGain();_musicDuck.gain.value=1;
   _musicDuck.connect(_musicGain);_musicGain.connect(_master);musicGainUpdate()}

@@ -59,6 +59,13 @@ clients older than `minProto` are told to reload.
   .16/.12->.13/.10, hit .16/.16/.14->.17/.17/.15, shield
   .12/.05->.14/.06, deathBig sub .65->.70; distance echo
   factor .25->.30; music duck .32->.38 smoother return.
+- Music more composed + epic (original theme, below effects,
+  ducking/toggle/slider preserved): 8-bar progression
+  Dm Bb F C | Dm Bb Gm A->Dm, motif develops into a higher
+  answer phrase, counter-melody off-beats in combat, bass
+  root->fifth->octave movement, choir fifth + brass harmony
+  fifth at high intensity, pad swell with combat, timpani
+  extra hit, slower intensity decay for resolve arc.
 - Rename completed: GitHub LunaticDes28/orbitar-io,
   https://orbitar-io.pages.dev/ live, legacy
   planetar-io-replica.pages.dev kept live, Worker planetar-api.
