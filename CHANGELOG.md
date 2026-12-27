@@ -9,6 +9,36 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix48
+
+- Universal impact animation: one patternisable system,
+  impact = weapon signature x entity response, primitives only
+  (flash, sparkCone, debris, shield ripple, laser meltGlow, coreRing
+  for rocket/death tiers). Ordinary hit = flash + one weapon signature
+  + one entity debris response; no generic ring/aura. Weapon table:
+  kinetic yellow-white cone, twin smaller/faster, defense cyan-white
+  pinpoint streaks, laser cyan-white melt glow, rocket explosion tier,
+  fighter bullet blue-white, mining bullet red-orange, body grey-white,
+  collision/asteroid/solar dust-flare. Entity table: Earth anchored +
+  shield ripple, moon grey dust, fighter/mining/satellite unified
+  zoom-aware flash with tinted debris, rocket, asteroid/massive chips.
+  All hit paths routed through impactFx/deathFx; double FX removed
+  (bullet+satHit, rocket impact+boom, defense ring+sparks+satHit,
+  damagePlanet generic burst). Effects fog cull now own+satellite FOV
+  (was vision+120). Gameplay numbers unchanged except rocket splash.
+- Rocket explosion range 50 -> 100: splash 100 centre -> 25 at edge
+  (d=50: 63, was 25; d=100: 25, was 0), asteroids 45->11, moons 90->23
+  over same 100, both hit paths + Worker parity. Animation scaled
+  proportionally (2x core/ring/spread/speeds, zoom-aware minimum):
+  visual core radius ~66 -> ~132 world units at full expansion,
+  matching splash. Sometimes-no-explosion root causes fixed: old
+  rocketBoom silently returned when effects>180 (now lethal tier
+  evicts oldest minor effects, guaranteed), core was 24 world units
+  vs planet radius up to 200, render cull ignored satellite FOV,
+  intercepted/expired/sun-entry rockets vanished silently (now
+  smaller explosion / small flash).
+- Play-unverified: impact readability, rocket explosion feel.
+
 ## 2026-12-27-beta1-fix47
 
 - Rocket control/survival: launch no longer gated by the fixed-turret
