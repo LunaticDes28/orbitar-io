@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix136
+
+- Research panel: removed the bounded black box behind the tech tree
+  (a Help-tree CSS class collision was painting it). Nodes and dashed
+  prerequisite connectors now render directly on the blue panel,
+  connectors dark navy for contrast, tree scaled/centred to fill the
+  panel, long node labels shrunk so they no longer touch costs.
+  Help Research tree black box removed too. Upgrades (yellow) and
+  Engineering (dark panel, no bounded box) checked, unchanged.
+  No gameplay/cost/prerequisite changes; timers not reset.
+
 ## 2026-12-28-beta2-fix135
 
 - Sirius barycentre orbit is now subtle like a normal planet orbit:
