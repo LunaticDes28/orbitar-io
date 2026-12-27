@@ -11,7 +11,9 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-27-beta1-fix46
 
-- Collector range rescaled to the beta1 map: gain starts at Mercury's orbit
+- Collector range rescaled to the beta1 map (deliberate buff: at current
+  scale sun-fall/crash risk is high, so collection range compensates;
+  bots dive only as deep as their target gain needs): gain starts at Mercury's orbit
   (r=2800 break-even 1.0/s per Collector vs fuel drain, 1.9 at 2400,
   2.6 at 2150; inner gains unchanged from old curve: 3.0 at 2000, 5.7 at
   1900, 7.8 at 1750, 10.7 at 1600, 12.5 cap at 1500 — buff is outer range
