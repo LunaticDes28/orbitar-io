@@ -6,11 +6,13 @@ GitHub repository `LunaticDes28/orbitar-io`, Cloudflare Pages project
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** beta1-fix series, protocol 9 (exact live slug: newest
+**Current build:** beta2-fix series, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry; Pages + API `/health` must match).
-**Status:** Beta 1 Arena live (Mercury→Neptune, moons, landing/Engineering,
-Defense fork, Electrolyser, achievements/records). Solar Conquest is design
-only. This file was last fully reconciled against code 2026-12-27; where it
+**Status:** Beta 2 live. Solar Arena (Mercury→Neptune, moons,
+landing/Engineering, Defense fork, Electrolyser, achievements/records,
+6-hour refresh) plus Sirius Assault: shared online twin-star war,
+Sirius A vs Sirius B, planet capture then 3 Stellar Anchors per star,
+server-run capture/score, bot backfill 5v5, forward respawn. This file was last fully reconciled against code 2026-12-27; where it
 and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -262,6 +264,6 @@ diminishing returns versus VM measurement.
 
 ## 10. Next
 
-Beta 1 Arena is live. Solar Conquest (two systems, two teams) remains
-design only: [`BETA1_DESIGN.md`](BETA1_DESIGN.md). New designs/expansions
+Beta 2 is live: Solar Arena plus Sirius Assault (two systems, two teams,
+Stellar Anchors). Design history: [`BETA1_DESIGN.md`](BETA1_DESIGN.md). New designs/expansions
 are previewed and approved before going live; asked-for fixes deploy fast.

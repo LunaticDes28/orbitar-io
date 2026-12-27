@@ -9,6 +9,25 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta2-fix98
+
+- **Beta 2 — Sirius Assault.** Sirius is a shared online match: humans join
+  the same 30-minute twin-star war (Sirius A bright blue vs Sirius B gold),
+  bots backfill both teams to 5v5, capture progress/score/announcements
+  (25/50/75/90%) are Worker-authoritative, forward respawn at owned outer
+  planets, leaderboard grouped by team, bot group-attack coordination.
+  Anchors spaced exactly 0/120/240 degrees with outward labels; no giant
+  gas-belt ring in Sirius; gamemode preview anchors use real art pointing
+  up. Header reads Solar in Solar Arena, Sirius A/B by team in Sirius.
+- Solar Arena refreshes every 6 hours; countdown shown in Solar preview.
+- Chat bubble sits above Engineering planet icons above name/HP, never
+  covering the nameplate; chat log/input fixed right-bottom. Own planet
+  always renders in Sirius. Landing thrust arrowhead rebuilt as a filled
+  triangle joined to the shaft.
+- Version branding beta1 -> beta2 (build slug, README, docs, in-game
+  changelog). Historical beta1 entries unchanged. Protocol stays 9;
+  storage keys and Worker name unchanged, records survive.
+
 ## 2026-12-27-beta1-fix89
 
 - Help redesign live (approved preview): Basics in 4 phases (12 icon

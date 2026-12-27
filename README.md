@@ -7,13 +7,16 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Current build:** beta1-fix series (protocol 9); the exact live slug is the
+- **Current build:** beta2-fix series (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages + API
   `/health` before a release is called live.
-- **Status:** Beta 1 Arena is live: Mercury→Neptune solar system (Earth orbit
-  is the spawn zone), moons, landing + Sampler/Engineering, Defense Turret
-  fork, Electrolyser, achievements/records. Solar Conquest (two systems) is
-  still design only — see [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
+- **Status:** Beta 2 is live. Solar Arena: Mercury→Neptune solar system
+  (Earth orbit is the spawn zone), moons, landing + Sampler/Engineering,
+  Defense Turret fork, Electrolyser, achievements/records, 6-hour refresh.
+  Sirius Assault: shared online twin-star war, Sirius A vs Sirius B,
+  capture planets then all 3 Stellar Anchors around the enemy star,
+  server-run capture/score, bots backfill 5v5, forward respawn at owned
+  outer planets. Design history: [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
 
 ## Game modes
 

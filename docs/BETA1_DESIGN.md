@@ -1,8 +1,11 @@
-# Beta 1 Design — 8-Planet Arena + Solar Conquest
+# Beta 2 Design — Solar Arena + Sirius Assault (Beta 1 history inside)
 
-**Status (2026-12-27):** Arena half is implemented and live as the
-beta1-fix series, protocol 9 (Mercury→Neptune, moons, landing/Engineering,
-achievements). Solar Conquest half below is still design only, not playable.
+**Status (2026-12-27):** Beta 2 live as the beta2-fix series, protocol 9.
+Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
+6-hour refresh) and Sirius Assault (shared online twin-star war, planet
+capture, 3 Stellar Anchors per star, server-run capture/score, bot
+backfill 5v5, forward respawn) are both playable. Sections below keep
+their Beta 1 wording as design history.
 Where this design and live code/CHANGELOG disagree, code + changelog win.
 
 Two deliverables, one shared foundation. **Both modes exist in all three
