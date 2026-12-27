@@ -57,10 +57,11 @@ Related: [`../README.md`](../README.md) ·
   exact tie = draw). Animated calculation overlay (~8s, click to skip),
   then new match, players stay. Worker authoritative online; sandbox
   local.
-- **Instances/timers:** fix133 deployed fresh instances
-  ARENA-20261228-FIX133 / SIRIUS-20261228-FIX133, resetting the Solar 6h
-  and Sirius 60-minute timers. Old tabs need refresh. Saved Sirius state
-  is versioned (`ver:133`); pre-133 saves never restore.
+- **Instances/timers:** fix135 deployed fresh instances
+  ARENA-20261228-FIX135 / SIRIUS-20261228-FIX135, resetting the Solar 6h
+  and Sirius 60-minute timers again (fix133 did the same). Old tabs need
+  refresh. Saved Sirius state is versioned (`ver:133`); pre-133 saves
+  never restore.
 
 ## 1. Operating rules
 

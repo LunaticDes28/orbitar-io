@@ -26,6 +26,9 @@ clients older than `minProto` are told to reload.
   ring 13049-16597, inside 11921-17726). Spawn belt unchanged
   4200-4800 below band-1 inner 4950; A4/B4 nearest centre gap
   15515, band outer 17726 < half separation 22580.
+- Both mode timers reset again: fresh instances
+  ARENA-20261228-FIX135 / SIRIUS-20261228-FIX135, Solar back to
+  6:00:00 and Sirius to a fresh 60:00 match. Old tabs need refresh.
 - Leaderboard team row: board widened in Sirius (300px desktop)
   with slightly smaller anchor icons/planet dots, so the full team
   name ("SIRIUS A (YOU)") is visible on one line, never truncated.
