@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix129
+
+- Sirius Assault zoom-out now fits the whole map: minimum zoom is
+  viewport-dependent, min(0.018, min(viewport W,H) x 0.92 / 100000),
+  so the full 50000 boundary diameter fits the smaller screen
+  dimension with margin, like seeing the whole Arena. Arena zoom
+  unchanged.
+
 ## 2026-12-28-beta2-fix128
 
 - Sirius Assault matches now last 60 minutes instead of 30, in the
