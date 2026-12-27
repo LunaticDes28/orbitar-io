@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix81
+
+- Settings button could not open: it sits inside #hud
+  (pointer-events:none) without pointer-events:auto, so clicks fell
+  through to canvas. Fixed on button + panel; gear icon removed,
+  text "Settings" only.
+
 ## 2026-12-27-beta1-fix80
 
 - BUG Earth disappears landing/takeoff: landing-light `let col` was
