@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix83
+
+- Landing/takeoff feel (triggers audited: touchdown wasLanded!==bd,
+  liftoff charge-complete flag; both fired but quiet/masked):
+  landSoft gains .30/.28/.10 -> .42/.40/.18 + low settle sine .16,
+  vol floor .55 -> .85; landHard .45/.42 -> .58/.55, vol .8 -> .95;
+  liftoff .32/.28 -> .45/.40 + body layer .16, vol .9 -> 1.1;
+  landShake amp base 1.6 cap 7.5 -> 2.2 cap 8.5, takeoffShake
+  1.3 cap 7 -> 1.8 cap 8; touchdown dust burst added. Soft vs hard
+  distinct kept.
+
 ## 2026-12-27-beta1-fix82
 
 - Music 2 phases: Phase 1 exploration (joyful epic) (108 BPM Dm Gm Bb A brass
