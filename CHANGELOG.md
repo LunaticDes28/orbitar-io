@@ -11,6 +11,17 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-28-beta2-fix138
 
+- Freeze lag / ghost trails / flicker in Assault: a mid-draw throw
+  left canvas clip/save state alive, so the background fill stayed
+  clipped and old frames accumulated (three Aegis ghosts, black disc
+  trails) while clip intersections made each frame slower. Frame now
+  hard-resets canvas state (ctx.reset) before clearing. Hidden
+  laggers cut: clipVision (7x/frame) and star-occlusion clips now
+  build one cached Path2D per frame instead of rebuilding huge
+  annulus paths per call; band tint is one combined even-odd fill
+  per owner colour per pass (was per-band save/clip/fill x2); fog
+  sheet renders at half resolution with one combined band punch.
+
 - Sirius Assault bot roster is now fixed 5v5 bots (10 bots, 5 per
   team) always; humans join as extra players on top and never
   replace a bot. Removed fill logic (Worker target was 10 minus
