@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix124">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix125">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -217,7 +217,7 @@ html,body{overflow-x:hidden}
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-28-beta2-fix124';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-28-beta2-fix125';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -3601,8 +3601,8 @@ satellites.forEach((z,zi)=>z._gi=zi);satellites=satellites.filter((q,qi)=>{let _
     // authority drops to 4 and it may bounce hard or crash). Not a magic vacuum: correction takes seconds.
     if(bd===steerBd&&d<bd.r+1700&&relSp<=Math.max(230,4.2*Math.sqrt(2*mu/bd.r))){
      let ux=-dx/d,uy=-dy/d,vr=rvx*ux+rvy*uy,vt=-rvx*uy+rvy*ux,sgn=vt>=0?1:-1;
-     let _capd=q.captured===bd,dT=_capd?bd.r+260:Math.max(bd.r+180,Math.min(bd.r+900,d)),vc=Math.sqrt(mu*(1-.35*dT/(bd.r*7))/dT);
-     let rad=Math.max(-26,Math.min(26,(dT-d)*(_capd?.12:.10))); // stronger radial drive out of surface-hugging orbit to r+260 ring (was .06/18: ~15-20s hug)
+     let _capd=q.captured===bd,dT=_capd?bd.r+500:Math.max(bd.r+180,Math.min(bd.r+900,d)),vc=Math.sqrt(mu*(1-.35*dT/(bd.r*7))/dT);
+     let rad=Math.max(-26,Math.min(26,(dT-d)*(_capd?.12:.10))); // fix125 stable ring r+500: clears a landed max-size Earth (top r+400) by 100, satellite hitbox 16 (was r+260, path cut through landed Earths)
      let _tvx=-uy*sgn*vc+ux*rad,_tvy=ux*sgn*vc+uy*rad;
      {let _vm=.92*Math.sqrt(2*mu/d),_vt2=Math.hypot(_tvx,_tvy);if(_vt2>_vm){_tvx*=_vm/_vt2;_tvy*=_vm/_vt2}} // target velocity capped below local escape: far-out migration target (vc@ring + inward rad) exceeded escape at current d, energy flipped >0, bound/captured flickered every frame
      let dvx=_tvx-rvx,dvy=_tvy-rvy;
@@ -3614,12 +3614,13 @@ satellites.forEach((z,zi)=>z._gi=zi);satellites=satellites.filter((q,qi)=>{let _
   if(bound){let{bd,bp,dx,dy,d,mu,rvx,rvy}=bound;
    if(q.captured!==bd){q.captured=bd;q.capT=0;q.capStable=false}
    let ux=-dx/d,uy=-dy/d,vr=rvx*ux+rvy*uy,vt=-rvx*uy+rvy*ux;
-   let dT=bd.r+260,vc=Math.sqrt(mu*(1-.35*dT/(bd.r*7))/dT);
-   // Acquire window |d-dT|<140, |vr|<13, |vt-vc|<13 held 2.5s; retain window
-   // wider (260/18/20) and blue drops only after 4s sustained outside it
-   // (or d>r+900): one perturbed frame no longer flickers blue->red.
-   let _ok=q.capStable?(Math.abs(d-dT)<260&&Math.abs(vr)<18&&Math.abs(Math.abs(vt)-vc)<20)
-                       :(Math.abs(d-dT)<140&&Math.abs(vr)<13&&Math.abs(Math.abs(vt)-vc)<13);
+   let dT=bd.r+500,vc=Math.sqrt(mu*(1-.35*dT/(bd.r*7))/dT);
+   // Acquire window -70/+140 around r+500, |vr|<13, |vt-vc|<13 held 2.5s;
+   // retain -80/+260 (inner edge r+420 still clears landed Earth top r+400
+   // + satellite hitbox 16) and blue drops only after 4s sustained outside
+   // it (or d>r+900): one perturbed frame no longer flickers blue->red.
+   let _ok=q.capStable?((d-dT)>-80&&(d-dT)<260&&Math.abs(vr)<18&&Math.abs(Math.abs(vt)-vc)<20)
+                       :((d-dT)>-70&&(d-dT)<140&&Math.abs(vr)<13&&Math.abs(Math.abs(vt)-vc)<13);
    q.capT=_ok?(q.capT||0)+_qdt:0;
    if(!q.capStable&&q.capT>=2.5){q.capStable=true;q.capOutT=0;if(q.owner===me){sfx('satStable',{own:1,pri:1});msg('✓ Satellite locked around '+bd.name,3)}}
    if(q.capStable&&!_ok){q.capOutT=(q.capOutT||0)+_qdt;

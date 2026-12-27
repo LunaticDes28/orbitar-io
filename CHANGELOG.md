@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix125
+
+- Satellite stable orbit raised from planet radius+260 to radius+500,
+  so the orbit clears a landed max-size Earth (its top reaches
+  radius+400) instead of cutting through it and crashing satellites.
+  Stable acquire/retain inner edges (radius+430/+420) also stay above
+  that top plus the satellite hitbox. Existing stable satellites
+  migrate outward to the new ring.
+
 ## 2026-12-28-beta2-fix124
 
 - Sirius leaderboard capped at top 5 per team, with your own row
