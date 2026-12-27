@@ -935,23 +935,48 @@ function _musicTimpani(t,peak){let o=_ac.createOscillator();o.type='sine';
  o.connect(g);g.connect(_musicDuck);
  let wet=_ac.createGain();wet.gain.value=.6;g.connect(wet);if(_verbIn)wet.connect(_verbIn);
  o.start(t);o.stop(t+.8)}
-const MUSIC_BPM=108,MUSIC_BAR=240/MUSIC_BPM; // fix80: 108 BPM, bar 2.22s (was 4.0s = 60 BPM slow pads)
-const MUSIC_CHORDS=[[50,53,57],[55,58,62],[58,62,65],[57,61,64],[50,53,57],[53,57,60],[55,58,62],[57,61,64]]; // Dm Gm Bb A | Dm F Gm A : i-iv-VI-V tension, V resolves to Dm (was Dm Bb F C loop)
-const MUSIC_THEME=[[74,0,77,81,0,81,79,77],[79,0,82,81,79,0,74,0],[77,0,82,86,0,82,81,79],[81,0,85,88,0,85,81,0],[86,0,81,77,74,0,77,81],[84,0,81,77,81,0,84,86],[82,0,79,74,79,0,82,85],[85,0,81,76,74,0,0,0]]; // original brass theme, eighth-note grid: bars1-4 question rises to E6 over A, bars5-8 answer falls home to D
-function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%8],inten=_musicIntensity,beat=MUSIC_BAR/4,e8=beat/2,root=chord[0];
- for(let m of chord)_musicVoice(m,t,MUSIC_BAR*1.05,'sawtooth',.034+.016*inten,750+800*inten,-6,.55); // strings pad
- _musicVoice(root+19,t,MUSIC_BAR,'triangle',.016+.012*inten,1100,5,.5); // choir fifth
- _musicVoice(root+24,t,MUSIC_BAR,'triangle',.008+.008*inten,1400,-4,.6); // choir octave shimmer
- for(let i=0;i<8;i++){let bm=root-12+[0,0,12,0,7,0,12,7][i]; // pulsing bass ostinato, driving eighths
-  _musicVoice(bm,t+i*e8,e8*.92,'triangle',.052+.02*inten,520,0,.02);
-  _musicVoice(chord[i%3]+12,t+i*e8,e8*.8,'sawtooth',.011+.013*inten,1500+900*inten,4,.015)} // strings ostinato arpeggio
+const MUSIC_BPM=108,MUSIC_BAR=240/MUSIC_BPM; // fix80: 108 BPM, bar 2.22s (was 4.0s = 60 BPM slow pads); fix82 both phases share grid for bar-boundary crossfade
+const MUSIC_CHORDS=[[50,53,57],[55,58,62],[58,62,65],[57,61,64],[50,53,57],[53,57,60],[55,58,62],[57,61,64]]; // Phase 1 joyful epic: Dm Gm Bb A | Dm F Gm A
+const MUSIC_THEME=[[74,0,77,81,0,81,79,77],[79,0,82,81,79,0,74,0],[77,0,82,86,0,82,81,79],[81,0,85,88,0,85,81,0],[86,0,81,77,74,0,77,81],[84,0,81,77,81,0,84,86],[82,0,79,74,79,0,82,85],[85,0,81,76,74,0,0,0]]; // original brass theme, eighth-note grid
+const MUSIC_WAR_CHORDS=[[38,41,45],[39,43,46],[43,46,50],[45,49,52],[38,41,45],[38,41,45],[46,50,53],[45,49,52]]; // Phase 2 dark/heavy war: Dm Eb Gm A | Dm Dm Bb A (i-bII-iv-V), low register
+const MUSIC_WAR_THEME=[[62,0,62,65,0,62,61,0],[63,0,63,67,0,63,62,0],[65,0,65,70,0,65,64,0],[69,0,68,64,61,0,64,68],[62,0,62,65,0,69,65,62],[62,0,61,58,57,0,61,64],[65,0,70,74,0,70,69,0],[68,0,64,61,57,0,0,0]]; // low-brass war motif, signalling war
+let _musicPhase=0,_musicMix=0,_musicPhaseBars=99; // phase 0 joyful, 1 war; mix crossfades 0.25/bar (~8.9s full), hold prevents flip-flop
+function _musicBarJoyful(bar,t,scale){if(scale<.02)return;let chord=MUSIC_CHORDS[bar%8],inten=_musicIntensity,beat=MUSIC_BAR/4,e8=beat/2,root=chord[0];
+ for(let m of chord)_musicVoice(m,t,MUSIC_BAR*1.05,'sawtooth',(.034+.016*inten)*scale,750+800*inten,-6,.55);
+ _musicVoice(root+19,t,MUSIC_BAR,'triangle',(.016+.012*inten)*scale,1100,5,.5);
+ _musicVoice(root+24,t,MUSIC_BAR,'triangle',(.008+.008*inten)*scale,1400,-4,.6);
+ for(let i=0;i<8;i++){let bm=root-12+[0,0,12,0,7,0,12,7][i];
+  _musicVoice(bm,t+i*e8,e8*.92,'triangle',(.052+.02*inten)*scale,520,0,.02);
+  _musicVoice(chord[i%3]+12,t+i*e8,e8*.8,'sawtooth',(.011+.013*inten)*scale,1500+900*inten,4,.015)}
  let theme=MUSIC_THEME[bar%8];
  for(let i=0;i<8;i++){let m=theme[i];if(!m)continue;let dur=e8*(theme[i+1]?1.6:2.6);
-  _musicVoice(m,t+i*e8,dur,'sawtooth',.072+.03*inten,1700+900*inten,0,.045); // brass theme, clear from bar 1
-  _musicVoice(m-7,t+i*e8,dur,'sawtooth',.020+.016*inten,1200,0,.05)} // brass harmony fifth below
- _musicTimpani(t,.075+.05*inten);_musicTimpani(t+2*beat,.06+.04*inten);
- _musicTimpani(t+3.5*beat,.05+.04*inten);if(inten>.5)_musicTimpani(t+3.75*beat,.055*inten);
- _musicIntensity*=.88} // dynamics arc: explore already moving, combat adds weight, resolve decays
+  _musicVoice(m,t+i*e8,dur,'sawtooth',(.072+.03*inten)*scale,1700+900*inten,0,.045);
+  _musicVoice(m-7,t+i*e8,dur,'sawtooth',(.020+.016*inten)*scale,1200,0,.05)}
+ _musicTimpani(t,(.075+.05*inten)*scale);_musicTimpani(t+2*beat,(.06+.04*inten)*scale);
+ _musicTimpani(t+3.5*beat,(.05+.04*inten)*scale);if(inten>.5)_musicTimpani(t+3.75*beat,.055*inten*scale)}
+function _musicBarWar(bar,t,scale){if(scale<.02)return;let chord=MUSIC_WAR_CHORDS[bar%8],beat=MUSIC_BAR/4,e8=beat/2,root=chord[0];
+ for(let m of chord)_musicVoice(m,t,MUSIC_BAR*1.05,'sawtooth',.05*scale,520,-8,.4); // dark low strings pad
+ _musicVoice(root+12,t,MUSIC_BAR,'triangle',.03*scale,700,6,.45); // low choir
+ _musicVoice(root+19,t,MUSIC_BAR,'triangle',.018*scale,850,-5,.5);
+ for(let i=0;i<8;i++){let bm=root-12+[0,0,0,12,0,0,7,0][i]; // heavy bass ostinato + 16th drive
+  _musicVoice(bm,t+i*e8,e8*.95,'triangle',.075*scale,420,0,.015);
+  _musicVoice(bm,t+i*e8+e8/2,e8*.45,'triangle',.04*scale,420,0,.01);
+  _musicVoice(chord[i%3]+12,t+i*e8,e8*.8,'sawtooth',.016*scale,950,4,.012)}
+ let theme=MUSIC_WAR_THEME[bar%8];
+ for(let i=0;i<8;i++){let m=theme[i];if(!m)continue;let dur=e8*(theme[i+1]?1.7:2.8);
+  _musicVoice(m,t+i*e8,dur,'sawtooth',.085*scale,950,0,.06); // low brass, dark
+  _musicVoice(m-12,t+i*e8,dur,'sawtooth',.04*scale,650,0,.06)}
+ for(let b=0;b<4;b++)_musicTimpani(t+b*beat,.11*scale); // heavy timpani every beat
+ _musicTimpani(t+1.5*beat,.08*scale);_musicTimpani(t+3.5*beat,.09*scale);_musicTimpani(t+3.75*beat,.08*scale)}
+function _musicScheduleBar(bar,t){
+ try{if(me){let nd=1e9;for(let o of[...bots,...remotes]){if(!o||o.hp<=0||sameTeam(me,o))continue;let d=Math.hypot(o.x-me.x,o.y-me.y);if(d<nd)nd=d}
+  if(nd<900)_musicIntensity=Math.max(_musicIntensity,.65);else if(nd<1400)_musicIntensity=Math.max(_musicIntensity,.45)}}catch(e){} // enemy near feeds war phase
+ _musicPhaseBars++;
+ if(_musicPhase===0&&_musicIntensity>=.60&&_musicPhaseBars>=4){_musicPhase=1;_musicPhaseBars=0} // enter war: sustained combat/damage/close enemy
+ else if(_musicPhase===1&&_musicIntensity<=.25&&_musicPhaseBars>=8){_musicPhase=0;_musicPhaseBars=0} // exit war: calm, hysteresis .60/.25 + min hold 4/8 bars, no flip-flop
+ _musicMix=Math.max(0,Math.min(1,_musicMix+(_musicPhase? .25:-.25))); // crossfade at bar boundary, full ~4 bars / 8.9s
+ _musicBarJoyful(bar,t,1-_musicMix);_musicBarWar(bar,t,_musicMix);
+ _musicIntensity*=.88} // dynamics decay per bar
 function musicStart(){if(_musicPrefs.muted)return;if(!sfxInit(true)||!_ac)return;
  if(!_musicGain){_musicGain=_ac.createGain();_musicDuck=_ac.createGain();_musicDuck.gain.value=1;
   _musicDuck.connect(_musicGain);_musicGain.connect(_master);musicGainUpdate()}

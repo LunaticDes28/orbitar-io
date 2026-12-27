@@ -11,6 +11,12 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-27-beta1-fix82
 
+- Music 2 phases: Phase 1 joyful epic (108 BPM Dm Gm Bb A brass
+  theme) crossfades to Phase 2 dark/heavy war (Dm Eb Gm A low
+  register, low brass/choir, heavy timpani, denser percussion) on
+  combat intensity >=.60 / enemy <900 (floor .65) / <1400 (.45);
+  back at <=.25, hysteresis + min hold 4/8 bars, crossfade .25/bar
+  (~8.9s) at bar boundary. Below effects, ducking kept.
 - Laser too sharp / hurt ears (stable no-fluctuation kept): gain
   .045 -> .028, pitch 1500 -> 1200Hz (sub 750 -> 600), 3000Hz harmonic
   removed, bandpass Q8 -> lowpass 1600Hz Q1.2 soften. One-shot laser
