@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix139
+
+- Sirius Assault leaderboard now shows top 5 per team only, same
+  rule as the Arena leaderboard (top 10) except the cap is 5; your
+  own row is still guaranteed (it replaces the 5th row if you are
+  outside the top 5). Team header anchor icons / planet dots and
+  fixed 5v5 bots with humans extra are unchanged. Sandbox Assault
+  uses the same cap.
+
 ## 2026-12-28-beta2-fix138
 
 - Freeze lag / ghost trails / flicker in Assault: a mid-draw throw
