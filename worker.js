@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix127';
+const BUILD='2026-12-28-beta2-fix128';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -336,7 +336,7 @@ function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
  return names.map((nm,i)=>{let sp=spawnFor(i,placed,i*2.1+1.3);let b=freshBot(nm,sp.angle,sp.radius,i%3);placed.push(b);return b})}
 
 // fix98 Sirius authoritative match (Worker): ephemeris parity client fix96.
-const SIR_DUR=1800,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=45161,SIR_STAR_R=1677,SIR_FAR=50000; /* fix127 boundary 50000 like Arena, fixed separation, rotation kept */
+const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=45161,SIR_STAR_R=1677,SIR_FAR=50000; /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
 const SIR_BODY_DEF=[['Mercury',5161,452,20],['Venus',6613,581,20],['Mars',10161,516,30],['Jupiter',12742,1290,45]]; /* fix127 scaled x50000/15500 */
 const SIR_ANCHOR_DEF=[['Aegis',2581,75],['Lance',3226,90],['Crown',3871,120]];
 const SIR_NAMES=['Sirius A','Sirius B'];

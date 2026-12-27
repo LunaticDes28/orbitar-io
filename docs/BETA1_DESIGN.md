@@ -2,7 +2,7 @@
 
 **Status (2026-12-27):** Beta 2 live as the beta2-fix series, protocol 9.
 Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
-6-hour refresh) and Sirius Assault (shared online twin-star war, planet
+6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war, planet
 capture, 3 Stellar Anchors per star, server-run capture/score, bot
 backfill 5v5, forward respawn) are both playable. Sections below keep
 their Beta 1 wording as design history.

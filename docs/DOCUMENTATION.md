@@ -9,7 +9,7 @@ https://planetar-io-replica.pages.dev/ still works)
 `CHANGELOG.md` entry; Pages + API `/health` must match).
 **Status:** Beta 2 live. Solar Arena (Mercury→Neptune, moons,
 landing/Engineering, Defense fork, Electrolyser, achievements/records,
-6-hour refresh) plus Sirius Assault: shared online twin-star war,
+6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planet capture then 3 Stellar Anchors per star,
 server-run capture/score, bot backfill 5v5, forward respawn. This file was last fully reconciled against code 2026-12-27; where it
 and `CHANGELOG.md`/code disagree, code + changelog win.
@@ -264,5 +264,5 @@ diminishing returns versus VM measurement.
 ## 10. Next
 
 Beta 2 is live: Solar Arena plus Sirius Assault (two systems, two teams,
-Stellar Anchors). Design history: [`BETA1_DESIGN.md`](BETA1_DESIGN.md). New designs/expansions
+60-minute matches, Stellar Anchors). Design history: [`BETA1_DESIGN.md`](BETA1_DESIGN.md). New designs/expansions
 are previewed and approved before going live; asked-for fixes deploy fast.

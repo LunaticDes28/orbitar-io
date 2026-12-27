@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix128
+
+- Sirius Assault matches now last 60 minutes instead of 30, in the
+  online Worker match, local/sandbox play, lobby preview timer, and
+  in-game timer. The existing win rules are unchanged: capturing all
+  3 enemy anchors ends the match early; otherwise the higher score
+  (anchors x400 + kills x25) wins at 60 minutes, draw if tied.
+
 ## 2026-12-28-beta2-fix127
 
 - Sirius Assault scaled proportionally x50000/15500 (3.226x): boundary
