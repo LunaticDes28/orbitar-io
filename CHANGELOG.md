@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix85
+
+- Landing/takeoff PROCESS feel: settle compression into surface first
+  then rebound (was lift-away clamped -3, invisible), anchor ease tied
+  to settleProg 1.3-2.25s (was .625s), settle dust periodic, landed
+  message only at attach complete, cyan settling arc + label;
+  takeoff strain lift 14->22u, charge dust from prog .05 every .12s,
+  spoolStrain pitch/vol rise with charge thr 450ms, orange liftoff
+  charging arc + label, detach dust burst, stronger settle/charge shake.
+
 ## 2026-12-27-beta1-fix84
 
 - Gemini SFX audit implemented: SFX_DEF/SFX_WET replaced with Gemini
