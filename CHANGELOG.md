@@ -9,6 +9,19 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix63
+
+- Collision fairness gaps fixed: satellite-satellite body
+  collision (push+momentum, enemy damage both ways, own/team
+  push only), drone-asteroid damage both ways, manual Laser
+  hits drones (was planet/asteroid/satellite only).
+
+- Correction: satellite rule is targeting only. Drones/Defense/
+  satellites never target satellites; accidental projectile hits
+  and body crashes still damage/kill satellites physically (fix62
+  damage gate removed). Rocket crash into enemy satellite allowed.
+  Manual Laser satellite beam hits kept.
+
 ## 2026-12-27-beta1-fix62
 
 - No unconscious satellite kills: satHit gate requires conscious
