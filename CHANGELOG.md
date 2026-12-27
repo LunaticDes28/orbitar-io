@@ -22,6 +22,15 @@ clients older than `minProto` are told to reload.
 - Landed bots/remotes now show the landing supports (base plate,
   struts, feet) like the player, easing in while settling and out
   while lifting off; previously me-only.
+- Aegis pulse identical in/out of FOV: pulse ring and charge-up
+  glow drawn once in a dedicated unclipped pass with the in-FOV
+  animation (was FOV-clipped/culled ring + dim/bright double glow).
+  Pulse phase deterministic from match time (3s, then every 6s)
+  client + Worker, so join/rejoin never shifts it. Near-Aegis lag:
+  star glow gradient drawn in dim pass only (bright pass redrew two
+  huge gradient fills/frame), and trajectory velocity-triggered
+  recompute gated by measured integration cost (pulse kick was
+  forcing 50ms recomputes of the near-star 7000-step integration).
 - Earth body stroke always redrawn on top of the disc: segmented
   rim colours blended into a landed planet disc and the fallback
   disc had no stroke, so a landed bot body looked strokeless.

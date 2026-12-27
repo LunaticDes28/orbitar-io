@@ -1119,8 +1119,9 @@ export class Room{
      an.locked=an.kind===2&&st.anchors.some(a=>a.star===an.star&&a.kind<2&&!a.destroyed);
      if(this.sirCaptureStep(an,ap.x,ap.y,968,SIR_ANCHOR_DEF[an.kind][2],h,an.name+' Anchor of '+SIR_NAMES[an.star],an.locked,presence(ap.x,ap.y,968,null),now,{anchor:true,star:an.star,kindIdx:an.kind}))changed=true;
      if(an.destroyed){an.tele=null;continue} /* destroyed: pulse/Lance stop permanently */
-     if(an.kind===0){an.pulseT-=h;
-      if(an.pulseT<=0){an.pulseT=6;for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
+     if(an.kind===0){let _ph=mts<3?{t:3-mts,cycle:-1}:{t:6-((mts-3)%6),cycle:Math.floor((mts-3)/6)};an.pulseT=_ph.t; /* fix137 deterministic pulse phase from match time parity client */
+      if(an._pulseCycle===undefined)an._pulseCycle=_ph.cycle;
+      if(_ph.cycle>an._pulseCycle){an._pulseCycle=_ph.cycle;for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1)queueKick(b,dx/d*65,dy/d*65)}}}
      if(an.kind===1){
       if(an.tele){an.tele.t-=h;
@@ -1150,7 +1151,7 @@ export class Room{
    totals,perAnchor,weights:SIR_ANCHOR_W,
    objective:st.objective,ann:st.ann.slice(-12),
    planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:b.prog,progTeam:b.progTeam,contested:!!b.contested})),
-   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:a.prog,progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,tele:a.tele?{x:a.tele.x,y:a.tele.y,t:a.tele.t}:null}))}}
+   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:a.prog,progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,tele:a.tele?{x:a.tele.x,y:a.tele.y,t:a.tele.t}:null,pulseT:a.pulseT}))}}
  arenaEnsure(now){
   if(!this.isArena())return null;
   if(!this.arenaT0){this.arenaT0=this.metaGet('arena_t0')||now;this.arenaCycle=this.metaGet('arena_cycle')||0;
