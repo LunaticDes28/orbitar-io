@@ -9,6 +9,36 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix45
+
+- Satellites hugging a planet surface (red) now migrate out to the stable
+  r+260 ring faster and stay blue: steering targets ONE body (captured, else
+  deepest escape-energy fraction; Mercury conjunctions no longer fight Venus
+  capture steering), radial drive gain .06->.12 cap 18->26, servo gain
+  .55->.8 captured, target velocity capped at .92x local escape (far-out
+  target exceeded escape, bound/captured flickered per frame), bound body
+  chosen by escape-energy fraction. Acquire |d-dT|<140, |vr|<13, |vt-vc|<13
+  held 2.5s; retain 260/18/20 with 4s sustained-out drop delay (was instant
+  blue->red on one perturbed frame). Sim (Venus): hug 16.7s->6.8s,
+  time-to-stable d380 14.8s->9.7s, d1100 30.6s->23.6s, cap flips 1113->1,
+  3600s stable losses 4-5 -> 0.
+- Spin/tangent-phase satellites are no longer unkillable on a planet surface:
+  spin path slides clear of the surface (ring 302 at max size cut 118 deep
+  through Mercury while landed), hard impact (owner velocity vs body
+  vn<-125, scaled damage vn<-35) destroys/damages in every phase; capture
+  crash vr<-160 destroys even beside owner. Satellite crash messages removed;
+  only stable-capture report remains.
+- Landed knock-off state machine: bot collision while landed with rel<28
+  stays landed (slide, collision damage only, no phantom Mercury
+  hard-crash); rel>=28 detaches once with shake/burst/'Knocked off X by
+  collision!', 2.5s no phantom crash, re-landing only via normal soft
+  touch + settle after grace. Sim bot40 head-on: was Crash landing +
+  silent detach + instant reland, now stay landed.
+- Engineering nerfs: Mercury Heat-Alloy crash damage -40% -> -20%
+  (x.6 -> x.8), Venus Acid-Fuel thruster +25% -> +15% (9.9 -> 9.085),
+  Saturn Cryo Ring battery +60% -> +40% (x1.6 -> x1.4), Neptune
+  Deep-Exotic fuel drain -30% -> -25% (x.7 -> x.75).
+
 ## 2026-12-27-beta1-fix44
 
 - Thruster alignment rotation corrected slightly slower than original
