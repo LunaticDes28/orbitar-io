@@ -34,6 +34,20 @@ clients older than `minProto` are told to reload.
   radius, min 3px screen, centred on the disc boundary), no
   gradient/terminator. Roaming + owned moons;
   HP bar/label/slots/buildings/capture/fog unchanged.
+- Rocket mouse control: player rocket target was frozen at
+  launch (locked object or static cursor point), so moving the
+  mouse did nothing and control felt lost at 1-3s when the
+  rocket reached/passed that point. Now the cursor re-aims the
+  rocket every step: cursor on/near a lockable object locks it,
+  otherwise the rocket steers to the current cursor point;
+  point fuse only when cursor held/still so a moving cursor
+  keeps steering past the point. Controller/life/HP/splash/
+  spike unchanged. No rocket hit/intercepted/destroyed messages.
+  Own/team drones+satellites verified exempt on every rocket
+  path (lock, body collision, splash; headless crossing test:
+  own/teammate no crash no damage, enemy crashes). Fog-hidden
+  enemy drone crash: your rocket explosion is now always
+  visible to you (FX spawn+draw were fog-culled = ghost hit).
 - Rename completed: GitHub LunaticDes28/orbitar-io,
   https://orbitar-io.pages.dev/ live, legacy
   planetar-io-replica.pages.dev kept live, Worker planetar-api.

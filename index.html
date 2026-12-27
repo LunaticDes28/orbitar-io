@@ -1179,7 +1179,7 @@ function impactFx(o,hx,ny,dmg,shielded,bvx,bvy,anchor){
   o={weapon:'kinetic',entity:anchor&&anchor.slots?'earth':anchor&&anchor.kind?anchor.kind:anchor&&anchor.r!==undefined?'asteroid':'earth',
      x:o,y:hx,nx:ny,ny:dmg,dmg:shielded,shielded:bvx,vx:bvy||0,vy:anchor&&anchor.vy||0,anchor:arguments[8]||null};
   o.vx=arguments[6]||0;o.vy=arguments[7]||0}
- if(!(o.anchor&&o.anchor===me)&&me&&mode!=='menu'&&!seenByMe(o.x,o.y,320))return; // fog cull BEFORE spawn: sandbox combat under fog spawned effects+SFX everywhere (fix48/49 volume)
+ if(!o.force&&!(o.anchor&&o.anchor===me)&&me&&mode!=='menu'&&!seenByMe(o.x,o.y,320))return; // force: owner rocket explosion always visible even if victim fog-hidden (ghost hit fix76) // fog cull BEFORE spawn: sandbox combat under fog spawned effects+SFX everywhere (fix48/49 volume)
  let W=IMPACT_WPN[o.weapon]||IMPACT_WPN.kinetic,E=IMPACT_ENT[o.entity]||IMPACT_ENT.earth;
  let x=o.x,y=o.y,nl=Math.hypot(o.nx||0,o.ny||0)||1,nx=(o.nx||1)/nl,ny2=(o.ny||0)/nl;
  dmg=Math.max(1,o.dmg||10);let delay=o.delay||0,tier=o.tier||1;
@@ -1191,14 +1191,14 @@ function impactFx(o,hx,ny,dmg,shielded,bvx,bvy,anchor){
  let vx=o.vx||0,vy=o.vy||0,base=Math.atan2(ny2,nx);
  if(o.lethal||W.shape==='boom'){ // coreRing tier: rocket detonation / death
   let sc=(o.weapon==='rocket'?2:E.death)*tier; // rocket visual proportional to splash range 100 (2x old 50): core/ring/spread/speeds 2x
-  effects.push({...anch,boom:true,x,y,vx,vy,t:-delay,fresh:delay?0:1,life:o.weapon==='rocket'?.7:.55,size:24*sc,minPx:o.weapon==='rocket'?46:0,col:'#ffffff'});
-  effects.push({...anch,ring:true,x,y,vx,vy,t:-delay,fresh:delay?0:1,life:o.weapon==='rocket'?.8:.6,size:20*sc,minPx:o.weapon==='rocket'?38:0,col:'rgba(255,216,61,.95)'});
-  if(sc>=1)effects.push({...anch,ring:true,x,y,vx,vy,t:-delay-.12,fresh:delay?0:1,life:o.weapon==='rocket'?.95:.75,size:14*sc,col:'rgba(255,140,60,.85)'});
+  effects.push({...anch,force:o.force?1:0,boom:true,x,y,vx,vy,t:-delay,fresh:delay?0:1,life:o.weapon==='rocket'?.7:.55,size:24*sc,minPx:o.weapon==='rocket'?46:0,col:'#ffffff'});
+  effects.push({...anch,force:o.force?1:0,ring:true,x,y,vx,vy,t:-delay,fresh:delay?0:1,life:o.weapon==='rocket'?.8:.6,size:20*sc,minPx:o.weapon==='rocket'?38:0,col:'rgba(255,216,61,.95)'});
+  if(sc>=1)effects.push({...anch,force:o.force?1:0,ring:true,x,y,vx,vy,t:-delay-.12,fresh:delay?0:1,life:o.weapon==='rocket'?.95:.75,size:14*sc,col:'rgba(255,140,60,.85)'});
   let nF=Math.min(64,Math.round(15*sc)),nE=Math.min(32,Math.round(7*sc));
   for(let i=0;i<nF;i++){let a=Math.random()*6.283,v=(90+Math.random()*170)*Math.min(2,sc);
-   effects.push({...anch,x,y,vx:vx+Math.cos(a)*v,vy:vy+Math.sin(a)*v,t:-delay,fresh:delay?0:1,life:.5+Math.random()*.55,size:3+Math.random()*2.6,col:W.cols[i%W.cols.length]})}
+   effects.push({...anch,force:o.force?1:0,x,y,vx:vx+Math.cos(a)*v,vy:vy+Math.sin(a)*v,t:-delay,fresh:delay?0:1,life:.5+Math.random()*.55,size:3+Math.random()*2.6,col:W.cols[i%W.cols.length]})}
   for(let i=0;i<nE;i++){let a=Math.random()*6.283,v=(35+Math.random()*75)*Math.min(2,sc);
-   effects.push({...anch,x,y,vx:vx+Math.cos(a)*v,vy:vy+Math.sin(a)*v,t:-delay,fresh:delay?0:1,life:.8+Math.random()*.5,size:4+Math.random()*2.6,col:W.cols[(i+2)%W.cols.length]})}
+   effects.push({...anch,force:o.force?1:0,x,y,vx:vx+Math.cos(a)*v,vy:vy+Math.sin(a)*v,t:-delay,fresh:delay?0:1,life:.8+Math.random()*.5,size:4+Math.random()*2.6,col:W.cols[(i+2)%W.cols.length]})}
   return}
  // flash primitive (laser: meltGlow instead of plain flash)
  if(W.shape==='melt')effects.push({...anch,melt:true,x,y,vx,vy,t:-delay,fresh:delay?0:1,life:.34,size:5+Math.min(7,dmg*.35),minPx:E.flashPx+3,col:'#7df9ff'});
@@ -1218,7 +1218,7 @@ function impactFx(o,hx,ny,dmg,shielded,bvx,bvy,anchor){
   effects.push({...anch,shieldRipple:true,x,y,t:-delay,fresh:delay?0:1,life:.85,size:26+Math.min(64,dmg*1.4)});
   effects.push({...anch,shieldRipple:true,x,y,t:-delay-.16,fresh:delay?0:1,life:.85,size:18+Math.min(44,dmg)})}}
 function deathFx(entity,x,y,vx,vy,tier,noSfx){impactFx({weapon:'death',entity,dmg:60,x,y,nx:1,ny:0,vx:vx||0,vy:vy||0,lethal:true,tier:tier||1,noSfx:!!noSfx})}
-function rocketBoom(hx,hy,vx,vy,entity){impactFx({weapon:'rocket',entity:entity||'rocket',dmg:100,x:hx,y:hy,nx:1,ny:0,vx:vx||0,vy:vy||0,lethal:true})}
+function rocketBoom(hx,hy,vx,vy,entity,force){impactFx({weapon:'rocket',entity:entity||'rocket',dmg:100,x:hx,y:hy,nx:1,ny:0,vx:vx||0,vy:vy||0,lethal:true,force:!!force})}
 // === IMPACT SYSTEM END ===
 // Projectile momentum: dv along projectile dir, scaled dmg/planet mass, capped (no catapult).
 function hitMomentum(p,dx,dy,dmg,cap=2.5){let l=Math.hypot(dx,dy)||1;
@@ -1770,7 +1770,7 @@ function helpSection(name){let body=document.getElementById('helpBody');body.scr
   body.innerHTML='<h3>Research</h3><p>Paid upfront, no refund on cancel. Kinetic → <b>Twin OR Defense</b> (permanent). Upgrades in the Upgrades tab.</p>'+tbl(['Research','Cost','Time','Needs','Unlocks building'],rows)}
  else if(name==='Combat')body.innerHTML='<h3>Combat</h3>'
  +'<p>'+icoHelp('b10')+'<b>Kinetic / Twin / Laser:</b> aim where you point.</p>'
- +'<p>'+icoHelp('rocketProj')+'<b>Rocket:</b> no /s drain, 30m + 15g + <b>800mAs</b> battery spike (Battery required), crashes into enemy drones/satellites, splash <b>range 100</b> (100 → 25 damage), aim any direction, <b>15s life, 50 HP</b>. New rocket emerges from launcher base over <b>4s reload</b>.</p>'
+ +'<p>'+icoHelp('rocketProj')+'<b>Rocket:</b> no /s drain, 30m + 15g + <b>800mAs</b> battery spike (Battery required), crashes into enemy drones/satellites, splash <b>range 100</b> (100 → 25 damage), aim any direction, <b>mouse steers it in flight</b> (cursor on a target locks on), <b>15s life, 50 HP</b>. New rocket emerges from launcher base over <b>4s reload</b>.</p>'
  +'<p>'+icoHelp('b31')+'<b>Defense Turret:</b> Kinetic fork instead of Twin, permanent. Auto-intercepts <b>rockets → fighters → mining</b>, never planets/satellites (only offense turrets destroy satellites). AFK defence; Twin = manual DPS.</p>'
  +'<p>'+icoHelp('b28')+'<b>Shield Generator:</b> <b>−25% damage</b> while minerals last.</p>'
  +'<p>'+icoHelp('droneFight')+'<b>Fighter drones:</b> intercept attackers on your Earth/moon → enemy Earth → enemy moon → enemy fighters → enemy mining. Drones/satellites/defense never target satellites; accidental projectile/body crashes still damage them physically. Only inside your Earth vision — satellites do not guide drones. Mining drones avoid enemies, flee if one closes in, and retarget faster than fighters.</p>'
@@ -2688,6 +2688,18 @@ bullets=bullets.filter(b=>{verlet(b,dt);b.life-=dt;b.age=(b.age||0)+dt;
  return b.life>0&&Math.hypot(b.x,b.y)>SUN_R});
 function rocketSplashSmall(hx,hy,owner,exclude,tgt){for(let q of[...drones,...satellites]){if(q===exclude||(q.hp!==undefined&&q.hp<=0))continue;if(q.owner&&owner&&(q.owner===owner||sameTeam(q.owner,owner)))continue;let d=Math.max(0,Math.hypot(q.x-hx,q.y-hy)-(q.kind?DRONE_R:16));if(d>ROCKET_SPLASH)continue;let dmg=Math.round(100*(1-.75*d/ROCKET_SPLASH));if(q.kind){q.hp=(q.hp??50)-dmg;q.flash=.15;if(q.hp<=0)droneBoom(q)}else satHit(q,dmg,q.x,q.y,null,{noFx:1,conscious:q===tgt})}}
 rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
+ if(r.owner===me&&!r.visualOnly&&camFocus&&!dead){
+  let _wp=worldPoint(mouse);
+  let _mSpd=r._mPrev?Math.hypot(mouse.x-r._mPrev.x,mouse.y-r._mPrev.y)/Math.max(dt,1e-4):0;
+  r._mSpeed=(r._mSpeed||0)*.7+_mSpd*.3;r._mPrev={x:mouse.x,y:mouse.y};
+  let _ra0=Math.atan2(_wp.y-me.y,_wp.x-me.x),_tgt=null,_bs=1e18;
+  for(let o of[...asteroids,...bots,...remotes,...drones,...satellites]){if(o.hp!==undefined&&o.hp<=0)continue;if(o.slots&&sameTeam(me,o))continue;if(o.owner&&(o.owner===me||sameTeam(me,o.owner)))continue;let _dx=o.x-me.x,_dy=o.y-me.y,_d=Math.hypot(_dx,_dy);if(_d>4200)continue;let _ang=Math.abs(wrapAng(Math.atan2(_dy,_dx)-_ra0));if(_ang>1.75)continue;let _cd=Math.max(0,Math.hypot(o.x-_wp.x,o.y-_wp.y)-(o.slots?planetRadius(o):(o.r||(o.kind?DRONE_R:16))));if(_cd>300&&_ang>.35)continue;let _sc=_cd+_ang*400;if(_sc<_bs){_bs=_sc;_tgt=o}}
+  if(_tgt){r.tgt=_tgt;r.tgtKind=_tgt.slots?'planet':'small'}
+  else{let _pd=Math.hypot(_wp.x-me.x,_wp.y-me.y),_minD=planetRadius(me)+120;
+   let _px=_pd>=_minD?_wp.x:me.x+Math.cos(_ra0)*_minD,_py=_pd>=_minD?_wp.y:me.y+Math.sin(_ra0)*_minD;
+   if(!r.tgt.point)r.tgt={x:_px,y:_py,vx:0,vy:0,r:6,point:true};else{r.tgt.x=_px;r.tgt.y=_py}
+   r.tgtKind='point'}
+ } // player rocket mouse-steered every step: cursor re-locks object under cursor, else steers to cursor point (was: target frozen at launch, mouse dead after 1-3s at point arrival/pass)
  // Clean rocket control fix53 (deep audit): ONE controller, no competing
  // terms. Old stack (PD velocity gain + tangential waypoint + avoidance
  // accel + boost, all capped together) oscillated on small/fast targets
@@ -2702,7 +2714,7 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
  let _tgtR=r.tgt.r||(r.tgt.kind?DRONE_R:(r.tgt.owner&&!r.tgt.slots?16:planetRadius(r.tgt))),_surf=Math.max(0,dist-_tgtR);
  let _kind=r.tgtKind||(r.tgt.point?'point':(r.tgt.slots?'planet':'small'));
  let _closing=-((r.vx-(r.tgt.vx||0))*dx+(r.vy-(r.tgt.vy||0))*dy)/dist;
- if((_kind==='point'&&dist<40)||(_kind==='small'&&dist<_tgtR+20)||(_kind!=='planet'&&r.age>.5&&_closing<0&&dist<160)){
+ if((_kind==='point'&&dist<40&&(mouse.down||(r._mSpeed||0)<50))||(_kind==='small'&&dist<_tgtR+20)||(_kind!=='planet'&&r.age>.5&&_closing<0&&dist<160&&(_kind!=='point'||mouse.down||(r._mSpeed||0)<50))){ // point fuse only when cursor held/still: moving cursor keeps steering past the point
   r.px=r.x;r.py=r.y;r.x=r.tgt.x;r.y=r.tgt.y} // fuse: detonate at target via target-hit path below (splash applies)
  else if(r.age<.35){let _bst=230;verlet(r,dt,Math.cos(r.head)*_bst,Math.sin(r.head)*_bst)} // boost straight, no steering fight
  else{
@@ -2737,8 +2749,8 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
    let h=sweptHit(r,q,q.kind?DRONE_R:16,2);if(h&&!_sep(h,q)&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitP=null;_hitQ=q}} // damage deferred to final earliest hit only (was: every candidate drone took 100 during search, even if another hit won = ghost kill)
   let _hitB=null;for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime),bo={x:bp.x,y:bp.y,px:bp.x,py:bp.y,vx:bp.vx,vy:bp.vy};let h=sweptHit(r,bo,bd.r,2);if(h&&!_sep(h,bo)&&(!_hitH||h.t<_hitH.t)){_hitH=h;_hitB=bd;_hitP=null;_hitQ=null}}
   if(_hitH){if(_hitQ){if(_hitQ.kind){_hitQ.hp=(_hitQ.hp??50)-100;if(_hitQ.hp<=0)droneBoom(_hitQ)}else satHit(_hitQ,100,_hitH.hx,_hitH.hy,null,{noFx:1,conscious:r.tgt===_hitQ});if(_hitQ&&!_hitQ.kind&&_hitQ.hp<=0)_hitQ._boom=1} // rocket crashes into drones/satellites: explosion tier only
-   let hx=_hitH.hx,hy=_hitH.hy;if(r.owner===me)msg('Rocket hit '+(_hitP?'planet':_hitQ?(_hitQ.kind==='fight'?'fighter drone':_hitQ.kind==='mine'?'mining drone':'satellite'):'solar body')+' at '+r.age.toFixed(1)+'s');
-   rocketBoom(hx,hy,_hitP?_hitP.vx||0:0,_hitP?_hitP.vy||0:0,_hitP?'earth':_hitQ?(_hitQ.kind||'satellite'):'solar');
+   let hx=_hitH.hx,hy=_hitH.hy;
+   rocketBoom(hx,hy,_hitP?_hitP.vx||0:0,_hitP?_hitP.vy||0:0,_hitP?'earth':_hitQ?(_hitQ.kind||'satellite'):'solar',r.owner===me);
    for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0)continue;let d=Math.max(0,Math.hypot(o.x-hx,o.y-hy)-planetRadius(o));if(d>ROCKET_SPLASH)continue;
     let dmg=Math.round(100*(1-.75*d/ROCKET_SPLASH));let mom=hitMomentum(o,Math.cos(r.head),Math.sin(r.head),dmg*.9,2.6);queueKick(o,mom.dvx,mom.dvy);
     tagHostile(o,r.owner,dmg+Math.hypot(mom.dvx,mom.dvy)*2,'rocket');if(r.visualOnly||o===me||!room)damagePlanet(o,dmg,'rocket',hx,hy);else sendDamage(o,dmg,'rocket',hx,hy,mom.dvx,mom.dvy,null)}
@@ -2752,7 +2764,7 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
   
   {let rd=Math.hypot(hx-me.x,hy-me.y),rf=r.tgt===me?1:Math.max(0,1-rd/900)*.6; // heavy hit shake: full on me, proximity falloff nearby
    if(rf>0){let ramp=shakeAmpFor(isP?90:45)*rf;addShake(ramp,Math.min(.85,.32+ramp*.035))}}
-  rocketBoom(hx,hy,r.tgt.vx||0,r.tgt.vy||0,isP?'earth':r.tgt.massive?'massive':'asteroid');
+  rocketBoom(hx,hy,r.tgt.vx||0,r.tgt.vy||0,isP?'earth':r.tgt.massive?'massive':'asteroid',r.owner===me);
   {let splashR=ROCKET_SPLASH; // rocket splash range 100: 100 centre decaying to 25 at edge, planets 100->25, asteroids 45->11, moons 90->23
    for(let o of[me,...bots,...remotes]){if(!o||o.hp<=0)continue;let d=Math.max(0,Math.hypot(o.x-hx,o.y-hy)-planetRadius(o));if(d>splashR)continue;
     let dmg=Math.round(100*(1-.75*d/splashR));let mom=hitMomentum(o,Math.cos(r.head),Math.sin(r.head),dmg*.9,2.6);queueKick(o,mom.dvx,mom.dvy);
@@ -2764,8 +2776,8 @@ rockets=rockets.filter(r=>{r.age=(r.age||0)+dt;
    for(let m of MOONS){if(m.dead)continue;let mp=moonPos(m,simTime),d=Math.max(0,Math.hypot(mp.x-hx,mp.y-hy)-m.r);if(d<=splashR)damageMoon(m,Math.round(90*(1-.75*d/splashR)),'rocket')}
    }
   return false}}
-if(r.hp!==undefined&&r.hp<=0){if(r.owner===me)msg('Rocket intercepted by Defense at '+r.age.toFixed(1)+'s');if(!r._boom){r._boom=1;impactFx({weapon:'rocket',entity:'rocket',dmg:50,x:r.x,y:r.y,nx:1,ny:0,vx:r.vx,vy:r.vy,lethal:true,tier:.45})}return false} // intercepted rocket explodes visibly, smaller tier (was silent removal)
- if(r.life<=0||Math.hypot(r.x,r.y)<=SUN_R){if(!r._boom){r._boom=1;impactFx({weapon:Math.hypot(r.x,r.y)<=SUN_R?'solar':'body',entity:'rocket',dmg:20,x:r.x,y:r.y,nx:r.x/(Math.hypot(r.x,r.y)||1),ny:r.y/(Math.hypot(r.x,r.y)||1),vx:r.vx,vy:r.vy})}return false} // expiry/sun entry: small flash in FOV, not silent vanish
+if(r.hp!==undefined&&r.hp<=0){if(!r._boom){r._boom=1;impactFx({weapon:'rocket',entity:'rocket',dmg:50,x:r.x,y:r.y,nx:1,ny:0,vx:r.vx,vy:r.vy,lethal:true,tier:.45,force:r.owner===me})}return false} // intercepted rocket explodes visibly, smaller tier (was silent removal)
+ if(r.life<=0||Math.hypot(r.x,r.y)<=SUN_R){if(!r._boom){r._boom=1;impactFx({force:r.owner===me,weapon:Math.hypot(r.x,r.y)<=SUN_R?'solar':'body',entity:'rocket',dmg:20,x:r.x,y:r.y,nx:r.x/(Math.hypot(r.x,r.y)||1),ny:r.y/(Math.hypot(r.x,r.y)||1),vx:r.vx,vy:r.vy})}return false} // expiry/sun entry: small flash in FOV, not silent vanish
  return true});
 // Satellite Launcher logic (was inert): decompile progress dt_ms/2000*eff,
 // launch cost 40 minerals / 10 gas; satellite orbits owner and shoots nearby
@@ -3274,7 +3286,7 @@ if(mode==='solo'||mode==='sandbox'||(room&&hasNetSnap)){let safeDraw=(p,isMe)=>{
  for(let q of satellites)if(q.owner!==me&&seenByMe(q.rx,q.ry,40))drawSat(q,false);ctx.restore(); // enemy satellites clipped to vision union, fixed fog logic
  for(let q of satellites)if(q.owner===me)drawSat(q,true)}
 for(let q of drones)if(q.owner===me||seenByMe(q.rx,q.ry)){let sc=34*Math.min(1,.45+(q.age||0)*1.1);drawSpr(q.kind==='mine'?'droneMine':'droneFight',q.rx,q.ry,sc,q.ang+Math.PI/2);if(q.flash>0){ctx.beginPath();ctx.arc(q.rx,q.ry,7/cam.z,0,6.29);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill()}}
-for(let e of effects){if(e.t<0)continue;let _ex=e.muzzle&&e.owner?e.owner.rx??e.owner.x:e.x,_ey=e.muzzle&&e.owner?e.owner.ry??e.owner.y:e.y;if(!seenByMe(_ex,_ey,120))continue; // fog cull effects: own + satellite FOV only, no leak
+for(let e of effects){if(e.t<0)continue;let _ex=e.muzzle&&e.owner?e.owner.rx??e.owner.x:e.x,_ey=e.muzzle&&e.owner?e.owner.ry??e.owner.y:e.y;if(!e.force&&!seenByMe(_ex,_ey,120))continue; // fog cull effects (force=owner rocket explosion, always visible): own + satellite FOV only, no leak
  let f=e.t/e.life,ex=e.anchor?(e.anchor.rx??e.anchor.x)+e.ox+(e.ring?0:e.x-(e.anchor.x+e.ox)):e.x,ey=e.anchor?(e.anchor.ry??e.anchor.y)+e.oy+(e.ring?0:e.y-(e.anchor.y+e.oy)):e.y;
  if(e.muzzle){let mm=e.owner?turretMuzzle(e.owner,e.slot,e.aim,true,false,e.lat):{x:ex,y:ey}; // mouth recomputed render frame: flash traces barrel opening
   let ux=Math.cos(e.aim),uy=Math.sin(e.aim),pxn=-uy,pyn=ux,L=e.size*(1.6-f),W2=e.size*.42*(1-f*.6);
