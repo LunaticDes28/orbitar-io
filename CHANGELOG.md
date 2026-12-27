@@ -40,6 +40,10 @@ clients older than `minProto` are told to reload.
   at the real position). Client bodyPos now uses match time, matching
   Worker sirBodyAt. Capture update itself verified headless:
   empty ring decays, owner-only rewinds, enemy-only grows, both stall.
+- Planet decay softened: empty ring gets a 30s grace (return after
+  death/knockout), then progress decays at quarter base rate (full
+  progress decays in 300/360/480/720s by planet). Anchors unchanged:
+  permanent, never decay.
 
 ## 2026-12-28-beta2-fix135
 

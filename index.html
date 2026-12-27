@@ -412,9 +412,11 @@ function sirCaptureTick(obj,x,y,ring,capTime,dt,label,locked,bd,bp){
     msg(label+' destroyed by '+SIR_NAMES[atk],2,{dedupe:0});sfx('anchorCap',{own:1,pri:2});
     if(obj.kind===2)sirBeginEndingLocal(atk,'crown')}}
   return}
- if(obj.contested)return; /* both teams in ring: complete stall */
+ if(obj.contested){obj.emptyFor=0;return} /* both teams in ring: complete stall, no decay */
  let team=inRing[0]?0:inRing[1]?1:-1;
- if(team<0){if(obj.prog>0){obj.prog=Math.max(0,obj.prog-dt/(2*capTime));if(obj.prog===0){obj.progTeam=-1;obj.announced=0}}return}
+ if(team<0){obj.emptyFor=(obj.emptyFor||0)+dt; /* fix136 empty ring: 30s grace, then quarter-rate decay (full in 4x base) */
+  if(obj.prog>0&&obj.emptyFor>30){obj.prog=Math.max(0,obj.prog-Math.min(dt,obj.emptyFor-30)/(4*capTime));if(obj.prog===0){obj.progTeam=-1;obj.announced=0}}return}
+ obj.emptyFor=0;
  let power=sirTeamPower(pres[team]);
  if(obj.owner===team){if(obj.prog>0&&obj.progTeam!==team){obj.prog=Math.max(0,obj.prog-power*dt/capTime);
    if(obj.prog===0){obj.progTeam=-1;obj.announced=0}}return}
@@ -2508,7 +2510,7 @@ const CHANGELOG_ERAS=[
   'Landing and liftoff became a process: settling onto a surface, thruster alignment, and a charged liftoff, with soft/hard landing signals.',
   'Help with clickable building/research guides, Records with 21 achievements, Settings for sound and music, and a two-phase exploration/war soundtrack.']],
  ['beta2','Beta 2','Beta 2 \u00b7 27 Dec 2026',[
-  'Sirius Assault: a shared online twin-star war, 60 minutes, bots fill both teams to 5v5. Planets are vision territory: A1/B1 start owned, every planet is capturable, and a captured planet reveals its whole orbit band to your team (bands 4950-8142/8142-12245/12245-15889/15889-25000 covering most of the map, band width proportional to planet size (~7x radius), planet orbits exactly at band centres 6546/10194/14067/20445, owner-colour boundary strokes) while enemies inside that band lose 30% energy production. The spawn belt sits inside band 1, outside every band, so losing A1 never exposes your spawn.',
+  'Sirius Assault: a shared online twin-star war, 60 minutes, bots fill both teams to 5v5. Planets are vision territory: A1/B1 start owned, every planet is capturable, and a captured planet reveals its whole orbit band to your team (bands 4950-8142/8142-12245/12245-15889/15889-25000 covering most of the map, band width proportional to planet size (~7x radius), planet orbits exactly at band centres 6546/10194/14067/20445, owner-colour boundary strokes) while enemies inside that band lose 30% energy production. The spawn belt sits inside band 1, outside every band, so losing A1 never exposes your spawn. Planet capture progress decays only after the ring sits empty for 30 seconds, then slowly; anchor progress never decays.',
   'Stellar Anchors are permanent siege: Aegis (outer), Lance, then Crown (inner, locked until the other two fall). Enemy progress never rewinds — defenders stall it by entering the ring. Destroying the Crown wins at once; at 60 minutes weighted anchor progress decides (Aegis 100, Lance 200, Crown 300), shown as an animated calculation. No team score; the leaderboard shows anchor progress rings and planet dots.',
   'Solar Arena now refreshes every 6 hours, with a countdown in its preview.',
   'Trajectory prediction marks the first impact on a planet, moon, or star with a cross on a dashed ghost disc showing where that body will be \u2014 green for a soft landing, red for a hard crash \u2014 and only counts gravity from bodies inside your field of view.',
