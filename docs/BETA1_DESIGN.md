@@ -1,10 +1,16 @@
 # Beta 2 Design — Solar Arena + Sirius Assault (Beta 1 history inside)
 
-**Status (2026-12-27):** Beta 2 live as the beta2-fix series, protocol 9.
+**Status (2026-12-28, fix133):** Beta 2 live as the beta2-fix series, protocol 9.
 Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
-6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war, planet
-capture, 3 Stellar Anchors per star, server-run capture/score, bot
-backfill 5v5, forward respawn) are both playable. Sections below keep
+6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war;
+planets = vision/force-field bands 4950-5887/5887-8387/8387-11452/
+11452-15000 with A1/B1 starting owned and all capturable, spawn belt
+4200-4800 inside A1/B1; anchors = permanent siege inward Aegis 3871 /
+Lance 3226 / Crown 2581, Crown locked until the other two are destroyed,
+Crown destroyed wins, weighted 100/200/300 anchor-progress tiebreak at
+60 minutes; no team score, no forward respawn; server-run capture/ending,
+bot backfill 5v5) are both playable. Full live rules:
+`docs/DOCUMENTATION.md` §2.1. Sections below keep
 their Beta 1 wording as design history.
 Where this design and live code/CHANGELOG disagree, code + changelog win.
 

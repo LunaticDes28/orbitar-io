@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix132">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix133">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -200,6 +200,16 @@ html,body{overflow-x:hidden}
 #modeBox{flex:0 1 320px;min-width:0}
 .modeSlide{min-width:0}
 .modeSlide canvas{min-width:0}
+@keyframes sirPulse{0%,100%{opacity:1}50%{opacity:.35}}.sirContested{animation:sirPulse .8s infinite}
+#sirEnding{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.72);color:#fff;font-family:Ubuntu,system-ui,sans-serif}
+#sirEnding .sheet{background:#141b26;border:1px solid #33404f;border-radius:16px;padding:22px 26px;width:min(640px,94vw);text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+#sirEnding .teams{display:flex;gap:18px;justify-content:space-between;margin-top:14px}
+#sirEnding .team{flex:1}.sirEndBar{height:14px;background:#26303d;border-radius:7px;overflow:hidden;margin-top:8px}
+.sirEndBar i{display:block;height:100%;width:0;transition:width 3.6s cubic-bezier(.2,.8,.25,1)}
+.sirEndAnchors{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.sirEndAnchors figure{margin:0;font-size:12px;opacity:.95}
+@keyframes sirFlare{0%{transform:scale(.4);opacity:0}35%{opacity:1}100%{transform:scale(2.6);opacity:0}}
+#sirFlare{width:120px;height:120px;border-radius:50%;margin:-70px auto -50px;pointer-events:none;opacity:0}
 </style></head><body>
 <canvas id=c></canvas>
 <div id=hud>
@@ -214,10 +224,10 @@ html,body{overflow-x:hidden}
 <div id=thr class="box out"><div>Adjust thrusters direction and power</div><div id=thrPad><div id=thrArrow></div></div><div id=thrInfo>Drag here · burns gas</div></div>
 <div id=menu class=box><button id=buildBtn>Build</button><button id=resBtn>Research</button><button id=thrBtn>Thrusters</button></div>
 <div id=bars class=out><div class=bar id=fuel><i></i><span></span></div><div class=bar id=hp><i></i><span></span></div></div>
-<div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
+<div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div style="opacity:.65;margin-top:14px;font-size:13px">New match starting — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-28-beta2-fix132';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-28-beta2-fix133';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -268,11 +278,18 @@ function bodyPos(b,t){if(t===simTime&&b._bpT===t)return b._bp;let period=b._per|
 function teamOf(p){return p&&Number.isInteger(p.team)?p.team:-1}
 function sameTeam(a,b){return !!(a&&b&&a.team>=0&&a.team===b.team)}
 /* fix96 Sirius Assault: dual-star ephemeris, anchors, capture */
-const SIR={active:false,t0:Date.now(),dur:3600,rot:1500,scale:50000/15500,sep:45161,starR:1677,far:50000,sim0:0,match0:0,anchors:[],kills:[0,0],over:false,banner:'',bannerUntil:0,myTeam:0,serverScore:null,annSeen:new Set(),objective:[null,null]};
+const SIR={active:false,t0:Date.now(),dur:3600,rot:1500,scale:50000/15500,sep:45161,starR:1677,far:50000,sim0:0,match0:0,anchors:[],kills:[0,0],over:false,banner:'',bannerUntil:0,myTeam:0,annSeen:new Set(),objective:[null,null],ending:null,endingKey:'',endingUntil:0};
 const SIR_COLS=['#22b6ff','#ffc93c'],SIR_NAMES=['Sirius A','Sirius B'];
 const SIR_BODY_DEF=[['Mercury',5161,452],['Venus',6613,581],['Mars',10161,516],['Jupiter',12742,1290]]; /* fix127: every Sirius distance/size x50000/15500, A4/B4 nearest-gap ratio preserved */
-const SIR_CAP_TIME=[20,20,30,45]; /* by orbit index, names A1..A4/B1..B4 */
-const SIR_ANCHOR_DEF=[['Aegis',2581,75],['Lance',3226,90],['Crown',3871,120]];
+const SIR_CAP_TIME=[75,90,120,180]; /* fix133 planet base seconds at 1x power, by orbit index A1..A4/B1..B4 */
+const SIR_ANCHOR_DEF=[['Aegis',3871,300],['Lance',3226,420],['Crown',2581,600]]; /* fix133 inward: Aegis outer, Lance middle, Crown inner */
+const SIR_BANDS=[[4950,5887],[5887,8387],[8387,11452],[11452,15000]]; /* fix133 vision/force-field annuli; band1 starts OUTSIDE spawn belt max 4800, A1/B1 orbit 5161 just outside spawn */
+const SIR_ANCHOR_W=[100,200,300]; /* timeout tiebreak weights outer-to-inner, max 600 */
+function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/Math.log(271854/15626);return 1+2*Math.max(0,Math.min(1,f))} /* 1x spawn -> 3x max mass */
+function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)}
+function sirTotals(){let tot=[0,0],per=[[],[]];for(let team=0;team<2;team++)for(let k=0;k<3;k++){let an=SIR.anchors.find(a=>a.star===1-team&&a.kind===k);let pr=an?(an.destroyed?1:Math.max(0,Math.min(1,an.prog||0))):0;per[team].push(pr);tot[team]+=SIR_ANCHOR_W[k]*pr}return{totals:tot,perAnchor:per}}
+function sirBandAt(team,x,y,pad){pad=pad||0;if(!SIR.active||(team!==0&&team!==1))return false;for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i];if(bd.owner!==team)continue;let band=SIR_BANDS[i%4],st=sirStarPos(bd.sys),d=Math.hypot(x-st.x,y-st.y);if(d>=band[0]-pad&&d<=band[1]+pad)return true}return false} /* whole orbit band FOV for owning team */
+function sirFieldFactor(p){if(!SIR.active||!p||(p.team!==0&&p.team!==1))return 1;let own=false,enemy=false;for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i];if(bd.owner!==0&&bd.owner!==1)continue;let band=SIR_BANDS[i%4],st=sirStarPos(bd.sys),d=Math.hypot(p.x-st.x,p.y-st.y);if(d>=band[0]&&d<=band[1]){if(bd.owner===p.team)own=true;else enemy=true}}return enemy&&!own?.7:1} /* -30% energy in enemy band, own band cancels, no stacking */
 function sirMatchT(simT){return SIR.match0+((simT===undefined?simTime:simT)-SIR.sim0)}
 function sirSep(mt){return SIR.sep} /* fix127 stars rotate at fixed separation, no closing */
 function sirStarPos(team,simT){let mt=sirMatchT(simT);let sep=sirSep(mt);let a=6.283185307*mt/SIR.rot+(team?0:Math.PI);let x=Math.cos(a)*sep/2,y=Math.sin(a)*sep/2;let mt2=mt+1;let sep2=sirSep(mt2);let a2=6.283185307*mt2/SIR.rot+(team?0:Math.PI);return{x:x,y:y,vx:Math.cos(a2)*sep2/2-x,vy:Math.sin(a2)*sep2/2-y,sep:sep,ang:a}}
@@ -281,64 +298,189 @@ function farR(){return SIR.active?SIR.far:FAR_R}
 function sirGrav(d){return SIR.scale*gravG(Math.max(d/SIR.scale,1500))} /* scaled accel: same orbital periods at 3.226x distances */
 function sirCirc(r){return Math.sqrt(sirGrav(r)*r/MOMENTUM_INERTIA)}
 function sirAnchorPos(an,simT){let s=sirStarPos(an.star,simT);let mt=sirMatchT(simT);let om=sirCirc(3226)/3226;let a=an.kind*2.094395102+mt*om;return{x:s.x+Math.cos(a)*an.orbit,y:s.y+Math.sin(a)*an.orbit,vx:s.vx-Math.sin(a)*om*an.orbit,vy:s.vy+Math.cos(a)*om*an.orbit,ang:a,starX:s.x,starY:s.y}} // common om: 0/120/240 spacing never drifts/clusters
-function sirInitState(){SIR.anchors=[];for(let star=0;star<2;star++)for(let k=0;k<3;k++)SIR.anchors.push({star:star,kind:k,name:SIR_ANCHOR_DEF[k][0],orbit:SIR_ANCHOR_DEF[k][1],capTime:SIR_ANCHOR_DEF[k][2],owner:star,prog:0,progTeam:-1,checkpoint:0,pulseT:3+k*2,lanceT:4,tele:null,announced:0});SOLAR_BODIES.forEach((bd,i)=>{bd.owner=(i%4<2)?bd.sys:-1;bd.prog=0;bd.progTeam=-1;bd.checkpoint=0});SIR.kills=[0,0];SIR.over=false}
+function sirInitState(){SIR.anchors=[];for(let star=0;star<2;star++)for(let k=0;k<3;k++)SIR.anchors.push({star:star,kind:k,name:SIR_ANCHOR_DEF[k][0],orbit:SIR_ANCHOR_DEF[k][1],capTime:SIR_ANCHOR_DEF[k][2],owner:star,prog:0,progTeam:-1,checkpoint:0,pulseT:3+k*2,lanceT:4,tele:null,announced:0,destroyed:false,locked:k===2,contested:false});SOLAR_BODIES.forEach((bd,i)=>{bd.owner=(i%4===0)?bd.sys:-1;bd.prog=0;bd.progTeam=-1;bd.checkpoint=0;bd.announced=0;bd.contested=false});SIR.kills=[0,0];SIR.over=false;SIR.ending=null;SIR.endingUntil=0} /* fix133 only A1/B1 owned, all capturable */
 function sirBodies(){let out=[];for(let sys=0;sys<2;sys++)for(let i=0;i<SIR_BODY_DEF.length;i++){let o=SOLAR_ORIG[i];let d=SIR_BODY_DEF[i];out.push({name:(sys?'B':'A')+(i+1),baseName:o.name,disc:o.disc,orbit:d[1],r:d[2],density:o.density,col:o.col,res:o.res,phase:o.phase+sys*2.4,rings:o.rings,_per:240*Math.pow((d[1]/SIR.scale)/850,1.5),sys:sys,owner:-1,prog:0,progTeam:-1,checkpoint:0})}return out}
-function sirSpawnState(team,idx){let s=sirStarPos(team);let a=idx*2.399963+team*1.3;let r=4355+(idx%3)*258 /* fix106 spawn near mother star, inside FOV of its surface */;let x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r;let v=sirCirc(r);return{x:x,y:y,px:x,py:y,rx:x,ry:y,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v}}
-function sirPlace(p,team,idx){let st=sirSpawnState(team,idx);Object.assign(p,st);p.team=team;p.tx=undefined;p.ty=undefined}
-function sirSetup(name){SIR.active=true;SIR.sim0=simTime;SIR.match0=Math.max(0,(Date.now()-SIR.t0)/1000)%SIR.dur;SOLAR_BODIES=sirBodies();TEAM_COLS[0]=SIR_COLS[0];TEAM_COLS[1]=SIR_COLS[1];TEAM_NAMES[0]=SIR_NAMES[0];TEAM_NAMES[1]=SIR_NAMES[1];SIR.myTeam=Number.isInteger(me.team)&&(me.team===0||me.team===1)?me.team:(Math.random()<.5?0:1);me.name=name;sirPlace(me,SIR.myTeam,0);me.fuel=1800;bots=[];SIR.serverScore=null;SIR.annSeen=new Set();let _nb=room==='SIRIUS'?0:(SIR.sandbox?19:9);let names=[...BOT_NAMES];for(let i=names.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}let idx=[1,0];for(let i=0;i<_nb;i++){let team=i<(_nb-1)/2?SIR.myTeam:1-SIR.myTeam; /* fix123 sandbox 10v10 total incl player: me+9 vs 10; online worker 5v5 unchanged */let nb=newPlanet(names[i],0,3000,true);nb.fuel=1800;nb.min=160;nb.gas=40;sirPlace(nb,team,idx[team]++);nb.role=i%3;bots.push(nb)}asteroids=[];shards=[];for(let i=0;i<220;i++){let sys=i%2;let s=sirStarPos(sys);let a=Math.random()*6.283;let r=5645+Math.random()*8387;let v=sirCirc(r);asteroids.push({x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,px:0,py:0,rx:0,ry:0,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v,r:10+Math.random()*26,density:.8,mass:0,seed:Math.random()*6.28,artSeed:Math.random()*100,variant:(Math.random()*6)|0,rotV:(Math.random()-.5)*.08,hitCd:0,band:0})}for(let i=0;i<180;i++){let sys=i%2;let s=sirStarPos(sys);let a=Math.random()*6.283;let r=5806+Math.random()*8065;let v=sirCirc(r);let kind=Math.random()<.45?'gas':'min';shards.push({x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,px:0,py:0,rx:0,ry:0,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v,kind:kind,amt:kind==='min'?10:8,mass:.1,life:240,free:true,band:0})}for(let a of asteroids){a.px=a.rx=a.x;a.py=a.ry=a.y}for(let a of shards){a.px=a.rx=a.x;a.py=a.ry=a.y}for(let i=0;i<MOONS.length;i++){MOONS[i].orbit=6452+i*1290;MOONS[i].period=240*Math.pow((MOONS[i].orbit/SIR.scale)/850,1.5);MOONS[i].owner=null;MOONS[i].cap=0;MOONS[i].capState=null;MOONS[i].dead=false;MOONS[i].hp=750}cam.x=me.x;cam.y=me.y;sirInitState();{let _sn=document.getElementById('sysName');if(_sn)_sn.textContent=SIR_NAMES[SIR.myTeam]}msg(SIR.sandbox?'Sandbox: '+SIR_NAMES[SIR.myTeam]+'. Full level, invulnerability on, records off.':'You are '+SIR_NAMES[SIR.myTeam]+'. Capture '+(SIR.myTeam?'B1\u2013B4':'A1\u2013A4')+', then all 3 anchors around '+SIR_NAMES[1-SIR.myTeam]+'.',0,{key:'sirJoin:'+(SIR.sandbox?'sandbox':SIR.t0)+':'+SIR.myTeam})}
+function sirSpawnState(team,idx,others){let s=sirStarPos(team);
+ if(others&&others.length){let best=null;for(let k=0;k<72;k++){let a=k/72*6.283185307+team*1.3;for(let r of[4200,4500,4800]){let x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r,minD=1e18,minE=1e18;for(let o of others){if(!o||o.hp<=0)continue;let d=Math.hypot(x-o.x,y-o.y);if(d<minD)minD=d;if(o.team!==team&&d<minE)minE=d}let score=Math.min(minE,9000)*2+Math.min(minD,9000);if(!best||score>best.score)best={x,y,r,a,score}}}let v=sirCirc(best.r);return{x:best.x,y:best.y,px:best.x,py:best.y,rx:best.x,ry:best.y,vx:s.vx-Math.sin(best.a)*v,vy:s.vy+Math.cos(best.a)*v,spawnR:best.r}} /* furthest belt spot from Earths, enemies double weight */
+ let a=idx*2.399963+team*1.3,r=4200+(idx%3)*300;let x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r;let v=sirCirc(r);return{x:x,y:y,px:x,py:y,rx:x,ry:y,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v,spawnR:r}} /* belt 4200-4800: outside outer anchor 3871, inside A1/B1 5161, below band1 4950 */
+function sirHomePlace(p,team){let others=[me,...bots,...remotes].filter(q=>q!==p);let st=sirSpawnState(team,0,others);Object.assign(p,st);p.team=team;p.tx=undefined;p.ty=undefined;return null} /* fix133 no forward respawn */
+function sirPlace(p,team,idx){let st=sirSpawnState(team,idx,[me,...bots].filter(q=>q&&q!==p&&q.hp>0));Object.assign(p,st);p.team=team;p.tx=undefined;p.ty=undefined}
+function sirSetup(name){SIR.active=true;SIR.sim0=simTime;SIR.match0=Math.max(0,(Date.now()-SIR.t0)/1000)%SIR.dur;SOLAR_BODIES=sirBodies();TEAM_COLS[0]=SIR_COLS[0];TEAM_COLS[1]=SIR_COLS[1];TEAM_NAMES[0]=SIR_NAMES[0];TEAM_NAMES[1]=SIR_NAMES[1];SIR.myTeam=Number.isInteger(me.team)&&(me.team===0||me.team===1)?me.team:(Math.random()<.5?0:1);me.name=name;sirPlace(me,SIR.myTeam,0);me.fuel=1800;bots=[];SIR.annSeen=new Set();let _nb=room==='SIRIUS'?0:(SIR.sandbox?19:9);let names=[...BOT_NAMES];for(let i=names.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}let idx=[1,0];for(let i=0;i<_nb;i++){let team=i<(_nb-1)/2?SIR.myTeam:1-SIR.myTeam; /* fix123 sandbox 10v10 total incl player: me+9 vs 10; online worker 5v5 unchanged */let nb=newPlanet(names[i],0,3000,true);nb.fuel=1800;nb.min=160;nb.gas=40;sirPlace(nb,team,idx[team]++);nb.role=i%3;bots.push(nb)}asteroids=[];shards=[];for(let i=0;i<220;i++){let sys=i%2;let s=sirStarPos(sys);let a=Math.random()*6.283;let r=5645+Math.random()*8387;let v=sirCirc(r);asteroids.push({x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,px:0,py:0,rx:0,ry:0,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v,r:10+Math.random()*26,density:.8,mass:0,seed:Math.random()*6.28,artSeed:Math.random()*100,variant:(Math.random()*6)|0,rotV:(Math.random()-.5)*.08,hitCd:0,band:0})}for(let i=0;i<180;i++){let sys=i%2;let s=sirStarPos(sys);let a=Math.random()*6.283;let r=5806+Math.random()*8065;let v=sirCirc(r);let kind=Math.random()<.45?'gas':'min';shards.push({x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,px:0,py:0,rx:0,ry:0,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v,kind:kind,amt:kind==='min'?10:8,mass:.1,life:240,free:true,band:0})}for(let a of asteroids){a.px=a.rx=a.x;a.py=a.ry=a.y}for(let a of shards){a.px=a.rx=a.x;a.py=a.ry=a.y}for(let i=0;i<MOONS.length;i++){MOONS[i].orbit=6452+i*1290;MOONS[i].period=240*Math.pow((MOONS[i].orbit/SIR.scale)/850,1.5);MOONS[i].owner=null;MOONS[i].cap=0;MOONS[i].capState=null;MOONS[i].dead=false;MOONS[i].hp=750}cam.x=me.x;cam.y=me.y;sirInitState();{let _sn=document.getElementById('sysName');if(_sn)_sn.textContent=SIR_NAMES[SIR.myTeam]}msg(SIR.sandbox?'Sandbox: '+SIR_NAMES[SIR.myTeam]+'. Full level, invulnerability on, records off.':'You are '+SIR_NAMES[SIR.myTeam]+'. Planets give vision bands; destroy Aegis, Lance, then Crown around '+SIR_NAMES[1-SIR.myTeam]+'.',0,{key:'sirJoin:'+(SIR.sandbox?'sandbox':SIR.t0)+':'+SIR.myTeam})}
 function sirTeardown(){if(!SIR.active)return;SIR.active=false;SOLAR_BODIES=SOLAR_ORIG;TEAM_COLS[0]='#ff5a5a';TEAM_COLS[1]='#4da3ff';TEAM_NAMES[0]='Red';TEAM_NAMES[1]='Blue';for(let i=0;i<MOONS.length;i++){MOONS[i].orbit=6000+i*4800;MOONS[i].period=240*Math.pow(MOONS[i].orbit/850,1.5)}}
-function sirScore(team){if(SIR.serverScore)return SIR.serverScore[team]||0;let anchors=SIR.anchors.filter(a=>a.owner===team&&a.star!==team).length;return anchors*400+SIR.kills[team]*25} // capture planets: forward respawn only, no score, no refuel (fuel only from suns)
-function sirForwardPlace(p,team){let outer=SOLAR_BODIES.filter(b=>b.owner===team&&b.orbit>=12742); /* outermost owned A4/B4 */
- outer.sort((a,b)=>b.orbit-a.orbit);
- if(outer.length){let bp=bodyPos(outer[0],simTime),a=Math.random()*6.283,rr=outer[0].r+1677;
-  Object.assign(p,{x:bp.x+Math.cos(a)*rr,y:bp.y+Math.sin(a)*rr,px:0,py:0,rx:0,ry:0,vx:bp.vx-Math.sin(a)*58,vy:bp.vy+Math.cos(a)*58});
-  p.px=p.rx=p.x;p.py=p.ry=p.y;p.team=team;return outer[0].name}
- sirPlace(p,team,(Math.random()*5)|0);return null}
+function sirAnchorIcon(kind,col,size,prog,destroyed,locked,contested){
+ let r=15,c=2*Math.PI*r,off=c*(1-Math.max(0,Math.min(1,prog||0)));
+ let shape=kind===0?'<polygon points="20,9 29,14 29,26 20,31 11,26 11,14" fill="'+col+'"/>'
+  :kind===1?'<polygon points="20,7 25,24 20,20 15,24" fill="'+col+'"/><rect x="17" y="22" width="6" height="10" fill="'+col+'"/>'
+  :'<polygon points="9,29 9,15 15,21 20,10 25,21 31,15 31,29" fill="'+col+'"/>';
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 40 40" class="'+(contested?'sirContested':'')+'" style="vertical-align:middle;flex:none">'
+  +'<circle cx="20" cy="20" r="'+r+'" fill="rgba(10,14,20,.55)" stroke="rgba(255,255,255,.22)" stroke-width="3"/>'
+  +'<circle cx="20" cy="20" r="'+r+'" fill="none" stroke="'+(destroyed?'#e5484d':col)+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 20 20)"/>'
+  +shape+(destroyed?'<path d="M11 11 L29 29 M29 11 L11 29" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round"/>':'')+'</svg>'}
+function sirTeamIcons(t){
+ let anchors=[0,1,2].map(k=>{let an=SIR.anchors.find(a=>a.star===t&&a.kind===k)||{prog:0,locked:k===2};
+  let col=an.destroyed?'#3a424c':an.locked?'#8a939c':SIR_COLS[t];
+  let title=SIR_ANCHOR_DEF[k][0]+(an.destroyed?' destroyed':an.locked?' locked':' enemy progress '+Math.round((an.prog||0)*100)+'%');
+  return '<span title="'+title+'">'+sirAnchorIcon(k,col,26,an.destroyed?1:an.prog,an.destroyed,an.locked,an.contested)+'</span>'}).join('');
+ let dots=SOLAR_BODIES.filter(b=>b.sys===t).map(bd=>{let own=bd.owner>=0?SIR_COLS[bd.owner]:'#8a939c';
+  let bg=bd.prog>0?'conic-gradient('+SIR_COLS[bd.progTeam]+' '+(bd.prog*360)+'deg,'+own+' 0deg)':own;
+  return '<span title="'+bd.name+(bd.owner>=0?' '+SIR_NAMES[bd.owner]:' neutral')+(bd.prog>0?' '+Math.round(bd.prog*100)+'%':'')+'" class="'+(bd.contested?'sirContested':'')+'" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:'+bg+';border:1.5px solid rgba(255,255,255,.65);margin-left:3px;vertical-align:middle"></span>'}).join('');
+ return '<span style="display:inline-flex;align-items:center;gap:2px;float:right">'+anchors+'<span style="margin-left:5px">'+dots+'</span></span>'}
+let _sirEndTimer=0,_sirEndCount=0;
+function sirShowEnding(end){
+ if(!end)return;let key=(end.endAt||'')+':'+end.winner+':'+end.reason;
+ if(SIR.endingKey===key&&document.getElementById('sirEnding').style.display==='flex')return;
+ SIR.endingKey=key;SIR.ending=end;
+ let box=document.getElementById('sirEnding');if(!box)return;
+ let totals=end.totals||[0,0],per=end.perAnchor||[[0,0,0],[0,0,0]],weights=end.weights||SIR_ANCHOR_W;
+ document.getElementById('sirEndTitle').textContent=end.winner<0?'Draw':SIR_NAMES[end.winner]+' wins';
+ document.getElementById('sirEndTitle').style.color=end.winner<0?'#fff':SIR_COLS[end.winner];
+ document.getElementById('sirEndSub').textContent=end.reason==='crown'?'Crown destroyed':'60 minutes — weighted anchor progress';
+ let flare=document.getElementById('sirFlare');
+ flare.style.background=end.winner<0?'radial-gradient(circle,#ffffff88,transparent 70%)':'radial-gradient(circle,'+SIR_COLS[end.winner]+'cc,transparent 70%)';
+ flare.style.animation='none';void flare.offsetWidth;flare.style.animation='sirFlare 1.6s ease-out .9s both';
+ document.getElementById('sirEndTeams').innerHTML=[0,1].map(t=>
+  '<div class=team><div style="font-weight:900;letter-spacing:.06em;color:'+SIR_COLS[t]+'">'+SIR_NAMES[t]+'</div>'
+  +'<div class=sirEndAnchors>'+[0,1,2].map(k=>'<figure>'+sirAnchorIcon(k,per[t][k]>=1?'#3a424c':SIR_COLS[1-t],54,per[t][k],per[t][k]>=1,false,false)
+   +'<figcaption>'+SIR_ANCHOR_DEF[k][0]+'<br><span data-endpts="'+t+':'+k+'">0</span></figcaption></figure>').join('')+'</div>'
+  +'<div class=sirEndBar><i data-endbar="'+t+'" style="background:'+SIR_COLS[t]+'"></i></div>'
+  +'<div style="font-size:26px;font-weight:900;margin-top:6px" data-endtotal="'+t+'">0</div></div>').join('');
+ box.style.display='flex';
+ requestAnimationFrame(()=>{box.querySelectorAll('[data-endbar]').forEach(el=>{el.style.width=(totals[+el.dataset.endbar]/600*100)+'%'})});
+ let t0=performance.now();clearInterval(_sirEndCount);
+ _sirEndCount=setInterval(()=>{let f=Math.min(1,(performance.now()-t0)/3600);let e=1-Math.pow(1-f,3);
+  box.querySelectorAll('[data-endpts]').forEach(el=>{let[t,k]=el.dataset.endpts.split(':').map(Number);
+   el.textContent=weights[k]+' \u00d7 '+Math.round(per[t][k]*100)+'% = '+Math.round(weights[k]*per[t][k]*e)});
+  box.querySelectorAll('[data-endtotal]').forEach(el=>{el.textContent=Math.round(totals[+el.dataset.endtotal]*e)});
+  if(f>=1)clearInterval(_sirEndCount)},50);
+ clearTimeout(_sirEndTimer);_sirEndTimer=setTimeout(sirHideEnding,8200);
+ box.onclick=()=>sirHideEnding();
+ musicSirStinger(end.winner<0?'draw':end.winner===SIR.myTeam?'win':'lose')}
+function sirHideEnding(){let box=document.getElementById('sirEnding');if(box)box.style.display='none';clearInterval(_sirEndCount);clearTimeout(_sirEndTimer)}
+function sirBeginEndingLocal(winner,reason){
+ if(SIR.ending)return;let{totals,perAnchor}=sirTotals();
+ let end={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:Date.now()+8000,
+  banner:winner<0?'Draw':SIR_NAMES[winner]+' wins'};
+ SIR.ending=end;SIR.endingUntil=performance.now()+8000;sirShowEnding(end)}
 function sirApplyServer(sv){if(!sv||mode!=='sirius')return;
- if(sv.t0&&Math.abs(sv.t0-SIR.t0)>1500&&SIR.t0){SIR.banner=sv.banner||'New Sirius match';SIR.bannerUntil=performance.now()+8000;SIR._bannerKey=sv.t0+':'+SIR.banner;if(sv.winner===-1)musicSirStinger('draw');else if(Number.isInteger(sv.winner)&&sv.winner>=0)musicSirStinger(sv.winner===SIR.myTeam?'win':'lose')}
+ if(sv.t0&&SIR.t0&&Math.abs(sv.t0-SIR.t0)>1500){sirHideEnding();SIR.ending=null;SIR.endingKey=''} /* new match: ending overlay done */
  SIR.t0=sv.t0||SIR.t0;SIR.sim0=simTime;SIR.match0=Math.max(0,sv.elapsed||0);
- SIR.serverScore=sv.score||null;SIR.kills=sv.kills||SIR.kills;SIR.objective=sv.objective||[null,null];
+ SIR.kills=sv.kills||SIR.kills;SIR.objective=sv.objective||[null,null];
  if(sv.banner&&SIR._bannerKey!==(sv.t0+':'+sv.banner)&&performance.now()>SIR.bannerUntil){SIR.banner=sv.banner;SIR.bannerUntil=performance.now()+8000;SIR._bannerKey=sv.t0+':'+sv.banner}
  (sv.planets||[]).forEach((q,qi)=>{let bd=SOLAR_BODIES.find(b=>b.sys===q.sys&&b.name===q.name)||SOLAR_BODIES[qi];if(!bd)return;
-  bd.owner=q.owner;bd.prog=q.prog;bd.progTeam=q.progTeam;bd.checkpoint=q.checkpoint;bd.contested=q.contested});
+  bd.owner=q.owner;bd.prog=q.prog;bd.progTeam=q.progTeam;bd.contested=q.contested});
  for(let q of sv.anchors||[]){let an=SIR.anchors.find(a=>a.star===q.star&&a.kind===q.kind);if(!an)continue;
-  let _wasLocked=an.locked,_wasTele=an.tele;
-  an.owner=q.owner;an.prog=q.prog;an.progTeam=q.progTeam;an.checkpoint=q.checkpoint;an.contested=q.contested;an.locked=q.locked;
+  let _wasLocked=an.locked,_wasTele=an.tele,_wasDestroyed=an.destroyed;
+  an.owner=q.owner;an.prog=q.prog;an.progTeam=q.progTeam;an.contested=q.contested;an.locked=q.locked;an.destroyed=!!q.destroyed;
   an.tele=q.tele?{x:q.tele.x,y:q.tele.y,t:q.tele.t}:null;
   if(hasNetSnap){let ap=sirAnchorPos(an);
    if(_wasLocked&&!an.locked&&an.kind===2)sfx('crownUnlock',{own:1,pri:2});
-   if(an.kind===1&&!_wasTele&&an.tele)sfx('lanceTele',{x:ap.x,y:ap.y,pri:1});
+   if(an.destroyed&&!_wasDestroyed){addBurst(ap.x,ap.y,ap.vx,ap.vy,60,[SIR_COLS[an.star],'#ffffff','#e5484d'],260,1.1,4,true);sfx('anchorCap',{own:1,pri:2})}
+   if(an.kind===1&&!an.destroyed&&!_wasTele&&an.tele)sfx('lanceTele',{x:ap.x,y:ap.y,pri:1});
    if(an.kind===1&&_wasTele&&!an.tele&&_wasTele.t<=0.7)sfx('lanceFire',{x:ap.x,y:ap.y,pri:2})}}
+ if(sv.ending)sirShowEnding(sv.ending); /* Worker-authoritative ending: same calculation everywhere */
  for(let a of sv.ann||[]){if(SIR.annSeen.has(a.id))continue;SIR.annSeen.add(a.id);if(!hasNetSnap)continue;
-  if(a.kind==='checkpoint'){if(a.anchor){let an=SIR.anchors.find(q=>q.star===a.star&&q.kind===a.kindIdx);if(an){let ap=sirAnchorPos(an);sfx('capTick',{x:ap.x,y:ap.y,pitch:[1,1.2599,1.4983,2][a.level-1]||1})}}continue} // checkpoint: HUD ring + anchor chime only, no toast
-  if(a.kind==='captured'){msg(a.text,2,{dedupe:0});sfx(a.anchor?'anchorCap':'achieve',{own:1,pri:a.anchor?2:1});continue}
+  if(a.kind==='checkpoint'){if(a.anchor){let an=SIR.anchors.find(q=>q.star===a.star&&q.kind===a.kindIdx);if(an){let ap=sirAnchorPos(an);sfx('capTick',{x:ap.x,y:ap.y,pitch:[1,1.2599,1.4983,2][a.level-1]||1})}}continue}
+  if(a.kind==='captured'||a.kind==='destroyed'){msg(a.text,2,{dedupe:0});sfx(a.anchor?'anchorCap':'achieve',{own:1,pri:a.anchor?2:1});continue}
+  if(a.kind==='ending')continue; /* overlay carries it */
   if(a.kind==='teamkill'){let mine=(a.shares||[]).find(q=>q.name===me.name);let causeTxt=a.cause==='fuel'?' \u2014 crippled, ran out of fuel':'';
    if(mine){sfx('kill',{own:1,pri:a.shares[0].name===me.name?2:1,vol:a.shares[0].name===me.name?1:.6,pitch:a.shares[0].name===me.name?1:.9});
-    msg(((a.shares.length>1)?'Team kill: ':'Kill: ')+a.victim+causeTxt+' \u2014 +25 team, +'+mine.share+' you',2,{dedupe:0})}
-   else msg(SIR_NAMES[a.team]+' +25 \u2014 '+a.victim+' down',2,{dedupe:0});
+    msg(((a.shares.length>1)?'Team kill: ':'Kill: ')+a.victim+causeTxt+' \u2014 +'+mine.share+' you',2,{dedupe:0})}
+   else msg(a.victim+' down',2,{dedupe:0});
    continue}
   msg(a.text,2,{dedupe:0})}}
-function sirPresence(x,y,ring){let teams=[0,0];let all=[me].concat(bots).concat(remotes);for(let p of all){if(!p||p.hp<=0)continue;if(p===me&&dead)continue;if(p.team!==0&&p.team!==1)continue;if(Math.hypot(p.x-x,p.y-y)<ring)teams[p.team]++}return teams}
-function sirCaptureTick(obj,x,y,ring,capTime,dt,label,locked){let pres=sirPresence(x,y,ring);let atk=-1;for(let t=0;t<2;t++)if(pres[t]>0&&t!==obj.owner)atk=t;let defIn=obj.owner>=0&&pres[obj.owner]>0;if(locked){obj.contested=pres[0]>0&&pres[1]>0;return}if(atk>=0&&!defIn){if(obj.progTeam!==atk){obj.progTeam=atk;obj.prog=obj.checkpoint||0}let rate=(1+0.5*(pres[atk]-1))/capTime;if(obj._halfRate)rate*=.5;obj.prog=Math.min(1,obj.prog+rate*dt);let cp=Math.floor(obj.prog*4)/4;if(cp>obj.checkpoint)obj.checkpoint=cp;
-for(let th of[.25,.5,.75,.9]){let lvl=th===.9?4:Math.round(th*4);if(obj.prog>=th&&(obj.announced||0)<lvl){obj.announced=lvl;if(label.includes('Anchor'))sfx('capTick',{x:x,y:y,pitch:[1,1.2599,1.4983,2][lvl-1]})}}
-if(obj.prog>=1){obj.owner=atk;obj.prog=0;obj.progTeam=-1;obj.checkpoint=0;obj.announced=0;msg(label+' captured by '+SIR_NAMES[atk],2,{dedupe:0});sfx(label.includes('Anchor')?'anchorCap':'achieve',{own:1,pri:label.includes('Anchor')?2:1});sirCheckVictory()}}else if(atk<0&&obj.prog>(obj.checkpoint||0)){obj.prog=Math.max(obj.checkpoint||0,obj.prog-dt/capTime)}obj.contested=pres[0]>0&&pres[1]>0;obj.pres=pres}
-function sirCheckVictory(){for(let star=0;star<2;star++){let list=SIR.anchors.filter(a=>a.star===star);if(list.every(a=>a.owner===1-star)){sirEndMatch(1-star,SIR_NAMES[1-star]+' wins \u2014 all 3 anchors taken.');return}}}
-function sirEndMatch(winner,why){if(SIR.over)return;SIR.over=true;SIR.banner=why;SIR.bannerUntil=performance.now()+8000;musicSirStinger(winner===SIR.myTeam?'win':'lose');SIR.t0=Date.now();SIR.sim0=simTime;SIR.match0=0;sirInitState();sirPlace(me,SIR.myTeam,0);let idx=[1,0];for(let b of bots)sirPlace(b,b.team,idx[b.team]++);cam.x=me.x;cam.y=me.y;SIR.over=false}
-function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let mt=sirMatchT();if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&an.owner===an.star&&an.star!==SIR.myTeam){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an),dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1&&!dead){me.vx+=dx/d*65;me.vy+=dy/d*65;sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}if(mt>=SIR.dur){let s0=sirScore(0),s1=sirScore(1);sirEndMatch(s0===s1?SIR.myTeam:(s0>s1?0:1),SIR_NAMES[s0===s1?SIR.myTeam:(s0>s1?0:1)]+' wins '+s0+'\u2013'+s1);return}for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime);bd._halfRate=false;sirCaptureTick(bd,bp.x,bp.y,bd.r+484,SIR_CAP_TIME[SOLAR_BODIES.indexOf(bd)%4]||30,dt,bd.name,false)}for(let an of SIR.anchors) /* capture planets forward respawn only, fuel only from suns (fix105) */{let ap=sirAnchorPos(an);let aegis=SIR.anchors.find(a=>a.star===an.star&&a.kind===0);an._halfRate=an.kind!==0&&aegis.owner===an.star;let crownLocked=an.kind===2&&SIR.anchors.filter(a=>a.star===an.star&&a.kind<2).some(a=>a.owner===an.star);sirCaptureTick(an,ap.x,ap.y,968,an.capTime,dt,an.name+' Anchor of '+SIR_NAMES[an.star],crownLocked);if(an.locked&&!crownLocked&&an.kind===2)sfx('crownUnlock',{own:1,pri:2});an.locked=crownLocked;if(an.kind===0&&an.owner===an.star){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;let dx=p.x-ap.x,dy=p.y-ap.y;let d=Math.hypot(dx,dy);if(d<2194&&d>1){p.vx+=dx/d*65;p.vy+=dy/d*65}}sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}if(an.kind===1&&an.owner===an.star){if(an.tele){an.tele.t-=dt;if(an.tele.t<=0){let tg=an.tele;an.tele=null;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;if(Math.hypot(p.x-tg.x,p.y-tg.y)<548)damagePlanet(p,90,'lance',p.x,p.y)}laserBeams.push({mx:ap.x,my:ap.y,x:tg.x,y:tg.y,life:.35,blocked:true,pierce:[],anchor:an});sfx('lanceFire',{x:ap.x,y:ap.y,pri:2})}}else{an.lanceT-=dt;if(an.lanceT<=0){an.lanceT=5;let best=null,bd=1e18;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;let d=Math.hypot(p.x-ap.x,p.y-ap.y);if(d<1806&&d<bd){bd=d;best=p}}if(best){an.tele={x:best.x,y:best.y,t:1.2};sfx('lanceTele',{x:ap.x,y:ap.y,pri:1})}}}}}}
+function sirPresence(x,y,ring,bd,bp){let lists=[[],[]];let all=[me].concat(bots).concat(remotes);
+ for(let p of all){if(!p||p.hp<=0)continue;if(p===me&&dead)continue;if(p.team!==0&&p.team!==1)continue;
+  if(Math.hypot(p.x-x,p.y-y)>=ring)continue; /* Earths only: drones/satellites/moons never capture or stall */
+  let c=sirMassFactor(p.mass);
+  if(bd){let landed=(p===me&&landedOn===bd)||p.landed===bd.name||(Math.hypot(p.x-x,p.y-y)<bd.r+planetRadius(p)+90&&Math.hypot((p.vx||0)-(bp?bp.vx:0),(p.vy||0)-(bp?bp.vy:0))<90);
+   if(landed)c*=1.5} /* anchors cannot be landed on: no bonus there */
+  lists[p.team].push(c)}return lists}
+function sirCaptureTick(obj,x,y,ring,capTime,dt,label,locked,bd,bp){
+ let pres=sirPresence(x,y,ring,bd,bp);
+ let inRing=[pres[0].length>0,pres[1].length>0];
+ obj.contested=inRing[0]&&inRing[1];obj.pres=[pres[0].length,pres[1].length];
+ if(obj.destroyed)return;
+ if(locked){obj.prog=0;obj.progTeam=-1;return}
+ let chime=()=>{for(let th of[.25,.5,.75,.9]){let lvl=th===.9?4:Math.round(th*4);
+  if(obj.prog>=th&&(obj.announced||0)<lvl){obj.announced=lvl;if(label.includes('Anchor'))sfx('capTick',{x:x,y:y,pitch:[1,1.2599,1.4983,2][lvl-1]})}}};
+ if(!bd){ /* anchor: enemy only, never rewinds/decays, owner stalls by presence */
+  let atk=1-obj.star;
+  if(inRing[atk]&&!inRing[obj.star]){obj.progTeam=atk;
+   obj.prog=Math.min(1,obj.prog+sirTeamPower(pres[atk])*dt/capTime);chime();
+   if(obj.prog>=1){obj.destroyed=true;obj.prog=1;obj.tele=null;
+    addBurst(x,y,bp?bp.vx:0,bp?bp.vy:0,60,[SIR_COLS[obj.star],'#ffffff','#e5484d'],260,1.1,4,true);
+    msg(label+' destroyed by '+SIR_NAMES[atk],2,{dedupe:0});sfx('anchorCap',{own:1,pri:2});
+    if(obj.kind===2)sirBeginEndingLocal(atk,'crown')}}
+  return}
+ if(obj.contested)return; /* both teams in ring: complete stall */
+ let team=inRing[0]?0:inRing[1]?1:-1;
+ if(team<0){if(obj.prog>0){obj.prog=Math.max(0,obj.prog-dt/(2*capTime));if(obj.prog===0){obj.progTeam=-1;obj.announced=0}}return}
+ let power=sirTeamPower(pres[team]);
+ if(obj.owner===team){if(obj.prog>0&&obj.progTeam!==team){obj.prog=Math.max(0,obj.prog-power*dt/capTime);
+   if(obj.prog===0){obj.progTeam=-1;obj.announced=0}}return}
+ if(obj.owner===-1&&obj.prog>0&&obj.progTeam!==team){
+  obj.prog-=power*dt/capTime;
+  if(obj.prog<=0){obj.prog=-obj.prog;obj.progTeam=team;obj.announced=0}else return;
+ }else{obj.progTeam=team;obj.prog+=power*dt/capTime}
+ chime();
+ if(obj.prog>=1){let prev=obj.owner;obj.owner=team;obj.prog=0;obj.progTeam=-1;obj.announced=0;
+  msg(label+' vision band '+(prev>=0?'taken':'captured')+' by '+SIR_NAMES[team],2,{dedupe:0});
+  sfx('achieve',{own:1,pri:1})}}
+function sirEndMatchLocal(){
+ sirHideEnding();SIR.t0=Date.now();SIR.sim0=simTime;SIR.match0=0;sirInitState();
+ sirHomePlace(me,SIR.myTeam);me.hp=me.maxhp;me.fuel=1800;
+ for(let b of bots){sirHomePlace(b,b.team);b.hp=1000;b.fuel=1800}
+ cam.x=me.x;cam.y=me.y;msg('New Sirius match',2,{dedupe:0})}
+function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let mt=sirMatchT();
+ if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&!an.destroyed&&an.star!==SIR.myTeam){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an),dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1&&!dead){me.vx+=dx/d*65;me.vy+=dy/d*65;sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}
+ if(SIR.ending){if(performance.now()>=SIR.endingUntil)sirEndMatchLocal();return} /* capture frozen during ending */
+ if(mt>=SIR.dur){let{totals}=sirTotals();sirBeginEndingLocal(totals[0]===totals[1]?-1:(totals[0]>totals[1]?0:1),'timeout');return}
+ for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i],bp=bodyPos(bd,simTime);
+  sirCaptureTick(bd,bp.x,bp.y,bd.r+484,SIR_CAP_TIME[i%4],dt,bd.name,false,bd,bp)}
+ for(let an of SIR.anchors){let ap=sirAnchorPos(an);
+  let crownLocked=an.kind===2&&SIR.anchors.some(a=>a.star===an.star&&a.kind<2&&!a.destroyed);
+  sirCaptureTick(an,ap.x,ap.y,968,an.capTime,dt,an.name+' Anchor of '+SIR_NAMES[an.star],crownLocked,null,ap);
+  if(an.locked&&!crownLocked&&an.kind===2)sfx('crownUnlock',{own:1,pri:2});an.locked=crownLocked;
+  if(an.destroyed){an.tele=null;continue}
+  if(an.kind===0){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let all=[me].concat(bots);
+   for(let p of all){if(p.team===an.star||p.hp<=0)continue;let dx=p.x-ap.x,dy=p.y-ap.y,d=Math.hypot(dx,dy);
+    if(d<2194&&d>1){p.vx+=dx/d*65;p.vy+=dy/d*65}}sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}
+  if(an.kind===1){if(an.tele){an.tele.t-=dt;
+    if(an.tele.t<=0){let tg=an.tele;an.tele=null;let all=[me].concat(bots);
+     for(let p of all){if(p.team===an.star||p.hp<=0)continue;if(Math.hypot(p.x-tg.x,p.y-tg.y)<548)damagePlanet(p,90,'lance',p.x,p.y)}
+     laserBeams.push({mx:ap.x,my:ap.y,x:tg.x,y:tg.y,life:.35,blocked:true,pierce:[],anchor:an});sfx('lanceFire',{x:ap.x,y:ap.y,pri:2})}}
+   else{an.lanceT-=dt;if(an.lanceT<=0){an.lanceT=5;let best=null,bd2=1e18;let all=[me].concat(bots);
+     for(let p of all){if(p.team===an.star||p.hp<=0)continue;let d=Math.hypot(p.x-ap.x,p.y-ap.y);
+      if(d<1806&&d<bd2){bd2=d;best=p}}
+     if(best){an.tele={x:best.x,y:best.y,t:1.2};sfx('lanceTele',{x:ap.x,y:ap.y,pri:1})}}}}}}
 function sirBotMove(b,dt){let mt=sirMatchT();let enemy=1-b.team;let target=null;let role=b.role||0;
-let ownThreat=SIR.anchors.filter(a=>a.star===b.team&&(a.prog>.05||a.contested));
-if(role===0||ownThreat.length&&role!==1){let an=ownThreat[0]||SIR.anchors.filter(a=>a.star===b.team)[(bots.indexOf(b)%3+3)%3];target=sirAnchorPos(an)}
-else if(role===1){let list=SOLAR_BODIES.filter(x=>x.owner!==b.team);list.sort((a,c)=>Math.hypot(bodyPos(a,simTime).x-b.x,bodyPos(a,simTime).y-b.y)-Math.hypot(bodyPos(c,simTime).x-b.x,bodyPos(c,simTime).y-b.y));target=list[0]?bodyPos(list[0],simTime):null}
-else{let list=SIR.anchors.filter(a=>a.star===enemy&&a.owner!==b.team&&!(a.kind===2&&SIR.anchors.filter(x=>x.star===enemy&&x.kind<2).some(x=>x.owner===enemy)));
- if(mt>420&&list.length)target=sirAnchorPos(list[0]);
- else{let pl=SOLAR_BODIES.filter(x=>x.owner!==b.team&&x.sys===enemy);pl.sort((a,c)=>a.orbit-c.orbit);target=pl[0]?bodyPos(pl[0],simTime):null}}
-if(target){let fa=(bots.indexOf(b)%5)*2.399963+b.team*1.3;target={...target,x:target.x+Math.cos(fa)*532,y:target.y+Math.sin(fa)*532}}
-if(!target)return[0,0];let dx=target.x-b.x,dy=target.y-b.y;let d=Math.hypot(dx,dy)||1;let want=135;
-let dvx=(target.vx||0)+dx/d*Math.min(want,d*.035)-b.vx,dvy=(target.vy||0)+dy/d*Math.min(want,d*.035)-b.vy;
-let dl=Math.hypot(dvx,dvy)||1;let ta=thrustAccel(b,Math.max(1,counts(b,17)))*.8;let m=Math.min(ta,dl*1.4);b._thrustLvl=m/ta;return[dvx/dl*m,dvy/dl*m]}
+ if(SIR.ending)return[0,0];
+ let ownThreat=SIR.anchors.filter(a=>a.star===b.team&&!a.destroyed&&(a.prog>.02||a.contested));
+ let ownPlanetThreat=SOLAR_BODIES.filter(x=>x.owner===b.team&&(x.prog>.02||x.contested));
+ if(b.hp<300||b.fuel<240){let st=sirStarPos(b.team);target={x:st.x,y:st.y,vx:st.vx,vy:st.vy}}
+ else if(role===0&&(ownThreat.length||ownPlanetThreat.length)){
+  if(ownThreat.length)target=sirAnchorPos(ownThreat[0]);
+  else target=bodyPos(ownPlanetThreat[0],simTime)} /* defender enters ring to stall */
+ else if(role===1){let list=SOLAR_BODIES.filter(x=>x.owner!==b.team);
+  list.sort((a,c)=>Math.hypot(bodyPos(a,simTime).x-b.x,bodyPos(a,simTime).y-b.y)-Math.hypot(bodyPos(c,simTime).x-b.x,bodyPos(c,simTime).y-b.y));
+  target=list[0]?bodyPos(list[0],simTime):null} /* vision capturer */
+ else{let list=SIR.anchors.filter(a=>a.star===enemy&&!a.destroyed&&!(a.kind===2&&SIR.anchors.some(x=>x.star===enemy&&x.kind<2&&!x.destroyed)));
+  let planets=SOLAR_BODIES.filter(x=>x.owner!==b.team).sort((a,c)=>a.orbit-c.orbit);
+  if(mt>600&&list.length)target=sirAnchorPos(list[0]);
+  else if(planets.length)target=bodyPos(planets[0],simTime);
+  else if(list.length)target=sirAnchorPos(list[0])}
+ if(target){let fa=(bots.indexOf(b)%5)*2.399963+b.team*1.3;target={...target,x:target.x+Math.cos(fa)*420,y:target.y+Math.sin(fa)*420}}
+ if(!target)return[0,0];let dx=target.x-b.x,dy=target.y-b.y;let d=Math.hypot(dx,dy)||1;let want=135;
+ let dvx=(target.vx||0)+dx/d*Math.min(want,d*.035)-b.vx,dvy=(target.vy||0)+dy/d*Math.min(want,d*.035)-b.vy;
+ let dl=Math.hypot(dvx,dvy)||1;let ta=thrustAccel(b,Math.max(1,counts(b,17)))*.8;let m=Math.min(ta,dl*1.4);b._thrustLvl=m/ta;return[dvx/dl*m,dvy/dl*m]}
 function drawAnchorShape(g,x,y,size,kind,col,ang){g.save();g.translate(x,y);g.rotate(ang+Math.PI/2);g.scale(size/100,size/100);g.fillStyle='#7d8b96';g.strokeStyle='#59636f';g.lineWidth=5;if(kind===0){g.beginPath();for(let i=0;i<6;i++){let a=i/6*6.283-Math.PI/2;let px=Math.cos(a)*62,py=Math.sin(a)*62;i?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.fill();g.stroke();g.fillStyle=col;g.beginPath();g.moveTo(0,-38);g.lineTo(30,-22);g.lineTo(26,18);g.lineTo(0,42);g.lineTo(-26,18);g.lineTo(-30,-22);g.closePath();g.fill();g.stroke();for(let i=0;i<3;i++){let a=i/3*6.283-Math.PI/2;g.beginPath();g.arc(Math.cos(a)*62,Math.sin(a)*62,11,0,6.29);g.fillStyle=col;g.fill();g.stroke()}}else if(kind===1){g.beginPath();g.moveTo(0,-78);g.lineTo(16,-18);g.lineTo(46,42);g.lineTo(18,30);g.lineTo(12,62);g.lineTo(-12,62);g.lineTo(-18,30);g.lineTo(-46,42);g.lineTo(-16,-18);g.closePath();g.fill();g.stroke();g.strokeStyle=col;g.lineWidth=7;for(let yy of[-34,-12,10]){g.beginPath();g.moveTo(-17,yy);g.lineTo(17,yy);g.stroke()}g.beginPath();g.arc(0,34,17,0,6.29);g.fillStyle=col;g.fill();g.strokeStyle='#59636f';g.lineWidth=4;g.stroke();g.beginPath();g.arc(0,34,7,0,6.29);g.fillStyle='#fff';g.fill()}else{g.beginPath();g.moveTo(-52,44);g.lineTo(-52,-28);g.lineTo(-24,4);g.lineTo(0,-52);g.lineTo(24,4);g.lineTo(52,-28);g.lineTo(52,44);g.closePath();g.fill();g.stroke();for(let px of[-52,0,52]){g.beginPath();g.arc(px,px===0?-58:-34,11,0,6.29);g.fillStyle=col;g.fill();g.stroke()}g.save();g.rotate(Math.PI/4);g.fillStyle=col;g.fillRect(-19,-19+8,38,38);g.strokeRect(-19,-11,38,38);g.restore()}g.restore()}
 function clipOutSiriusStars(){let hw=W/2/cam.z+120/cam.z,hh=H/2/cam.z+120/cam.z;ctx.beginPath();ctx.rect(cam.x-hw,cam.y-hh,hw*2,hh*2);for(let t=0;t<2;t++){let st=sirStarPos(t);ctx.moveTo(st.x+SIR.starR,st.y);ctx.arc(st.x,st.y,SIR.starR,0,6.29)}ctx.clip('evenodd')} /* fix132 orbit/trajectory lines never render inside a Sirius star disc: even-odd clip = view rect minus both current star discs (dim pass star fill is translucent, so lines under it showed through; capture rings/trajectory draw after the stars). Star disc/stroke/labels, anchor art, Earths, impact cross/ghost drawn outside this clip */
-function drawSiriusWorld(dim){if(dim){ctx.save();ctx.globalAlpha=.32}/* fix130 Sirius A/B barycentre orbit paths: equal separation = one shared circle, opposite phase; alternating team-colour dashes so both paths read; dim pass = shadow outside FOV, bright pass clipped to vision like stars/anchors */ctx.save();clipOutSiriusStars();{let _or=sirSep(sirMatchT())/2;for(let star=0;star<2;star++){ctx.beginPath();ctx.arc(0,0,_or,0,6.29);ctx.strokeStyle=SIR_COLS[star]+'aa';ctx.lineWidth=2.5/cam.z;ctx.setLineDash([26/cam.z,18/cam.z]);ctx.lineDashOffset=star?22/cam.z:0;ctx.stroke()}ctx.setLineDash([]);ctx.lineDashOffset=0}ctx.restore();for(let star=0;star<2;star++){let s=sirStarPos(star);let col=SIR_COLS[star];ctx.save();clipOutSiriusStars();for(let an of SIR.anchors.filter(a=>a.star===star)){ctx.beginPath();ctx.arc(s.x,s.y,an.orbit,0,6.29);ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2/cam.z;ctx.setLineDash([16/cam.z,13/cam.z]);ctx.stroke();ctx.setLineDash([])}ctx.restore();let glow=ctx.createRadialGradient(s.x,s.y,40,s.x,s.y,SIR.starR*1.9);glow.addColorStop(0,col+'aa');glow.addColorStop(1,col+'00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(s.x,s.y,SIR.starR*1.9,0,6.29);ctx.fill();ctx.beginPath();ctx.arc(s.x,s.y,SIR.starR,0,6.29);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=4/cam.z;ctx.strokeStyle=shade(col,.81);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.5)' /* fix130 star flat stroke lw4 shade.81 */;ctx.beginPath();ctx.arc(s.x-SIR.starR*.3,s.y-SIR.starR*.3,SIR.starR*.16,0,6.29);ctx.fill();text(SIR_NAMES[star],s.x,s.y-SIR.starR-24/cam.z,17/cam.z,col);}for(let bd of dim?[]:SOLAR_BODIES){let bp=bodyPos(bd,simTime);if(!seenByMe(bp.x,bp.y,bd.r+581))continue;ctx.save();clipOutSiriusStars();ctx.beginPath();ctx.arc(bp.x,bp.y,bd.r+484,0,6.29);ctx.strokeStyle=bd.owner>=0?SIR_COLS[bd.owner]+'88':'rgba(255,255,255,.25)';ctx.lineWidth=3/cam.z;ctx.setLineDash([20/cam.z,14/cam.z]);ctx.stroke();ctx.setLineDash([]);if(bd.prog>0){ctx.beginPath();ctx.arc(bp.x,bp.y,bd.r+484,-Math.PI/2,-Math.PI/2+6.283*bd.prog);ctx.strokeStyle=SIR_COLS[bd.progTeam];ctx.lineWidth=7/cam.z;ctx.stroke()}ctx.restore();ctx.beginPath();ctx.arc(bp.x,bp.y,bd.r,0,6.29);ctx.fillStyle=bd.col;ctx.fill();ctx.lineWidth=Math.max(4,bd.r*.045);ctx.strokeStyle=bd.owner>=0?SIR_COLS[bd.owner]:shade(bd.col,.72);ctx.stroke();if(bd.rings){ctx.save();ctx.translate(bp.x,bp.y);ctx.rotate(-.32);ctx.beginPath();ctx.ellipse(0,0,bd.r*1.55,bd.r*.4,0,0,6.29);ctx.strokeStyle='rgba(230,211,163,.8)';ctx.lineWidth=bd.r*.09;ctx.stroke();ctx.restore()}text(bd.name,bp.x,bp.y-bd.r-16/cam.z,15/cam.z,bd.owner>=0?SIR_COLS[bd.owner]:'#ffffff')}for(let an of SIR.anchors){let ap=sirAnchorPos(an);let col=an.locked?'#8a939c':SIR_COLS[an.owner]; /* fix116 Crown locked just grey desaturated, label Crown only, no chain/shield icon */ctx.save();clipOutSiriusStars();ctx.beginPath();ctx.arc(ap.x,ap.y,968,0,6.29);ctx.strokeStyle=col+'99';ctx.lineWidth=3/cam.z;ctx.setLineDash([22/cam.z,15/cam.z]);ctx.stroke();ctx.setLineDash([]);if(an.prog>0){ctx.beginPath();ctx.arc(ap.x,ap.y,968,-Math.PI/2,-Math.PI/2+6.283*an.prog);ctx.strokeStyle=SIR_COLS[an.progTeam];ctx.lineWidth=8/cam.z;ctx.stroke()}if(an.tele&&!dim){ctx.beginPath();ctx.moveTo(ap.x,ap.y);ctx.lineTo(an.tele.x,an.tele.y);ctx.strokeStyle='rgba(255,82,82,.75)';ctx.lineWidth=3/cam.z;ctx.setLineDash([14/cam.z,10/cam.z]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(an.tele.x,an.tele.y,548,0,6.29);ctx.strokeStyle='rgba(255,82,82,.6)';ctx.stroke()}ctx.restore();drawAnchorShape(ctx,ap.x,ap.y,484,an.kind,col,ap.ang);text(an.name,ap.x+Math.cos(ap.ang)*435,ap.y+Math.sin(ap.ang)*435,15/cam.z,col)}if(!dim&&SIR.banner&&performance.now()<SIR.bannerUntil)text(SIR.banner,cam.x,cam.y-220/cam.z,30/cam.z,'#ffffff');if(dim)ctx.restore()}
+function drawSiriusWorld(dim){if(dim){ctx.save();ctx.globalAlpha=.32}
+ for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i];if(bd.owner<0)continue;let band=SIR_BANDS[i%4],st=sirStarPos(bd.sys);
+  ctx.save();clipOutSiriusStars();ctx.beginPath();ctx.arc(st.x,st.y,band[1],0,6.29);ctx.moveTo(st.x+band[0],st.y);ctx.arc(st.x,st.y,band[0],0,6.29);
+  ctx.fillStyle=SIR_COLS[bd.owner]+'0d';ctx.fill('evenodd');
+  ctx.strokeStyle=SIR_COLS[bd.owner]+'38';ctx.lineWidth=2.5/cam.z;ctx.setLineDash([26/cam.z,18/cam.z]);
+  ctx.beginPath();ctx.arc(st.x,st.y,band[0],0,6.29);ctx.stroke();ctx.beginPath();ctx.arc(st.x,st.y,band[1],0,6.29);ctx.stroke();ctx.setLineDash([]);ctx.restore()} /* faint territory tint + dashed edges, never opaque *//* fix130 Sirius A/B barycentre orbit paths: equal separation = one shared circle, opposite phase; alternating team-colour dashes so both paths read; dim pass = shadow outside FOV, bright pass clipped to vision like stars/anchors */ctx.save();clipOutSiriusStars();{let _or=sirSep(sirMatchT())/2;for(let star=0;star<2;star++){ctx.beginPath();ctx.arc(0,0,_or,0,6.29);ctx.strokeStyle=SIR_COLS[star]+'aa';ctx.lineWidth=2.5/cam.z;ctx.setLineDash([26/cam.z,18/cam.z]);ctx.lineDashOffset=star?22/cam.z:0;ctx.stroke()}ctx.setLineDash([]);ctx.lineDashOffset=0}ctx.restore();for(let star=0;star<2;star++){let s=sirStarPos(star);let col=SIR_COLS[star];ctx.save();clipOutSiriusStars();for(let an of SIR.anchors.filter(a=>a.star===star)){ctx.beginPath();ctx.arc(s.x,s.y,an.orbit,0,6.29);ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2/cam.z;ctx.setLineDash([16/cam.z,13/cam.z]);ctx.stroke();ctx.setLineDash([])}ctx.restore();let glow=ctx.createRadialGradient(s.x,s.y,40,s.x,s.y,SIR.starR*1.9);glow.addColorStop(0,col+'aa');glow.addColorStop(1,col+'00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(s.x,s.y,SIR.starR*1.9,0,6.29);ctx.fill();ctx.beginPath();ctx.arc(s.x,s.y,SIR.starR,0,6.29);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=4/cam.z;ctx.strokeStyle=shade(col,.81);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.5)' /* fix130 star flat stroke lw4 shade.81 */;ctx.beginPath();ctx.arc(s.x-SIR.starR*.3,s.y-SIR.starR*.3,SIR.starR*.16,0,6.29);ctx.fill();text(SIR_NAMES[star],s.x,s.y-SIR.starR-24/cam.z,17/cam.z,col);}for(let bd of dim?[]:SOLAR_BODIES){let bp=bodyPos(bd,simTime);if(!seenByMe(bp.x,bp.y,bd.r+581))continue;ctx.save();clipOutSiriusStars();ctx.beginPath();ctx.arc(bp.x,bp.y,bd.r+484,0,6.29);ctx.strokeStyle=bd.owner>=0?SIR_COLS[bd.owner]+'88':'rgba(255,255,255,.25)';ctx.lineWidth=3/cam.z;ctx.setLineDash([20/cam.z,14/cam.z]);ctx.stroke();ctx.setLineDash([]);if(bd.prog>0){ctx.beginPath();ctx.arc(bp.x,bp.y,bd.r+484,-Math.PI/2,-Math.PI/2+6.283*bd.prog);ctx.strokeStyle=SIR_COLS[bd.progTeam];ctx.lineWidth=7/cam.z;ctx.stroke()}ctx.restore();ctx.beginPath();ctx.arc(bp.x,bp.y,bd.r,0,6.29);ctx.fillStyle=bd.col;ctx.fill();if(bd.owner>=0){ctx.fillStyle=SIR_COLS[bd.owner]+'59';ctx.fill()}ctx.lineWidth=Math.max(5,bd.r*.06);ctx.strokeStyle=bd.owner>=0?SIR_COLS[bd.owner]:'#cfd6dd';ctx.stroke(); /* owner shade+ring, neutral grey/white */if(bd.rings){ctx.save();ctx.translate(bp.x,bp.y);ctx.rotate(-.32);ctx.beginPath();ctx.ellipse(0,0,bd.r*1.55,bd.r*.4,0,0,6.29);ctx.strokeStyle='rgba(230,211,163,.8)';ctx.lineWidth=bd.r*.09;ctx.stroke();ctx.restore()}text(bd.name,bp.x,bp.y-bd.r-16/cam.z,15/cam.z,bd.owner>=0?SIR_COLS[bd.owner]:'#ffffff')}for(let an of SIR.anchors){let ap=sirAnchorPos(an);let col=an.destroyed?'#3a424c':an.locked?'#8a939c':SIR_COLS[an.star]; /* fix116 Crown locked just grey desaturated, label Crown only, no chain/shield icon */ctx.save();clipOutSiriusStars();ctx.beginPath();ctx.arc(ap.x,ap.y,968,0,6.29);ctx.strokeStyle=col+'99';ctx.lineWidth=3/cam.z;ctx.setLineDash([22/cam.z,15/cam.z]);if(!an.destroyed)ctx.stroke();ctx.setLineDash([]);if(an.prog>0&&!an.destroyed){ctx.beginPath();ctx.arc(ap.x,ap.y,968,-Math.PI/2,-Math.PI/2+6.283*an.prog);ctx.strokeStyle=SIR_COLS[an.progTeam];ctx.lineWidth=8/cam.z;ctx.stroke()}if(an.tele&&!dim){ctx.beginPath();ctx.moveTo(ap.x,ap.y);ctx.lineTo(an.tele.x,an.tele.y);ctx.strokeStyle='rgba(255,82,82,.75)';ctx.lineWidth=3/cam.z;ctx.setLineDash([14/cam.z,10/cam.z]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(an.tele.x,an.tele.y,548,0,6.29);ctx.strokeStyle='rgba(255,82,82,.6)';ctx.stroke()}ctx.restore();ctx.save();if(an.destroyed)ctx.globalAlpha=.45;drawAnchorShape(ctx,ap.x,ap.y,484,an.kind,col,ap.ang);ctx.restore();if(an.destroyed){ctx.strokeStyle='#e5484d';ctx.lineWidth=10/cam.z;ctx.beginPath();ctx.moveTo(ap.x-260,ap.y-260);ctx.lineTo(ap.x+260,ap.y+260);ctx.moveTo(ap.x+260,ap.y-260);ctx.lineTo(ap.x-260,ap.y+260);ctx.stroke()}text(an.name+(an.destroyed?' ✕':''),ap.x+Math.cos(ap.ang)*435,ap.y+Math.sin(ap.ang)*435,15/cam.z,col)}if(!dim&&SIR.banner&&performance.now()<SIR.bannerUntil)text(SIR.banner,cam.x,cam.y-220/cam.z,30/cam.z,'#ffffff');if(dim)ctx.restore()}
 
 function scoreOf(p,isMe){
  let techN=p.tech?(p.tech.size??p.tech.length??0):0;
@@ -1039,7 +1181,7 @@ function sunCrashFx(p){let r=Math.hypot(p.x,p.y)||1;let R=planetRadius(p);
  effects.push({ring:true,x:cx,y:cy,vx:ux*40,vy:uy*40,t:0,fresh:1,life:1.6,size:Math.max(160,R*2.4,minPx*1.6),col:'#ffd83d'}); // shockwave ring, same centre+drift as core (fix105: no offset duplicate glow plume)
 }
 function geoMarginal(n){return 180*Math.pow(.8,Math.pow(n-1,1.4))}function geoTotal(n){let t=0;for(let i=1;i<=n;i++)t+=geoMarginal(i);return t}function geoNext(p){return geoMarginal(counts(p,21)+1)}function geoTotalSplit(p){let pn=countsAt(p,21,false),mn=countsAt(p,21,true),t=0;for(let i=1;i<=pn;i++)t+=geoMarginal(i);for(let i=pn+1;i<=pn+mn;i++)t+=geoMarginal(i)*.5;return t} // moon geothermal: planet plants take first marginals, moon plants later marginals halved // geothermal count decay accelerating: marginal 180/144/100/64/38, 2nd-3rd gap 44, no HP decay
-function energyCap(p){if(p._ecAt!==undefined&&simTime-p._ecAt<.25)return p._ecV;let d=starDist(p.x,p.y)/(SIR.active?SIR.scale:1),solar=60+200*Math.max(0,Math.min(1,(3600-d)/2800));let _ec=countsAt(p,7,false)*75+countsAt(p,7,true)*25+countsAt(p,8,false)*100+countsAt(p,8,true)*35+countsAt(p,9,false)*125+countsAt(p,9,true)*45+countsAt(p,16,false)*solar+countsAt(p,16,true)*solar*1.5+geoTotalSplit(p)+(hasLab(p,'he3')?80:0);p._ecAt=simTime;p._ecV=_ec;return _ec} // moon wind ~1/3, solar x1.5, geo halved marginals // turbine +50/s USER OVERRIDE (vanilla +75); solar 20->200 near sun (curve inferred)
+function energyCap(p){if(p._ecAt!==undefined&&simTime-p._ecAt<.25)return p._ecV;let d=starDist(p.x,p.y)/(SIR.active?SIR.scale:1),solar=60+200*Math.max(0,Math.min(1,(3600-d)/2800));let _ec=countsAt(p,7,false)*75+countsAt(p,7,true)*25+countsAt(p,8,false)*100+countsAt(p,8,true)*35+countsAt(p,9,false)*125+countsAt(p,9,true)*45+countsAt(p,16,false)*solar+countsAt(p,16,true)*solar*1.5+geoTotalSplit(p)+(hasLab(p,'he3')?80:0);_ec*=sirFieldFactor(p);p._ecAt=simTime;p._ecV=_ec;return _ec} /* fix133 enemy vision band -30% energy production */ // moon wind ~1/3, solar x1.5, geo halved marginals // turbine +50/s USER OVERRIDE (vanilla +75); solar 20->200 near sun (curve inferred)
 const ROCKET_SPIKE=800; // rocket launch spike: needs Battery built + 800mAs stored charge, consumed per launch (stable voltage cannot bear spike)
 function rocketSpikeReady(p){return batteryCount(p)>0&&(p.batteryCharge||0)>=ROCKET_SPIKE}
 function energyEff(p,dt){let cap=energyCap(p),use=energyUse(p),maxCharge=batteryCap(p);p.batteryCharge=Math.min(maxCharge,p.batteryCharge||0);if(cap>=use){p.batteryCharge=Math.min(maxCharge,p.batteryCharge+(cap-use)*dt);return 1}let deficit=use-cap;if(p.batteryCharge>0){let covered=Math.min(deficit,p.batteryCharge/Math.max(dt,.001));p.batteryCharge-=covered*dt;return (cap+covered)/use}return cap/use} // overshoot: battery covers deficit until empty, then efficiency=cap/use
@@ -1049,10 +1191,14 @@ function effVisual(p){let now=performance.now()/1000,cap=energyCap(p),use=energy
 function energyUse(p){let a=0;for(let i=0;i<p.slots.length;i++){if(p===me&&landedOn&&p.slots[i]===22)continue;let b=BLDMAP[p.slots[i]];if(b&&b[5]<0)a-=b[5]}if(p===me&&(thrust.x||thrust.y)&&counts(p,17))a+=20;return a} // thruster -20 idle/-40 firing; kinetic -10 idle (firing -30 not in base use)
 function vision(p){if(p&&p._visAt!==undefined&&simTime-p._visAt<.5)return p._visV;let v=1000+Math.max(countsAt(p,15,false)?600:0,countsAt(p,15,true)?1200:0)+(hasLab(p,'exotic')?300:0);if(p){p._visAt=simTime;p._visV=v}return v} // .5s cache: countsAt+isMoonSlot per seenByMe call // observatory 1600, moon observatory 2200, max contribution
 function earthVision(p){return 1000+(countsAt(p,15,false)?600:0)+(hasLab(p,'exotic')?300:0)} // drone recognition ONLY: Earth body vision (Earth Observatory +600, exotic +300); satellite FOV and moon Observatory do NOT guide drones (player fog/render/trajectory/discovery still owner+satellite via seenByOwner)
-const SAT_VISION=1200,SAT_VISION_STABLE=1800;function satVision(q){return q.capStable?SAT_VISION_STABLE:SAT_VISION}function seenByOwner(owner,x,y,pad=0){let _v=vision(owner)+pad,_dx=x-owner.x,_dy=y-owner.y,_sv=0;if(_dx*_dx+_dy*_dy<=_v*_v)return true;let _os=owner._satCache;if(!_os||simTime-(owner._satCacheAt||-9)>.5){_os=owner._satCache=satellites.filter(q=>q.owner===owner);owner._satCacheAt=simTime}return _os.some(q=>(_dx=x-q.x,_dy=y-q.y,_sv=satVision(q)+pad,_dx*_dx+_dy*_dy<=_sv*_sv))} // own-sat list cached .5s: was scan all ~104 satellites per seenByMe // squared: called per entity per render/scan
+const SAT_VISION=1200,SAT_VISION_STABLE=1800;function satVision(q){return q.capStable?SAT_VISION_STABLE:SAT_VISION}function seenByOwner(owner,x,y,pad=0){if(SIR.active&&owner&&sirBandAt(owner.team,x,y,pad))return true;let _v=vision(owner)+pad,_dx=x-owner.x,_dy=y-owner.y,_sv=0;if(_dx*_dx+_dy*_dy<=_v*_v)return true;let _os=owner._satCache;if(!_os||simTime-(owner._satCacheAt||-9)>.5){_os=owner._satCache=satellites.filter(q=>q.owner===owner);owner._satCacheAt=simTime}return _os.some(q=>(_dx=x-q.x,_dy=y-q.y,_sv=satVision(q)+pad,_dx*_dx+_dy*_dy<=_sv*_sv))} // own-sat list cached .5s: was scan all ~104 satellites per seenByMe // squared: called per entity per render/scan
 function sirHomeVision(){return[]} // fix105 equal FOV: neither side's sun/anchors give vision; both shadowed unless player/satellite FOV
 function seenByMe(x,y,pad=0){return seenByOwner(me,x,y,pad)} // player+own satellites only, equal both sides (fix105)
-function clipVision(){ctx.beginPath();ctx.arc(me.rx,me.ry,vision(me),0,6.29);for(let q of satellites)if(q.owner===me){let _sv=satVision(q);ctx.moveTo(q.rx+_sv,q.ry);ctx.arc(q.rx,q.ry,_sv,0,6.29)}ctx.clip()} // FOV = owner + own satellites only; fighter/mining drones contribute no vision/knowledge // decompile: Optics research unlocks Observatory only, no direct FOV; Observatory vision non-stacking, total 1190 preserved
+function clipVision(){ctx.beginPath();ctx.arc(me.rx,me.ry,vision(me),0,6.29);for(let q of satellites)if(q.owner===me){let _sv=satVision(q);ctx.moveTo(q.rx+_sv,q.ry);ctx.arc(q.rx,q.ry,_sv,0,6.29)}
+ if(SIR.active)for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i];if(bd.owner!==SIR.myTeam)continue;let band=SIR_BANDS[i%4],st=sirStarPos(bd.sys);
+  ctx.moveTo(st.x+band[1],st.y);ctx.arc(st.x,st.y,band[1],0,6.29);ctx.moveTo(st.x+band[0],st.y);ctx.arc(st.x,st.y,band[0],0,6.29,true)}
+ ctx.clip()} /* fix133 FOV union = Earth + satellites + owned bands; annulus inner arc reversed (winding -1) so nonzero clip = union with hole, overlaps never cancel vision */
+function clipSirBand(bd){let i=SOLAR_BODIES.indexOf(bd)%4,band=SIR_BANDS[i],st=sirStarPos(bd.sys);ctx.beginPath();ctx.arc(st.x,st.y,band[1],0,6.29);ctx.moveTo(st.x+band[0],st.y);ctx.arc(st.x,st.y,band[0],0,6.29);ctx.clip('evenodd')} /* one annulus per pass: overlapping bands never XOR a hole */ // FOV = owner + own satellites only; fighter/mining drones contribute no vision/knowledge // decompile: Optics research unlocks Observatory only, no direct FOV; Observatory vision non-stacking, total 1190 preserved
 const MSG_TIER=[{dur:6500,dedupe:Infinity},{dur:4500,dedupe:4000},{dur:3000,dedupe:6000},{dur:2200,dedupe:10000},{dur:1500,dedupe:15000}]; // fix119 Gemini importance tiers T0 mission 6.5s / T1 urgent 4.5s / T2 tactical 3.0s / T3 progression 2.2s / T4 trivial 1.5s
 let _msgTimer=0,_msgQueue=[],_msgCur=null,_msgLast={};const msgEl=document.getElementById('msg');
 function msgForget(prefix){for(let k in _msgLast)if(k.startsWith(prefix))delete _msgLast[k]}
@@ -1618,8 +1764,8 @@ function adoptHp(p,snapHp){ // snapshot hp vs locally predicted damage
 // Sirius (fix118 team kill): the same pool is split between killer and every
 // assistant on the killer's team with >=25 contribution, proportional to
 // contribution (rounding remainder to killer, shares sum to the pool), and
-// the team scores +25 once. Online Sirius the Worker is authoritative for
-// the split/team score/announcement, so the client does not double-pay here;
+// no team score (fix133). Online Sirius the Worker is authoritative for
+// the split/announcement, so the client does not double-pay here;
 // local Sirius sandbox applies the identical split locally.
 // Fuel death needs >=150 contribution (crippled, not merely tagged once).
 // No self/teammate credit, no double credit (_killCredited), expiry 15s.
@@ -1630,7 +1776,7 @@ function creditDeath(v,cause){if(!v||v._killCredited||v===me)return null;let lis
  let causeTxt={sun:' — knocked into the sun',far:' — knocked out of the system',crash:' — crash after combat',fuel:' — crippled, ran out of fuel',direct:''}[cause]||'';
  let pool=Math.round(300+(v.score||1500)*.08);
  if(typeof SIR!=='undefined'&&SIR.active&&(killer.team===0||killer.team===1)){
-  if(room==='SIRIUS')return killer; // Worker pays the split + team score + announcement
+  if(room==='SIRIUS')return killer; // Worker pays the split + announcement
   let crew=list.filter(e=>e.atk.team===killer.team&&e.amt>=25);
   let tot=crew.reduce((t,e)=>t+e.amt,0),paid=0;
   let shares=crew.map((e,i)=>{let sh=i===0?0:Math.floor(pool*e.amt/tot);paid+=sh;return{atk:e.atk,share:sh}});
@@ -1639,8 +1785,8 @@ function creditDeath(v,cause){if(!v||v._killCredited||v===me)return null;let lis
   SIR.kills[killer.team]++;
   {let _mine=shares.find(s=>s.atk===me);
    if(_mine){sfx('kill',{own:1,pri:shares[0].atk===me?2:1,vol:shares[0].atk===me?1:.6,pitch:shares[0].atk===me?1:.9});
-    msg((shares.length>1?'Team kill: ':'Kill: ')+v.name+causeTxt+' \u2014 +25 team, +'+_mine.share+' you',2,{dedupe:0})}
-   else msg(SIR_NAMES[killer.team]+' +25 \u2014 '+v.name+' down',2,{dedupe:0})}
+    msg((shares.length>1?'Team kill: ':'Kill: ')+v.name+causeTxt+' \u2014 +'+_mine.share+' you',2,{dedupe:0})}
+   else msg(v.name+' down',2,{dedupe:0})}
   return killer}
  if(killer===me){battleScore+=pool;sfx('kill',{own:1,pri:2});msg('Kill: '+v.name+causeTxt+' (+'+pool+')',2,{dedupe:0})}
  else if(list[1]&&list[1].atk===me&&list[1].amt>=25&&list[1].amt>=list[0].amt*.3){battleScore+=100;sfx('kill',{own:1,pri:1,vol:.6,pitch:.9});msg('Assist: '+v.name+causeTxt+' (+100)',2,{dedupe:0})}
@@ -2181,7 +2327,7 @@ Combat:[
  {id:'shield',spr:'b28',name:'Shield Generator',body:'<p>The shield softens every hit you take while you still have minerals to feed it.</p><p class=meta>Damage taken is reduced by 25 percent.</p><p><b>Tip:</b> keep a mineral reserve before a fight, or the shield will fade when you need it most.</p>'},
  {id:'fighters',spr:'droneFight',name:'Fighter drones',body:'<p>Fighter drones protect you and hunt nearby enemies. They choose targets in this order:</p><ol><li>Attackers hitting your planet</li><li>Attackers hitting your moon</li><li>Enemy planets</li><li>Enemy moons</li><li>Enemy fighter drones</li><li>Enemy mining drones</li></ol><p>Drones only work inside your own planet vision. Satellites help you see, but they do not guide your drones.</p>'},
  {id:'miners',spr:'droneMine',name:'Mining drones',body:'<p>Mining drones seek asteroids and loose shards inside your planet vision and bring the minerals home.</p><p>They keep a safe distance from the asteroid they are mining and fly around it to collect shards. If an enemy closes in, they run away and look for safer work.</p>'},
- {id:'kills',spr:'techMoon',name:'Kills and your moon',body:'<p>Destroying an enemy drops shards you can collect and earns battle score. In Sirius Assault a team kill splits that battle score between the killer and every assistant who contributed, in proportion to their contribution, and the team scores +25.</p><p>Your moon has 750 health and can be attacked like a small planet. Losing it means losing the buildings on it, so do not leave it undefended.</p>'}],
+ {id:'kills',spr:'techMoon',name:'Kills and your moon',body:'<p>Destroying an enemy drops shards you can collect and earns battle score. In Sirius Assault a team kill splits that battle score between the killer and every assistant who contributed, in proportion to their contribution, and there is no team score.</p><p>Your moon has 750 health and can be attacked like a small planet. Losing it means losing the buildings on it, so do not leave it undefended.</p>'}],
 Exploration:[
  {id:'discover',spr:'planet',name:'Discover planets',body:'<p>Fly out and find every planet from Mercury to Neptune. Each discovery earns score, and farther planets are worth more.</p><p>Planets also hold special resources. Land with a Sampler to collect them.</p>'},
  {id:'sampler',spr:'b33',name:'Land and Sampler',body:'<p>Land gently, with the landing light green, and a Sampler will collect the planet special resource while you rest there.</p><p>Collect five of the same resource to engineer a permanent upgrade for your planet, such as tougher crust or better fuel use. Engineering lives in the Research panel.</p>'},
@@ -2346,8 +2492,8 @@ const CHANGELOG_ERAS=[
   'Landing and liftoff became a process: settling onto a surface, thruster alignment, and a charged liftoff, with soft/hard landing signals.',
   'Help with clickable building/research guides, Records with 21 achievements, Settings for sound and music, and a two-phase exploration/war soundtrack.']],
  ['beta2','Beta 2','Beta 2 \u00b7 27 Dec 2026',[
-  'Sirius Assault: a shared online twin-star war. Sirius A and Sirius B circle each other at a fixed distance \u2014 capture planets, then conquer all 3 Stellar Anchors around the enemy star. At 60 minutes the higher score wins. Bots fill both teams to 5v5, capture and score are server-run, and forward respawn drops you at your outermost captured planet. Team kills split the battle-score reward between killer and assistants and score +25 for the team.',
-  'Stellar Anchors: Aegis, Lance, and Crown orbit each star, evenly spaced. Capture Aegis and Lance before the Crown unlocks.',
+  'Sirius Assault: a shared online twin-star war, 60 minutes, bots fill both teams to 5v5. Planets are vision territory: A1/B1 start owned, every planet is capturable, and a captured planet reveals its whole orbit band to your team while enemies inside that band lose 30% energy production. The spawn belt sits inside A1/B1, outside every band, so losing A1 never exposes your spawn.',
+  'Stellar Anchors are permanent siege: Aegis (outer), Lance, then Crown (inner, locked until the other two fall). Enemy progress never rewinds — defenders stall it by entering the ring. Destroying the Crown wins at once; at 60 minutes weighted anchor progress decides (Aegis 100, Lance 200, Crown 300), shown as an animated calculation. No team score; the leaderboard shows anchor progress rings and planet dots.',
   'Solar Arena now refreshes every 6 hours, with a countdown in its preview.',
   'Trajectory prediction marks the first impact on a planet, moon, or star with a cross on a dashed ghost disc showing where that body will be \u2014 green for a soft landing, red for a hard crash \u2014 and only counts gravity from bodies inside your field of view.',
   'Messages now last by importance: the Sirius mission brief stays longest, urgent warnings next, and trivial confirmations are brief or gone. Sirius has its own faster twin-star soundtrack and objective sounds for Lance, Aegis, Crown, and anchor captures.']]];
@@ -2411,8 +2557,8 @@ function startMode(m,code){
 /* fix94 gamemode box: animated Solar/Sirius preview, arrows, swipe, dots */
 const MODES=[
  {title:'Solar — Arena',sub:'One star · team arena · refreshes every 6h',tag:'Grow your planet, fight together, rule the system',play:'Play',disabled:false},
- {title:'Sirius — Assault',sub:'Two stars · conquer their anchors · 60 min',tag:'Capture all 3 anchors around the enemy star',play:'Play',disabled:false}];
-let modeSel=0;let _sirLobby={t0:0,dur:3600,at:0};let _arenaLobby={t0:0,dur:21600,cycle:0};function arenaLobbyTimeLeft(){if(!_arenaLobby.t0)return null;let el=(Date.now()-_arenaLobby.t0)/1000;return _arenaLobby.dur-(el%_arenaLobby.dur)}function arenaLobbyPoll(){fetch(API+'/arena/state').then(r=>r.json()).then(j=>{if(j&&j.t0)_arenaLobby={t0:j.t0,dur:j.dur||21600,cycle:j.cycle||0}}).catch(()=>setTimeout(arenaLobbyPoll,2000))}arenaLobbyPoll();setInterval(arenaLobbyPoll,10000);function sirLobbyTimeLeft(){if(!_sirLobby.t0)return null;let el=(Date.now()-_sirLobby.t0)/1000;let left=_sirLobby.dur-(el%_sirLobby.dur);return left}function sirLobbyPoll(){fetch(API+'/sirius/state').then(r=>r.json()).then(j=>{if(j&&j.t0){_sirLobby={t0:j.t0,dur:j.dur||3600,at:Date.now()};SIR.t0=j.t0}}).catch(()=>setTimeout(sirLobbyPoll,2000))}sirLobbyPoll();setInterval(sirLobbyPoll,5000);
+ {title:'Sirius — Assault',sub:'Two stars · destroy their anchors · 60 min',tag:'Planets give vision bands — destroy Aegis, Lance, Crown',play:'Play',disabled:false}];
+let modeSel=0;let _sirLobby={t0:0,dur:3600,at:0};let _arenaLobby={t0:0,dur:21600,cycle:0};function arenaLobbyTimeLeft(){if(!_arenaLobby.t0)return null;let el=(Date.now()-_arenaLobby.t0)/1000;return _arenaLobby.dur-(el%_arenaLobby.dur)}let _arenaPollBusy=false,_sirPollBusy=false;function _lobbyVisible(){let l=document.getElementById('lobby');return !l||l.style.display!=='none'}function arenaLobbyPoll(){if(_arenaPollBusy||!_lobbyVisible())return;_arenaPollBusy=true;fetch(API+'/arena/state').then(r=>r.json()).then(j=>{if(j&&j.t0)_arenaLobby={t0:j.t0,dur:j.dur||21600,cycle:j.cycle||0}}).catch(()=>{}).finally(()=>_arenaPollBusy=false)} /* fix133 lobby polls only while menu visible, never during a match */arenaLobbyPoll();setInterval(arenaLobbyPoll,10000);function sirLobbyTimeLeft(){if(!_sirLobby.t0)return null;let el=(Date.now()-_sirLobby.t0)/1000;let left=_sirLobby.dur-(el%_sirLobby.dur);return left}function sirLobbyPoll(){if(_sirPollBusy||!_lobbyVisible())return;_sirPollBusy=true;fetch(API+'/sirius/state').then(r=>r.json()).then(j=>{if(j&&j.t0){_sirLobby={t0:j.t0,dur:j.dur||3600,at:Date.now()};if(mode==='menu')SIR.t0=j.t0}}).catch(()=>{}).finally(()=>_sirPollBusy=false)}sirLobbyPoll();setInterval(sirLobbyPoll,5000);
 function modeSelect(i){
  modeSel=((i%2)+2)%2;try{localStorage.setItem('orbitarMode',modeSel===1?'sirius':'solar')}catch(e){}let m=MODES[modeSel];
  let track=document.getElementById('modeTrack');track.classList.remove('dragging');
@@ -2546,7 +2692,7 @@ document.getElementById('respawnBtn').onclick=()=>{document.getElementById('deat
  let n=me.name,retained=dead?dead.retainedMass||0:respawnRetainedMass(respawnProg.pendingPreMass||0,respawnProg.pendingDeathSlots||5),chosen=dead?[...(dead.fixedTech||[])]:respawnFixedTech(respawnProg.pendingDeathSlots||5);
  respawnProg.pendingMass=0;respawnProg.pendingTech=[];respawnProg.pendingPreMass=0;respawnProg.pendingDeathSlots=5;saveRespawnProg();
  dead=null;if(mode==='sirius'&&room==='SIRIUS'){let _team=SIR.myTeam;reset();clearSelectionState();me.name=n;me.mass=retained;syncSlots(me);me.tech=new Set(chosen);me.team=_team;SIR.myTeam=_team;bots=[];spawnApplied=false;needRespawnSpawn=true;respawnGuardUntil=performance.now()+6000;syncNet(true);return}
- if(SIR.active&&room!=='SIRIUS'){me.hp=me.maxhp;me.fuel=SIR.sandbox?3600:1800;fuelEndAt=performance.now()+30*60*1000;let _fw=sirForwardPlace(me,SIR.myTeam);cam.x=me.x;cam.y=me.y;clearSelectionState();if(_fw)sfx('fwdRespawn',{own:1,pri:1});msg('Respawned at '+(_fw||SIR_NAMES[SIR.myTeam]),3);return}reset();clearSelectionState();me.name=n;me.mass=retained;syncSlots(me);me.tech=new Set(chosen);respawnSel=new Set();respawnGuardUntil=performance.now()+6000;
+ if(SIR.active&&room!=='SIRIUS'){me.hp=me.maxhp;me.fuel=SIR.sandbox?3600:1800;fuelEndAt=performance.now()+30*60*1000;sirHomePlace(me,SIR.myTeam);cam.x=me.x;cam.y=me.y;clearSelectionState();msg('Respawned at '+SIR_NAMES[SIR.myTeam],3);return} /* fix133 home belt furthest, no forward respawn */reset();clearSelectionState();me.name=n;me.mass=retained;syncSlots(me);me.tech=new Set(chosen);respawnSel=new Set();respawnGuardUntil=performance.now()+6000;
  if(room){bots=[];spawnApplied=false;needRespawnSpawn=true;syncNet(true)}};
 document.getElementById('deathMenuBtn').onclick=()=>{document.getElementById('death').style.display='none';
  if(dead){respawnProg.pendingMass=dead.retainedMass||0;respawnProg.pendingPreMass=dead.preMass||0;respawnProg.pendingDeathSlots=dead.deathSlots||5;respawnProg.pendingTech=[...(dead.fixedTech||[])];saveRespawnProg()}
@@ -2576,7 +2722,7 @@ function buildPayload(seq){
   type:needJoin?'hello':'sync',
   name:REQUESTED_NAME||me.name,nameDirty:!!NAME_DIRTY,x:me.x,y:me.y,vx:me.vx,vy:me.vy,hp:me.hp,
   slots:me.slots,rocketCd:rocketCd,rocketCdTotal:rocketCdTotal,moonSlots:me.moonSlots||[],moonAng:myMoon?wrapAng(simTime*MOON_OMEGA+myMoon.phase):null,moonPhase:myMoon?myMoon.phase:null,moonHp:myMoon?Math.round(myMoon.hp??750):null,min:me.min,gas:me.gas,shieldOn:!!me.shieldOn,discScore,discovered:[...discovered],specialRes,labUp:[...(me.labUp||[])],battleScore,tech:[...me.tech],upg:[...(me.upgraded||[])],sats:satellites.filter(q=>q.owner===me).map(q=>({x:q.x,y:q.y,vx:q.vx,vy:q.vy,hp:q.hp,cap:q.captured?1:0,capStable:q.capStable?1:0,capName:q.captured?q.captured.name:null,capAng:q.ang||0})),
-  mass:me.mass||15626,aimAng:Number.isFinite(me.aimAng)?me.aimAng:null,aimPoint:me.aimPoint||null,fuel:dead?dead.fuelLeft:Math.max(0,(fuelEndAt-performance.now())/1000),
+  mass:me.mass||15626,landed:landedOn?landedOn.name:null,aimAng:Number.isFinite(me.aimAng)?me.aimAng:null,aimPoint:me.aimPoint||null,fuel:dead?dead.fuelLeft:Math.max(0,(fuelEndAt-performance.now())/1000),
   research:researchId,researchLeft:dead?0:(researchId?Math.max(0,(researchEndAt-performance.now())/1000):0),upgFrom:dead?0:upgradeFrom,upgTo:dead?0:upgradeTo,upgChoice:me.upgChoice||{},upgLeft:dead?0:(upgradeFrom?Math.max(0,(upgradeEndAt-performance.now())/1000):0),
   respawnProg:{spent:respawnProg.spent|0,milestones:respawnProg.milestones|0,pendingMass:respawnProg.pendingMass||0,pendingPreMass:respawnProg.pendingPreMass||0,pendingDeathSlots:respawnProg.pendingDeathSlots||5,pendingTech:respawnFixedTech(respawnProg.pendingDeathSlots||5)},chats:pendingChats.splice(0,5),events:pendingEvents.slice(0,20),shots:pendingShots.slice(0,40),respawn:needRespawnSpawn,idle:document.visibilityState==='hidden'}}
 let pendingUpdateBuild='';
@@ -2647,8 +2793,8 @@ async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
  }
  hasNetSnap=true;if(!serverJoinTime&&j.serverTime)serverJoinTime=j.serverTime;
  if(j.you&&Number.isInteger(j.you.team)){me.team=j.you.team;if(mode==='sirius'){SIR.myTeam=j.you.team;let _sn=document.getElementById('sysName');if(_sn)_sn.textContent=SIR_NAMES[SIR.myTeam]}}
- if(j.sirius)sirApplyServer(j.sirius);
- if(j.arena){if(window._arenaCycle!==undefined&&j.arena.cycle!==window._arenaCycle&&spawnApplied&&j.you){
+ if(j.sirius&&room==='SIRIUS')sirApplyServer(j.sirius); /* fix133 mode-isolated snapshots: Arena state never applies in Assault and vice versa */
+ if(j.arena&&room==='ARENA'){if(window._arenaCycle!==undefined&&j.arena.cycle!==window._arenaCycle&&spawnApplied&&j.you){
    let q=j.you;me.x=me.px=me.rx=q.x;me.y=me.py=me.ry=q.y;me.vx=q.vx;me.vy=q.vy;cam.x=me.x;cam.y=me.y;
    me.hp=q.hp;me.slots=q.slots;me.moonSlots=[];myMoon=null;me.min=q.min;me.gas=q.gas;me.tech=new Set(q.tech||[]);
    me.mass=q.mass||15626;syncSlots(me);fuelEndAt=performance.now()+(q.fuel||1800)*1000;dead=null;
@@ -2683,7 +2829,7 @@ async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
   if(q.fuel!==undefined&&q.fuel!==null){fuelEndAt=performance.now()+q.fuel*1000;lastFuelShown=Infinity}
   if(q.research){researchId=q.research;paidResearch.add(q.research);researchEndAt=performance.now()+(q.researchLeft||0)*1000;researchDur=q.research?(researchSecs(TECH.find(x=>x[0]===q.research)||[0,'',0,0])||45):45;researchProg=Math.max(0,Math.min(1,1-(q.researchLeft||0)/researchDur));lastResearchShown=Infinity}if(q.upg)me.upgraded=new Set(q.upg);if(q.upgChoice)me.upgChoice=q.upgChoice;if(q.upgFrom&&UPGRADE[q.upgFrom]){upgradeFrom=q.upgFrom;upgradeTo=q.upgTo||UPGRADE[q.upgFrom];upgradeEndAt=performance.now()+(q.upgLeft||0)*1000;upgradeProg=Math.max(0,Math.min(1,1-(q.upgLeft||0)/40));upgradeMsg='Upgrading '+BLDMAP[upgradeFrom][1]+' → '+BLDMAP[upgradeTo][1]}
   if(q.sats&&!satellites.some(z=>z.owner===me))satellites.push(...q.sats.map(z=>({owner:me,x:z.x,y:z.y,px:z.x,py:z.y,rx:z.x,ry:z.y,vx:z.vx,vy:z.vy,hp:z.hp||60,age:1,life:1e9,ang:z.capAng||0,cd:.6,flash:0,captured:z.capName?SOLAR_BODIES.find(b=>b.name===z.capName)||null:null,capStable:!!z.capStable,capT:z.capStable?3:0,capAng:z.capAng||0})));mySpawnIndex=q.index;spawnApplied=true;renderPanel()}
- else if(j.spawn&&(!spawnApplied||needRespawnSpawn)){let sp=j.spawn;if(mode==='sirius'){if(!(starDist(sp.x,sp.y)>2258&&Math.hypot(sp.x,sp.y)<SIR.far))sirPlace(me,SIR.myTeam,0),sp={...sp,x:me.x,y:me.y,vx:me.vx,vy:me.vy};if(sp.forward){sfx('fwdRespawn',{own:1,pri:1});msg('Respawned at '+sp.forward,3)}}else if(!safeSpawnState(sp.x,sp.y,sp.vx,sp.vy)){let a=Math.atan2(sp.y,sp.x)||0,ns=spawn(a,4800,true);sp={...sp,...ns}} // never accept unsafe spawn
+ else if(j.spawn&&(!spawnApplied||needRespawnSpawn)){let sp=j.spawn;if(mode==='sirius'){if(!(starDist(sp.x,sp.y)>4000&&starDist(sp.x,sp.y)<4950&&Math.hypot(sp.x,sp.y)<SIR.far))sirHomePlace(me,SIR.myTeam),sp={...sp,x:me.x,y:me.y,vx:me.vx,vy:me.vy}} /* fix133 spawn must be home belt 4200-4800 */else if(!safeSpawnState(sp.x,sp.y,sp.vx,sp.vy)){let a=Math.atan2(sp.y,sp.x)||0,ns=spawn(a,4800,true);sp={...sp,...ns}} // never accept unsafe spawn
   me.x=me.px=me.rx=sp.x;me.y=me.py=me.ry=sp.y;me.vx=sp.vx;me.vy=sp.vy;cam.x=me.x;cam.y=me.y;respawnGuardUntil=Math.max(respawnGuardUntil,performance.now()+2500);
   mySpawnIndex=sp.index;spawnApplied=true;needRespawnSpawn=false;
   }
@@ -3169,7 +3315,7 @@ let bb=Math.abs(starDist(b.x,b.y)-(SIR.active?12581:BELT_R))<(SIR.active?5161:BE
 let bmove=botBattleTick(b,dt,be,_botTargets);if(SIR.active)bmove=sirBotMove(b,dt); // shared list, tick skips self (was filter alloc per bot per step)
 applyKick(b,dt);verlet(b,dt,bmove[0],bmove[1],MOMENTUM_INERTIA);let bd=Math.hypot(b.x,b.y);if(sunTouch(b))b.hp=0;else if(bd>farR())b.hp=Math.max(0,b.hp-dt*farDps(bd));
 if(b.hp>0&&(counts(b,5)||counts(b,6))&&b.gas>0){b.gas=Math.max(0,b.gas-dt*.05*be);b.hp=Math.min(b.maxhp,b.hp+dt*(counts(b,6)?22:15)*be);b.mass=Math.min(271854,(b.mass||15626)+dt*be*(counts(b,5)*250+counts(b,6)*370));syncSlots(b)}
-if(b.hp<=0||b.fuel<=0){creditDeath(b,sunTouch(b)?'sun':bd>farR()?'far':b.fuel<=0&&b.hp>0?'fuel':'direct');if(sunTouch(b))sunCrashFx(b);let _bt=b.team,_br=b.role;let sp=pickSpawn([me,...bots.filter(q=>q!==b)],(Math.random()*12)|0,Math.random()*6.283);let nb=newPlanet(b.name,sp.angle,sp.radius,true);nb.fuel=1800;nb.team=_bt;Object.assign(b,nb);b.role=_br;if(SIR.active)sirForwardPlace(b,_bt);if(mode==='sandbox')sandboxBotMax(b,bots.indexOf(b))} // sandbox respawn restores maxed bot, never weak fresh planet
+if(b.hp<=0||b.fuel<=0){creditDeath(b,sunTouch(b)?'sun':bd>farR()?'far':b.fuel<=0&&b.hp>0?'fuel':'direct');if(sunTouch(b))sunCrashFx(b);let _bt=b.team,_br=b.role;let sp=pickSpawn([me,...bots.filter(q=>q!==b)],(Math.random()*12)|0,Math.random()*6.283);let nb=newPlanet(b.name,sp.angle,sp.radius,true);nb.fuel=1800;nb.team=_bt;Object.assign(b,nb);b.role=_br;if(SIR.active)sirHomePlace(b,_bt);if(mode==='sandbox')sandboxBotMax(b,bots.indexOf(b))} // sandbox respawn restores maxed bot, never weak fresh planet
 b.score=scoreOf(b,false);if(!SIR.active&&bd<SUN_R+420){let a=Math.atan2(b.y,b.x);b.vx+=-Math.sin(a)*dt*3;b.vy+=Math.cos(a)*dt*3}});
 remotes.forEach(p=>{applyKick(p,dt);verlet(p,dt,0,0,MOMENTUM_INERTIA);if(p.tx!==undefined){p.tx+=p.vx*dt;p.ty+=p.vy*dt;let k=1-Math.exp(-6*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}});
  allPlanets.length=0;if(!dead)allPlanets.push(me);for(let b of bots)allPlanets.push(b);for(let r of remotes)allPlanets.push(r);
@@ -3865,10 +4011,11 @@ let vr=vision(me);
  let fg=fl.getContext('2d');fg.globalCompositeOperation='source-over';fg.clearRect(0,0,W,H);fg.fillStyle='rgba(0,0,0,.52)';fg.fillRect(0,0,W,H);
  fg.globalCompositeOperation='destination-out';
  let punch=(x,y,r)=>{let sx=(x-cam.x)*cam.z+W/2,sy=(y-cam.y)*cam.z+H/2,sr=r*cam.z;let gr=fg.createRadialGradient(sx,sy,sr*.66,sx,sy,sr);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.85,'rgba(0,0,0,.92)');gr.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=gr;fg.beginPath();fg.arc(sx,sy,sr,0,6.29);fg.fill()};
- punch(me.rx,me.ry,vr);for(let q of satellites)if(q.owner===me)punch(q.rx,q.ry,satVision(q)); // fog punch owner+satellite only, equal both sides, no sun/anchor FOV (fix105)
+ punch(me.rx,me.ry,vr);for(let q of satellites)if(q.owner===me)punch(q.rx,q.ry,satVision(q));
+ if(SIR.active)for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i];if(bd.owner!==SIR.myTeam)continue;let band=SIR_BANDS[i%4],st=sirStarPos(bd.sys);let sx=(st.x-cam.x)*cam.z+W/2,sy=(st.y-cam.y)*cam.z+H/2;fg.fillStyle='rgba(0,0,0,.92)';fg.beginPath();fg.arc(sx,sy,band[1]*cam.z,0,6.29);fg.moveTo(sx+band[0]*cam.z,sy);fg.arc(sx,sy,band[0]*cam.z,0,6.29);fg.fill('evenodd')} /* fix133 owned band annulus punched clear; spawn belt inside band1 inner stays fogged for enemy */
  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(fl,0,0,W,H);ctx.restore();}
 ctx.save();if(SIR.active)clipOutSiriusStars();ctx.beginPath();ctx.arc(me.rx,me.ry,vision(me),0,6.29);ctx.strokeStyle='rgba(255,255,255,.10)';ctx.lineWidth=2/cam.z;ctx.stroke();ctx.restore();
-if(SIR.active){drawSiriusWorld(true);ctx.save();clipVision();drawSiriusWorld();ctx.restore()}else{ctx.save();ctx.globalAlpha=.32;let gr0=ctx.createRadialGradient(-SUN_R*.18,-SUN_R*.18,SUN_R*.08,0,0,SUN_R);gr0.addColorStop(0,'#ffc93d');gr0.addColorStop(.72,'#f59f00');gr0.addColorStop(1,'#d96f00');ctx.fillStyle=gr0;ctx.beginPath();ctx.arc(0,0,SUN_R,0,6.29);ctx.fill();ctx.strokeStyle='#c96a00';ctx.lineWidth=12;ctx.beginPath();ctx.arc(0,0,SUN_R-6,0,6.29);ctx.stroke();ctx.restore();if(Math.hypot(me.rx,me.ry)<vr+SUN_R){ctx.save();ctx.beginPath();ctx.arc(me.rx,me.ry,vr,0,6.29);ctx.clip();let gr=ctx.createRadialGradient(-SUN_R*.18,-SUN_R*.18,SUN_R*.08,0,0,SUN_R);gr.addColorStop(0,'#ffc93d');gr.addColorStop(.72,'#f59f00');gr.addColorStop(.94,'#e07b00');gr.addColorStop(1,'#d96f00');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,SUN_R,0,6.29);ctx.fill();ctx.strokeStyle='#c96a00';ctx.lineWidth=12;ctx.beginPath();ctx.arc(0,0,SUN_R-6,0,6.29);ctx.stroke();ctx.restore()}} // sun: true circle radius SUN_R=1400, NEVER outside FOV (clipped to vision circle); direct vector, no scaled sprite squash
+if(SIR.active){drawSiriusWorld(true);ctx.save();clipVision();drawSiriusWorld();ctx.restore()} /* bright pass = own Earth + satellites + owned vision bands (clipVision) */else{ctx.save();ctx.globalAlpha=.32;let gr0=ctx.createRadialGradient(-SUN_R*.18,-SUN_R*.18,SUN_R*.08,0,0,SUN_R);gr0.addColorStop(0,'#ffc93d');gr0.addColorStop(.72,'#f59f00');gr0.addColorStop(1,'#d96f00');ctx.fillStyle=gr0;ctx.beginPath();ctx.arc(0,0,SUN_R,0,6.29);ctx.fill();ctx.strokeStyle='#c96a00';ctx.lineWidth=12;ctx.beginPath();ctx.arc(0,0,SUN_R-6,0,6.29);ctx.stroke();ctx.restore();if(Math.hypot(me.rx,me.ry)<vr+SUN_R){ctx.save();ctx.beginPath();ctx.arc(me.rx,me.ry,vr,0,6.29);ctx.clip();let gr=ctx.createRadialGradient(-SUN_R*.18,-SUN_R*.18,SUN_R*.08,0,0,SUN_R);gr.addColorStop(0,'#ffc93d');gr.addColorStop(.72,'#f59f00');gr.addColorStop(.94,'#e07b00');gr.addColorStop(1,'#d96f00');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,SUN_R,0,6.29);ctx.fill();ctx.strokeStyle='#c96a00';ctx.lineWidth=12;ctx.beginPath();ctx.arc(0,0,SUN_R-6,0,6.29);ctx.stroke();ctx.restore()}} // sun: true circle radius SUN_R=1400, NEVER outside FOV (clipped to vision circle); direct vector, no scaled sprite squash
 // trajectory fix111: grey dashed gravity curve, horizon 450s. First
 // impact is terminal exactly like the sun: circled cross on the surface
 // (soft landing green, hard crash / sun red), no lines after impact, no
@@ -4101,10 +4248,10 @@ let myIdx=rows.findIndex(p=>p.tag===' (you)'),_bn=matchMedia('(max-width:700px)'
 let rowHtml=(p,indent)=>`<div style="${indent?'margin-left:16px;':''}${p.team>=0?'border-left-color:'+TEAM_COLS[p.team]+';':''}${p.tag===' (you)'?'background:rgba(255,216,61,.28);outline:2px solid #ffd83d;font-weight:900':''}"><span class=pname style="${p.team>=0?'color:'+TEAM_COLS[p.team]+';font-weight:800':''}" title="${esc(p.name+(p.tag===' (bot)'?' (bot)':''))}">${esc(p.name+(p.tag===' (bot)'?' (bot)':''))}</span><b class=score>${Math.floor(p.score||0)}</b></div>`;
 let html;
 if(SIR.active){html=[0,1].map(t=>{let members=rows.filter(p=>p.team===t);
- return `<div style="border:1px solid ${SIR_COLS[t]};border-left:10px solid ${SIR_COLS[t]};background:linear-gradient(90deg,${SIR_COLS[t]}55,rgba(255,255,255,.06));margin-top:${t?8:0}px;padding:6px 8px"><span class=pname style="color:${SIR_COLS[t]};font-weight:900;letter-spacing:.06em;text-transform:uppercase">◆ ${SIR_NAMES[t]}${t===SIR.myTeam?' (you)':''}</span><b class=score style="color:${SIR_COLS[t]};font-size:14px">${sirScore(t)}</b></div>`+(()=>{let top=members.slice(0,5),meRow=members.find(p=>p.tag===' (you)');if(meRow&&!top.includes(meRow))top=[...top.slice(0,4),meRow];return top.map(p=>rowHtml(p,true)).join('')})() /* fix124 Sirius leaderboard cap top5 each team; player row guaranteed inside the 5 (10v10 sandbox) */}).join('')}
+ return `<div style="border:1px solid ${SIR_COLS[t]};border-left:10px solid ${SIR_COLS[t]};background:linear-gradient(90deg,${SIR_COLS[t]}55,rgba(255,255,255,.06));margin-top:${t?8:0}px;padding:6px 8px"><span class=pname style="color:${SIR_COLS[t]};font-weight:900;letter-spacing:.06em;text-transform:uppercase">◆ ${SIR_NAMES[t]}${t===SIR.myTeam?' (you)':''}</span>${sirTeamIcons(t)}<div style="clear:both"></div></div>`+(()=>{let top=members.slice(0,5),meRow=members.find(p=>p.tag===' (you)');if(meRow&&!top.includes(meRow))top=[...top.slice(0,4),meRow];return top.map(p=>rowHtml(p,true)).join('')})() /* fix124 Sirius leaderboard cap top5 each team; player row guaranteed inside the 5 (10v10 sandbox) */}).join('')}
 else html=shown.map(p=>rowHtml(p)).join('');
 if(html!==lastBoardHtml){lastBoardHtml=html;hudEls.boardRows.innerHTML=html}
-let _bt=SIR.active?Math.max(0,SIR.dur-sirMatchT()):(room==='ARENA'?arenaLobbyTimeLeft():null);hudEls.roomTitle.textContent=SIR.active?('Timer '+String(Math.floor(_bt/60)).padStart(2,'0')+':'+String(Math.floor(_bt%60)).padStart(2,'0')+' · A '+sirScore(0)+' · B '+sirScore(1)):(_bt!==null?('Timer '+Math.floor(_bt/3600)+':'+String(Math.floor(_bt%3600/60)).padStart(2,'0')+':'+String(Math.floor(_bt%60)).padStart(2,'0')+' · '+rows.length+' Planet'+(rows.length===1?'':'s')):(rows.length+' Planet'+(rows.length===1?'':'s')))} /* fix113 board Timer MM:SS Sirius, Timer H:MM:SS Solar arena */
+let _bt=SIR.active?Math.max(0,SIR.dur-sirMatchT()):(room==='ARENA'?arenaLobbyTimeLeft():null);hudEls.roomTitle.textContent=SIR.active?('Timer '+String(Math.floor(_bt/60)).padStart(2,'0')+':'+String(Math.floor(_bt%60)).padStart(2,'0')): /* fix133 timer only, no team score */(_bt!==null?('Timer '+Math.floor(_bt/3600)+':'+String(Math.floor(_bt%3600/60)).padStart(2,'0')+':'+String(Math.floor(_bt%60)).padStart(2,'0')+' · '+rows.length+' Planet'+(rows.length===1?'':'s')):(rows.length+' Planet'+(rows.length===1?'':'s')))} /* fix113 board Timer MM:SS Sirius, Timer H:MM:SS Solar arena */
 {let _bb=document.getElementById('board').getBoundingClientRect(),_fb=document.getElementById('focusBtn'),_tb=document.getElementById('termBtn'),_ib=document.getElementById('invBtn');let _y=(_bb.height?_bb.bottom:44)+8;_fb.style.top=_y+'px';_ib.style.display=mode==='sandbox'?'block':'none';_ib.style.top=(_y+38)+'px';_tb.style.top=(_y+(mode==='sandbox'?76:38))+'px'} // right stack below leaderboard: Focus/(Invulnerable)/Terminate (Sound moved to top-left Settings fix79), 38px steps, no overlap any board height
 }
 hudCd-=frameDt;if(hudCd>0)return;hudCd=.25;try{

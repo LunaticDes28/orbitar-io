@@ -9,6 +9,55 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix133
+
+- Sirius Assault planet/anchor rework. Planets are vision territory:
+  only A1/B1 start owned, all 8 planets capturable (no permanent
+  lock). A captured planet reveals its whole orbit band to the
+  owning team (bands 4950-5887 / 5887-8387 / 8387-11452 /
+  11452-15000 from that star) and enemies inside the band lose 30%
+  energy production (own band cancels, never stacks). Band 1 starts
+  outside the spawn belt (4200-4800, inside A1/B1 orbit 5161), so
+  losing A1/B1 never reveals or debuffs spawning players. No
+  forward respawn, planet score or refuel: join/respawn is always
+  the home belt, at the position furthest from existing Earths.
+- Capture: Earths only in the ring; contribution 1x at spawn mass
+  rising to 3x at max mass, landed x1.5, teammates diminishing
+  (full/half/quarter...), total cap 4x. Both teams in the ring =
+  complete stall. Planet base times 75/90/120/180s at 1x; progress
+  reversible (owner rewinds, empty ring decays, neutral progress
+  is signed).
+- Anchors are permanent siege, progression inward: Aegis outer
+  3871 (300s), Lance 3226 (420s), Crown inner 2581 (600s). Only
+  enemies progress them, progress never rewinds or decays, Crown
+  is grey/invulnerable until Aegis and Lance are destroyed. At
+  100% an anchor is destroyed for the match (Aegis pulse and Lance
+  fire stop); destroying Crown wins immediately.
+- Team score removed completely (header, team row, team-kill +25).
+  Leaderboard team row shows anchor icons with progress rings
+  (destroyed = dark + X, Crown locked = grey, contested = pulsing)
+  plus planet dots. Timer header is Timer MM:SS only.
+- Timeout at 60 minutes: weighted anchor progress decides
+  (Aegis 100, Lance 200, Crown 300, max 600; destroyed = full
+  weight; exact tie = draw; planets/kills do not count), with an
+  animated ending calculation (rings, per-anchor points counting
+  up, total bars, winner flare; click to skip), then a new match
+  with players staying in the room. Worker computes the ending
+  authoritatively; sandbox computes it locally.
+- Both mode timers reset on deploy via fresh room instances
+  (ARENA-20261228-FIX133, SIRIUS-20261228-FIX133): fresh Solar
+  Arena 6h cycle and fresh Sirius 60-minute match. Old tabs stay
+  on the old instance until refresh.
+- Terminate/respawn freeze fix: Worker bot catch-up bounded to
+  3s/90 sub-steps per request (was up to 30s/900 steps inside the
+  first snapshot after an idle gap, blocking the room queue);
+  lobby /arena/state and /sirius/state polls are read-only and the
+  client only polls them while the menu is visible; presence
+  broadcasts build the shared snapshot once instead of per socket;
+  join/respawn/terminate flush skips the large bots blob (5s
+  checkpoint still writes it); snapshots are mode-isolated
+  client-side.
+
 ## 2026-12-28-beta2-fix132
 
 - Sirius orbit lines no longer render inside either star disc:

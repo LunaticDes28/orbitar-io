@@ -13,10 +13,16 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Status:** Beta 2 is live. Solar Arena: Mercury→Neptune solar system
   (Earth orbit is the spawn zone), moons, landing + Sampler/Engineering,
   Defense Turret fork, Electrolyser, achievements/records, 6-hour refresh.
-  Sirius Assault: shared online 60-minute twin-star war, Sirius A vs Sirius B,
-  capture planets then all 3 Stellar Anchors around the enemy star,
-  server-run capture/score, bots backfill 5v5, forward respawn at owned
-  outer planets. Design history: [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
+  Sirius Assault: shared online 60-minute twin-star war, Sirius A vs Sirius B.
+  Planets are vision territory (A1/B1 start owned, all capturable; a captured
+  planet reveals its whole orbit band 4950-5887/5887-8387/8387-11452/
+  11452-15000 and enemies in the band lose 30% energy production; spawn belt
+  4200-4800 sits inside A1/B1 and outside every band). Anchors are permanent
+  siege inward: Aegis 3871, Lance 3226, Crown 2581 (locked until the other
+  two are destroyed); Crown destroyed wins, otherwise weighted anchor
+  progress (100/200/300) decides at 60 minutes. No team score, no forward
+  respawn; bots backfill 5v5, capture/ending server-run. Design history:
+  [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
 
 ## Game modes
 

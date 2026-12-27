@@ -10,13 +10,57 @@ https://planetar-io-replica.pages.dev/ still works)
 **Status:** Beta 2 live. Solar Arena (Mercury→Neptune, moons,
 landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
-Sirius A vs Sirius B, planet capture then 3 Stellar Anchors per star,
-server-run capture/score, bot backfill 5v5, forward respawn. This file was last fully reconciled against code 2026-12-27; where it
+Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
+permanent siege, server-run capture/ending, bot backfill 5v5, home-belt
+respawn, no team score (fix133 rules in §2.1). This file was last fully reconciled against code 2026-12-27; where it
 and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
 [`../CHANGELOG.md`](../CHANGELOG.md) ·
 [`BETA1_DESIGN.md`](BETA1_DESIGN.md)
+
+## 2.1 Sirius Assault rules (fix133, live)
+
+- **Planets = vision territory.** A1 owned by Sirius A, B1 by Sirius B,
+  A2-A4/B2-B4 neutral; all planets capturable including A1/B1. A captured
+  planet gives the owner's whole team FOV over its whole orbit band
+  (planet 1: 4950-5887, 2: 5887-8387, 3: 8387-11452, 4: 11452-15000,
+  radial from that planet's star) in addition to own Earth + satellites.
+  Enemies inside the band get -30% energy production; no stacking, own
+  band cancels. Bands render as a faint owner-colour annulus with dashed
+  edges; planet disc takes the owner shade/ring (neutral grey/white).
+- **Spawn** is always the home belt 4200-4800 (outside outer anchor 3871,
+  inside A1/B1 orbit 5161, below band-1 inner radius 4950), at the belt
+  position furthest from existing Earths (enemies weighted double), with
+  correct orbital velocity. Join + respawn, humans + bots, online +
+  sandbox. No forward respawn, planet score or refuel.
+- **Capture:** Earths only in the ring (drones/satellites/moons neither
+  capture nor stall). Contribution 1x at spawn mass to 3x at max mass
+  (log scale), landed Earth x1.5, teammates diminishing
+  full/half/quarter..., total cap 4x. Both teams in ring = complete
+  stall. Planet base times at 1x: 75/90/120/180s. Planet progress is
+  reversible: owner alone rewinds, empty ring decays at half base rate,
+  neutral progress is signed (erase first, then build). 100% flips owner.
+- **Anchors = permanent siege:** Aegis outer 3871 (300s), Lance 3226
+  (420s), Crown inner 2581 (600s) at 1x. Cannot land on anchors; only
+  enemy Earths progress them; progress never rewinds/decays; owners
+  stall only by entering the ring. Crown grey/invulnerable (no progress)
+  until both Aegis and Lance of that star are destroyed. 100% destroys
+  the anchor for the match (pulse/Lance stop, wreck shown); Crown
+  destroyed wins immediately.
+- **No team score.** Leaderboard team row: team name + 3 anchor icons
+  with progress rings (destroyed dark+X, Crown locked grey, contested
+  pulsing) + 4 planet dots. Header is Timer MM:SS only. Personal score
+  rows and individual kill rewards remain.
+- **Ending:** 60 minutes, no closing. Timeout = weighted anchor
+  progress (Aegis 100, Lance 200, Crown 300; max 600; destroyed = full;
+  exact tie = draw). Animated calculation overlay (~8s, click to skip),
+  then new match, players stay. Worker authoritative online; sandbox
+  local.
+- **Instances/timers:** fix133 deployed fresh instances
+  ARENA-20261228-FIX133 / SIRIUS-20261228-FIX133, resetting the Solar 6h
+  and Sirius 60-minute timers. Old tabs need refresh. Saved Sirius state
+  is versioned (`ver:133`); pre-133 saves never restore.
 
 ## 1. Operating rules
 
