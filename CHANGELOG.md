@@ -27,6 +27,14 @@ clients older than `minProto` are told to reload.
   complete swell + resolve chime; knockout/release falling tether
   snap (knockout lower/louder, release higher/softer); other
   players'/room bots' moon gain/loss heard fog+distance gated.
+- Laser sound: sustained high JIUUUU loop while firing, smooth
+  sweep 2400->1300Hz (~0.9s cycle, bandpass Q6 + octave-below
+  sine), gain .07 own (below turret firing, well below
+  explosions), max 2 laser loops (own + nearest other),
+  fog/distance gated, smooth start/stop. Per-tick one-shot removed.
+- Drone firing raised to bright piu piu piu: fighter saw
+  2600->900Hz g.09, mining 1900->650Hz g.075 (was 1500->380 /
+  950->270 pow), echo kept, fighter higher than mining.
 - Turret bullet / rocket / explosion sound character preserved.
   No gameplay/physics/balance change. Headless fake AudioContext:
   29/29 kinds schedule, thruster loop start/update/stop, cap 5,

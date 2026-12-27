@@ -996,10 +996,10 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  kinetic:{thr:55,layers:[{t:'noise',ft:'lowpass',f:2600,f2:500,dur:.09,g:.20},{t:'tone',w:'sine',f:110,f2:45,dur:.14,g:.21},{t:'noise',ft:'bandpass',f:900,f2:600,dur:.06,g:.06,q:8}]},
  twin:{thr:45,layers:[{t:'noise',ft:'lowpass',f:2200,f2:600,dur:.06,g:.14},{t:'tone',w:'sine',f:140,f2:60,dur:.09,g:.14}]},
  defense:{thr:90,layers:[{t:'noise',ft:'bandpass',f:1800,f2:900,dur:.05,g:.10,q:6},{t:'tone',w:'sine',f:420,f2:180,dur:.07,g:.085}]},
- laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'lowpass',f:700,f2:300,dur:.28,g:.07,ff:160,ff2:70},{t:'tone',w:'sine',f:320,f2:140,dur:.28,g:.05},{t:'noise',ft:'lowpass',f:1200,f2:400,dur:.20,g:.04}]},
+ laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2400,f2:1300,dur:.38,g:.065,ff:2400,ff2:1300,q:6},{t:'tone',w:'sine',f:1200,f2:650,dur:.38,g:.03}]},
  whoosh:{thr:300,layers:[{t:'noise',ft:'lowpass',f:300,f2:900,dur:.70,g:.30,atk:.10},{t:'tone',w:'sine',f:48,f2:80,dur:.70,g:.26,atk:.10}]},
- zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1500,f2:380,ff:1500,ff2:380,dur:.14,g:.11,q:7},{t:'tone',w:'sine',f:750,f2:240,dur:.13,g:.06},{t:'noise',ft:'bandpass',f:2200,f2:800,dur:.05,g:.035,q:9}]},
- mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:950,f2:270,ff:950,ff2:270,dur:.13,g:.09,q:7},{t:'tone',w:'sine',f:470,f2:170,dur:.12,g:.05},{t:'noise',ft:'bandpass',f:1500,f2:600,dur:.05,g:.03,q:9}]},
+ zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2600,f2:900,ff:2600,ff2:900,dur:.12,g:.09,q:7},{t:'tone',w:'sine',f:1300,f2:450,dur:.11,g:.05},{t:'noise',ft:'bandpass',f:3400,f2:1400,dur:.04,g:.025,q:9}]},
+ mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1900,f2:650,ff:1900,ff2:650,dur:.12,g:.075,q:7},{t:'tone',w:'sine',f:950,f2:325,dur:.11,g:.042},{t:'noise',ft:'bandpass',f:2600,f2:1000,dur:.04,g:.022,q:9}]},
  hit:{thr:70,layers:[{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.09,g:.17,q:10},{t:'noise',ft:'lowpass',f:1600,f2:500,dur:.07,g:.17},{t:'tone',w:'sine',f:180,f2:80,dur:.10,g:.15}]},
  thump:{thr:90,layers:[{t:'noise',ft:'lowpass',f:420,f2:120,dur:.18,g:.26},{t:'tone',w:'sine',f:90,f2:38,dur:.18,g:.24}]},
  shield:{thr:130,layers:[{t:'tone',w:'sine',f:196,f2:147,dur:.35,g:.14},{t:'tone',w:'sine',f:392,f2:294,dur:.30,g:.06}]},
@@ -1080,9 +1080,14 @@ function _loopStop(key){let L=_sfxLoops.get(key);if(!L)return;_sfxLoops.delete(k
 function sfxLoopsStopAll(){for(let k of[..._sfxLoops.keys()])_loopStop(k)}
 function _loopStart(key,kind){let t=_ac.currentTime;
  let gain=_ac.createGain();gain.gain.setValueAtTime(.0001,t);gain.connect(_master);
- let wet=null;if(_verbIn){wet=_ac.createGain();wet.gain.value=kind==='hum'?.35:.18;gain.connect(wet);wet.connect(_verbIn)}
+ let wet=null;if(_verbIn){wet=_ac.createGain();wet.gain.value=kind==='hum'?.35:kind==='laser'?.30:.18;gain.connect(wet);wet.connect(_verbIn)}
  let srcs=[],nodes={};
- if(kind==='hum'){let o1=_ac.createOscillator();o1.type='sine';o1.frequency.value=98;
+ if(kind==='laser'){let o1=_ac.createOscillator();o1.type='sawtooth';o1.frequency.value=2200;
+  let fl=_ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2200;fl.Q.value=6;
+  let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=1100;
+  let g2=_ac.createGain();g2.gain.value=.3;o1.connect(fl);fl.connect(gain);o2.connect(g2);g2.connect(gain);
+  srcs=[o1,o2];nodes={o1,o2,fl}}
+ else if(kind==='hum'){let o1=_ac.createOscillator();o1.type='sine';o1.frequency.value=98;
   let o2=_ac.createOscillator();o2.type='triangle';o2.frequency.value=196;
   let g2=_ac.createGain();g2.gain.value=.35;o1.connect(gain);o2.connect(g2);g2.connect(gain);
   srcs=[o1,o2];nodes={o1,o2}}
@@ -1110,9 +1115,11 @@ function sfxLoopsFrame(list){try{
  for(let k of[..._sfxLoops.keys()])if(!keep.has(k))_loopStop(k);
  let t=_ac.currentTime;
  for(let it of items){let L=_sfxLoops.get(it.key)||_loopStart(it.key,it.kind);
-  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:(.16*it.vol); // hum gain by progress, att only; thruster gain by level // thruster under firing/explosions, hum quiet
+  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:it.kind==='laser'?.07*it.vol:(.16*it.vol); // laser JIUUU quiet: below turret firing, well below explosions // hum gain by progress, att only; thruster gain by level // thruster under firing/explosions, hum quiet
   L.gain.gain.setTargetAtTime(Math.min(.30,g),t,.09); // smooth attack, no clicks
-  if(it.kind==='hum'){let f=98+98*it.level; // tether hum rises with capture progress
+  if(it.kind==='laser'){let f=1850+550*Math.cos(now/143); // JIUUUU: smooth high sweep 2400->1300Hz, ~0.9s cycle, no reset click
+   L.nodes.o1.frequency.setTargetAtTime(f,t,.05);L.nodes.fl.frequency.setTargetAtTime(f,t,.05);L.nodes.o2.frequency.setTargetAtTime(f/2,t,.05)}
+  else if(it.kind==='hum'){let f=98+98*it.level; // tether hum rises with capture progress
    L.nodes.o1.frequency.setTargetAtTime(f,t,.12);L.nodes.o2.frequency.setTargetAtTime(f*2,t,.12)}
   else{let p=it.pitch||1; // power: filter+sub pitch rise, overdrive audibly stronger
    L.nodes.fl.frequency.setTargetAtTime(260+420*p,t,.10);
@@ -2111,7 +2118,7 @@ function spawnShotVisual(sh,serverTime){
  let x=(sh.x||0)+(sh.vx||0)*age,y=(sh.y||0)+(sh.vy||0)*age;
  if(sh.src==='laser'){
   if(age>.4)return; // stale beam: damage event fallback only
-  let hx=sh.hx??x,hy=sh.hy??y;laserBeams.push({mx:sh.x,my:sh.y,x:hx,y:hy,life:.14,blocked:true,pierce:[]});sfx('laser',{x:sh.x,y:sh.y}); // renderer draws laserBeams[] only: singular laserBeam was reset same phys step, remote/worker-bot laser invisible
+  let hx=sh.hx??x,hy=sh.hy??y;laserBeams.push({mx:sh.x,my:sh.y,x:hx,y:hy,life:.14,blocked:true,pierce:[]}); // renderer draws laserBeams[] only: singular laserBeam was reset same phys step, remote/worker-bot laser invisible
   let tgt=[me,...bots,...remotes].find(q=>q.name===sh.targetName);
   if(tgt&&Math.hypot(hx-tgt.x,hy-tgt.y)<planetRadius(tgt)+80){
    impactFx({weapon:'laser',entity:'earth',dmg:sh.dmg||18,x:hx,y:hy,nx:(hx-tgt.x)/(Math.hypot(hx-tgt.x,hy-tgt.y)||1),ny:(hy-tgt.y)/(Math.hypot(hx-tgt.x,hy-tgt.y)||1),shielded:shieldActive(tgt),vx:tgt.vx,vy:tgt.vy,anchor:tgt});
@@ -2391,7 +2398,7 @@ function botBattleTick(b,dt,eff,targets){let tur=counts(b,10)+counts(b,11)*2+cou
     if(Math.abs(wrapAng(a-slotAngle(b,i)))>TURRET_ARC)continue;
     if(id===12){if(!b.tech.has(7)||b.gas<.1||!sunPeaceFire(b,a,.5))continue;b.gas-=.1;b._turretCd[i]=.1/Math.max(eff,.05);let lm=turretMuzzle(b,i,a);
      let tr=planetRadius(cand)+(shieldActive(cand)?6:0),hx=cand.x-Math.cos(a)*tr,hy=cand.y-Math.sin(a)*tr;
-     laserBeams.push({mx:lm.x,my:lm.y,x:hx,y:hy,life:.14,blocked:true,pierce:[]});sfx('laser',{x:lm.x,y:lm.y,own:b===me});impactFx({weapon:'laser',entity:'earth',dmg:18,x:hx,y:hy,nx:(hx-cand.x)/(tr||1),ny:(hy-cand.y)/(tr||1),shielded:shieldActive(cand),vx:cand.vx,vy:cand.vy,anchor:cand});let _mom=hitMomentum(cand,Math.cos(a),Math.sin(a),18,1.3);queueKick(cand,_mom.dvx,_mom.dvy);if(!isMoonSlot(b,i))recoil(b,a,.5);tagHostile(cand,b,5,'laser');damagePlanet(cand,5,'laser',hx,hy)} // bot laser beam visible + impact/momentum parity player (was singular laserBeam reset same step: damage with no beam)
+     laserBeams.push({mx:lm.x,my:lm.y,x:hx,y:hy,life:.14,blocked:true,pierce:[]});impactFx({weapon:'laser',entity:'earth',dmg:18,x:hx,y:hy,nx:(hx-cand.x)/(tr||1),ny:(hy-cand.y)/(tr||1),shielded:shieldActive(cand),vx:cand.vx,vy:cand.vy,anchor:cand});let _mom=hitMomentum(cand,Math.cos(a),Math.sin(a),18,1.3);queueKick(cand,_mom.dvx,_mom.dvy);if(!isMoonSlot(b,i))recoil(b,a,.5);tagHostile(cand,b,5,'laser');damagePlanet(cand,5,'laser',hx,hy)} // bot laser beam visible + impact/momentum parity player (was singular laserBeam reset same step: damage with no beam)
     else{if(!sunPeaceFire(b,a,.35))continue;b._turretCd[i]=(id===11?.12:.2)/Math.max(eff,.05);
      if(fireBullet(b,a,{dmg:id===11?12:15,slot:i})&&!isMoonSlot(b,i))recoil(b,a,.35)}}} // moon turret: zero recoil
   // Rocket launcher: homing rocket at fight target
@@ -2474,7 +2481,11 @@ else if(!dead&&d>FAR_R){let fd=farDps(d);if(!(mode==='sandbox'&&sandboxInvuln))m
 maybeDie(now); // hp<=0 from sun/far/fuel this step
 {let _loops=[];if(!dead&&mode!=='menu'){if(me._thrustLvl>.02)_loops.push({key:'thr:me',kind:'thr',level:me._thrustLvl,pitch:Math.min(1.5,Math.hypot(thrust.x,thrust.y)||1),own:1,x:me.x,y:me.y});
   if(!room)for(let b of bots)if(b._thrustLvl>.05&&b.hp>0)_loops.push({key:'thr:'+b.name,kind:'thr',level:b._thrustLvl*.8,pitch:1,x:b.x,y:b.y}); // local bots only: room bots/remotes have no thrust state synced
-  let _capM=MOONS.find(m=>m.capState&&m.cap>0&&!m.owner);if(_capM)_loops.push({key:'cap:me',kind:'hum',level:Math.min(1,_capM.cap/18),own:1,x:me.x,y:me.y})}
+  let _capM=MOONS.find(m=>m.capState&&m.cap>0&&!m.owner);if(_capM)_loops.push({key:'cap:me',kind:'hum',level:Math.min(1,_capM.cap/18),own:1,x:me.x,y:me.y});
+  let _lb=laserBeams.filter(b=>b.life>0); // sustained JIUUU while beam alive, refreshed each shot tick
+  if(_lb.some(b=>Math.hypot(b.mx-me.x,b.my-me.y)<planetRadius(me)+90))_loops.push({key:'laser:me',kind:'laser',level:1,own:1,x:me.x,y:me.y});
+  let _lo=_lb.filter(b=>Math.hypot(b.mx-me.x,b.my-me.y)>=planetRadius(me)+90).sort((a,b)=>Math.hypot(a.mx-me.x,a.my-me.y)-Math.hypot(b.mx-me.x,b.my-me.y))[0];
+  if(_lo)_loops.push({key:'laser:other',kind:'laser',level:.8,x:_lo.mx,y:_lo.my})} // max 2 laser loops: multiple lasers never stack harshly
  sfxLoopsFrame(_loops)} // thruster rumble + capture hum; empty list stops all (death/menu)
 } // end alive-me phys
 if(dead&&!dead.shown&&now>=dead.showAt){dead.shown=true;
@@ -2687,7 +2698,7 @@ laserCd-=dt;laserBeam=null;laserBeams=laserBeams.filter(b=>(b.life-=dt)>0);manua
        sendDamage(h.o,5,'laser',hx,hy,mom.dvx,mom.dvy,queueShot('laser',i,la,lm.x,lm.y,0,0,5,0,h.o.name,hx,hy));shotSent=true}
       else if(h.sat)satHit(h.o,18,hx,hy,'laser',{conscious:true});else if(h.drone){h.o.hp=(h.o.hp??40)-18;h.o.flash=.15;if(h.o.hp<=0)droneBoom(h.o)}else if(!h.o.body)damageAsteroid(h.o,9,'laser');
       if(h.block){endT={x:hx,y:hy};break}else piercePts.push({x:hx,y:hy})}
-     sfx('laser',{x:lm.x,y:lm.y,own:1,pri:1}); // hum-zap, throttled 280ms not per-tick
+     // laser sound = sustained JIUUU loop from laserBeams (sfxLoopsFrame), no per-tick one-shot
      if(endT){laserBeam={x:endT.x,y:endT.y,mx:lm.x,my:lm.y};laserBeams.push({mx:lm.x,my:lm.y,x:endT.x,y:endT.y,life:.14,blocked:true,pierce:piercePts})}
      else{laserBeam={x:lm.x+Math.cos(la)*620,y:lm.y+Math.sin(la)*620,mx:lm.x,my:lm.y};laserBeams.push({mx:lm.x,my:lm.y,x:laserBeam.x,y:laserBeam.y,life:.14,blocked:false,pierce:piercePts});
       if(!shotSent)queueShot('laser',i,la,lm.x,lm.y,0,0,5,0,null,laserBeam.x,laserBeam.y)}
