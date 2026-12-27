@@ -9,6 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix74
+
+- Trajectory: stop predicting collision. Curve drawn as if
+  touching nothing except the sun: passes through planets,
+  moons, players, asteroids; no bounce/landing/collision
+  markers, no ghost outline, no green segment. Known-FOV
+  bodies still bend the gravity curve, out-of-FOV do not.
+  Sun remains the one terminal: red final segment + circled
+  red cross exactly on sun surface. Horizon/far end fades.
+  Landing light kept separate: close-range only, no longer
+  uses trajectory landing prediction. Help/docs updated.
+  Headless: sun dive fatal marker r=1400, orbit/escape no
+  terminal marker. Also removes per-target ephemeris cost.
+
 ## 2026-12-27-beta1-fix73
 
 - Rocket control lost briefly 1-3s after launch, smooth before.
