@@ -9,6 +9,31 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix55
+
+- Rocket exploding ~3s after launch (user: real bug; lifespan set
+  15s once solved, superseding fix54 38s): cause audit. Life timer
+  exact (fixed dt, no lag scaling); sandbox bots field no Defense
+  Turret (kinetic->Twin only) and bullets/lasers/fighter fire never
+  target rockets, so defense/bullet intercept is not the sandbox
+  cause. Cheap/false causes fixed: (1) owner launch grace expired
+  at 2.5s even if rocket still inside owner shell, and the radial
+  safety push (300*dt) was nullified by velocity-set steering, so a
+  rocket lingering/re-entering the shell exploded at ~2.5-3s: grace
+  now until cleared R+90, radial exit velocity floor 30 inside
+  R+70. (2) Own fighter ring at R+118 sits just past the cleared
+  threshold R+90 on the exit path: own/team drones+satellites no
+  longer solid to own rocket. (3) Lock scoring used centre distance,
+  so an asteroid near the cursor beat the planet under the cursor
+  and the rocket detonated on it ~3s out: scoring now surface
+  distance. Enemy drone/satellite crash and genuine Defense
+  intercept (HP 50, 3 hits) preserved. Own rocket now reports
+  premature cause (planet/drone/satellite/solar/Defense + age) so
+  any remaining cause is visible in play.
+- Rocket lifespan 15s (range cruise 275 x 15 = ~4125), lock range
+  4200, Worker parity + shot retention 16s, help/docs synced.
+  HP 50, splash 100, 4s reload emergence preserved.
+
 ## 2026-12-27-beta1-fix54
 
 - Lag (sandbox/Moonbase only, arena fine; user concern arena would lag

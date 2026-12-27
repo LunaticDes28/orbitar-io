@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix54';
+const BUILD='2026-12-27-beta1-fix55';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -140,7 +140,7 @@ const UPGRADE={2:3,5:6,7:8,8:9,10:11,14:34},UPGRADE_COST={2:[225,225],5:[675,150
 const TECH_COST={1:[50,0,[]],2:[75,0,[]],3:[100,25,[1]],4:[200,75,[2]],5:[150,75,[2]],6:[200,150,[4]],7:[400,200,[3,6]],8:[150,75,[5]],9:[300,250,[6,8,10]],10:[125,50,[1]],11:[300,400,[3,10]],12:[900,0,[7]],13:[500,500,[11,9]],14:[600,500,[7,13]],15:[200,100,[5]],16:[50,50,[2]],17:[600,300,[4,10]],19:[200,75,[2]],20:[250,100,[6]]};
 
 const TURRET_ARC=80*Math.PI/180;
-const ROCKET_ARC=130*Math.PI/180,ROCKET_LIFE=38; // parity client fix47: rocket launch head clamped +-130deg from launcher normal, life 38s fix54 parity client (range ~10450) // parity client: +-80deg from slot outward normal, outside = no fire
+const ROCKET_ARC=130*Math.PI/180,ROCKET_LIFE=15; // parity client fix47: rocket launch head clamped +-130deg from launcher normal, life 15s fix55 parity client (range ~4125) // parity client: +-80deg from slot outward normal, outside = no fire
 function wrapAng(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 function slotGeomOf(p,i){ // parity client slotGeom: planet ring, or moon surface (orbit radius+180, slot ring 62, 120deg apart)
  if(isMoonIdx(p.moonSlots,i)){let ma=p.moonAng||0,or=radiusOf(p)+180,mx=p.x+Math.cos(ma)*or,my=p.y+Math.sin(ma)*or,rank=p.moonSlots.indexOf(i),a=ma+rank*6.283185307179586/3;
@@ -566,7 +566,7 @@ export class Room{
    q.x+=q.vx*h+.5*ax*h*h;q.y+=q.vy*h+.5*ay*h*h;q.vx+=ax*h;q.vy+=ay*h;
    let best=null,bestP=null;
    for(let cand of[...humans,...this.bots]){if(!cand||cand.hp<=0)continue;
-    if(cand.name===q.ownerName&&q.src==='rocket'&&!q._clearedOwner&&q.age<2.5)continue; // launch grace parity client
+    if(cand.name===q.ownerName&&q.src==='rocket'&&!q._clearedOwner)continue; // launch grace until cleared, parity client fix55
     if(cand.name===q.ownerName&&q.age<.18)continue;
     let R=radiusOf(cand)+((countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false)?6:0);
     let cx0=Number.isFinite(cand.px)?cand.px:cand.x,cy0=Number.isFinite(cand.py)?cand.py:cand.y;
@@ -815,7 +815,7 @@ export class Room{
    you:self?{...self}:null,bots:this.bots.map(b=>({...b,team:this.room.startsWith('ARENA')?b.team:-1,score:scoreOf(b)})),chats:(this.chats||[]).filter(c=>now-c.t<15000).slice(-20),
    // Shot queue (every enemy shot) + in-flight authoritative projectiles
    // fallback: client spawns each unseen shotId body exactly once.
-   shots:(this.shotEvents||[]).filter(q=>now-q.t<(q.src==='rocket'?40000:3000)).slice(-96),
+   shots:(this.shotEvents||[]).filter(q=>now-q.t<(q.src==='rocket'?16000:3000)).slice(-96),
    projectiles:(this.projectiles||[]).map(q=>({shotId:q.shotId,src:q.src,ang:q.head,head:q.head,
     x:q.x,y:q.y,vx:q.vx,vy:q.vy,dmg:q.dmg,life:Math.max(0,q.life),current:true,
     ownerName:q.ownerName,ownerId:null,ownerVx:q.ownerVx,ownerVy:q.ownerVy,
