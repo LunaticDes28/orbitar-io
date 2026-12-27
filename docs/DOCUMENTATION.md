@@ -1,8 +1,7 @@
 # orbitar.io — Documentation
 
-**Project:** orbitar.io (renamed from planetar.io-remake in fix75;
-GitHub repository `LunaticDes28/orbitar-io`, Cloudflare Pages project
-`orbitar-io`; Worker stays `planetar-api` for compatibility).
+**Project:** orbitar.io (GitHub repository `LunaticDes28/orbitar-io`,
+Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health

@@ -200,7 +200,6 @@ Known-defects pack (audit + fix, no new systems/balance/art):
 - Labels: Solar card/help +60..260 (was +20), Electrolyser -50
   everywhere (no -60 in code; help states same on moon), boundary
   help 100 HP/s by 51,500 + zoom range, stale farDps comments.
-- Docs: stale rename gap corrected; BETA1_DESIGN leaderboard/
   discovery claims marked design-only (3-team Arena is live, FFA is
   room-code only, as designed).
 - Headless: Worker unit checks (hp1250, moonAng null, collector
@@ -308,16 +307,9 @@ Known-defects pack (audit + fix, no new systems/balance/art):
   root->fifth->octave movement, choir fifth + brass harmony
   fifth at high intensity, pad swell with combat, timpani
   extra hit, slower intensity decay for resolve arc.
-- Rename completed: GitHub LunaticDes28/orbitar-io,
-  https://orbitar-io.pages.dev/ live, legacy
-  planetar-io-replica.pages.dev kept live, Worker planetar-api.
 
 ## 2026-12-27-beta1-fix75
 
-- Renamed in-game branding planetar.io -> orbitar.io (title, lobby,
-  docs). GitHub repo / Cloudflare project rename pending owner
-  account steps; old link stays live, Worker stays planetar-api,
-  storage keys unchanged so records/settings survive.
 - Engineering icons: symbol icons rejected, panel now shows small
   actual planet discs (Mercury craters, Venus bands, Mars red,
   Jupiter bands + red spot, Saturn/Uranus rings, Neptune blue),
