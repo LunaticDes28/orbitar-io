@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta2-fix102';
+const BUILD='2026-12-27-beta2-fix103';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -359,7 +359,7 @@ function sirFreshState(t0){let planets=[];for(let sys=0;sys<2;sys++)for(let i=0;
  let anchors=[];for(let star=0;star<2;star++)for(let k=0;k<3;k++)
   anchors.push({star,kind:k,name:SIR_ANCHOR_DEF[k][0],owner:star,prog:0,progTeam:-1,checkpoint:0,announced:0,contested:false,locked:k===2,pulseT:3+k*2,lanceT:4,tele:null});
  return{t0,dur:SIR_DUR,planets,anchors,kills:[0,0],ann:[],annSeq:0,winner:-1,banner:'',objective:[null,null]}}
-function sirScoreOf(st,team){return st.planets.filter(b=>b.owner===team).length*100+st.anchors.filter(a=>a.owner===team&&a.star!==team).length*400+(st.kills[team]||0)*25}
+function sirScoreOf(st,team){return st.anchors.filter(a=>a.owner===team&&a.star!==team).length*400+(st.kills[team]||0)*25} // capture planets: refuel+forward respawn only, no score
 const EVENT_RULES={
  bullet:{cap:15,slots:[10,11],range:820},mg:{cap:15,slots:[11],range:820},
  laser:{cap:20,slots:[12],range:870},rocket:{cap:120,slots:[20],range:1800},
@@ -999,12 +999,12 @@ export class Room{
      if(Math.hypot(p.x-x,p.y-y)<ring)teams[p.team]++}return teams};
     for(let bd of st.planets){let i=sirBodyIdx(bd.name),bp=sirBodyAt(bd.sys,i,mts);
      bd._halfRate=false;
-     if(this.sirCaptureStep(bd,bp.x,bp.y,bp.r+430,SIR_BODY_DEF[i][3],h,bd.name,false,presence(bp.x,bp.y,bp.r+430),now))changed=true}
+     if(this.sirCaptureStep(bd,bp.x,bp.y,bp.r+150,SIR_BODY_DEF[i][3],h,bd.name,false,presence(bp.x,bp.y,bp.r+150),now))changed=true}
     for(let an of st.anchors){let ap=sirAnchorAt(an,mts);
      let aegis=st.anchors.find(a=>a.star===an.star&&a.kind===0);
      an._halfRate=an.kind!==0&&aegis.owner===an.star;
      an.locked=an.kind===2&&st.anchors.some(a=>a.star===an.star&&a.kind<2&&a.owner===an.star);
-     if(this.sirCaptureStep(an,ap.x,ap.y,460,SIR_ANCHOR_DEF[an.kind][2],h,an.name+' Anchor of '+SIR_NAMES[an.star],an.locked,presence(ap.x,ap.y,460),now))changed=true;
+     if(this.sirCaptureStep(an,ap.x,ap.y,300,SIR_ANCHOR_DEF[an.kind][2],h,an.name+' Anchor of '+SIR_NAMES[an.star],an.locked,presence(ap.x,ap.y,300),now))changed=true;
      if(an.kind===0&&an.owner===an.star){an.pulseT-=h;
       if(an.pulseT<=0){an.pulseT=6;for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<680&&d>1)queueKick(b,dx/d*20,dy/d*20)}}}
