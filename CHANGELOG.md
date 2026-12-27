@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix120
+
+- Trajectory impact ghost disc for planets and moons, like the Sirius
+  star ghost: a dashed disc (green soft landing / red hard crash)
+  shows where the body will be at impact, with the cross on its
+  surface and the body name labelled on the cross. Solar sun is
+  static, so no ghost there.
+
 ## 2026-12-28-beta2-fix119
 
 - Gemini notification/Sirius audio audit implemented in full. Toasts use
