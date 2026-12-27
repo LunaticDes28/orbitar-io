@@ -1061,12 +1061,9 @@ export class Room{
      return true}}
    return false} /* owner presence stalls; empty never decays */
   /* planet */
-  if(obj.contested){obj.emptyFor=0;return false} /* both present: stall, no decay */
+  if(obj.contested)return false; /* both present: stall */
   let team=inRing[0]?0:inRing[1]?1:-1;
-  if(team<0){obj.emptyFor=(obj.emptyFor||0)+dt; /* fix136 empty ring: 30s grace, then quarter-rate decay */
-   if(obj.prog>0&&obj.emptyFor>30){obj.prog=Math.max(0,obj.prog-Math.min(dt,obj.emptyFor-30)/(4*capTime));if(obj.prog===0){obj.progTeam=-1;obj.announced=0}}
-   return false}
-  obj.emptyFor=0;
+  if(team<0)return false; /* fix136 NO natural decay: empty ring holds progress exactly */
   let power=sirTeamPower(pres[team]);
   if(obj.owner===team){ /* owner alone rewinds enemy progress */
    if(obj.prog>0&&obj.progTeam!==team){obj.prog=Math.max(0,obj.prog-power*dt/capTime);

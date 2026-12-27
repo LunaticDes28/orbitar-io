@@ -39,7 +39,7 @@ Related: [`../README.md`](../README.md) ·
   (log scale), landed Earth x1.5, teammates diminishing
   full/half/quarter..., total cap 4x. Both teams in ring = complete
   stall. Planet base times at 1x: 75/90/120/180s. Planet progress is
-  reversible: owner alone rewinds at full rate, empty ring has a 30s grace then decays at quarter base rate (full progress gone in 300/360/480/720s),
+  reversible: owner alone rewinds at full rate, empty ring holds progress exactly (no natural decay anywhere; defenders must actively rewind),
   neutral progress is signed (erase first, then build). 100% flips owner.
 - **Anchors = permanent siege:** Aegis outer 3871 (300s), Lance 3226
   (420s), Crown inner 2581 (600s) at 1x. Cannot land on anchors; only

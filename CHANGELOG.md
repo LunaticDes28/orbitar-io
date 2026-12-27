@@ -39,11 +39,10 @@ clients older than `minProto` are told to reload.
   apparently empty B1 ring grew orange progress from a bot capturing
   at the real position). Client bodyPos now uses match time, matching
   Worker sirBodyAt. Capture update itself verified headless:
-  empty ring decays, owner-only rewinds, enemy-only grows, both stall.
-- Planet decay softened: empty ring gets a 30s grace (return after
-  death/knockout), then progress decays at quarter base rate (full
-  progress decays in 300/360/480/720s by planet). Anchors unchanged:
-  permanent, never decay.
+  empty ring holds, owner-only rewinds, enemy-only grows, both stall.
+- No natural decay anywhere (final rule): planet progress holds
+  exactly while the ring is empty; defenders must enter the ring to
+  rewind it. Anchors likewise permanent.
 
 ## 2026-12-28-beta2-fix135
 
