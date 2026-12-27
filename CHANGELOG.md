@@ -9,6 +9,30 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix119
+
+- Gemini notification/Sirius audio audit implemented in full. Toasts use
+  5 importance tiers (T0 mission brief 6.5s once per match, T1 urgent
+  4.5s, T2 tactical 3.0s, T3 progression 2.2s, T4 trivial 1.5s) with
+  tier queue/preemption and dedupe (T1 4s, T2 danger 6s / objective
+  events 0s, T3 10s, T4 15s). Disposition applied across the audit:
+  31 kept/rewritten/merged, 24 removed, 12 moved surface. Single
+  surface: Sirius win/draw/reset is the 8s centre banner only, death
+  cause is on the death sheet only, raw JS errors are console-only,
+  capture checkpoints are HUD ring + anchor chime only, emergency
+  sun-fall is the persistent banner only.
+- Team-kill wording: contributors see "Team kill: {victim} — +25
+  team, +{yourShare} you"; bystanders see "{Sirius A/B} +25 —
+  {victim} down". Split math unchanged.
+- Sirius unique audio: 124 BPM F# Phrygian-dominant music (approach
+  F#m-E-D-C#, war F#-G-F#-E with 16th bass ostinato), war on crossing
+  the mid-void (enemy star <5500) or intensity >=0.55 for 3 bars,
+  victory/defeat/draw stinger (0.4s fade, 1-bar chord, 2.0s wait,
+  exploration resumes at bar 0). Objective SFX recipes: Lance
+  telegraph/fire, Aegis pulse, capture checkpoint ticks
+  (440/554/659/880Hz, anchors only), anchor captured, Crown
+  unlocked, forward respawn.
+
 ## 2026-12-28-beta2-fix118
 
 - Sirius team kill shared reward: a credited kill's battle-score pool

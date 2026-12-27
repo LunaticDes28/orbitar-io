@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix118';
+const BUILD='2026-12-28-beta2-fix119';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -909,8 +909,8 @@ export class Room{
    if(s.key.startsWith('bot:')){let b=this.bots.find(q=>q.name===s.key.slice(4));if(b){b.battleScore=(b.battleScore||0)+s.share;b.score=scoreOf(b);this.dirtyBots=true}}
    else{let p=this.players.get(s.key);if(p){p.battleScore=(p.battleScore||0)+s.share;p.score=scoreOf(p);this.dirty.add(p.id)}}}
   this.sir.kills[killer.team]++;
-  let text=(shares.length>1?'Team kill: ':'Kill: ')+vName+' down \u2014 '+SIR_NAMES[killer.team]+' +25 team score; battle score '+(shares.length>1?'split ':'')+shares.map(s=>s.name+' +'+s.share).join(', ');
-  this.sirAnnounce(text,now,{shares:shares.map(s=>({name:s.name,share:s.share,team:s.team}))});
+  let text=SIR_NAMES[killer.team]+' +25 \u2014 '+vName+' down';
+  this.sirAnnounce(text,now,{kind:'teamkill',victim:vName,team:killer.team,cause:cause||'direct',shares:shares.map(s=>({name:s.name,share:s.share,team:s.team}))});
   this.sirPersist();return shares}
  sirEnsure(now){
   if(!this.isSir())return null;
@@ -920,14 +920,13 @@ export class Room{
   let st=this.sir,elapsed=(now-st.t0)/1000;
   if(elapsed>=SIR_DUR){let s0=sirScoreOf(st,0),s1=sirScoreOf(st,1),winner=s0===s1?-1:(s0>s1?0:1);
    let cycles=Math.floor(elapsed/SIR_DUR);
-   this.sirResetMatch(now,winner,winner<0?'Draw at 30:00 ('+s0+' vs '+s1+')':SIR_NAMES[winner]+' wins on score at 30:00 ('+s0+' vs '+s1+')',st.t0+cycles*SIR_DUR*1000)}
+   this.sirResetMatch(now,winner,winner<0?'Draw '+s0+'\u2013'+s1+' \u2014 new match started.':SIR_NAMES[winner]+' wins '+s0+'\u2013'+s1,st.t0+cycles*SIR_DUR*1000)}
   for(let v of this.players.values())v._sirT0=this.sir.t0;
   return this.sir}
  sirResetMatch(now,winner,why,newT0){
   let prevAnn=this.sir?this.sir.ann:[],prevSeq=this.sir?this.sir.annSeq:0;
   this.sir=sirFreshState(newT0||now);this.sir.winner=winner;this.sir.banner=why;
   this.sir.ann=prevAnn;this.sir.annSeq=prevSeq;this.sirLast=now;
-  this.sirAnnounce(why+' — new Sirius match started',now);
   let mt=0,idx=[0,0];
   for(let v of this.players.values()){if(v.team!==0&&v.team!==1)v.team=idx[0]<=idx[1]?0:1;
    let sp=sirSpawnAt(v.team,idx[v.team]++,mt);Object.assign(v,sp);v.hp=Math.max(v.hp||0,1000);v.fuel=1800;v.leftAt=0;this.dirty.add(v.id)}
@@ -1000,7 +999,7 @@ export class Room{
   let fa=(b.sirRank||0)*2.399963+team*1.3;
   target.x+=Math.cos(fa)*(target.ring||300)*0.55;target.y+=Math.sin(fa)*(target.ring||300)*0.55;
   return target}
- sirCaptureStep(obj,x,y,ring,capTime,dt,label,locked,pres,now){
+ sirCaptureStep(obj,x,y,ring,capTime,dt,label,locked,pres,now,meta){
   let atk=-1;for(let t=0;t<2;t++)if(pres[t]>0&&t!==obj.owner)atk=t;
   let defIn=obj.owner>=0&&pres[obj.owner]>0;
   obj.contested=pres[0]>0&&pres[1]>0;
@@ -1012,9 +1011,9 @@ export class Room{
    let cp=Math.floor(obj.prog*4)/4;if(cp>obj.checkpoint)obj.checkpoint=cp;
    for(let th of[0.25,0.5,0.75,0.9]){let lvl=th===0.9?4:Math.round(th*4);
     if(obj.prog>=th&&obj.announced<lvl){obj.announced=lvl;
-     this.sirAnnounce(label+' capture '+Math.round(th*100)+'% by '+SIR_NAMES[atk],now)}}
+     this.sirAnnounce(label+' capture '+Math.round(th*100)+'% by '+SIR_NAMES[atk],now,{kind:'checkpoint',anchor:!!(meta&&meta.anchor),star:meta?meta.star:-1,kindIdx:meta?meta.kindIdx:-1,level:lvl,atk})}}
    if(obj.prog>=1){obj.owner=atk;obj.prog=0;obj.progTeam=-1;obj.checkpoint=0;obj.announced=0;
-    this.sirAnnounce(label+' captured by '+SIR_NAMES[atk],now);return true}
+    this.sirAnnounce(label+' captured by '+SIR_NAMES[atk],now,{kind:'captured',anchor:!!(meta&&meta.anchor),atk});return true}
   }else if(atk<0&&obj.prog>(obj.checkpoint||0)){
    obj.prog=Math.max(obj.checkpoint||0,obj.prog-dt/capTime)}
   return false}
@@ -1038,12 +1037,12 @@ export class Room{
      if(Math.hypot(p.x-x,p.y-y)<ring)teams[p.team]++}return teams};
     for(let bd of st.planets){let i=sirBodyIdx(bd.name),bp=sirBodyAt(bd.sys,i,mts);
      bd._halfRate=false;
-     if(this.sirCaptureStep(bd,bp.x,bp.y,bp.r+150,SIR_BODY_DEF[i][3],h,bd.name,false,presence(bp.x,bp.y,bp.r+150),now))changed=true}
+     if(this.sirCaptureStep(bd,bp.x,bp.y,bp.r+150,SIR_BODY_DEF[i][3],h,bd.name,false,presence(bp.x,bp.y,bp.r+150),now,{anchor:false}))changed=true}
     for(let an of st.anchors){let ap=sirAnchorAt(an,mts);
      let aegis=st.anchors.find(a=>a.star===an.star&&a.kind===0);
      an._halfRate=an.kind!==0&&aegis.owner===an.star;
      an.locked=an.kind===2&&st.anchors.some(a=>a.star===an.star&&a.kind<2&&a.owner===an.star);
-     if(this.sirCaptureStep(an,ap.x,ap.y,300,SIR_ANCHOR_DEF[an.kind][2],h,an.name+' Anchor of '+SIR_NAMES[an.star],an.locked,presence(ap.x,ap.y,300),now))changed=true;
+     if(this.sirCaptureStep(an,ap.x,ap.y,300,SIR_ANCHOR_DEF[an.kind][2],h,an.name+' Anchor of '+SIR_NAMES[an.star],an.locked,presence(ap.x,ap.y,300),now,{anchor:true,star:an.star,kindIdx:an.kind}))changed=true;
      if(an.kind===0&&an.owner===an.star){an.pulseT-=h;
       if(an.pulseT<=0){an.pulseT=6;for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<680&&d>1)queueKick(b,dx/d*20,dy/d*20)}}}
@@ -1063,7 +1062,7 @@ export class Room{
    }
    for(let star=0;star<2;star++){let list=st.anchors.filter(a=>a.star===star);
     if(list.every(a=>a.owner===1-star)){
-     this.sirResetMatch(now,1-star,SIR_NAMES[1-star]+' wins: all 3 anchors conquered',now);return this.sir}}
+     this.sirResetMatch(now,1-star,SIR_NAMES[1-star]+' wins \u2014 all 3 anchors taken. New match started.',now);return this.sir}}
    if(changed||dt>=1)this.sirPersist();
    return st;
   }finally{this._sirBusy=false}}
