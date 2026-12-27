@@ -9,6 +9,25 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix69
+
+- SFX palette redesigned scifi-war (user: flashy cartoonish): sub
+  thump + lowpass/bandpass filtered noise + metallic resonance
+  (filter Q), pitch drops everywhere; high sine beeps 1250-2150Hz,
+  highpass hiss and chirps removed. Kinetic heavy crack+thump,
+  twin rapid punchy, defense sharp snap (was 2150Hz beep), laser
+  deep filtered saw hum zap, rocket rumble+whoosh, explosion sub
+  boom+debris, drone hit metallic clank, shield deep hum ripple
+  (was 1560Hz), UI subtle low click. Fog/voice caps/throttle/
+  volume unchanged. Audibility/feel = play verdict.
+- Trajectory marker audit all bodies (solar/enemy planet/moon/
+  asteroid): contact radius surfR+planetRadius(me) and surface
+  point sx,sy were correct, but bounce markers plotted at own
+  centre = offset planetRadius(me) (50-200u) from surface for
+  every body type; now exact surface, offset 0 headless all
+  kinds. Hard impact small red cross, soft bounce neutral dot,
+  terminal larger circled cross (green landing/red fatal).
+
 ## 2026-12-27-beta1-fix68
 
 - Drones recognise Earth body FOV only (user screenshot: drone went
