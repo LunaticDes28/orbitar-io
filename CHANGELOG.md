@@ -9,6 +9,30 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix77
+
+- Thruster sound: continuous loop only while thrusting (own planet
+  prominent, nearest local bots distance-attenuated + fog-gated,
+  hard cap 5 loops). Low rumble + filtered noise, gain/pitch scale
+  with spool x power (100% gain .16 filter 680Hz sub 70Hz; 150%
+  overdrive gain .24 filter 890Hz sub 85Hz), smooth attack/release,
+  stops cleanly on death/menu/mute. Room bots/remotes have no
+  thrust state synced, so no loop for them.
+- Landing sounds: soft touchdown thud + settle rumble vs hard
+  touchdown crunch + deeper sub, volume/pitch scaled by impact
+  speed; liftoff whoosh/rumble on detach. Own planet (other
+  players do not land in local sim).
+- Moon capture sounds: tether hum while capturing, pitch 98->196Hz
+  and gain .045->.12 rising with progress (own only); capture
+  complete swell + resolve chime; knockout/release falling tether
+  snap (knockout lower/louder, release higher/softer); other
+  players'/room bots' moon gain/loss heard fog+distance gated.
+- Turret bullet / rocket / explosion sound character preserved.
+  No gameplay/physics/balance change. Headless fake AudioContext:
+  29/29 kinds schedule, thruster loop start/update/stop, cap 5,
+  fog gate, hum rise, muted stop, all pass with convolver and
+  compressor forced to fail (dry fallback).
+
 ## 2026-12-27-beta1-fix76
 
 - Mining drones no longer crash into the asteroid they are shooting:
