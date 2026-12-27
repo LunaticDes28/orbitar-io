@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta2-fix98">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta2-fix99">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -152,15 +152,17 @@ body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!importa
 .helpUpgBtn .sub{font-size:11.5px;opacity:.75;font-weight:700}
 #helpPopClose{margin-top:14px;width:100%;height:42px;padding:0;background:#d92b2b;font-size:15px;border-radius:9px}
 .treeWrap{position:relative;overflow:auto;border:2px solid #2a323e;border-radius:12px;background:#171d26;min-height:300px}
-.treeInner{position:relative;width:760px;height:560px}
-.treeInner svg{position:absolute;inset:0;width:760px;height:560px}
-.treeNode{position:absolute;width:104px;min-height:64px;padding:5px 4px;background:#2a323e;border-radius:10px;font-size:11.5px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.treeInner{position:relative;width:760px;height:680px}
+.treeInner svg{position:absolute;inset:0;width:760px;height:680px}
+#helpBody{padding-top:4px}
+#helpBody h3{margin:2px 0 6px;line-height:1.3}
+.treeNode{position:absolute;width:96px;height:72px;box-sizing:border-box;padding:5px 4px;background:#2a323e;border-radius:10px;font-size:11.5px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .treeNode canvas{width:30px;height:30px;pointer-events:none}
 .treeNode.sel{outline:3px solid #59d7f2;outline-offset:-3px;background:#23404f}
 .recStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 14px}
 .recStat{background:#2a323e;border-radius:11px;padding:12px;text-align:center}
 .recStat b{display:block;font-size:21px}
-@media(max-width:700px){#changelogBtn{left:138px;width:118px;height:38px;font-size:14px}#changelogPanel{top:56px}body.inGame #changelogPanel{top:122px}.helpGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.helpBtn{min-height:96px;font-size:12.5px}.treeInner{width:680px}.treeInner svg{width:680px}}
+@media(max-width:700px){#changelogBtn{left:138px;width:118px;height:38px;font-size:14px}#changelogPanel{top:56px}body.inGame #changelogPanel{top:122px}.helpGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.helpBtn{min-height:96px;font-size:12.5px}.treeInner{width:760px}.treeInner svg{width:760px}}
 
 /* fix94 gamemode box */
 #lobby .sheet{width:min(460px,96vw);max-height:100vh;overflow-y:auto;padding:8px 0}
@@ -202,7 +204,7 @@ body.panelOpen #changelogBtn,body.panelOpen #changelogPanel{display:none!importa
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta2-fix98';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta2-fix99';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -2129,7 +2131,7 @@ const HELP_TECH_DESC={
 16:'Unlocks the Collector, so sunlight near the sun becomes fuel.',
 19:'Unlocks the Electrolyser, which turns minerals into gas anywhere.',
 17:'Lets a Gravity Tractor capture a roaming moon for 3 extra building slots.'};
-const HELP_TREE_POS={1:[8,40],2:[8,300],3:[126,10],10:[126,110],4:[126,240],5:[126,350],16:[126,450],19:[126,500],6:[244,200],7:[362,60],20:[362,190],8:[244,350],15:[244,450],17:[362,330],9:[480,220],11:[244,80],12:[480,40],13:[598,150],14:[598,300]};
+const HELP_TREE_POS={1:[8,64],2:[8,376],3:[132,16],10:[132,112],4:[132,280],5:[132,376],16:[132,472],19:[132,568],11:[256,64],6:[256,280],8:[256,376],15:[256,472],7:[380,160],20:[380,280],9:[380,376],17:[380,472],12:[504,112],13:[504,280],14:[628,208]};
 function helpEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 const RES_ICO={minerals:'<span class="cyan ric">\u2b22</span>',gas:'<span class="green ric">\u2b1f</span>',energy:'<span class="yel ric">\u26a1</span>',capacity:'<svg viewBox="-28 -56 56 110" aria-hidden="true"><rect x="-11" y="-52" width="22" height="12" fill="#7d8b96" stroke="#65707a" stroke-width="4"/><rect x="-24" y="-40" width="48" height="90" fill="#aebfca" stroke="#8d9ba3" stroke-width="4"/><rect x="-17" y="-33" width="34" height="76" fill="#eef3f7" stroke="#c1c5c8" stroke-width="4"/><rect x="-10" y="-11" width="20" height="36" fill="#3cb54a"/><path d="M-10 13.75H10M-10 2.5H10M-10 -8.75H10" stroke="rgba(30,90,45,.55)" stroke-width="1.4"/></svg>'};
 function helpIconHtml(spr,pop){if(spr&&spr.indexOf('res:')===0)return '<span class=resIco>'+(RES_ICO[spr.slice(4)]||'')+'</span>';let d=pop?152:104;return '<canvas width='+d+' height='+d+' data-spr="'+spr+'"></canvas>'}
@@ -2166,8 +2168,8 @@ function helpSection(name){let body=document.getElementById('helpBody');body.scr
  if(name==='Basics'){body.innerHTML='<h3>Basics</h3><p class=helpIntro>Learn the game in four phases. Tap any picture to read more.</p>'+HELP_TOPICS.Basics.map(g=>'<h4 class=helpPhase>'+g.phase+'</h4><div class=helpGrid>'+g.items.map(t=>helpBtn(t.spr,t.name,'',{act:'topic',id:t.id,sel:t.id})).join('')+'</div>').join('')}
  else if(name==='Buildings')helpBuildingsHome();
  else if(name==='Research'){let lines=TECH.flatMap(t=>t[4].map(pre=>{let a=HELP_TREE_POS[pre],b=HELP_TREE_POS[t[0]];if(!a||!b)return '';
-   return '<path d="M'+(a[0]+104)+' '+(a[1]+32)+' C '+(a[0]+150)+' '+(a[1]+32)+', '+(b[0]-46)+' '+(b[1]+32)+', '+b[0]+' '+(b[1]+32)+'" fill="none" stroke="#4a5a6a" stroke-width="3"/>'}));
-  body.innerHTML='<h3>Research</h3><p class=helpIntro>Follow the lines from left to right. Tap any technology to see what it unlocks, what it costs, and what it needs first. Scroll sideways on small screens.</p><div class=treeWrap><div class=treeInner><svg viewBox="0 0 760 560">'+lines.join('')+'</svg>'
+   let mx=(a[0]+96+b[0])/2;return '<path d="M'+(a[0]+96)+' '+(a[1]+36)+' C '+mx+' '+(a[1]+36)+', '+mx+' '+(b[1]+36)+', '+b[0]+' '+(b[1]+36)+'" fill="none" stroke="#4a5a6a" stroke-width="3" stroke-linecap="round"/>'}));
+  body.innerHTML='<h3>Research</h3><p class=helpIntro>Follow the lines from left to right. Tap any technology to see what it unlocks, what it costs, and what it needs first. Scroll sideways on small screens.</p><div class=treeWrap><div class=treeInner><svg viewBox="0 0 760 680">'+lines.join('')+'</svg>'
   +TECH.map(t=>{let pos=HELP_TREE_POS[t[0]]||[8,8];return '<button class="treeNode'+(helpState.sel==='t'+t[0]?' sel':'')+'" data-help="tech" data-id="'+t[0]+'" style="left:'+pos[0]+'px;top:'+pos[1]+'px"><canvas width=60 height=60 data-spr="'+(TECH_SPR[t[0]]||'b1')+'"></canvas><span>'+helpEsc(t[1])+'</span></button>'}).join('')
   +'</div></div><p class=helpIntro>When you upgrade a Kinetic Turret, you choose Twin Turret or Defense Turret. That choice is permanent, so pick the style you enjoy.</p>'}
  else if(name==='Resources'){body.innerHTML='<h3>Resources</h3><p class=helpIntro>Four resources run your planet. Tap any picture to see where it comes from, what it pays for, and what happens when it runs out.</p><div class=helpGrid>'
