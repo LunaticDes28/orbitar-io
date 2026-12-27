@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix117';
+const BUILD='2026-12-28-beta2-fix118';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -54,7 +54,7 @@ const builtCount=slots=>(slots||[]).filter(Boolean).length;
 function scoreOf(p){
  let econ=Math.sqrt(Math.max(0,p.min||0))*8+Math.sqrt(Math.max(0,p.gas||0))*12;
  let growth=Math.max(0,(p.slots||[]).length-5)*400+Math.log2(Math.max(1,(p.mass||15626)/15626))*300;
- return Math.floor(1000+econ+builtCount(p.slots)*150+((p.tech||[]).length)*250+growth+(p.discScore||0))}
+ return Math.floor(1000+econ+builtCount(p.slots)*150+((p.tech||[]).length)*250+growth+(p.discScore||0)+(p.battleScore||0))} // fix118 shared team-kill battle score in leaderboard score
 function slotLevel(mass){mass=Math.max(0,mass||0);let lvl=0;while(lvl<SLOT_MASS.length-1&&mass>=SLOT_MASS[lvl+1])lvl++;let cur=SLOT_MASS[lvl],next=SLOT_MASS[lvl+1];return{slots:5+lvl,frac:next===undefined?1:Math.max(0,Math.min(1,(mass-cur)/(next-cur)))}}
 function radiusOf(p){let m=Number.isFinite(p&&p.mass)?p.mass:15625;return Math.min(200,50*Math.pow(Math.max(15625,m)/15625,0.4853))}
 function segCircleT(x1,y1,x2,y2,r){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy,c=x1*x1+y1*y1-r*r;if(c<=0)return 0;if(l2<1e-9)return null;let bq=2*(x1*dx+y1*dy),disc=bq*bq-4*l2*c;if(disc<0)return null;let te=(-bq-Math.sqrt(disc))/(2*l2);return te>=0&&te<=1?te:null}
@@ -330,7 +330,7 @@ function freshBot(name,a,r,team=-1){
  let x=Math.cos(a)*r,y=Math.sin(a)*r;
  return{bot:true,name,x,y,vx:-Math.sin(a)*circVel(r),vy:Math.cos(a)*circVel(r),
   hp:1000,team,slots:Array(5).fill(0),min:110+((name.charCodeAt(0)*37)%90),gas:18+((name.charCodeAt(1)*29)%35),researchCd:(name.charCodeAt(0)*7)%61,
-  tech:[],upg:[],mass:15626,batteryCharge:0,rot:Math.random()*6,fuel:1800,score:580,stance:'truce',fireCd:0,burst:0};
+  tech:[],upg:[],mass:15626,batteryCharge:0,rot:Math.random()*6,fuel:1800,score:580,battleScore:0,stance:'truce',fireCd:0,burst:0};
 }
 function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
  return names.map((nm,i)=>{let sp=spawnFor(i,placed,i*2.1+1.3);let b=freshBot(nm,sp.angle,sp.radius,i%3);placed.push(b);return b})}
@@ -619,9 +619,13 @@ export class Room{
     for(let{c,d}of targets){let dmg=q.src==='rocket'?Math.round(q.dmg*(1-.75*d/100)):q.dmg;
      let mom=hitMomentumDv(c,q.vx-q.ownerVx,q.vy-q.ownerVy,dmg,q.cap);
      if(c.id){let ev={id:'bot'+now+'-'+q.shotId+'-'+c.id,shotId:q.shotId,type:'damage',target:c.id,dmg,src:q.src,hx:best.hx,hy:best.hy,dvx:mom.dvx,dvy:mom.dvy,from:'bot:'+q.ownerName,t:now};
-      this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}
+      this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id);
+      let _own=this.bots.find(b=>b.name===q.ownerName);
+      if(_own)this.sirTag(c.id,c.team,{key:'bot:'+_own.name,name:_own.name,team:_own.team},dmg+Math.hypot(mom.dvx,mom.dvy)*2,now)}
      else{let sd=countId(c.slots,28)&&c.min>0&&c.shieldOn!==false?dmg*.75:dmg;let _wa=c.hp>0;c.hp=Math.max(0,c.hp-sd);queueKick(c,mom.dvx,mom.dvy);
-     if(_wa&&c.hp<=0&&this.isSir()){let _own=this.bots.find(b=>b.name===q.ownerName);if(_own&&(_own.team===0||_own.team===1)&&this.sir){this.sir.kills[_own.team]++;this.sirPersist()}}}}
+     let _own=this.bots.find(b=>b.name===q.ownerName);
+     if(_own)this.sirTag('bot:'+c.name,c.team,{key:'bot:'+_own.name,name:_own.name,team:_own.team},dmg+Math.hypot(mom.dvx,mom.dvy)*2,now);
+     if(_wa&&c.hp<=0)this.sirCreditKill('bot:'+c.name,c.name,c.team,scoreOf(c),now,'direct')}}
     return false}
    return q.life>0&&(this.isSir()?sirStarDist(q.x,q.y,this.sir?Math.max(0,((now||Date.now())-this.sir.t0)/1000):0)>SIR_STAR_R:Math.hypot(q.x,q.y)>SUN_R)})}
  advanceBots(now){
@@ -710,8 +714,10 @@ export class Room{
       vx:0,vy:0,dmg,life:0,ownerName:b.name,ownerId:null,ownerVx:b.vx||0,ownerVy:b.vy||0,
       targetName:cand.name,hx,hy,t:now});
      let mom=hitMomentumDv(cand,dx,dy,dmg,1.3);
+     this.sirTag(cand.id||('bot:'+cand.name),cand.team,{key:'bot:'+b.name,name:b.name,team:b.team},dmg,now);
      if(cand.id){let ev={id:'bot'+now+'-'+b.shotId,shotId:b.shotId,type:'damage',target:cand.id,dmg,src,hx,hy,dvx:mom.dvx,dvy:mom.dvy,from:'bot:'+b.name,t:now};this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}
-     else{let sd=countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false?dmg*.75:dmg;cand.hp=Math.max(0,cand.hp-sd);queueKick(cand,mom.dvx,mom.dvy)}return true};
+     else{let sd=countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false?dmg*.75:dmg;let _wa=cand.hp>0;cand.hp=Math.max(0,cand.hp-sd);queueKick(cand,mom.dvx,mom.dvy);
+      if(_wa&&cand.hp<=0)this.sirCreditKill('bot:'+cand.name,cand.name,cand.team,scoreOf(cand),now,'direct')}return true};
     if(fight&&countId(b.slots,12)&&b.tech.includes(7)&&b.laserCd<=0){let _n=countId(b.slots,12),_hit=false;for(let _k=0;_k<_n;_k++){if(b.gas<.1)break;if(botHit(5,'laser',.95,[12],.5)){b.gas-=.1;_hit=true}}if(_hit)b.laserCd=.1/Math.max(eff,.05);else{b.laserCd=.3}} // laser gas 1/s per laser // laser slot arc only, kinetic arc does not authorize
     if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=rocketSlotOf(b,Math.atan2(dy,dx)),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 800mAs spike // spike consumed only on actual launch, not arc-blocked
     // satellites do not fight: vision/crash/discovery only
@@ -745,10 +751,11 @@ export class Room{
    if(this.isSir()){if(sirStarDist(b.x,b.y,_mt)<=SIR_STAR_R+radiusOf(b))b.hp=0;
     else{let fr=Math.max(0,Math.min(1,(Math.hypot(b.x,b.y)-SIR_FAR)/1500));b.hp=Math.max(0,b.hp-100*fr*fr*(3-2*fr)*h)}}
    else if(sunTouch(b,px0,py0))b.hp=0;else b.hp=Math.max(0,b.hp-farDps(Math.hypot(b.x,b.y))*h);
-   if(b.hp<=0||b.fuel<=0){let _bt=b.team,_br=b.role,_sr=b.sirRank;
+   if(b.hp<=0||b.fuel<=0){let _bt=b.team,_br=b.role,_sr=b.sirRank,_bs=b.battleScore||0;
+    if(this.isSir())this.sirCreditKill('bot:'+b.name,b.name,_bt,scoreOf(b),now,b.fuel<=0&&b.hp>0?'fuel':'direct');
     if(this.isSir()){let sp=this.sirForwardSpawn(_bt,now);Object.assign(b,freshBot(b.name,0,3000,_bt),sp);b.min=160;b.gas=40}
     else{let sp=spawnFor((Math.random()*12)|0,[...this.players.values(),...this.bots.filter(q=>q!==b)],Math.random()*6.283);Object.assign(b,freshBot(b.name,sp.angle,sp.radius,_bt))}
-    b.role=_br;b.sirRank=_sr}
+    b.role=_br;b.sirRank=_sr;b.battleScore=_bs}
    b.score=scoreOf(b);
   }
   // Contact resolution every sub-step: humans advance in local extrapolated
@@ -761,13 +768,15 @@ export class Room{
    for(let b of this.bots)for(let p of humans){
     let imp=collidePair(p,b,h,true,iter>0);
     if(iter===0&&imp>4&&(b.hitCd||0)<=0){let mu=1/(1/planetMassOf(p)+1/planetMassOf(b));
-     b.hp=Math.max(0,b.hp-Math.min(90,mu*imp*imp*.11+imp*.35));b.hitCd=1.5}}
+     let _cd=Math.min(90,mu*imp*imp*.11+imp*.35);b.hp=Math.max(0,b.hp-_cd);b.hitCd=1.5;
+     this.sirTag('bot:'+b.name,b.team,{key:p.id,name:p.name,team:p.team},_cd+imp*3,now);
+     this.sirTag(p.id,p.team,{key:'bot:'+b.name,name:b.name,team:b.team},_cd+imp*3,now)}}
    for(let i=0;i<this.bots.length;i++)for(let j=i+1;j<this.bots.length;j++){
     let a=this.bots[i],b=this.bots[j],imp=collidePair(a,b,h,false,iter>0);
     if(iter===0&&imp>4){let mu=1/(1/planetMassOf(a)+1/planetMassOf(b));
      let dmg=Math.min(90,mu*imp*imp*.11+imp*.35);
-     if((a.hitCd||0)<=0){a.hp=Math.max(0,a.hp-dmg);a.hitCd=1.5}
-     if((b.hitCd||0)<=0){b.hp=Math.max(0,b.hp-dmg);b.hitCd=1.5}}}}
+     if((a.hitCd||0)<=0){a.hp=Math.max(0,a.hp-dmg);a.hitCd=1.5;this.sirTag('bot:'+a.name,a.team,{key:'bot:'+b.name,name:b.name,team:b.team},dmg+imp*3,now)}
+     if((b.hitCd||0)<=0){b.hp=Math.max(0,b.hp-dmg);b.hitCd=1.5;this.sirTag('bot:'+b.name,b.team,{key:'bot:'+a.name,name:a.name,team:a.team},dmg+imp*3,now)}}}}
    this.stepProjectiles(h,humans,now);
   }
  }
@@ -848,9 +857,10 @@ export class Room{
    let dvx=clamp(ev.dvx,-2.6,2.6,0),dvy=clamp(ev.dvy,-2.6,2.6,0);
    let dvl=Math.hypot(dvx,dvy);if(dvl>2.6){dvx*=2.6/dvl;dvy*=2.6/dvl} // momentum cap, no catapult via forged event
    this.eventKeys.add(key);this.stats.evOk++;
+   this.sirTag(targetId,target.team,{key:attacker.id,name:attacker.name,team:attacker.team},dmg+Math.hypot(dvx,dvy)*2,now);
    if(targetBot){let sd=countId(targetBot.slots,28)&&targetBot.min>0&&targetBot.shieldOn!==false?dmg*.75:dmg;
     let _wasAlive=targetBot.hp>0;targetBot.hp=Math.max(0,targetBot.hp-sd);queueKick(targetBot,dvx,dvy);targetBot.flashAt=now;
-    if(_wasAlive&&targetBot.hp<=0&&this.isSir()&&(attacker.team===0||attacker.team===1)){this.sirEnsure(now);this.sir.kills[attacker.team]++;this.sirPersist()}
+    if(_wasAlive&&targetBot.hp<=0){this.sirEnsure(now);this.sirCreditKill(targetId,targetBot.name,targetBot.team,scoreOf(targetBot),now,'direct')}
    }else{let out={id:evId,type:'damage',target:targetId,dmg,src,hx,hy,dvx,dvy,from:attacker.id,t:now,shotId:ev.shotId?String(ev.shotId).slice(0,80):null};
     this.events.push(out);accepted.push(out)}
   }
@@ -872,7 +882,36 @@ export class Room{
  metaGet(key){if(!this.sql)return null;for(let row of this.sql.exec("SELECT val FROM room_meta WHERE key=?",key)){try{return JSON.parse(row.val)}catch(e){}}return null}
  metaSet(key,val){if(!this.sql)return;try{this.sql.exec(`INSERT INTO room_meta(key,val,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET val=excluded.val,updated_at=excluded.updated_at`,key,JSON.stringify(val),Date.now());this.stats.dbWrites++}catch(e){}}
  sirPersist(){if(this.sir)this.metaSet('sirius_state',this.sir)}
- sirAnnounce(text,now){let st=this.sir;st.ann.push({id:++st.annSeq,t:now,text});st.ann=st.ann.slice(-30);this.log('sirius_announce',{text})}
+ sirAnnounce(text,now,extra){let st=this.sir;st.ann.push({id:++st.annSeq,t:now,text,...(extra||{})});st.ann=st.ann.slice(-30);this.log('sirius_announce',{text})}
+ // fix118 team kill: 15s hostile-contribution ledger per victim. On a
+ // credited Sirius death the battle-score pool (300 + 8% of victim score,
+ // same pool as client) is split between killer + every assistant on the
+ // killer's team with >=25 contribution, proportional to contribution,
+ // rounding remainder to killer so shares sum exactly to the pool. Team
+ // score +25 once per credited kill. Exact announcement carries the split.
+ sirTag(vKey,vTeam,atk,amt,now){if(!this.isSir()||!atk||!(amt>0))return;
+  if(!(atk.team===0||atk.team===1)||atk.team===vTeam||atk.key===vKey)return;
+  this.sirTags=this.sirTags||new Map();let m=this.sirTags.get(vKey);
+  if(!m){m=new Map();this.sirTags.set(vKey,m)}
+  let e=m.get(atk.key)||{key:atk.key,name:atk.name,team:atk.team,amt:0,t:now};
+  e.amt+=amt;e.t=now;e.name=atk.name;m.set(atk.key,e)}
+ sirCreditKill(vKey,vName,vTeam,vScore,now,cause){if(!this.isSir()||!this.sir)return null;
+  let m=this.sirTags&&this.sirTags.get(vKey);if(!m)return null;
+  this.sirTags.delete(vKey); // once only: respawn starts a fresh ledger
+  let list=[...m.values()].filter(e=>now-e.t<=15000).sort((x,y)=>y.amt-x.amt);
+  let minAmt=cause==='fuel'?150:25;
+  if(!list.length||list[0].amt<minAmt)return null;
+  let killer=list[0],crew=list.filter(e=>e.team===killer.team&&e.amt>=25);
+  let pool=Math.round(300+(vScore||1500)*.08),tot=crew.reduce((t,e)=>t+e.amt,0),paid=0;
+  let shares=crew.map((e,i)=>{let sh=i===0?0:Math.floor(pool*e.amt/tot);paid+=sh;return{key:e.key,name:e.name,team:e.team,share:sh}});
+  shares[0].share=pool-paid;
+  for(let s of shares){
+   if(s.key.startsWith('bot:')){let b=this.bots.find(q=>q.name===s.key.slice(4));if(b){b.battleScore=(b.battleScore||0)+s.share;b.score=scoreOf(b);this.dirtyBots=true}}
+   else{let p=this.players.get(s.key);if(p){p.battleScore=(p.battleScore||0)+s.share;p.score=scoreOf(p);this.dirty.add(p.id)}}}
+  this.sir.kills[killer.team]++;
+  let text=(shares.length>1?'Team kill: ':'Kill: ')+vName+' down \u2014 '+SIR_NAMES[killer.team]+' +25 team score; battle score '+(shares.length>1?'split ':'')+shares.map(s=>s.name+' +'+s.share).join(', ');
+  this.sirAnnounce(text,now,{shares:shares.map(s=>({name:s.name,share:s.share,team:s.team}))});
+  this.sirPersist();return shares}
  sirEnsure(now){
   if(!this.isSir())return null;
   if(!this.sir){let saved=this.metaGet('sirius_state');
@@ -1311,7 +1350,10 @@ export class Room{
    if(!isNew&&!p.respawn&&existing.upgChoice&&[11,31].includes(existing.upgChoice[10]|0)){let _lock=existing.upgChoice[10]|0;st.upgChoice={10:_lock};if(!st.upg.includes(10))st.upg.push(10);st.slots=st.slots.map(id=>(id===11||id===31)?_lock:id);if(st.upgFrom===10&&st.upgTo!==_lock){st.upgFrom=0;st.upgTo=0;st.upgLeft=0}} // fork lock-in permanent: server ignores later switch attempts, converts other path to chosen
    if(p.respawn){st.fuel=1800;st.upgChoice={};st.upg=[];st.upgFrom=0;st.upgTo=0;st.upgLeft=0}
    if(existing.respawnProg&&st.respawnProg){st.respawnProg.spent=Math.max(existing.respawnProg.spent||0,st.respawnProg.spent||0);st.respawnProg.milestones=(existing.respawnProg.milestones||0)|(st.respawnProg.milestones||0)} // anti-farming: spent/milestones monotonic server-side
+   let _prevHp=existing.hp;
    Object.assign(existing,st,{id,t:now,session,seq,spawnIndex:idx,leftAt:0,closedSession:''});
+   if(this.isSir()&&!isNew&&!p.respawn&&_prevHp>0&&existing.hp<=0){this.sirEnsure(now);
+    this.sirCreditKill(id,existing.name,existing.team,scoreOf(existing),now,existing.fuel<=0?'fuel':'direct')} // human death: split paid server-side, client adopts battleScore from snapshot
    existing.name=this.uniqueName(p.name||existing.name,id,now);
    if(!isNew&&p.join&&oldName&&existing.name!==oldName)
     this.log('rename',{id,seq,activeN:this.active(now).length});

@@ -9,6 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix118
+
+- Sirius team kill shared reward: a credited kill's battle-score pool
+  (300 + 8% of victim score) is split between the killer and every
+  assistant on the killer's team with at least 25 contribution in the
+  last 15s, proportional to contribution (rounding remainder to the
+  killer, shares sum exactly to the pool). The team scores +25 once
+  per credited kill. Online the Worker keeps the contribution ledger
+  (human/bot damage events, bot projectiles/laser, collisions,
+  environmental deaths) and announces the exact split, e.g.
+  "Team kill: Victim down — Sirius A +25 team score; battle score
+  split Leaf +280, BotA +140"; local Sirius sandbox applies the same
+  split. Solar Arena kill/assist rewards unchanged.
+
 ## 2026-12-28-beta2-fix117
 
 - Explosion fog clip: all effect particles, boom glow, shockwave rings
