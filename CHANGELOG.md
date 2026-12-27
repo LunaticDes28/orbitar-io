@@ -30,6 +30,18 @@ clients older than `minProto` are told to reload.
   Turbine, Mass Converter (5th), Gas Condenser (6th), Thruster
   (7th), client and Worker.
 
+- Satellites (and drones, rockets, bullets, shards, moons) could
+  pass through Sirius A/B: their sun-collision checks only tested
+  distance to the map origin. They now die on entering either
+  Sirius star disc, same as the Solar sun.
+- Planet landings no longer trigger the EMERGENCY sun-fall warning
+  (which also unlocked 150% overdrive): the periapsis simulation
+  ignored planet gravity, so a velocity-matched landing approach
+  read as falling into the star. It now includes planet gravity
+  and planet-surface intercept, and landed / velocity-matched
+  approach inside a planet's influence is never sun fall. Only a
+  true Sirius A/B (or Solar sun) periapsis warns and unlocks 150%.
+
 ## 2026-12-28-beta2-fix138
 
 - Freeze lag / ghost trails / flicker in Assault: a mid-draw throw
