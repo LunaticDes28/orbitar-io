@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix137';
+const BUILD='2026-12-28-beta2-fix138';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -973,29 +973,35 @@ export class Room{
   this.log('sirius_reset',{winner,why})}
  sirEnsureBots(now,forcePlace){
   if(!this.isSir())return;
-  /* fix136 bot roster persists per match: human leave/rejoin never adds,
-     pops, teleports, team-flips or resets existing bots. Backfill only a
-     genuine roster deficit (match start / reload), placing only new bots.
+  /* fix138 fixed 5v5 bots always (10 bots, 5 per team); humans are extra
+     on top and never replace a bot. Join/leave/rejoin/terminate never
+     adds, pops, teleports, team-flips or resets existing bots (fix136
+     persistence preserved). Only a genuine bot deficit (legacy fill
+     roster, reload) is topped up to 5 per team, placing only new bots.
      forcePlace is match-reset only. */
   let humans=this.active(now).filter(v=>!v.leftAt);
   let mt=this.sir?Math.max(0,(now-this.sir.t0)/1000):0;
-  /* backfill only at match start / empty roster: a human leaving mid-match
-     must not spawn a replacement bot */
-  let target=(forcePlace||mt<10||this.bots.length===0)?Math.max(0,Math.min(10,10-humans.length)):this.bots.length;
   let usedNames=new Set([...humans.map(v=>v.name),...this.bots.map(b=>b.name)]);
-  let teamTotal=[0,0];
-  for(let v of humans)if(v.team===0||v.team===1)teamTotal[v.team]++;
-  for(let b of this.bots)if(b.team===0||b.team===1)teamTotal[b.team]++;
-  while(this.bots.length<target){
+  let botTeam=[0,0];
+  for(let b of this.bots)if(b.team===0||b.team===1)botTeam[b.team]++;
+  for(let b of this.bots)if(b.team!==0&&b.team!==1){ /* fresh arena-style roster: no Sirius team yet */
+   let team=botTeam[0]<=botTeam[1]?0:1;b.team=team;botTeam[team]++;
+   let sp=sirSpawnAt(team,botTeam[team],mt,[...humans,...this.bots.filter(q=>q!==b)]);
+   Object.assign(b,sp);b.hp=b.hp>0?b.hp:1000}
+  if(forcePlace){ /* match reset only: legacy uneven/oversize roster -> exactly 5/5 */
+   for(let b of this.bots)if(botTeam[b.team]>5&&botTeam[1-b.team]<5){botTeam[b.team]--;b.team=1-b.team;botTeam[b.team]++}
+   let keep=[0,0];this.bots=this.bots.filter(b=>keep[b.team]++<5);
+   botTeam=[Math.min(keep[0],5),Math.min(keep[1],5)]}
+  while(botTeam[0]<5||botTeam[1]<5){
    let nm=BOT_NAMES.find(n=>!usedNames.has(n))||('Bot '+(this.bots.length+1));usedNames.add(nm);
-   let team=teamTotal[0]<=teamTotal[1]?0:1;teamTotal[team]++;
+   let team=botTeam[0]<5&&(botTeam[1]>=5||botTeam[0]<=botTeam[1])?0:1;botTeam[team]++;
    let b=freshBot(nm,0,3000,team);b.min=160;b.gas=40;
-   let sp=sirSpawnAt(team,teamTotal[team],mt,[...humans,...this.bots]);
+   let sp=sirSpawnAt(team,botTeam[team],mt,[...humans,...this.bots]);
    Object.assign(b,sp);b.team=team;b.hp=1000;b.fuel=1800;
    this.bots.push(b)}
   let perTeam=[0,0];
   for(let b of this.bots){
-   if(b.team!==0&&b.team!==1){b.team=teamTotal[0]<=teamTotal[1]?0:1;teamTotal[b.team]++;
+   if(b.team!==0&&b.team!==1){b.team=botTeam[0]<=botTeam[1]?0:1;botTeam[b.team]++;
     let sp=sirSpawnAt(b.team,perTeam[b.team],mt,[...humans,...this.bots.filter(q=>q!==b)]);
     Object.assign(b,sp);b.hp=b.hp>0?b.hp:1000}
    if(forcePlace){let sp=sirSpawnAt(b.team,perTeam[b.team],mt,[...humans,...this.bots.filter(q=>q!==b)]);

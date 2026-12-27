@@ -21,7 +21,7 @@ rockets, satellites and drones — and do not fall into the sun.
   siege inward: Aegis 3871, Lance 3226, Crown 2581 (locked until the other
   two are destroyed); Crown destroyed wins, otherwise weighted anchor
   progress (100/200/300) decides at 60 minutes. No team score, no forward
-  respawn; bots backfill 5v5, capture/ending server-run. Design history:
+  respawn; fixed 5v5 bots, humans extra on top, capture/ending server-run. Design history:
   [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
 
 ## Game modes

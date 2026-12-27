@@ -9,6 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix138
+
+- Sirius Assault bot roster is now fixed 5v5 bots (10 bots, 5 per
+  team) always; humans join as extra players on top and never
+  replace a bot. Removed fill logic (Worker target was 10 minus
+  humans at match start; sandbox was 10v10 including the player,
+  local fill 9). Join/leave/rejoin/terminate never adds, pops,
+  teleports, team-flips or resets bots; only a genuine bot deficit
+  (legacy fill roster/reload) tops up to 5 per team, and match
+  reset rebalances a legacy uneven roster to exactly 5/5.
+  Leaderboard shows all 5 bots + extra humans per team (top-5 cap
+  removed). Human team assignment unchanged (balance humans first),
+  so team sizes may read 6v5 etc. with humans.
+
 ## 2026-12-28-beta2-fix137
 
 - Sirius bands re-proportioned (user approved): width proportional

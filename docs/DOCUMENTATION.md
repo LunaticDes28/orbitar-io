@@ -11,7 +11,7 @@ https://planetar-io-replica.pages.dev/ still works)
 landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
-permanent siege, server-run capture/ending, bot backfill 5v5, home-belt
+permanent siege, server-run capture/ending, fixed 5v5 bots with humans extra on top, home-belt
 respawn, no team score (fix133 rules in §2.1). This file was last fully reconciled against code 2026-12-27; where it
 and `CHANGELOG.md`/code disagree, code + changelog win.
 
