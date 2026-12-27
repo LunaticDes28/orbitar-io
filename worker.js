@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix95';
+const BUILD='2026-12-27-beta1-fix96';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1099,6 +1099,16 @@ export class Room{
   if(parts[parts.length-1]==='ws')parts.pop();
   this.room=parts[0]==='arena'?'ARENA-20261226-2037':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase();
   this.persistRoom();
+  if(parts[0]==='sirius'){
+   let dur=1800;let now2=Date.now();let t0=0;
+   if(this.sql){for(let row of this.sql.exec("SELECT val FROM room_meta WHERE key='sirius_t0'")){try{t0=+JSON.parse(row.val)||0}catch(e){}}}
+   if(!t0)t0=now2;
+   if(parts[1]==='reset'&&req.method==='POST')t0=now2;
+   else if(now2>=t0+dur*1000)t0+=Math.floor((now2-t0)/(dur*1000))*dur*1000;
+   if(this.sql){try{this.sql.exec(`INSERT INTO room_meta(key,val,updated_at) VALUES('sirius_t0',?,?) ON CONFLICT(key) DO UPDATE SET val=excluded.val,updated_at=excluded.updated_at`,JSON.stringify(t0),now2)}catch(e){}}
+   let elapsed=(now2-t0)/1000;
+   return Response.json({service:'sirius',build:BUILD,t0:t0,dur:dur,now:now2,elapsed:elapsed,timeLeft:Math.max(0,dur-elapsed)},{headers:cors});
+  }
   let now=Date.now();this.cleanup(now);this.advanceBots(now);this.maybeRollup(now);
   if((req.headers.get('Upgrade')||'').toLowerCase()==='websocket'){
    // WebSocket Hibernation: DO accepts and may hibernate between messages;
@@ -1201,7 +1211,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=u.pathname==='/arena'||u.pathname==='/arena/ws'?'ARENA':
+let name=u.pathname.startsWith('/sirius/')?'SIRIUS':u.pathname==='/arena'||u.pathname==='/arena/ws'?'ARENA':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});
