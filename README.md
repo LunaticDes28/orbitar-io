@@ -54,8 +54,8 @@ rockets, satellites and drones — and do not fall into the sun.
 | Moon | 6 roaming moons, 750 HP; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
 | Landing / Engineering | Land slowly on a discovered planet; Sampler (Sample Analysis research) collects its special resource; 5 of a resource engineers a permanent Earth upgrade (7 planets, Mercury→Neptune) |
 | Electrolyser | Electrolysis research → Electrolyser building: converts minerals to gas anywhere; Gas Condenser is faster inside the gas belt |
-| Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s |
-| Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit) |
+| Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s; seeks only inside Earth body vision (satellites do not guide drones) |
+| Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit); targets only inside Earth body vision |
 | Energy Shield | Blocks 25% damage; upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
 | Converter heal | Mass 15 HP/s, Quantum 22 HP/s, gas + energy efficiency required |
 | Geothermal Plant | 180 energy at full HP → 0 at 20% HP and below |

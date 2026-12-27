@@ -9,6 +9,35 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix68
+
+- Drones recognise Earth body FOV only (user screenshot: drone went
+  into satellite FOV): new earthVision = 1000 + Earth Observatory
+  600 + exotic 300. Fighter excursion/leash/valid + opportunistic
+  fire and mining seek/known/shoot-fallback all Earth-only; mining
+  seek was max(1500, vision) + satellite-known, now earthVision
+  (1000 base / 1600 Observatory), acquire hysteresis inside the
+  boundary, drop on leaving. Moon Observatory and satellite FOV do
+  not guide drones. Player fog/render/trajectory/discovery still
+  owner + satellite. Headless: target at 1800 inside stable
+  satellite FOV, outside Earth 1000, not acquired.
+- Moon capture engage teleport fixed: capState now carries the
+  moon's actual radial velocity + angular rate at engage, blended
+  to orbit rate over 3s, radius derivative continuous, velocity =
+  actual derivative. Headless first-frame speed 117.5 -> 8.0
+  (actual moon speed; player 60). 9-18s duration preserved.
+  Capture animation enriched, plain style: tether lines
+  owner->moon tightening, ring contracting to orbit radius, dust
+  stream along swing path (fog-culled, capped), glow pulse,
+  progress arc kept.
+- Trajectory during tractor capture: capturing moon excluded from
+  prediction gravity+collision like owned moon (swing ephemeris is
+  not ballistic; moonPos(capState) froze it at current position).
+  Hard-impact marker red dot -> small red cross (soft bounce
+  neutral dot, terminal larger circled cross), and bounce markers
+  now plot at exact surface point sx,sy instead of own centre
+  (was offset by planetRadius(me), 50-200u).
+
 ## 2026-12-27-beta1-fix67
 
 - Emergency overdrive drain nonlinear squared (user: 101% ~0 to
