@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix52
+
+- Help wording corrected (user: red cross is not necessarily a sun
+  crash): Basics and Exploration now read "green cross = safe
+  landing, red = crash (hard impact or sun)". Code semantics:
+  cross is terminal only (green soft landing / red fatal crash),
+  hard planet impact is a red dot and the trajectory bounce
+  continues. DOCUMENTATION trajectory row synced. Wording only,
+  no gameplay change.
+
 ## 2026-12-27-beta1-fix51
 
 - Right-side button overlap fixed: Sound button was fixed at top:308
