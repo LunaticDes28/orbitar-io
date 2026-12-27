@@ -55,6 +55,10 @@ clients older than `minProto` are told to reload.
   (tau .18s, same total dv) instead of an instant +65 velocity jump;
   Sirius star positions memoised per 1/60s to cut trajectory/physics
   trig cost near anchors/stars.
+- Aegis pulse is now readable: charge-up glow in the last 0.5s of
+  its 6s cycle, expanding ring to the 2194 pulse radius at firing,
+  direction streaks on the pushed Earth, existing sound. Lance/Crown
+  apply no push (Lance damage event dvx/dvy = 0).
 - No natural decay anywhere (final rule): planet progress holds
   exactly while the ring is empty; defenders must enter the ring to
   rewind it. Anchors likewise permanent.
