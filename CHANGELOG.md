@@ -9,6 +9,41 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix70
+
+- Trajectory red circled X in empty space (user screenshot zoomed
+  out, X right of sun with no body): root cause classification,
+  not sun math. Circled cross was drawn for any terminal crash,
+  including prediction truncation after 3 bounces, separating
+  contact (vn>=0) and gentle-normal/high-tangential contact, at
+  the body's FUTURE surface position where nothing is drawn yet.
+  Now circled cross ONLY fatal sun / soft landing; those cases =
+  small red cross (or neutral dot if separating) + dashed ghost
+  outline of the body at its future contact position, path ends
+  at the marker, no red final segment. Horizon/far-boundary ends
+  fade with no marker/red segment. Sun contact audited headless:
+  1152 approaches (pr 50/125/200, r0 1800-8000), marker
+  |r-1400| max 4.6e-13, centre |r-(1400+pr)| max 4.6e-13,
+  overshoot past contact disc 0 (swept segRel entry interpolation
+  exact); fatal marker additionally forced to r=SUN_R at render.
+  Empty-space circled cases 3 -> 0 of 5 old circled cases.
+- Drone refocus quicker (user): target leaves Earth FOV / dies ->
+  drop + refocus-or-return same step (<=16.7ms at 60Hz), fighter
+  pursuit smoothing cleared on drop so the turn is immediate;
+  idle return correction cap 150 far from ring (was 90). Fighter
+  commitment preserved: decide .5s, commit 3s vs valid target,
+  attacker/left-FOV/death break immediately.
+- Mining drones avoid enemies + retarget faster than fighters:
+  enemy-proximity penalty in shard/asteroid score (enemy planet
+  900 at surface, 331 at 460 out, 20 at 900; enemy fighter
+  550/88/0 at 0/460/900; only enemies inside Earth FOV
+  recognised), flee steering away+toward Earth at speed 185 when
+  enemy within 380 of surface. Re-eval every .25s shard+asteroid
+  with 150 switch hysteresis, no commitment; target
+  died/collected/left FOV reseeks same step (shard collect now
+  sets life=0: miners no longer chase a collected shard's stale
+  position until the 14s ban).
+
 ## 2026-12-27-beta1-fix69
 
 - SFX palette redesigned scifi-war (user: flashy cartoonish): sub
