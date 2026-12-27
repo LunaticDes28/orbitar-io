@@ -2278,7 +2278,7 @@ function startMode(m,code){
 const MODES=[
  {title:'Solar — Arena',sub:'One star · team arena · refreshes every 6h',tag:'Grow your planet, fight together, rule the system',play:'Play',disabled:false},
  {title:'Sirius — Assault',sub:'Two stars · conquer their anchors · 30 min',tag:'Capture all 3 anchors around the enemy star',play:'Play',disabled:false}];
-let modeSel=0;let _sirLobby={t0:0,dur:1800,at:0};let _arenaLobby={t0:0,dur:21600,cycle:0};function arenaLobbyTimeLeft(){if(!_arenaLobby.t0)return null;let el=(Date.now()-_arenaLobby.t0)/1000;return _arenaLobby.dur-(el%_arenaLobby.dur)}function arenaLobbyPoll(){fetch(API+'/arena/state').then(r=>r.json()).then(j=>{if(j&&j.t0)_arenaLobby={t0:j.t0,dur:j.dur||21600,cycle:j.cycle||0}}).catch(()=>{})}arenaLobbyPoll();setInterval(arenaLobbyPoll,10000);function sirLobbyTimeLeft(){if(!_sirLobby.t0)return null;let el=(Date.now()-_sirLobby.t0)/1000;let left=_sirLobby.dur-(el%_sirLobby.dur);return left}function sirLobbyPoll(){fetch(API+'/sirius/state').then(r=>r.json()).then(j=>{if(j&&j.t0){_sirLobby={t0:j.t0,dur:j.dur||1800,at:Date.now()};SIR.t0=j.t0}}).catch(()=>{})}sirLobbyPoll();setInterval(sirLobbyPoll,5000);
+let modeSel=0;let _sirLobby={t0:0,dur:1800,at:0};let _arenaLobby={t0:0,dur:21600,cycle:0};function arenaLobbyTimeLeft(){if(!_arenaLobby.t0)return null;let el=(Date.now()-_arenaLobby.t0)/1000;return _arenaLobby.dur-(el%_arenaLobby.dur)}function arenaLobbyPoll(){fetch(API+'/arena/state').then(r=>r.json()).then(j=>{if(j&&j.t0)_arenaLobby={t0:j.t0,dur:j.dur||21600,cycle:j.cycle||0}}).catch(()=>setTimeout(arenaLobbyPoll,2000))}arenaLobbyPoll();setInterval(arenaLobbyPoll,10000);function sirLobbyTimeLeft(){if(!_sirLobby.t0)return null;let el=(Date.now()-_sirLobby.t0)/1000;let left=_sirLobby.dur-(el%_sirLobby.dur);return left}function sirLobbyPoll(){fetch(API+'/sirius/state').then(r=>r.json()).then(j=>{if(j&&j.t0){_sirLobby={t0:j.t0,dur:j.dur||1800,at:Date.now()};SIR.t0=j.t0}}).catch(()=>setTimeout(sirLobbyPoll,2000))}sirLobbyPoll();setInterval(sirLobbyPoll,5000);
 function modeSelect(i){
  modeSel=((i%2)+2)%2;let m=MODES[modeSel];
  let track=document.getElementById('modeTrack');track.classList.remove('dragging');
@@ -2311,8 +2311,8 @@ function drawModeSolar(g,W,H,t){
   if(i===2){g.fillStyle='#6fc3e7';g.beginPath();g.arc(x-3,y-3,4,0,Math.PI*2);g.arc(x+4,y+3,3,0,Math.PI*2);g.fill()}
   if(i===4){g.fillStyle='rgba(160,110,60,.8)';g.fillRect(x-p[1]+2,y-4,p[1]*2-4,4);g.fillRect(x-p[1]+3,y+4,p[1]*2-6,3);
    g.fillStyle='#c65a3a';g.beginPath();g.arc(x+6,y+1,4,0,Math.PI*2);g.fill()}});
- let _atl=arenaLobbyTimeLeft();g.fillStyle='rgba(10,14,20,.82)';g.beginPath();g.roundRect(cx-118,10,236,40,10);g.fill();g.strokeStyle='rgba(53,199,89,.8)';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='800 24px Ubuntu,system-ui,sans-serif';g.textAlign='center';
- g.fillText(_atl===null?'refresh --:--:--':'refresh '+Math.floor(_atl/3600)+':'+String(Math.floor(_atl%3600/60)).padStart(2,'0')+':'+String(Math.floor(_atl%60)).padStart(2,'0'),cx,38);
+ let _atl=arenaLobbyTimeLeft();g.fillStyle='rgba(10,14,20,.82)';g.beginPath();g.roundRect(cx-150,10,300,40,10);g.fill();g.strokeStyle='rgba(53,199,89,.8)';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='800 24px Ubuntu,system-ui,sans-serif';g.textAlign='center';
+ g.fillText(_atl===null?'refreshes every 6h':'refreshes in '+Math.floor(_atl/3600)+':'+String(Math.floor(_atl%3600/60)).padStart(2,'0')+':'+String(Math.floor(_atl%60)).padStart(2,'0'),cx,38);
 }
 function drawModeAnchor(g,x,y,r,kind,col){drawAnchorShape(g,x,y,r*2.1,kind,col,-Math.PI/2)} // preview only: real anchor art, all pointing up, ellipse gives 3D perspective; in-game radial outward
 function drawModeSirius(g,W,H,t){
@@ -2335,7 +2335,7 @@ function drawModeSirius(g,W,H,t){
   g.fillStyle=st.col;g.font='700 30px Ubuntu,system-ui,sans-serif';g.textAlign='center';
   g.fillText(st.name,Math.max(62,Math.min(W-62,x)),H-18);
  }
- let _tl=sirLobbyTimeLeft();g.fillStyle='rgba(10,14,20,.82)';g.beginPath();g.roundRect(cx-92,10,184,40,10);g.fill();g.strokeStyle='rgba(34,182,255,.8)';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='800 26px Ubuntu,system-ui,sans-serif';g.textAlign='center';g.fillText(_tl===null?'--:-- left':Math.floor(_tl/60)+':'+String(Math.floor(_tl%60)).padStart(2,'0')+' left',cx,38);
+ let _tl=sirLobbyTimeLeft();g.fillStyle='rgba(10,14,20,.82)';g.beginPath();g.roundRect(cx-110,10,220,40,10);g.fill();g.strokeStyle='rgba(34,182,255,.8)';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='800 26px Ubuntu,system-ui,sans-serif';g.textAlign='center';g.fillText(_tl===null?'ends in --:--':'ends in '+Math.floor(_tl/60)+':'+String(Math.floor(_tl%60)).padStart(2,'0'),cx,38);
 }
 (function(){
  let cvS=document.getElementById('modeCanvasSolar'),cvA=document.getElementById('modeCanvasSirius');
