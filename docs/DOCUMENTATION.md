@@ -161,7 +161,7 @@ vanilla weapon damage was not isolated in decompilation.
 | Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > satellite > mining, never planets; arc ±120° |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
 | Fighter Drone | 12 | 0.8s | Production 45m, 90s life, cap 3; the dedicated battle unit |
-| Energy Shield | Blocks 25% | Passive tech | Upkeep 4 minerals/s; off at 0, recharge at 20 |
+| Energy Shield | Blocks 25% | Shield Generator building placed (Energy Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |
 
 - Manual fire: every turret whose arc can aim at the cursor fires on its own
   cooldown. Barrel mouth and facing are calculated per slot; machine-gun twin
@@ -187,9 +187,9 @@ Landing on a discovered planet + Sampler collects its special resource;
 is the player-facing source; **Records** holds local achievements. Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
-- Wind Turbine +50/s (vanilla +75). Battery 5000mAs (vanilla 1500).
+- Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000mAs (vanilla 1500).
 - Geothermal Plant: invented building; 180 energy at full HP → 0 at 20% HP.
-- Energy Shields: passive tech effect invented for the remake; balance above.
+- Energy Shields: research unlocks the Shield Generator building; effect only while placed (research = building), balance above.
 - Mining/Fighter Drones: tech existed as dead research until proto8-costs
   implemented production, orbit, mining income and fighter fire.
 - Observatory/Magnet magnitudes are partly INFERENCE; verify against VM
@@ -212,8 +212,8 @@ provenance comments. Notable overrides:
 
 ### OVERRIDE (deliberate remake choices)
 
-- Compressed world scale, sun 525, belt 2600, far boundary 6000–7500.
-- Wind +50/s, Battery 5000mAs, upgrade job 4.5×/1.5× costs.
+- Beta1 world scale, sun r1400, gas belt 11000, far boundary 50000.
+- Wind +75/s, Battery 5000mAs, upgrade job 4.5×/1.5× costs.
 - All weapon damage/rates, production costs, shield effect/upkeep,
   geothermal plant, drone behaviour, emergency thruster overdrive.
 - Entity mass/density model, laser pierce threshold, rocket splash.

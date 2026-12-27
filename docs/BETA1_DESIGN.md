@@ -62,26 +62,25 @@ body radius, density, entity mass (`radius²/100 × density`, proto8 model),
 colour/art, capture state (Conquest), discovery state (per player/team),
 resource profile (refuel/mineral/gas value), gravity strength.
 
-Proposed Arena layout (tune in playtest; distances are the point):
+Live beta1 Arena layout (implemented; code wins on conflict):
 
 | Body | Orbit radius | Body radius | Density | Mass | Role |
 |---|---:|---:|---:|---:|---|
-| Sun | 0 | 525 | — | — | Fuel source, death surface, gravity centre |
-| Mercury | 850 | 55 | 1.4 | 42 | Inner danger zone, rich, Collector-adjacent |
-| Venus | 1050 | 85 | 1.1 | 79 | Inner system, gas-rich |
-| Earth orbit | 1400–2200 band | — | — | — | **Reserved: player/bot spawns. No NPC Earth body: the players ARE the Earth-like planets, so there is no extra computer-controlled planet named Earth orbiting there** |
-| Mars | 2800 | 70 | 0.9 | 44 | Mid system, mineral-rich |
-| Asteroid belt | 3350 | — | — | — | Existing belt gameplay moves here |
-| Jupiter | 4200 | 280 | 0.35 | 274 | Gas giant, local gravity well, slingshot |
-| Saturn | 5800 | 240 + rings | 0.3 | 173 | Rings, gas, gravity well |
-| Uranus | 7600 | 170 | 0.45 | 130 | Far expedition, discovery required |
-| Neptune | 9500 | 165 | 0.5 | 136 | Farthest expedition, best rewards |
-| Far boundary | 11500 | — | — | — | Far damage ramp beyond Neptune |
+| Sun | 0 | 1400 | — | — | Fuel source, death surface, gravity centre |
+| Mercury | 2800 | 260 | 1.4 | — | Inner danger zone, rich, Collector-adjacent |
+| Venus | 4000 | 340 | 1.1 | — | Inner system, gas-rich |
+| Earth spawn | 5600–7200 band | — | — | — | **Reserved: player/bot spawns. No NPC Earth body: the players ARE the Earth-like planets** |
+| Mars | 9000 | 300 | 0.9 | — | Mid system, mineral-rich |
+| Asteroid / gas belt | 11000 (width 1600) | — | — | — | Gas Condenser faster in belt |
+| Jupiter | 15000 | 900 | 0.35 | — | Gas giant, gravity well, slingshot |
+| Saturn | 22000 | 800 | 0.3 | — | Rings, gas, gravity well |
+| Uranus | 30000 | 620 | 0.45 | — | Far expedition, discovery required |
+| Neptune | 40000 | 600 | 0.5 | — | Farthest expedition, best rewards |
+| Far boundary | 50000 | — | — | — | Leaving-system damage ramps beyond it |
 
 Notes:
 
-- Current far boundary (6000–7500) and belt (2600) move outward. Spawn band,
-  Collector zone and inner combat stay familiar; the new game is outward.
+- Far boundary 50000 and belt 11000 are live; spawn band 5600–7200.
 - Gas giants are low density, large radius: big gravity/collision presence
   without absurd mass. Rocky planets are denser and smaller. This is why the
   proto8 density model exists.
@@ -469,8 +468,10 @@ progress checkpoints, kills scaled by victim score, team score total.
   plus minerals. Thrust takes off. Landed = exposed target, no hiding.
 - **Roaming moons:** 6 moons roam the system. Stay within 260 for 10s to
   capture. Captured moon orbits you and grants **+3 building slots**.
-  **Limit 1 moon per player.** Stealable: another player can capture it
-  off you the same way, you lose the 3 slots. Death releases it.
+  **Limit 1 moon per player.** An owned moon cannot be robbed — only
+  roaming moons can be captured. Knockout at <=225/750 HP (or voluntary
+  release by clicking your moon) loses the 3 slots; recapture cooldown
+  15s (knockout) / 10s (release). Death releases it.
 - **Research expansion (expedition branch, next):** Landing Gear
   (faster extraction), Moon Tether (faster capture, moon shield),
   Deep Scan (observatory reveals outer planets faster), Expedition

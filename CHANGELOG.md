@@ -9,6 +9,24 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix44
+
+- Thruster alignment rotation corrected slightly slower than original
+  (fix43 had made it faster): slew cap 0.50 rad/s in flight /
+  0.78 rad/s landed (original 0.55 / 0.85), angular accel 1.5 rad/s^2.
+- Fighter priority: intercept enemy fighters attacking own Earth/moon
+  first (breaks commitment immediately); pursue enemy Earth when no
+  attacker, or when Earth is close (<=700, squad splits via load);
+  then enemy moon, then other fighters.
+- Docs/achievements reconciliation: Wind Turbine +75/s in docs (code
+  value), beta1 scale (sun 1400 / belt 11000 / boundary 50000) in
+  DOCUMENTATION + BETA1_DESIGN orbit table, Shield as Shield Generator
+  building (research = building, not passive), owned moon cannot be
+  robbed in design doc, help adds moon knockout (<=225/750 HP),
+  click-to-release and recapture cooldowns, README deploy grep matches
+  beta1-fix slug. Moon Base achievement now requires all 3 moon slots
+  filled with buildings (was true empty at capture).
+
 ## 2026-12-27-beta1-fix43
 
 - Thruster alignment rotation slightly faster: slew cap

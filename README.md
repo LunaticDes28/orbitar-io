@@ -90,7 +90,7 @@ changes, then verified:
 
 ```sh
 # client: push to GitHub main, wait for Pages, then check build id
-curl -s https://planetar-io-replica.pages.dev/ | grep -o '2026-[0-9-]*-proto[0-9]-[a-z0-9-]*' | head -1
+curl -s https://planetar-io-replica.pages.dev/ | grep -o '2026-[0-9-]*-beta1-fix[0-9]*' | head -1
 curl -s https://planetar-api.tsaisteven1119.workers.dev/health
 ```
 
