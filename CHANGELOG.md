@@ -45,6 +45,16 @@ clients older than `minProto` are told to reload.
   at the real position). Client bodyPos now uses match time, matching
   Worker sirBodyAt. Capture update itself verified headless:
   empty ring holds, owner-only rewinds, enemy-only grows, both stall.
+- Instance/timer coherence: state endpoints are no-store and carry
+  instance id + build; lobby polls cache-bust and reload on build
+  change; join naming a killed instance gets an explicit
+  instance-changed redirect and the client discards cached
+  players/identity and joins the current instance fresh instead of
+  half-migrating timer + cached players (the refresh freeze).
+- Near-anchor motion: Aegis pulse now uses the smooth queued kick
+  (tau .18s, same total dv) instead of an instant +65 velocity jump;
+  Sirius star positions memoised per 1/60s to cut trajectory/physics
+  trig cost near anchors/stars.
 - No natural decay anywhere (final rule): planet progress holds
   exactly while the ring is empty; defenders must enter the ring to
   rewind it. Anchors likewise permanent.

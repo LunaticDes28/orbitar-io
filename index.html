@@ -292,7 +292,7 @@ function sirBandAt(team,x,y,pad){pad=pad||0;if(!SIR.active||(team!==0&&team!==1)
 function sirFieldFactor(p){if(!SIR.active||!p||(p.team!==0&&p.team!==1))return 1;let own=false,enemy=false;for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i];if(bd.owner!==0&&bd.owner!==1)continue;let band=SIR_BANDS[i%4],st=sirStarPos(bd.sys),d=Math.hypot(p.x-st.x,p.y-st.y);if(d>=band[0]&&d<=band[1]){if(bd.owner===p.team)own=true;else enemy=true}}return enemy&&!own?.7:1} /* -30% energy in enemy band, own band cancels, no stacking */
 function sirMatchT(simT){return SIR.match0+((simT===undefined?simTime:simT)-SIR.sim0)}
 function sirSep(mt){return SIR.sep} /* fix127 stars rotate at fixed separation, no closing */
-function sirStarPos(team,simT){let mt=sirMatchT(simT);let sep=sirSep(mt);let a=6.283185307*mt/SIR.rot+(team?0:Math.PI);let x=Math.cos(a)*sep/2,y=Math.sin(a)*sep/2;let mt2=mt+1;let sep2=sirSep(mt2);let a2=6.283185307*mt2/SIR.rot+(team?0:Math.PI);return{x:x,y:y,vx:Math.cos(a2)*sep2/2-x,vy:Math.sin(a2)*sep2/2-y,sep:sep,ang:a}}
+let _sirStarCache=[null,null];function sirStarPos(team,simT){let mt=sirMatchT(simT);let _ck=Math.round(mt*60);let _cc=_sirStarCache[team];if(_cc&&_cc.k===_ck)return _cc.v;let sep=sirSep(mt);let a=6.283185307*mt/SIR.rot+(team?0:Math.PI);let x=Math.cos(a)*sep/2,y=Math.sin(a)*sep/2;let mt2=mt+1;let sep2=sirSep(mt2);let a2=6.283185307*mt2/SIR.rot+(team?0:Math.PI);let _v={x:x,y:y,vx:Math.cos(a2)*sep2/2-x,vy:Math.sin(a2)*sep2/2-y,sep:sep,ang:a};_sirStarCache[team]={k:_ck,v:_v};return _v}
 function starDist(x,y){if(!SIR.active)return Math.hypot(x,y);let d=1e18;for(let t=0;t<2;t++){let s=sirStarPos(t);d=Math.min(d,Math.hypot(x-s.x,y-s.y))}return d}
 function farR(){return SIR.active?SIR.far:FAR_R}
 function sirGrav(d){return SIR.scale*gravG(Math.max(d/SIR.scale,1500))} /* scaled accel: same orbital periods at 3.226x distances */
@@ -432,7 +432,7 @@ function sirEndMatchLocal(){
  for(let b of bots){sirHomePlace(b,b.team);b.hp=1000;b.fuel=1800}
  cam.x=me.x;cam.y=me.y;msg('New Sirius match',2,{dedupe:0})}
 function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let mt=sirMatchT();
- if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&!an.destroyed&&an.star!==SIR.myTeam){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an),dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1&&!dead){me.vx+=dx/d*65;me.vy+=dy/d*65;sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}
+ if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&!an.destroyed&&an.star!==SIR.myTeam){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an),dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1&&!dead){queueKick(me,dx/d*65,dy/d*65); /* fix136 smooth pulse, no velocity jump near anchor */sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}
  if(SIR.ending){if(performance.now()>=SIR.endingUntil)sirEndMatchLocal();return} /* capture frozen during ending */
  if(mt>=SIR.dur){let{totals}=sirTotals();sirBeginEndingLocal(totals[0]===totals[1]?-1:(totals[0]>totals[1]?0:1),'timeout');return}
  for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i],bp=bodyPos(bd,simTime);
@@ -444,7 +444,7 @@ function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let 
   if(an.destroyed){an.tele=null;continue}
   if(an.kind===0){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let all=[me].concat(bots);
    for(let p of all){if(p.team===an.star||p.hp<=0)continue;let dx=p.x-ap.x,dy=p.y-ap.y,d=Math.hypot(dx,dy);
-    if(d<2194&&d>1){p.vx+=dx/d*65;p.vy+=dy/d*65}}sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}
+    if(d<2194&&d>1){queueKick(p,dx/d*65,dy/d*65)}}sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}
   if(an.kind===1){if(an.tele){an.tele.t-=dt;
     if(an.tele.t<=0){let tg=an.tele;an.tele=null;let all=[me].concat(bots);
      for(let p of all){if(p.team===an.star||p.hp<=0)continue;if(Math.hypot(p.x-tg.x,p.y-tg.y)<548)damagePlanet(p,90,'lance',p.x,p.y)}
@@ -2574,7 +2574,7 @@ function startMode(m,code){
 const MODES=[
  {title:'Solar — Arena',sub:'One star · team arena · refreshes every 6h',tag:'Grow your planet, fight together, rule the system',play:'Play',disabled:false},
  {title:'Sirius — Assault',sub:'Two stars · destroy their anchors · 60 min',tag:'Planets give vision bands — destroy Aegis, Lance, Crown',play:'Play',disabled:false}];
-let modeSel=0;let _sirLobby={t0:0,dur:3600,at:0};let _arenaLobby={t0:0,dur:21600,cycle:0};function arenaLobbyTimeLeft(){if(!_arenaLobby.t0)return null;let el=(Date.now()-_arenaLobby.t0)/1000;return _arenaLobby.dur-(el%_arenaLobby.dur)}let _arenaPollBusy=false,_sirPollBusy=false;function _lobbyVisible(){let l=document.getElementById('lobby');return !l||l.style.display!=='none'}function arenaLobbyPoll(){if(_arenaPollBusy||!_lobbyVisible())return;_arenaPollBusy=true;fetch(API+'/arena/state').then(r=>r.json()).then(j=>{if(j&&j.t0)_arenaLobby={t0:j.t0,dur:j.dur||21600,cycle:j.cycle||0}}).catch(()=>{}).finally(()=>_arenaPollBusy=false)} /* fix133 lobby polls only while menu visible, never during a match */arenaLobbyPoll();setInterval(arenaLobbyPoll,10000);function sirLobbyTimeLeft(){if(!_sirLobby.t0)return null;let el=(Date.now()-_sirLobby.t0)/1000;let left=_sirLobby.dur-(el%_sirLobby.dur);return left}function sirLobbyPoll(){if(_sirPollBusy||!_lobbyVisible())return;_sirPollBusy=true;fetch(API+'/sirius/state').then(r=>r.json()).then(j=>{if(j&&j.t0){_sirLobby={t0:j.t0,dur:j.dur||3600,at:Date.now()};if(mode==='menu')SIR.t0=j.t0}}).catch(()=>{}).finally(()=>_sirPollBusy=false)}sirLobbyPoll();setInterval(sirLobbyPoll,5000);
+let modeSel=0;let _sirLobby={t0:0,dur:3600,at:0};let _arenaLobby={t0:0,dur:21600,cycle:0};let _instEpoch={ARENA:'',SIRIUS:''}; /* fix136 single authoritative instance epoch per mode */function arenaLobbyTimeLeft(){if(!_arenaLobby.t0)return null;let el=(Date.now()-_arenaLobby.t0)/1000;return _arenaLobby.dur-(el%_arenaLobby.dur)}let _arenaPollBusy=false,_sirPollBusy=false;function _lobbyVisible(){let l=document.getElementById('lobby');return !l||l.style.display!=='none'}function arenaLobbyPoll(){if(_arenaPollBusy||!_lobbyVisible())return;_arenaPollBusy=true;fetch(API+'/arena/state?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.t0){_arenaLobby={t0:j.t0,dur:j.dur||21600,cycle:j.cycle||0};if(j.instance)_instEpoch.ARENA=j.instance;if(j.build&&j.build!==window.__BUILD_ID__&&mode==='menu')reloadForUpdate(j.build)}}).catch(()=>{}).finally(()=>_arenaPollBusy=false)} /* fix133 lobby polls only while menu visible, never during a match */arenaLobbyPoll();setInterval(arenaLobbyPoll,10000);function sirLobbyTimeLeft(){if(!_sirLobby.t0)return null;let el=(Date.now()-_sirLobby.t0)/1000;let left=_sirLobby.dur-(el%_sirLobby.dur);return left}function sirLobbyPoll(){if(_sirPollBusy||!_lobbyVisible())return;_sirPollBusy=true;fetch(API+'/sirius/state?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.t0){_sirLobby={t0:j.t0,dur:j.dur||3600,at:Date.now()};if(j.instance)_instEpoch.SIRIUS=j.instance;if(mode==='menu')SIR.t0=j.t0;if(j.build&&j.build!==window.__BUILD_ID__&&mode==='menu')reloadForUpdate(j.build)}}).catch(()=>{}).finally(()=>_sirPollBusy=false)}sirLobbyPoll();setInterval(sirLobbyPoll,5000);
 function modeSelect(i){
  modeSel=((i%2)+2)%2;try{localStorage.setItem('orbitarMode',modeSel===1?'sirius':'solar')}catch(e){}let m=MODES[modeSel];
  let track=document.getElementById('modeTrack');track.classList.remove('dragging');
@@ -2734,7 +2734,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Escape'){inp.style.display='none';inp.blur()}
   e.stopPropagation()}});
 function buildPayload(seq){
- return{id:CLIENT_ID,token:CLIENT_TOKEN,session:SESSION_ID,prevSession,build:window.__BUILD_ID__,clientBuild:window.__BUILD_ID__,proto:PROTO_VER,seq,join:needJoin,
+ return{id:CLIENT_ID,token:CLIENT_TOKEN,session:SESSION_ID,prevSession,instance:_instEpoch[room]||'',build:window.__BUILD_ID__,clientBuild:window.__BUILD_ID__,proto:PROTO_VER,seq,join:needJoin,
   type:needJoin?'hello':'sync',
   name:REQUESTED_NAME||me.name,nameDirty:!!NAME_DIRTY,x:me.x,y:me.y,vx:me.vx,vy:me.vy,hp:me.hp,
   slots:me.slots,rocketCd:rocketCd,rocketCdTotal:rocketCdTotal,moonSlots:me.moonSlots||[],moonAng:myMoon?wrapAng(simTime*MOON_OMEGA+myMoon.phase):null,moonPhase:myMoon?myMoon.phase:null,moonHp:myMoon?Math.round(myMoon.hp??750):null,min:me.min,gas:me.gas,shieldOn:!!me.shieldOn,discScore,discovered:[...discovered],specialRes,labUp:[...(me.labUp||[])],battleScore,tech:[...me.tech],upg:[...(me.upgraded||[])],sats:satellites.filter(q=>q.owner===me).map(q=>({x:q.x,y:q.y,vx:q.vx,vy:q.vy,hp:q.hp,cap:q.captured?1:0,capStable:q.capStable?1:0,capName:q.captured?q.captured.name:null,capAng:q.ang||0})),
@@ -2762,6 +2762,13 @@ function haltNet(message,buttons){
  document.getElementById('net').textContent=message}
 async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
  if(gen!==syncGen||room!==roomAtStart)return; // mode/room changed: stale response
+ if(j.instanceChanged||(j.instance&&_instEpoch[roomAtStart]&&j.instance!==_instEpoch[roomAtStart]&&hasNetSnap)){
+  /* fix136 instance killed/reset: discard cached players/identity, join current fresh, never merge */
+  _instEpoch[roomAtStart]=j.instance||_instEpoch[roomAtStart];bots=[];remotes=[];hasNetSnap=false;spawnApplied=false;
+  forgetClaimedIdentity();syncInFlight=false;sentEventsBySeq.delete(seq);
+  let _m=roomAtStart==='ARENA'?'arena':roomAtStart==='SIRIUS'?'sirius':'room';
+  setTimeout(()=>{if(room===roomAtStart&&!netHalted)startMode(_m,roomAtStart)},50);return}
+ if(j.instance)_instEpoch[roomAtStart]=j.instance;
  if(isAck&&seq<appliedSeq){syncInFlight=false;sentEventsBySeq.delete(seq);return}
  if(j.reloadRequired){
   haltNet('Update required — server requires a newer client build ('+(j.build||'unknown')+')',

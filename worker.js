@@ -1175,7 +1175,7 @@ export class Room{
   let self=selfId&&this.players.has(selfId)?extrapolated(this.players.get(selfId),now,this.room,this.sir&&this.sir.planets):null;
   let host=[...activeList].sort((a,b)=>(a.joinedAt||a.t)-(b.joinedAt||b.t)||a.id.localeCompare(b.id))[0];
   if(base)return{...base,you:self?{...self}:null,serverTime:now,...extra};
-  return{build:BUILD,cap:MAX_REAL,realCount:players.length,hostId:host?host.id:null,
+  return{build:BUILD,instance:this.room,cap:MAX_REAL,realCount:players.length,hostId:host?host.id:null,
    you:self?{...self}:null,bots:this.bots.map(b=>({...b,team:(this.isArena()||this.isSir())?b.team:-1,score:scoreOf(b)})),sirius:this.isSir()?this.sirPublic(now):null,arena:this.isArena()?this.arenaEnsure(now):null,chats:(this.chats||[]).filter(c=>now-c.t<15000).slice(-20),
    // Shot queue (every enemy shot) + in-flight authoritative projectiles
    // fallback: client spawns each unseen shotId body exactly once.
@@ -1235,6 +1235,8 @@ export class Room{
   // (leave always allowed so old tabs can still terminate cleanly).
   let clientBuild=String(p.clientBuild||p.build||'').slice(0,64);
   let clientProto=p.proto===undefined?null:+p.proto;
+  if(!p.leave&&p.instance&&p.instance!==this.room&&(this.isArena()||this.isSir())){
+   return{status:409,body:{error:'instance_changed',instanceChanged:true,instance:this.room,build:BUILD,players:[],bots:[],events:[]}}}
   if(!p.leave&&clientProto!==null&&Number.isFinite(clientProto)&&clientProto<MIN_PROTO_VER){
    this.log('proto_mismatch',{clientProto,sessTag:sessTag(session)});
    return{status:426,body:{error:'upgrade_required',reloadRequired:true,build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER,players:[],bots:[],events:[]}};
@@ -1464,7 +1466,7 @@ export class Room{
   return{status:200,body:out,accepted,presence:(isNew||p.join)?'join':null};
  }
  async fetch(req){
-  const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS',
+  const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','cache-control':'no-store',
    'access-control-allow-headers':'content-type'};
   if(req.method==='OPTIONS')return new Response(null,{headers:cors});
   let url=new URL(req.url);
@@ -1479,7 +1481,7 @@ export class Room{
       queued behind it in the single-threaded DO. Match timeout/ending
       still advances via sirEnsure + the t0+dur alarm. */
    let now2=Date.now();
-   return Response.json({service:'sirius',build:BUILD,...this.sirPublic(now2)},{headers:cors})}
+   return Response.json({service:'sirius',build:BUILD,instance:this.room,...this.sirPublic(now2)},{headers:cors})}
   if(parts[0]==='sirius'&&parts[1]==='reset'){
    let now2=Date.now();this.sirEnsure(now2);
    let elapsed=(now2-this.sir.t0)/1000,canReset=req.method==='POST'&&elapsed>=SIR_DUR-1;
@@ -1487,7 +1489,7 @@ export class Room{
    return Response.json({service:'sirius',build:BUILD,reset:!!canReset,...this.sirPublic(now2)},{headers:cors})}
   if(parts[0]==='arena'&&parts[1]==='state'){
    let now2=Date.now(); /* read-only lobby poll, see sirius/state fix133 */
-   return Response.json({service:'arena',build:BUILD,...this.arenaEnsure(now2)},{headers:cors})}
+   return Response.json({service:'arena',build:BUILD,instance:this.room,...this.arenaEnsure(now2)},{headers:cors})}
   let now=Date.now();this.cleanup(now);this.advanceBots(now);this.maybeRollup(now);
   if((req.headers.get('Upgrade')||'').toLowerCase()==='websocket'){
    // WebSocket Hibernation: DO accepts and may hibernate between messages;
