@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix115
+
+- In-game Changelog now has subheader navigation buttons Proto 9 /
+  Beta 1 / Beta 2 (sticky tab row, selected highlighted), each era a
+  condensed big-additions history (4/5/4 entries), default Beta 2.
+  No rename entry.
+
 ## 2026-12-27-beta2-fix98
 
 - **Beta 2 — Sirius Assault.** Sirius is a shared online match: humans join
