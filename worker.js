@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix72';
+const BUILD='2026-12-27-beta1-fix73';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -550,15 +550,17 @@ export class Room{
       let ix=tgt.x+(tgt.vx||0)*lead,iy=tgt.y+(tgt.vy||0)*lead,want=Math.atan2(iy-q.y,ix-q.x);
       let dvx=(tgt.vx||0)+Math.cos(want)*spd,dvy=(tgt.vy||0)+Math.sin(want)*spd;
       let cur=Math.atan2(q.vy,q.vx),sp=Math.hypot(q.vx,q.vy);
-      let omega=q.age<1.5?2.4:1.8;if(surf<180)omega=2.6;
-      let turn=Math.max(-omega*h,Math.min(omega*h,wrapAng(Math.atan2(dvy,dvx)-cur)));
+      let omega=2.4-.6*Math.max(0,Math.min(1,(q.age-1.2)/.6));omega+=(2.6-omega)*Math.max(0,Math.min(1,(260-surf)/160)); // fix73 smooth omega parity client
+      let err=wrapAng(Math.atan2(dvy,dvx)-cur);let wantTr=Math.max(-omega,Math.min(omega,err*6));
+      q._tr=(q._tr||0)+Math.max(-10*h,Math.min(10*h,wantTr-(q._tr||0)));
+      let turn=Math.max(-omega*h,Math.min(omega*h,q._tr*h));if(Math.abs(turn)>Math.abs(err))turn=err;
       let nsp=sp+Math.max(-260*h,Math.min(260*h,Math.hypot(dvx,dvy)-sp));
       q.vx=Math.cos(cur+turn)*nsp;q.vy=Math.sin(cur+turn)*nsp;
       let own=[...humans,...this.bots].find(c=>c&&c.name===q.ownerName);
       if(own){let odx=q.x-own.x,ody=q.y-own.y,od=Math.hypot(odx,ody)||1,oR=radiusOf(own);
        if(od>oR+90)q._clearedOwner=true;
        if(od<oR+70){let nx=odx/od,ny=ody/od,vn=(q.vx-(own.vx||0))*nx+(q.vy-(own.vy||0))*ny;
-        if(vn<0){q.vx+=nx*300*h;q.vy+=ny*300*h}}}}
+        if(vn<30){q.vx+=(30-vn)*nx;q.vy+=(30-vn)*ny}}}}
      let vh=Math.hypot(q.vx,q.vy)>30?Math.atan2(q.vy,q.vx):q.head;
      q.head+=Math.max(-3*h,Math.min(3*h,wrapAng(vh-q.head)))}}
    let d=Math.hypot(q.x,q.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(q.x,q.y,(now||Date.now())/1000); // uniform planet gravity on projectiles

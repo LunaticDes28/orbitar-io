@@ -9,6 +9,34 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix73
+
+- Rocket control lost briefly 1-3s after launch, smooth before.
+  Audit: only hard discontinuities in that window were turn-rate
+  omega stepping 2.4->1.8 rad/s at exactly 1.5s and jumping
+  1.8->2.6 when surface distance <180, plus instant turn-rate
+  onset/offset. Fix client+Worker: omega blends 2.4->1.8 over
+  1.2-1.8s, terminal authority ramps in over surf 260->100,
+  proportional turn demand with angular-acceleration limit
+  10 rad/s^2. Headless sweep 90/90 hit, max omega step/frame
+  .019 (was .6), max nose 321deg in 180deg-turn cases.
+  Worker radial-exit floor parity with client (30, was 300*h push).
+- Still no SFX on Safari after fix72. Causes fixed: AudioContext
+  could be created outside a gesture by phys sounds (Safari
+  suspended-born, may never resume) - now context is born only
+  in a gesture, unlock listeners capture-phase (document click
+  sound fired before window unlock), proof click retries every
+  gesture until context truly running (once-flag was set while
+  suspended), focus/visibility resume for interrupted state.
+  Per-frame voice bucket counted own shots (busy sandbox dropped
+  own kinetic/whoosh as 4th sound in frame) - now non-own only;
+  own/priority sounds evict oldest voice instead of dropping;
+  suspended context schedules own/priority (plays on resume).
+  Stored near-zero volume floor .25 and master floor .25 when
+  Sound On (label On but inaudible); click gain raised (peak
+  .035 -> .196 at default). Stored-settings test: vol 0/invalid
+  -> .5, .05 -> .25, muted stays muted.
+
 ## 2026-12-27-beta1-fix72
 
 - Rocket control broken again + no SFX after fix71. Audit diff
