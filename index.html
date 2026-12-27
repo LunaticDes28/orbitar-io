@@ -1009,14 +1009,15 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2600,f2:900,ff:2600,ff2:900,dur:.13,g:.09,q:7},{t:'tone',w:'sine',f:1300,f2:450,dur:.12,g:.05},{t:'tone',w:'sine',f:4200,f2:1800,dur:.09,g:.030},{t:'tone',w:'sine',f:2900,f2:1200,dur:.11,g:.025},{t:'tone',w:'sine',f:520,f2:180,dur:.13,g:.06},{t:'noise',ft:'bandpass',f:3400,f2:1400,dur:.04,g:.025,q:9}]},
  mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1900,f2:650,ff:1900,ff2:650,dur:.13,g:.075,q:7},{t:'tone',w:'sine',f:950,f2:325,dur:.12,g:.042},{t:'tone',w:'sine',f:3100,f2:1350,dur:.09,g:.026},{t:'tone',w:'sine',f:2150,f2:900,dur:.11,g:.022},{t:'tone',w:'sine',f:390,f2:140,dur:.13,g:.052},{t:'noise',ft:'bandpass',f:2600,f2:1000,dur:.04,g:.022,q:9}]},
  hit:{thr:70,layers:[{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.09,g:.17,q:10},{t:'noise',ft:'lowpass',f:1600,f2:500,dur:.07,g:.17},{t:'tone',w:'sine',f:180,f2:80,dur:.10,g:.15}]},
- thump:{thr:90,layers:[{t:'noise',ft:'lowpass',f:420,f2:120,dur:.18,g:.26},{t:'tone',w:'sine',f:90,f2:38,dur:.18,g:.24}]},
+ thump:{thr:140,layers:[{t:'noise',ft:'lowpass',f:420,f2:140,dur:.16,g:.15,atk:.015},{t:'tone',w:'sine',f:110,f2:55,dur:.16,g:.13,atk:.015},{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.10,g:.05,q:6,atk:.02}]}, // delicate earth hit, less drum (fix80)
+ bump:{thr:350,layers:[{t:'noise',ft:'bandpass',f:900,f2:480,dur:.22,g:.10,q:5,atk:.03},{t:'tone',w:'sine',f:2400,f2:1500,dur:.14,g:.025,atk:.02},{t:'tone',w:'sine',f:170,f2:95,dur:.20,g:.07,atk:.025},{t:'noise',ft:'highpass',f:2600,f2:1800,dur:.12,g:.03,atk:.04}]}, // light collision: delicate metallic scrape, soft attack, throttled 350ms so repeated bumps never drum,
  shield:{thr:130,layers:[{t:'tone',w:'sine',f:196,f2:147,dur:.35,g:.14},{t:'tone',w:'sine',f:392,f2:294,dur:.30,g:.06}]},
  boom:{thr:150,layers:[{t:'noise',ft:'lowpass',f:700,f2:50,dur:.85,g:.85},{t:'tone',w:'sine',f:70,f2:26,dur:.85,g:.75},{t:'noise',ft:'bandpass',f:600,f2:200,dur:.40,g:.18,q:4,delay:.08}]},
  deathSmall:{thr:130,layers:[{t:'noise',ft:'lowpass',f:1000,f2:180,dur:.38,g:.34},{t:'noise',ft:'bandpass',f:900,f2:400,dur:.22,g:.14,q:8},{t:'tone',w:'sine',f:140,f2:50,dur:.36,g:.22}]},
  deathBig:{thr:320,layers:[{t:'noise',ft:'lowpass',f:600,f2:45,dur:1.0,g:.70},{t:'tone',w:'sine',f:58,f2:24,dur:1.0,g:.70},{t:'noise',ft:'bandpass',f:500,f2:180,dur:.5,g:.16,q:4,delay:.1}]},
  thud:{thr:450,layers:[{t:'noise',ft:'lowpass',f:350,f2:100,dur:.28,g:.35},{t:'tone',w:'sine',f:70,f2:36,dur:.30,g:.32}]},
  rumble:{thr:650,layers:[{t:'noise',ft:'lowpass',f:240,f2:600,dur:.75,g:.30,atk:.15},{t:'tone',w:'sine',f:44,f2:76,dur:.75,g:.26,atk:.15}]},
- crash:{thr:550,layers:[{t:'noise',ft:'lowpass',f:700,f2:80,dur:.60,g:.60},{t:'noise',ft:'bandpass',f:800,f2:300,dur:.30,g:.18,q:6},{t:'tone',w:'sine',f:88,f2:32,dur:.60,g:.50}]},
+ crash:{thr:550,layers:[{t:'tone',w:'sine',f:62,f2:24,dur:.85,g:.62},{t:'noise',ft:'lowpass',f:520,f2:60,dur:.75,g:.50},{t:'noise',ft:'bandpass',f:1400,f2:300,dur:.45,g:.16,q:4,delay:.06},{t:'tone',w:'sine',f:1800,f2:700,dur:.30,g:.06,delay:.03},{t:'noise',ft:'lowpass',f:240,f2:70,dur:.9,g:.22,atk:.05,delay:.08}]},
  chime:{thr:320,layers:[{t:'tone',w:'sine',f:392,f2:392,dur:.36,g:.08},{t:'tone',w:'sine',f:587,f2:587,dur:.42,g:.05,delay:.07}]},
  swell:{thr:850,layers:[{t:'tone',w:'sine',f:110,f2:220,dur:.95,g:.16,atk:.30},{t:'tone',w:'sine',f:165,f2:275,dur:.95,g:.09,atk:.30,delay:.08}]},
  descend:{thr:850,layers:[{t:'tone',w:'sine',f:220,f2:110,dur:.72,g:.14,atk:.05}]},
@@ -1050,7 +1051,7 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  warnSun:{thr:9000,layers:[{t:'tone',w:'triangle',f:262,f2:233,dur:.3,g:.08},{t:'tone',w:'triangle',f:262,f2:233,dur:.3,g:.07,delay:.36},{t:'tone',w:'triangle',f:262,f2:233,dur:.3,g:.06,delay:.72}]},
  warnEnergy:{thr:10000,layers:[{t:'tone',w:'sine',f:330,f2:165,dur:.6,g:.08,atk:.03}]},
  chatBlip:{thr:900,layers:[{t:'tone',w:'sine',f:988,f2:1175,dur:.14,g:.035}]}}; // knockout/release: falling tether snap, distinct from capture swell
-const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.32,whoosh:.35,rumble:.35,descend:.35,laser:.38,shield:.40,deathSmall:.42,swell:.45,landSoft:.32,landHard:.38,liftoff:.38,moonCap:.48,moonKnock:.42,build:.15,upgradeDone:.2,demolish:.3,researchDone:.22,slotUp:.3,discover:.3,engineer:.3,achieve:.25,satLaunch:.3,satStable:.25,shieldUp:.4,shieldBreak:.4,kill:.3,reloadReady:.12,astBreak:.32,tractor:.4,denied:.05,warnLow:.08,warnSun:.08,warnEnergy:.15,chatBlip:.06,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
+const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.24,bump:.22,whoosh:.35,rumble:.35,descend:.35,laser:.38,shield:.40,deathSmall:.42,swell:.45,landSoft:.32,landHard:.38,liftoff:.38,moonCap:.48,moonKnock:.42,build:.15,upgradeDone:.2,demolish:.3,researchDone:.22,slotUp:.3,discover:.3,engineer:.3,achieve:.25,satLaunch:.3,satStable:.25,shieldUp:.4,shieldBreak:.4,kill:.3,reloadReady:.12,astBreak:.32,tractor:.4,denied:.05,warnLow:.08,warnSun:.08,warnEnergy:.15,chatBlip:.06,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
 function sfx(kind,opts){try{return sfxInner(kind,opts)}catch(e){return false}} // fix72: audio failure must never break phys/input/rocket
 function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
  if(kind==='boom'||kind==='deathBig'||kind==='crash'){_musicIntensity=Math.min(1,_musicIntensity+.45);musicDuck()}
@@ -1163,11 +1164,12 @@ function sfxLoopsFrame(list){try{
 function sfxImpact(o,dmg,delay){ // hit/death sound from the same matrix as impactFx
  let x=o.x,y=o.y,own=!!(o.anchor&&o.anchor===me),pri=own?2:(o.lethal?1:0);
  let vol=Math.max(.25,Math.min(1.25,.35+dmg/70));
+ if(o.weapon==='collision'&&o.entity==='earth')return sfx(dmg>=40?'crash':'bump',{x,y,vol:dmg>=40?Math.min(1.25,.75+dmg/90):Math.min(1,.45+dmg/70),pri:own?2:1,delay,key:'bump'}); // two tiers tied to shake: planet-collision shake amp=1.6+impact*.26, dmg=impact*2.2, dmg>=40 <=> impact>=18 <=> shake>=6.3px heavy; below = delicate scrape (was lethal:true -> deathBig drum boom for every bump)
  if(o.weapon==='rocket'&&o.lethal)return sfx('boom',{x,y,vol:Math.min(1.2,vol*(o.tier||1)),pri:own?2:1,delay});
  if(o.lethal){let big=o.entity==='earth'||o.entity==='massive'||o.entity==='moon';
   return sfx(big?'deathBig':'deathSmall',{x,y,vol:Math.min(1.15,vol*(o.tier||1)),pri,delay,key:'death:'+o.entity})}
  if(o.shielded&&o.entity==='earth')return sfx('shield',{x,y,vol,pri,delay});
- if(o.entity==='earth')return sfx(o.weapon==='collision'&&dmg>=40?'crash':'thump',{x,y,vol,pri,delay,key:'earthhit:'+(o.weapon||'')});
+ if(o.entity==='earth')return sfx('thump',{x,y,vol,pri,delay,key:'earthhit:'+(o.weapon||'')});
  if((o.entity==='fight'||o.entity==='mine'||o.entity==='satellite')&&o.weapon!=='laser'&&o.weapon!=='rocket')return false; // small bullet hits on drones/satellites silent: only lethal/explosion/rocket/laser/planet hits audible, no hit spam
  let pitch={fight:1.05,mine:.9,satellite:1.15,rocket:1,moon:.6,asteroid:.5,massive:.42,solar:.75}[o.entity]||1;
  return sfx('hit',{x,y,vol:vol*.8,pitch,pri,delay,key:'hit:'+o.entity+':'+(o.weapon||'')})}

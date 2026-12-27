@@ -20,6 +20,11 @@ clients older than `minProto` are told to reload.
   ~0.4s smooth ramps. Laser stable steady 1500Hz + 750/3000 harmonics,
   gain .07 -> .045, no sweep fluctuation. Drone piu heavier metallic
   partials + body (fighter 4200/2900/520, mining 3100/2150/390).
+- Crash two tiers: light bump = delicate metallic scrape (soft attack,
+  gains .10/.025/.07, throttle 350ms, vol scaled by impact); heavy
+  screen-shaking crash (dmg>=40 <=> impact>=18.2 <=> shake>=6.3px) =
+  distinct deep sub boom 62->24Hz g.62 + crunch + debris. Root of drum
+  bump: crashFx lethal:true routed every collision to deathBig.
 - Music recomposed epic + moving: 108 BPM (bar 2.22s, was 60 BPM/4s),
   Dm Gm Bb A | Dm F Gm A, original brass theme question/answer
   (D5 F5 A5... rises E6, resolves D), pulsing bass + strings ostinato
