@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix87">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix88">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -129,7 +129,7 @@ body.panelOpen #settingsBtn,body.panelOpen #settingsPanel{display:none!important
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix87';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix88';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -942,6 +942,8 @@ const MUSIC_THEME=[[74,0,77,81,0,81,79,77],[79,0,82,81,79,0,74,0],[77,0,82,86,0,
 const MUSIC_WAR_CHORDS=[[38,41,45],[39,43,46],[43,46,50],[45,49,52],[38,41,45],[38,41,45],[46,50,53],[45,49,52]]; // Phase 2 war (dark/heavy): Dm Eb Gm A | Dm Dm Bb A (i-bII-iv-V), low register
 const MUSIC_WAR_THEME=[[62,0,62,65,0,62,61,0],[63,0,63,67,0,63,62,0],[65,0,65,70,0,65,64,0],[69,0,68,64,61,0,64,68],[62,0,62,65,0,69,65,62],[62,0,61,58,57,0,61,64],[65,0,70,74,0,70,69,0],[68,0,64,61,57,0,0,0]]; // low-brass war motif, signalling war
 let _musicPhase=0,_musicMix=0,_musicPhaseBars=99; // phase 0 exploration, 1 war; mix crossfades 0.25/bar (~8.9s full), hold prevents flip-flop
+function _sfxInMenu(){try{return mode==='menu'}catch(e){return true}} // fix88: mode is declared later in file; before init, treat as menu so no world SFX can leak
+function musicResetExploration(){_musicIntensity=0;_musicPhase=0;_musicMix=0;_musicPhaseBars=99;try{if(_ac&&_musicDuck){_musicDuck.gain.cancelScheduledValues(_ac.currentTime);_musicDuck.gain.setTargetAtTime(1,_ac.currentTime,.1)}}catch(e){}} // fix88: lobby is exploration only, war phase/intensity never persist into menu
 function _musicBarJoyful(bar,t,scale){if(scale<.02)return;let chord=MUSIC_CHORDS[bar%8],inten=_musicIntensity,beat=MUSIC_BAR/4,e8=beat/2,root=chord[0];
  for(let m of chord)_musicVoice(m,t,MUSIC_BAR*1.05,'sawtooth',(.034+.016*inten)*scale,750+800*inten,-6,.55);
  _musicVoice(root+19,t,MUSIC_BAR,'triangle',(.016+.012*inten)*scale,1100,5,.5);
@@ -971,6 +973,7 @@ function _musicBarWar(bar,t,scale){if(scale<.02)return;let chord=MUSIC_WAR_CHORD
  for(let b=0;b<4;b++)_musicTimpani(t+b*beat,.11*scale); // heavy timpani every beat
  _musicTimpani(t+1.5*beat,.08*scale);_musicTimpani(t+3.5*beat,.09*scale);_musicTimpani(t+3.75*beat,.08*scale)}
 function _musicScheduleBar(bar,t){
+ if(_sfxInMenu()){_musicIntensity=0;_musicPhase=0;_musicMix=0;_musicBarJoyful(bar,t,1);return} // fix88: no enemy-proximity war feed in lobby, exploration phase only
  try{if(me){let nd=1e9;for(let o of[...bots,...remotes]){if(!o||o.hp<=0||sameTeam(me,o))continue;let d=Math.hypot(o.x-me.x,o.y-me.y);if(d<nd)nd=d}
   if(nd<900)_musicIntensity=Math.max(_musicIntensity,.65);else if(nd<1400)_musicIntensity=Math.max(_musicIntensity,.45)}}catch(e){} // enemy near feeds war phase
  _musicPhaseBars++;
@@ -1083,6 +1086,7 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
 const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.24,bump:.22,whoosh:.35,rumble:.35,descend:.35,laser:.36,shield:.40,deathSmall:.42,swell:.45,landSoft:.34,landHard:.40,spoolStrain:.28,liftoff:.40,moonCap:.48,moonKnock:.42,build:.15,upgradeDone:.2,demolish:.3,researchDone:.22,slotUp:.3,discover:.3,engineer:.3,achieve:.25,satLaunch:.22,satStable:.25,shieldUp:.4,shieldBreak:.4,kill:.3,reloadReady:.12,astBreak:.32,tractor:.4,denied:.05,warnLow:.08,warnSun:.08,warnEnergy:.15,chatBlip:.06,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
 function sfx(kind,opts){try{return sfxInner(kind,opts)}catch(e){return false}} // fix72: audio failure must never break phys/input/rocket
 function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
+ if(_sfxInMenu()&&kind!=='click')return false; // fix88: lobby gate, UI click only; combat/world/own/milestone/warning SFX never audible on main page
  if(kind==='boom'||kind==='deathBig'||kind==='crash'){_musicIntensity=Math.min(1,_musicIntensity+.45);musicDuck()}
  else if(kind==='kinetic'||kind==='laser'||kind==='hit'||kind==='deathSmall')_musicIntensity=Math.min(1,_musicIntensity+.12);
  if(!opts.own&&opts.x!==undefined){if(!me||!seenByMe(opts.x,opts.y||0,120))return false} // fog: own+satellite FOV only, no leak
@@ -1139,6 +1143,7 @@ function _loopStop(key){let L=_sfxLoops.get(key);if(!L)return;_sfxLoops.delete(k
   for(let src of L.srcs)try{src.stop(t+(L.kind==='thr'?.65:.4))}catch(e){}
   setTimeout(()=>{try{L.gain.disconnect();if(L.wet)L.wet.disconnect()}catch(e){}},500)}catch(e){}}
 function sfxLoopsStopAll(){for(let k of[..._sfxLoops.keys()])_loopStop(k)}
+function sfxVoicesStopAll(){try{if(_ac)for(let v of _sfxVoices){try{v.gain.gain.cancelScheduledValues(_ac.currentTime);v.gain.gain.setTargetAtTime(0,_ac.currentTime,.01)}catch(e){}}}catch(e){}_sfxVoices=[]} // fix88: kill in-flight world one-shots on menu return, only reverb tail decays
 function _loopStart(key,kind){let t=_ac.currentTime;
  let gain=_ac.createGain();gain.gain.setValueAtTime(.0001,t);gain.connect(_master);
  let wet=null;if(_verbIn){wet=_ac.createGain();wet.gain.value=kind==='hum'?.35:kind==='laser'?.30:kind==='refuel'?.25:.18;gain.connect(wet);wet.connect(_verbIn)}
@@ -1168,7 +1173,7 @@ function _loopStart(key,kind){let t=_ac.currentTime;
  let L={gain,wet,srcs,nodes,kind};_sfxLoops.set(key,L);return L}
 function sfxLoopsFrame(list){try{
  let now=performance.now();if(now-_sfxLoopAt<50)return;_sfxLoopAt=now; // 20Hz control rate, phys substeps never spam automation
- if(_sfxPrefs.muted||!_ac||_ac.state!=='running'||document.hidden){sfxLoopsStopAll();return}
+ if(_sfxInMenu()||_sfxPrefs.muted||!_ac||_ac.state!=='running'||document.hidden){sfxLoopsStopAll();return} // fix88: thruster/laser/refuel/capture loops never run in lobby
  let want=new Map();
  for(let it of list||[]){if(!it||!(it.level>.02))continue;
   let att=1;if(!it.own){if(!me||!seenByMe(it.x,it.y,120))continue; // fog: no leak
@@ -1945,7 +1950,7 @@ function startMode(m,code){
  try{sessionStorage.setItem('planetarTabName',typedName)}catch(e){}
  REQUESTED_NAME=typedName;
  if(room)terminateConnection(true); // switching mode ends the old connection now
- claimingIdentity=false;netHalted=false;
+ claimingIdentity=false;netHalted=false;try{sfxLoopsStopAll();musicResetExploration()}catch(e){} // fix88: every game starts in exploration phase
  mode=m;if(m!=='sandbox'){records.games++;saveRecords(records)}dead=null;lifeStartAt=performance.now();document.body.classList.add('inGame');if(window.settingsClose)settingsClose();document.getElementById('lobby').style.display='none';let _ds=document.getElementById('death');if(_ds)_ds.style.display='none';
  if(m==='sandbox'){roomClaimGen++;room='';resetWorldForMode(typedName,'local');sandboxSetup();needJoin=false;showRoom();}
  else if(m==='solo'){
@@ -1967,11 +1972,12 @@ document.getElementById('createBtn').onclick=()=>startMode('room','');
 document.getElementById('joinBtn').onclick=()=>{let c=cleanRoom(document.getElementById('room').value);if(c)startMode('room',c);else document.getElementById('net').textContent='Enter a room code, or Create'};
 document.getElementById('room').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('joinBtn').click();e.stopPropagation()});
 document.getElementById('name').addEventListener('keydown',e=>{if(e.key==='Enter')startMode('arena');e.stopPropagation()});
-function openMenu(){try{sfxLoopsStopAll()}catch(e){}dead=null;let _dm=document.getElementById('death');if(_dm)_dm.style.display='none';
+function openMenu(){try{sfxLoopsStopAll();sfxVoicesStopAll();musicResetExploration()}catch(e){}dead=null;let _dm=document.getElementById('death');if(_dm)_dm.style.display='none'; // fix88: stop loops+voices, exploration music on menu return
  if(pendingUpdateBuild){reloadForUpdate(pendingUpdateBuild);return} // stale client must not keep playing old physics/UI against a newer server
- if(room){terminateConnection(true);room='';mode='menu';roomClaimGen++;claimingIdentity=false;
-  resetWorldForMode(REQUESTED_NAME||document.getElementById('name').value.trim()||'Commander 1','menu');
-  needJoin=false;showRoom()}
+ if(room)terminateConnection(true);
+ room='';mode='menu';roomClaimGen++;claimingIdentity=false; // fix88: unconditional menu mode/reset (was room-only: solo/sandbox kept simulating and fighting behind lobby)
+ resetWorldForMode(REQUESTED_NAME||document.getElementById('name').value.trim()||'Commander 1','menu');
+ needJoin=false;showRoom()
  document.body.classList.remove('inGame');if(window.settingsClose)settingsClose();document.getElementById('lobby').style.display='flex'}
 document.getElementById('menuBtn').onclick=openMenu;
 document.getElementById('respawnBtn').onclick=()=>{document.getElementById('death').style.display='none';

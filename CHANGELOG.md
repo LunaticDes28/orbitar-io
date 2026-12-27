@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix88
+
+- Lobby fighting-sound leak fixed. Root causes: openMenu only set
+  mode='menu'/reset world for room games, so solo/sandbox kept
+  simulating (bots fighting, loops running) behind the lobby; the
+  initial menu world also has live bots and sfxInner had no menu
+  gate; war music phase/intensity persisted and enemy proximity
+  kept feeding it in the lobby.
+- Now: openMenu always terminates room, sets mode='menu', resets
+  world; sfxInner allows only UI click in menu; loops frame stops
+  thruster/laser/refuel/capture loops in menu; in-flight voices
+  killed on menu return; music reset to exploration phase
+  (intensity/phase/mix cleared, no proximity feed in lobby) and
+  reset again on game start.
+
 ## 2026-12-27-beta1-fix87
 
 - Settings no longer overlaps Research panel: Settings button/panel
