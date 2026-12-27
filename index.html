@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix83">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix84">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -128,7 +128,7 @@ body.inGame #settingsPanel{top:124px}
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix83';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix84';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -951,6 +951,7 @@ function _musicBarJoyful(bar,t,scale){if(scale<.02)return;let chord=MUSIC_CHORDS
  let theme=MUSIC_THEME[bar%8];
  for(let i=0;i<8;i++){let m=theme[i];if(!m)continue;let dur=e8*(theme[i+1]?1.6:2.6);
   _musicVoice(m,t+i*e8,dur,'sawtooth',(.072+.03*inten)*scale,1700+900*inten,0,.045);
+  _musicVoice(m,t+i*e8,dur,'sawtooth',(.018+.010*inten)*scale,1500+700*inten,7,.05); // detuned unison richness (Gemini fix84)
   _musicVoice(m-7,t+i*e8,dur,'sawtooth',(.020+.016*inten)*scale,1200,0,.05)}
  _musicTimpani(t,(.075+.05*inten)*scale);_musicTimpani(t+2*beat,(.06+.04*inten)*scale);
  _musicTimpani(t+3.5*beat,(.05+.04*inten)*scale);if(inten>.5)_musicTimpani(t+3.75*beat,.055*inten*scale)}
@@ -972,7 +973,8 @@ function _musicScheduleBar(bar,t){
  try{if(me){let nd=1e9;for(let o of[...bots,...remotes]){if(!o||o.hp<=0||sameTeam(me,o))continue;let d=Math.hypot(o.x-me.x,o.y-me.y);if(d<nd)nd=d}
   if(nd<900)_musicIntensity=Math.max(_musicIntensity,.65);else if(nd<1400)_musicIntensity=Math.max(_musicIntensity,.45)}}catch(e){} // enemy near feeds war phase
  _musicPhaseBars++;
- if(_musicPhase===0&&_musicIntensity>=.60&&_musicPhaseBars>=4){_musicPhase=1;_musicPhaseBars=0} // enter war: sustained combat/damage/close enemy
+ if(_musicPhase===0&&_musicIntensity>=.60&&_musicPhaseBars>=4){_musicPhase=1;_musicPhaseBars=0; // enter war: sustained combat/damage/close enemy
+  _musicTimpani(t,.18);_musicVoice(38,t,MUSIC_BAR*1.2,'sawtooth',.09,700,-10,.04);_musicVoice(45,t,MUSIC_BAR*1.2,'sawtooth',.06,650,8,.05)} // war stinger: dissonant low brass (Gemini fix84)
  else if(_musicPhase===1&&_musicIntensity<=.25&&_musicPhaseBars>=8){_musicPhase=0;_musicPhaseBars=0} // exit war: calm, hysteresis .60/.25 + min hold 4/8 bars, no flip-flop
  _musicMix=Math.max(0,Math.min(1,_musicMix+(_musicPhase? .25:-.25))); // crossfade at bar boundary, full ~4 bars / 8.9s
  _musicBarJoyful(bar,t,1-_musicMix);_musicBarWar(bar,t,_musicMix);
@@ -1026,23 +1028,23 @@ addEventListener('keydown',e=>{sfxUnlock();let ae=document.activeElement;
  if((e.key==='n'||e.key==='N')&&!(ae&&(/INPUT|TEXTAREA|SELECT/.test(ae.tagName)||ae.isContentEditable))&&!e.metaKey&&!e.ctrlKey&&!e.altKey)sfxToggle()}); // N = mute (M is menu)
 const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metallic resonance, pitch drops; no high beep/chirp/square cartoon (was sine 1250-2150Hz beeps)
  click:{thr:70,layers:[{t:'noise',ft:'lowpass',f:1200,f2:450,dur:.04,g:.11},{t:'tone',w:'sine',f:320,f2:180,dur:.05,g:.085}]},
- kinetic:{thr:55,layers:[{t:'noise',ft:'lowpass',f:2600,f2:500,dur:.09,g:.20},{t:'tone',w:'sine',f:110,f2:45,dur:.14,g:.21},{t:'noise',ft:'bandpass',f:900,f2:600,dur:.06,g:.06,q:8}]},
- twin:{thr:45,layers:[{t:'noise',ft:'lowpass',f:2200,f2:600,dur:.06,g:.14},{t:'tone',w:'sine',f:140,f2:60,dur:.09,g:.14}]},
- defense:{thr:90,layers:[{t:'noise',ft:'bandpass',f:1800,f2:900,dur:.05,g:.10,q:6},{t:'tone',w:'sine',f:420,f2:180,dur:.07,g:.085}]},
- laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'lowpass',f:1200,f2:1180,dur:.38,g:.028,ff:1600,ff2:1600,q:1.2},{t:'tone',w:'sine',f:600,f2:590,dur:.38,g:.014}]},
- whoosh:{thr:300,layers:[{t:'noise',ft:'lowpass',f:300,f2:900,dur:.70,g:.30,atk:.10},{t:'tone',w:'sine',f:48,f2:80,dur:.70,g:.26,atk:.10}]},
- zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2600,f2:900,ff:2600,ff2:900,dur:.13,g:.09,q:7},{t:'tone',w:'sine',f:1300,f2:450,dur:.12,g:.05},{t:'tone',w:'sine',f:4200,f2:1800,dur:.09,g:.018},{t:'tone',w:'sine',f:2900,f2:1200,dur:.11,g:.018},{t:'tone',w:'sine',f:520,f2:180,dur:.13,g:.065},{t:'noise',ft:'bandpass',f:3400,f2:1400,dur:.04,g:.025,q:9}]},
- mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1900,f2:650,ff:1900,ff2:650,dur:.13,g:.075,q:7},{t:'tone',w:'sine',f:950,f2:325,dur:.12,g:.042},{t:'tone',w:'sine',f:3100,f2:1350,dur:.09,g:.016},{t:'tone',w:'sine',f:2150,f2:900,dur:.11,g:.016},{t:'tone',w:'sine',f:390,f2:140,dur:.13,g:.056},{t:'noise',ft:'bandpass',f:2600,f2:1000,dur:.04,g:.022,q:9}]},
- hit:{thr:70,layers:[{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.09,g:.15,q:6},{t:'noise',ft:'lowpass',f:1400,f2:500,dur:.07,g:.15},{t:'tone',w:'sine',f:180,f2:80,dur:.10,g:.14}]},
+ kinetic:{thr:55,layers:[{t:'noise',ft:'lowpass',f:2500,f2:480,dur:.09,g:.19},{t:'tone',w:'sine',f:105,f2:42,dur:.14,g:.20},{t:'noise',ft:'bandpass',f:900,f2:600,dur:.06,g:.055,q:8}]},
+ twin:{thr:45,layers:[{t:'noise',ft:'lowpass',f:2000,f2:550,dur:.06,g:.13},{t:'tone',w:'sine',f:135,f2:58,dur:.09,g:.135}]},
+ defense:{thr:90,layers:[{t:'noise',ft:'bandpass',f:1600,f2:850,dur:.05,g:.09,q:6},{t:'tone',w:'sine',f:400,f2:175,dur:.07,g:.08}]},
+ laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'lowpass',f:1200,f2:1180,dur:.38,g:.026,ff:1450,ff2:1450,q:1.1},{t:'tone',w:'sine',f:600,f2:590,dur:.38,g:.013}]},
+ whoosh:{thr:300,layers:[{t:'noise',ft:'lowpass',f:300,f2:920,dur:.70,g:.30,atk:.10},{t:'tone',w:'sine',f:48,f2:82,dur:.70,g:.26,atk:.10},{t:'tone',w:'sine',f:96,f2:164,dur:.62,g:.07,atk:.12}]},
+ zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2500,f2:900,ff:2500,ff2:900,dur:.13,g:.088,q:6.5},{t:'tone',w:'sine',f:1300,f2:450,dur:.12,g:.05},{t:'tone',w:'sine',f:4000,f2:1750,dur:.08,g:.012},{t:'tone',w:'sine',f:2800,f2:1150,dur:.10,g:.015},{t:'tone',w:'sine',f:520,f2:180,dur:.13,g:.065},{t:'noise',ft:'bandpass',f:3200,f2:1400,dur:.04,g:.022,q:8}]},
+ mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1850,f2:650,ff:1850,ff2:650,dur:.13,g:.075,q:6.5},{t:'tone',w:'sine',f:950,f2:325,dur:.12,g:.042},{t:'tone',w:'sine',f:2950,f2:1300,dur:.08,g:.012},{t:'tone',w:'sine',f:2100,f2:880,dur:.10,g:.014},{t:'tone',w:'sine',f:390,f2:140,dur:.13,g:.056},{t:'noise',ft:'bandpass',f:2500,f2:1000,dur:.04,g:.02,q:8}]},
+ hit:{thr:70,layers:[{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.08,g:.15,q:6},{t:'noise',ft:'lowpass',f:1400,f2:500,dur:.065,g:.14},{t:'tone',w:'sine',f:180,f2:80,dur:.09,g:.14}]},
  thump:{thr:140,layers:[{t:'noise',ft:'lowpass',f:420,f2:140,dur:.16,g:.15,atk:.015},{t:'tone',w:'sine',f:110,f2:55,dur:.16,g:.13,atk:.015},{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.10,g:.05,q:6,atk:.02}]}, // delicate earth hit, less drum (fix80)
- bump:{thr:350,layers:[{t:'noise',ft:'bandpass',f:900,f2:480,dur:.22,g:.10,q:5,atk:.03},{t:'tone',w:'sine',f:2400,f2:1500,dur:.14,g:.025,atk:.02},{t:'tone',w:'sine',f:170,f2:95,dur:.20,g:.07,atk:.025},{t:'noise',ft:'highpass',f:2600,f2:1800,dur:.12,g:.03,atk:.04}]}, // light collision: delicate metallic scrape, soft attack, throttled 350ms so repeated bumps never drum,
+ bump:{thr:350,layers:[{t:'noise',ft:'bandpass',f:900,f2:480,dur:.22,g:.10,q:5,atk:.03},{t:'tone',w:'sine',f:2400,f2:1500,dur:.14,g:.024,atk:.02},{t:'tone',w:'sine',f:170,f2:95,dur:.20,g:.07,atk:.025},{t:'noise',ft:'highpass',f:2600,f2:1800,dur:.12,g:.028,atk:.04}]}, // light collision: delicate metallic scrape, soft attack, throttled 350ms so repeated bumps never drum,
  shield:{thr:130,layers:[{t:'tone',w:'sine',f:196,f2:147,dur:.35,g:.12},{t:'tone',w:'sine',f:392,f2:294,dur:.30,g:.055},{t:'tone',w:'sine',f:587,f2:440,dur:.28,g:.03,delay:.02}]},
- boom:{thr:150,layers:[{t:'noise',ft:'lowpass',f:700,f2:50,dur:.85,g:.85},{t:'tone',w:'sine',f:70,f2:26,dur:.85,g:.75},{t:'noise',ft:'bandpass',f:600,f2:200,dur:.40,g:.18,q:4,delay:.08}]},
+ boom:{thr:150,layers:[{t:'noise',ft:'lowpass',f:720,f2:50,dur:.85,g:.85},{t:'tone',w:'sine',f:70,f2:26,dur:.85,g:.75},{t:'tone',w:'sine',f:135,f2:48,dur:.42,g:.22},{t:'noise',ft:'bandpass',f:600,f2:200,dur:.40,g:.18,q:4,delay:.08}]},
  deathSmall:{thr:130,layers:[{t:'noise',ft:'lowpass',f:900,f2:180,dur:.38,g:.30},{t:'noise',ft:'bandpass',f:900,f2:400,dur:.22,g:.14,q:8},{t:'tone',w:'sine',f:140,f2:50,dur:.36,g:.22}]},
- deathBig:{thr:320,layers:[{t:'noise',ft:'lowpass',f:600,f2:45,dur:1.0,g:.70},{t:'tone',w:'sine',f:58,f2:24,dur:1.0,g:.70},{t:'noise',ft:'bandpass',f:500,f2:180,dur:.5,g:.16,q:4,delay:.1}]},
- thud:{thr:450,layers:[{t:'noise',ft:'lowpass',f:350,f2:100,dur:.28,g:.35},{t:'tone',w:'sine',f:70,f2:36,dur:.30,g:.32}]},
+ deathBig:{thr:320,layers:[{t:'noise',ft:'lowpass',f:600,f2:45,dur:1.0,g:.70},{t:'tone',w:'sine',f:58,f2:24,dur:1.0,g:.70},{t:'tone',w:'sine',f:116,f2:42,dur:.65,g:.20},{t:'noise',ft:'bandpass',f:500,f2:180,dur:.5,g:.16,q:4,delay:.1}]},
+ thud:{thr:450,layers:[{t:'noise',ft:'lowpass',f:350,f2:100,dur:.28,g:.35},{t:'tone',w:'sine',f:90,f2:44,dur:.30,g:.32}]},
  rumble:{thr:650,layers:[{t:'noise',ft:'lowpass',f:240,f2:600,dur:.75,g:.30,atk:.15},{t:'tone',w:'sine',f:44,f2:76,dur:.75,g:.26,atk:.15}]},
- crash:{thr:550,layers:[{t:'tone',w:'sine',f:62,f2:24,dur:.85,g:.62},{t:'noise',ft:'lowpass',f:520,f2:60,dur:.75,g:.50},{t:'noise',ft:'bandpass',f:1400,f2:300,dur:.45,g:.16,q:4,delay:.06},{t:'tone',w:'sine',f:1800,f2:700,dur:.30,g:.06,delay:.03},{t:'noise',ft:'lowpass',f:240,f2:70,dur:.9,g:.22,atk:.05,delay:.08}]},
+ crash:{thr:550,layers:[{t:'tone',w:'sine',f:62,f2:24,dur:.85,g:.65},{t:'tone',w:'sawtooth',ft:'lowpass',f:240,f2:95,dur:.70,g:.14,ff:320,ff2:120,q:1.2},{t:'noise',ft:'lowpass',f:520,f2:60,dur:.75,g:.50},{t:'noise',ft:'bandpass',f:1400,f2:300,dur:.45,g:.16,q:4,delay:.06},{t:'tone',w:'sine',f:1800,f2:700,dur:.30,g:.05,delay:.03},{t:'noise',ft:'lowpass',f:240,f2:70,dur:.9,g:.22,atk:.05,delay:.08}]},
  chime:{thr:320,layers:[{t:'tone',w:'sine',f:392,f2:392,dur:.36,g:.08},{t:'tone',w:'sine',f:587,f2:587,dur:.42,g:.05,delay:.07}]},
  swell:{thr:850,layers:[{t:'tone',w:'sine',f:110,f2:220,dur:.95,g:.16,atk:.30},{t:'tone',w:'sine',f:165,f2:275,dur:.95,g:.09,atk:.30,delay:.08}]},
  descend:{thr:850,layers:[{t:'tone',w:'sine',f:220,f2:110,dur:.72,g:.14,atk:.05}]},
@@ -1050,9 +1052,10 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  warn:{thr:4000,layers:[{t:'tone',w:'triangle',f:147,f2:139,dur:.24,g:.13}]},
  crunch:{thr:320,layers:[{t:'noise',ft:'lowpass',f:700,f2:220,dur:.19,g:.20}]},
  collect:{thr:150,layers:[{t:'tone',w:'sine',f:784,f2:1046,dur:.07,g:.038},{t:'tone',w:'sine',f:1568,f2:2093,dur:.06,g:.012,delay:.01}]},
- landSoft:{thr:600,layers:[{t:'noise',ft:'lowpass',f:320,f2:90,dur:.4,g:.42},{t:'tone',w:'sine',f:64,f2:34,dur:.45,g:.40},{t:'noise',ft:'lowpass',f:160,f2:60,dur:1.1,g:.18,atk:.08,delay:.05},{t:'tone',w:'sine',f:48,f2:30,dur:1.0,g:.16,atk:.1,delay:.08}]}, // soft touchdown thud + settle rumble tail
- landHard:{thr:600,layers:[{t:'noise',ft:'lowpass',f:650,f2:80,dur:.6,g:.58},{t:'noise',ft:'bandpass',f:700,f2:250,dur:.3,g:.18,q:6},{t:'tone',w:'sine',f:82,f2:28,dur:.65,g:.55},{t:'noise',ft:'lowpass',f:180,f2:60,dur:1.1,g:.18,atk:.06,delay:.06}]}, // hard touchdown: brighter crunch + deeper sub, distinct from soft
- liftoff:{thr:700,layers:[{t:'noise',ft:'lowpass',f:220,f2:950,dur:1.15,g:.45,atk:.14},{t:'tone',w:'sine',f:40,f2:88,dur:1.15,g:.40,atk:.14},{t:'noise',ft:'bandpass',f:500,f2:1200,dur:.85,g:.10,q:5,atk:.16,delay:.08},{t:'noise',ft:'lowpass',f:160,f2:320,dur:1.0,g:.16,atk:.1,delay:.04}]}, // detach whoosh/rumble rising
+ landSoft:{thr:600,layers:[{t:'noise',ft:'lowpass',f:320,f2:85,dur:.48,g:.46,atk:.01},{t:'tone',w:'sine',f:64,f2:34,dur:.52,g:.46,atk:.008},{t:'tone',w:'sine',f:118,f2:62,dur:.38,g:.24,atk:.012},{t:'noise',ft:'lowpass',f:160,f2:60,dur:1.15,g:.20,atk:.08,delay:.05},{t:'tone',w:'sine',f:48,f2:30,dur:1.05,g:.18,atk:.1,delay:.08}]}, // soft touchdown thud + settle rumble tail
+ landHard:{thr:600,layers:[{t:'noise',ft:'lowpass',f:700,f2:80,dur:.65,g:.62,atk:.006},{t:'noise',ft:'bandpass',f:750,f2:240,dur:.35,g:.22,q:5.5},{t:'tone',w:'sine',f:82,f2:28,dur:.70,g:.60,atk:.005},{t:'tone',w:'sine',f:148,f2:38,dur:.48,g:.28,atk:.008},{t:'noise',ft:'lowpass',f:180,f2:60,dur:1.15,g:.20,atk:.06,delay:.06}]},
+ spoolStrain:{thr:900,layers:[{t:'noise',ft:'bandpass',f:280,f2:620,dur:.45,g:.14,q:4,atk:.08},{t:'tone',w:'sine',f:55,f2:92,dur:.45,g:.13,atk:.08}]}, // hard touchdown: brighter crunch + deeper sub, distinct from soft
+ liftoff:{thr:700,layers:[{t:'noise',ft:'lowpass',f:240,f2:1100,dur:1.30,g:.52,atk:.12},{t:'tone',w:'sine',f:44,f2:96,dur:1.25,g:.46,atk:.12},{t:'tone',w:'sine',f:104,f2:215,dur:1.10,g:.22,atk:.14},{t:'noise',ft:'bandpass',f:520,f2:1300,dur:.95,g:.12,q:4.5,atk:.15,delay:.07},{t:'noise',ft:'lowpass',f:180,f2:340,dur:1.15,g:.18,atk:.1,delay:.04}]}, // detach whoosh/rumble rising
  moonCap:{thr:900,layers:[{t:'tone',w:'sine',f:110,f2:220,dur:1.2,g:.16,atk:.30},{t:'tone',w:'sine',f:165,f2:330,dur:1.2,g:.10,atk:.30,delay:.08},{t:'tone',w:'sine',f:440,f2:440,dur:.8,g:.06,atk:.05,delay:.35},{t:'tone',w:'sine',f:660,f2:660,dur:.9,g:.045,atk:.05,delay:.5}]}, // capture complete swell + resolve chime
  moonKnock:{thr:900,layers:[{t:'tone',w:'sine',f:196,f2:98,dur:.85,g:.15,atk:.04},{t:'noise',ft:'lowpass',f:500,f2:120,dur:.6,g:.16},{t:'noise',ft:'bandpass',f:900,f2:350,dur:.3,g:.08,q:8,delay:.05},{t:'tone',w:'sine',f:98,f2:49,dur:.85,g:.12,delay:.05}]},
  build:{thr:180,layers:[{t:'noise',ft:'lowpass',f:500,f2:180,dur:.16,g:.15},{t:'tone',w:'sine',f:220,f2:330,dur:.22,g:.09,delay:.03},{t:'noise',ft:'bandpass',f:1600,f2:1100,dur:.06,g:.03,q:8,delay:.02}]},
@@ -1076,7 +1079,7 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  warnSun:{thr:9000,layers:[{t:'tone',w:'triangle',f:262,f2:233,dur:.3,g:.08},{t:'tone',w:'triangle',f:262,f2:233,dur:.3,g:.07,delay:.36},{t:'tone',w:'triangle',f:262,f2:233,dur:.3,g:.06,delay:.72}]},
  warnEnergy:{thr:10000,layers:[{t:'tone',w:'sine',f:330,f2:165,dur:.6,g:.08,atk:.03}]},
  chatBlip:{thr:900,layers:[{t:'tone',w:'sine',f:880,f2:1046,dur:.14,g:.03}]}}; // knockout/release: falling tether snap, distinct from capture swell
-const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.24,bump:.22,whoosh:.35,rumble:.35,descend:.35,laser:.38,shield:.40,deathSmall:.42,swell:.45,landSoft:.32,landHard:.38,liftoff:.38,moonCap:.48,moonKnock:.42,build:.15,upgradeDone:.2,demolish:.3,researchDone:.22,slotUp:.3,discover:.3,engineer:.3,achieve:.25,satLaunch:.3,satStable:.25,shieldUp:.4,shieldBreak:.4,kill:.3,reloadReady:.12,astBreak:.32,tractor:.4,denied:.05,warnLow:.08,warnSun:.08,warnEnergy:.15,chatBlip:.06,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
+const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.24,bump:.22,whoosh:.35,rumble:.35,descend:.35,laser:.36,shield:.40,deathSmall:.42,swell:.45,landSoft:.34,landHard:.40,spoolStrain:.28,liftoff:.40,moonCap:.48,moonKnock:.42,build:.15,upgradeDone:.2,demolish:.3,researchDone:.22,slotUp:.3,discover:.3,engineer:.3,achieve:.25,satLaunch:.3,satStable:.25,shieldUp:.4,shieldBreak:.4,kill:.3,reloadReady:.12,astBreak:.32,tractor:.4,denied:.05,warnLow:.08,warnSun:.08,warnEnergy:.15,chatBlip:.06,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
 function sfx(kind,opts){try{return sfxInner(kind,opts)}catch(e){return false}} // fix72: audio failure must never break phys/input/rocket
 function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
  if(kind==='boom'||kind==='deathBig'||kind==='crash'){_musicIntensity=Math.min(1,_musicIntensity+.45);musicDuck()}
@@ -1101,7 +1104,9 @@ function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPr
  let wet=Math.min(.75,(SFX_WET[kind]||0)+(dist>0?(1-att)*.30:0)); // far = more vacuum echo
  let dryG=_ac.createGain();dryG.gain.value=1-wet*.45;
  let wetG=null,echoG=null;
- vg.connect(muffle);muffle.connect(dryG);dryG.connect(_master);
+ let pan=null; // Gemini fix84 stereo: screen-relative X pan, dry fallback if panner unavailable/throws
+ if(!opts.own&&opts.x!==undefined&&me&&_ac.createStereoPanner){try{pan=_ac.createStereoPanner();pan.pan.value=Math.max(-.75,Math.min(.75,(opts.x-me.x)/900));vg.connect(pan);pan.connect(muffle)}catch(e){pan=null;vg.connect(muffle)}}else vg.connect(muffle);
+ muffle.connect(dryG);dryG.connect(_master);
  if(_verbIn&&wet>.01){wetG=_ac.createGain();wetG.gain.value=wet;muffle.connect(wetG);wetG.connect(_verbIn)}
  if(_echoIn&&wet>.01){echoG=_ac.createGain();echoG.gain.value=wet*.35;muffle.connect(echoG);echoG.connect(_echoIn)}
  for(let L of def.layers){let t=t0+(L.delay||0),dur=L.dur;maxDur=Math.max(maxDur,(L.delay||0)+dur);
@@ -1121,7 +1126,7 @@ function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPr
   src.start(t);src.stop(t+dur+.05)}
  _sfxVoices.push({until:t0+maxDur+.05,wall:now+(maxDur+(opts.delay||0))*1000+100,gain:vg,pri:opts.pri||0});
  let _cleanup=()=>{if(_ac.currentTime<t0+maxDur){setTimeout(_cleanup,250);return}
-  try{vg.disconnect();muffle.disconnect();dryG.disconnect();if(wetG)wetG.disconnect();if(echoG)echoG.disconnect()}catch(e){}};
+  try{vg.disconnect();if(pan)pan.disconnect();muffle.disconnect();dryG.disconnect();if(wetG)wetG.disconnect();if(echoG)echoG.disconnect()}catch(e){}};
  setTimeout(_cleanup,(maxDur+(opts.delay||0))*1000+300); // tail lives in shared buses, voice nodes can go
  return true}
 // Continuous loops (thruster rumble, moon-capture tether hum): managed
@@ -1129,7 +1134,7 @@ function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPr
 // up: sfxLoopsFrame(activeList) stops every loop not in the list.
 const SFX_MAX_LOOPS=5;let _sfxLoops=new Map(),_sfxLoopAt=0;
 function _loopStop(key){let L=_sfxLoops.get(key);if(!L)return;_sfxLoops.delete(key);
- try{let t=_ac.currentTime,_rel=L.kind==='thr'?.14:.09;L.gain.gain.cancelScheduledValues(t);L.gain.gain.setTargetAtTime(0,t,_rel); // thruster release ~0.4s smooth fade, no abrupt cut (fix80)
+ try{let t=_ac.currentTime,_rel=L.kind==='thr'?.14:.09;L.gain.gain.cancelScheduledValues(t);L.gain.gain.setValueAtTime(L.gain.gain.value||.0001,t);L.gain.gain.setTargetAtTime(0,t,_rel); // anchor prevents Safari pop when loop stolen mid-ramp (Gemini fix84) // thruster release ~0.4s smooth fade, no abrupt cut (fix80)
   for(let src of L.srcs)try{src.stop(t+(L.kind==='thr'?.65:.4))}catch(e){}
   setTimeout(()=>{try{L.gain.disconnect();if(L.wet)L.wet.disconnect()}catch(e){}},500)}catch(e){}}
 function sfxLoopsStopAll(){for(let k of[..._sfxLoops.keys()])_loopStop(k)}
@@ -1142,7 +1147,7 @@ function _loopStart(key,kind){let t=_ac.currentTime;
   let g2=_ac.createGain();g2.gain.value=.4;o1.connect(gain);o2.connect(g2);g2.connect(gain);
   srcs=[o1,o2];nodes={o1,o2}}
  else if(kind==='laser'){let o1=_ac.createOscillator();o1.type='sawtooth';o1.frequency.value=1200; // fix82 stable concentrated-energy JIU, softer: steady 1200Hz (was 1500), no sweep/fluctuation, no 3000Hz harmonic (hurt ears)
-  let fl=_ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1600;fl.Q.value=1.2; // lowpass soften (was bandpass Q8 sharp peak)
+  let fl=_ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1450;fl.Q.value=1.1; // lowpass soften (was bandpass Q8 sharp peak)
   let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=600;
   let g2=_ac.createGain();g2.gain.value=.35;o1.connect(fl);fl.connect(gain);o2.connect(g2);g2.connect(gain);
   srcs=[o1,o2];nodes={o1,o2,fl}}
@@ -1174,10 +1179,10 @@ function sfxLoopsFrame(list){try{
  for(let k of[..._sfxLoops.keys()])if(!keep.has(k))_loopStop(k);
  let t=_ac.currentTime;
  for(let it of items){let L=_sfxLoops.get(it.key)||_loopStart(it.key,it.kind);
-  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:it.kind==='refuel'?.035*it.vol:it.kind==='laser'?.028*it.vol:(.11*it.vol); // fix80: thruster 100% .11 / 150% .165 (was .16/.24), laser .028 (fix82, was .045), both below turret firing
+  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:it.kind==='refuel'?.035*it.vol:it.kind==='laser'?.026*it.vol:(.095*it.vol); // fix80: thruster 100% .11 / 150% .165 (was .16/.24), laser .028 (fix82, was .045), both below turret firing
   L.gain.gain.setTargetAtTime(Math.min(.30,g),t,it.kind==='thr'?.13:.09); // thruster attack ~0.4s smooth ramp (fix80), no abrupt on/off
   if(it.kind==='refuel'){let f=185+35*Math.sin(now/700);L.nodes.o1.frequency.setTargetAtTime(f,t,.15);L.nodes.o2.frequency.setTargetAtTime(f*1.5,t,.15)}
-  else if(it.kind==='laser'){L.nodes.o1.frequency.setTargetAtTime(1200,t,.05);L.nodes.fl.frequency.setTargetAtTime(1600,t,.05);L.nodes.o2.frequency.setTargetAtTime(600,t,.05)} // stable tone held, no fluctuation (fix80, softened fix82)
+  else if(it.kind==='laser'){L.nodes.o1.frequency.setTargetAtTime(1200,t,.05);L.nodes.fl.frequency.setTargetAtTime(1450,t,.05);L.nodes.o2.frequency.setTargetAtTime(600,t,.05)} // stable tone held, no fluctuation (fix80, softened fix82)
   else if(it.kind==='hum'){let f=98+98*it.level; // tether hum rises with capture progress
    L.nodes.o1.frequency.setTargetAtTime(f,t,.12);L.nodes.o2.frequency.setTargetAtTime(f*2,t,.12)}
   else{let p=it.pitch||1; // power: filter+sub pitch rise, overdrive audibly stronger
@@ -2536,6 +2541,7 @@ let _align=thrustOn?thrusterAlign(thrust.x,thrust.y):0;
 let _aligning=!!(landedOn&&thrustOn&&_align<=.75);if(_aligning){if(_align<=.3)thrustOn=false;} // thruster burns GAS, insufficient gas = no thrust; >100% only emergency+capacity
 if((thrust.x||thrust.y)&&counts(me,17)&&me.gas<=0)msg('⚠ No gas — no thrust');
 spoolTick(me,dt,thrustOn||_aligning);
+if(landedOn&&(thrustOn||_aligning))sfx('spoolStrain',{own:1,pri:1}); // pre-liftoff strain while thrusting landed, before detach (Gemini fix84, thr 900ms)
 me._thrustLvl=(thrustOn||_aligning)?(me.spool||0)*Math.max(.15,Math.min(1.5,_tl)):0; // loop level: spool x power, 150% overdrive strongest
 if(thrustOn){let ta=thrustAccel(me,counts(me,17))*me.spool*(landedOn?(_aligning?.18+.35*_align:Math.max(.5,_align)):1);
  if(landedOn){let bp0=bodyPos(landedOn,simTime),pv=Math.hypot(bp0.vx,bp0.vy)||1,pro=(thrust.x*bp0.vx+thrust.y*bp0.vy)/pv;ta*=1+.8*Math.max(0,pro);takeoffBody=landedOn;takeoffT=3;me._takeoffMsg=true}

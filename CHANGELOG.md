@@ -9,6 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix84
+
+- Gemini SFX audit implemented: SFX_DEF/SFX_WET replaced with Gemini
+  tables (52 kinds incl. new spoolStrain pre-liftoff strain, triggered
+  thrusting while landed, thr 900ms); stereo panning for non-own
+  positional sounds clamp((x-me.x)/900,-.75,.75) with dry fallback +
+  cleanup disconnect; loop-stop setValueAtTime anchor (Safari pop);
+  landing/liftoff low-mid harmonics for small speakers; war-phase
+  stinger (timpani + dissonant low brass 38/45) + detuned unison
+  exploration theme; laser loop .026/1450Hz, thruster .095 @100%.
+  Preserved turret/rocket/explosion, drone piu, crash tiers, phases.
+  Headless fake AudioContext: 52/52 kinds schedule, pan created,
+  dry fallback true, loops start/stop balanced, war phase enters.
+
 ## 2026-12-27-beta1-fix83
 
 - Landing/takeoff feel (triggers audited: touchdown wasLanded!==bd,
