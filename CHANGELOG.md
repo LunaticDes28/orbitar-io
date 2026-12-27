@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix121
+
+- Laser beam origin exact on the blue orb: beam now starts at the orb
+  centre (was its front edge) and the origin is recomputed from render
+  geometry every frame for player, bot, remote, and Lance beams, so it
+  no longer drifts off the orb as the planet moves or rotates.
+- Laser sound remade softer: sustained sine 440 Hz + fifth 660 Hz +
+  soft triangle octave through a 950 Hz lowpass, gentler attack/release
+  and less reverb. No more 1200 Hz sawtooth (too sharp).
+
 ## 2026-12-28-beta2-fix120
 
 - Trajectory impact ghost disc for planets and moons, like the Sirius

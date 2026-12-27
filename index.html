@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix120">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix121">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -217,7 +217,7 @@ html,body{overflow-x:hidden}
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-28-beta2-fix120';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-28-beta2-fix121';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -324,7 +324,7 @@ for(let th of[.25,.5,.75,.9]){let lvl=th===.9?4:Math.round(th*4);if(obj.prog>=th
 if(obj.prog>=1){obj.owner=atk;obj.prog=0;obj.progTeam=-1;obj.checkpoint=0;obj.announced=0;msg(label+' captured by '+SIR_NAMES[atk],2,{dedupe:0});sfx(label.includes('Anchor')?'anchorCap':'achieve',{own:1,pri:label.includes('Anchor')?2:1});sirCheckVictory()}}else if(atk<0&&obj.prog>(obj.checkpoint||0)){obj.prog=Math.max(obj.checkpoint||0,obj.prog-dt/capTime)}obj.contested=pres[0]>0&&pres[1]>0;obj.pres=pres}
 function sirCheckVictory(){for(let star=0;star<2;star++){let list=SIR.anchors.filter(a=>a.star===star);if(list.every(a=>a.owner===1-star)){sirEndMatch(1-star,SIR_NAMES[1-star]+' wins \u2014 all 3 anchors taken.');return}}}
 function sirEndMatch(winner,why){if(SIR.over)return;SIR.over=true;SIR.banner=why;SIR.bannerUntil=performance.now()+8000;musicSirStinger(winner===SIR.myTeam?'win':'lose');SIR.t0=Date.now();SIR.sim0=simTime;SIR.match0=0;sirInitState();sirPlace(me,SIR.myTeam,0);let idx=[1,0];for(let b of bots)sirPlace(b,b.team,idx[b.team]++);cam.x=me.x;cam.y=me.y;SIR.over=false}
-function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let mt=sirMatchT();if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&an.owner===an.star&&an.star!==SIR.myTeam){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an),dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(d<680&&d>1&&!dead){me.vx+=dx/d*20;me.vy+=dy/d*20;sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}if(mt>=SIR.dur){let s0=sirScore(0),s1=sirScore(1);sirEndMatch(s0===s1?SIR.myTeam:(s0>s1?0:1),SIR_NAMES[s0===s1?SIR.myTeam:(s0>s1?0:1)]+' wins '+s0+'\u2013'+s1);return}for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime);bd._halfRate=false;sirCaptureTick(bd,bp.x,bp.y,bd.r+150,SIR_CAP_TIME[SOLAR_BODIES.indexOf(bd)%4]||30,dt,bd.name,false)}for(let an of SIR.anchors) /* capture planets forward respawn only, fuel only from suns (fix105) */{let ap=sirAnchorPos(an);let aegis=SIR.anchors.find(a=>a.star===an.star&&a.kind===0);an._halfRate=an.kind!==0&&aegis.owner===an.star;let crownLocked=an.kind===2&&SIR.anchors.filter(a=>a.star===an.star&&a.kind<2).some(a=>a.owner===an.star);sirCaptureTick(an,ap.x,ap.y,300,an.capTime,dt,an.name+' Anchor of '+SIR_NAMES[an.star],crownLocked);if(an.locked&&!crownLocked&&an.kind===2)sfx('crownUnlock',{own:1,pri:2});an.locked=crownLocked;if(an.kind===0&&an.owner===an.star){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;let dx=p.x-ap.x,dy=p.y-ap.y;let d=Math.hypot(dx,dy);if(d<680&&d>1){p.vx+=dx/d*20;p.vy+=dy/d*20}}sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}if(an.kind===1&&an.owner===an.star){if(an.tele){an.tele.t-=dt;if(an.tele.t<=0){let tg=an.tele;an.tele=null;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;if(Math.hypot(p.x-tg.x,p.y-tg.y)<170)damagePlanet(p,90,'lance',p.x,p.y)}laserBeams.push({mx:ap.x,my:ap.y,x:tg.x,y:tg.y,life:.35,blocked:true,pierce:[]});sfx('lanceFire',{x:ap.x,y:ap.y,pri:2})}}else{an.lanceT-=dt;if(an.lanceT<=0){an.lanceT=5;let best=null,bd=1e18;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;let d=Math.hypot(p.x-ap.x,p.y-ap.y);if(d<560&&d<bd){bd=d;best=p}}if(best){an.tele={x:best.x,y:best.y,t:1.2};sfx('lanceTele',{x:ap.x,y:ap.y,pri:1})}}}}}}
+function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let mt=sirMatchT();if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&an.owner===an.star&&an.star!==SIR.myTeam){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an),dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(d<680&&d>1&&!dead){me.vx+=dx/d*20;me.vy+=dy/d*20;sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}if(mt>=SIR.dur){let s0=sirScore(0),s1=sirScore(1);sirEndMatch(s0===s1?SIR.myTeam:(s0>s1?0:1),SIR_NAMES[s0===s1?SIR.myTeam:(s0>s1?0:1)]+' wins '+s0+'\u2013'+s1);return}for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime);bd._halfRate=false;sirCaptureTick(bd,bp.x,bp.y,bd.r+150,SIR_CAP_TIME[SOLAR_BODIES.indexOf(bd)%4]||30,dt,bd.name,false)}for(let an of SIR.anchors) /* capture planets forward respawn only, fuel only from suns (fix105) */{let ap=sirAnchorPos(an);let aegis=SIR.anchors.find(a=>a.star===an.star&&a.kind===0);an._halfRate=an.kind!==0&&aegis.owner===an.star;let crownLocked=an.kind===2&&SIR.anchors.filter(a=>a.star===an.star&&a.kind<2).some(a=>a.owner===an.star);sirCaptureTick(an,ap.x,ap.y,300,an.capTime,dt,an.name+' Anchor of '+SIR_NAMES[an.star],crownLocked);if(an.locked&&!crownLocked&&an.kind===2)sfx('crownUnlock',{own:1,pri:2});an.locked=crownLocked;if(an.kind===0&&an.owner===an.star){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;let dx=p.x-ap.x,dy=p.y-ap.y;let d=Math.hypot(dx,dy);if(d<680&&d>1){p.vx+=dx/d*20;p.vy+=dy/d*20}}sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}if(an.kind===1&&an.owner===an.star){if(an.tele){an.tele.t-=dt;if(an.tele.t<=0){let tg=an.tele;an.tele=null;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;if(Math.hypot(p.x-tg.x,p.y-tg.y)<170)damagePlanet(p,90,'lance',p.x,p.y)}laserBeams.push({mx:ap.x,my:ap.y,x:tg.x,y:tg.y,life:.35,blocked:true,pierce:[],anchor:an});sfx('lanceFire',{x:ap.x,y:ap.y,pri:2})}}else{an.lanceT-=dt;if(an.lanceT<=0){an.lanceT=5;let best=null,bd=1e18;let all=[me].concat(bots);for(let p of all){if(p.team===an.star||p.hp<=0)continue;let d=Math.hypot(p.x-ap.x,p.y-ap.y);if(d<560&&d<bd){bd=d;best=p}}if(best){an.tele={x:best.x,y:best.y,t:1.2};sfx('lanceTele',{x:ap.x,y:ap.y,pri:1})}}}}}}
 function sirBotMove(b,dt){let mt=sirMatchT();let enemy=1-b.team;let target=null;let role=b.role||0;
 let ownThreat=SIR.anchors.filter(a=>a.star===b.team&&(a.prog>.05||a.contested));
 if(role===0||ownThreat.length&&role!==1){let an=ownThreat[0]||SIR.anchors.filter(a=>a.star===b.team)[(bots.indexOf(b)%3+3)%3];target=sirAnchorPos(an)}
@@ -959,10 +959,10 @@ function turretMuzzle(p,i,aim,render,advance,latOverride){let b=turretBall(p,i,r
  // kinetic barrel rect x[-12,12] top y-24 -> mouth offset (0,-52)
  // machine TWIN barrels centres x=-14/+14 top y-18 -> mouths (-14,-46)/(+14,-46),
  //   alternate per shot (old code fired from centre gap between barrels = offset)
- // laser lens centre (0,-44) r12 -> front (0,-84). Rocket nose (0,-56) slot frame.
+ // laser blue orb centre (0,-44) r12 -> beam origin EXACTLY orb centre (fix121: was front edge (0,-84), looked detached from orb). Rocket nose (0,-56) slot frame.
  if(id===20){let g=slotGeom(p,i,render),a=g.angle,rad=g.ring-groundSink(20,p,g.moon)+56*b.sc;
   return{x:g.cx+Math.cos(a)*rad,y:g.cy+Math.sin(a)*rad,ball:b}}
- let tip=(id===12?84:id===31?64:id===11?46:52)*b.sc,lat=0;
+ let tip=(id===12?72:id===31?64:id===11?46:52)*b.sc // laser tip 72 = ball(0,28)->orb centre(0,-44),lat=0;
  if(id===11){p._barrelSide=p._barrelSide||[];lat=Number.isFinite(latOverride)?latOverride:(p._barrelSide[i]?14:-14)*b.sc;if(advance)p._barrelSide[i]=p._barrelSide[i]?0:1}
  return{x:b.x+Math.cos(aim)*tip-Math.sin(aim)*lat,y:b.y+Math.sin(aim)*tip+Math.cos(aim)*lat,ball:b,lat}}
 // Barrel facing angle CALCULATED from barrel mouth to target point (not
@@ -1250,7 +1250,7 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  kinetic:{thr:55,layers:[{t:'noise',ft:'lowpass',f:2500,f2:480,dur:.09,g:.19},{t:'tone',w:'sine',f:105,f2:42,dur:.14,g:.20},{t:'noise',ft:'bandpass',f:900,f2:600,dur:.06,g:.055,q:8}]},
  twin:{thr:45,layers:[{t:'noise',ft:'lowpass',f:2000,f2:550,dur:.06,g:.13},{t:'tone',w:'sine',f:135,f2:58,dur:.09,g:.135}]},
  defense:{thr:90,layers:[{t:'noise',ft:'bandpass',f:1600,f2:850,dur:.05,g:.09,q:6},{t:'tone',w:'sine',f:400,f2:175,dur:.07,g:.08}]},
- laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'lowpass',f:1200,f2:1180,dur:.38,g:.026,ff:1450,ff2:1450,q:1.1},{t:'tone',w:'sine',f:600,f2:590,dur:.38,g:.013}]},
+ laser:{thr:280,layers:[{t:'tone',w:'sine',f:440,f2:440,dur:.38,g:.030,atk:.06},{t:'tone',w:'sine',f:660,f2:660,dur:.38,g:.011,atk:.06},{t:'tone',w:'triangle',ft:'lowpass',f:880,f2:880,dur:.38,g:.006,ff:950,ff2:950,q:.5,atk:.06}]}, // fix121 soft beam hum remake: sine 440+fifth 660+triangle octave through LP950, no sawtooth (was 1200Hz saw, too sharp)
  whoosh:{thr:300,layers:[{t:'noise',ft:'lowpass',f:300,f2:920,dur:.70,g:.30,atk:.10},{t:'tone',w:'sine',f:48,f2:82,dur:.70,g:.26,atk:.10},{t:'tone',w:'sine',f:96,f2:164,dur:.62,g:.07,atk:.12}]},
  zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2500,f2:900,ff:2500,ff2:900,dur:.13,g:.088,q:6.5},{t:'tone',w:'sine',f:1300,f2:450,dur:.12,g:.05},{t:'tone',w:'sine',f:4000,f2:1750,dur:.08,g:.012},{t:'tone',w:'sine',f:2800,f2:1150,dur:.10,g:.015},{t:'tone',w:'sine',f:520,f2:180,dur:.13,g:.065},{t:'noise',ft:'bandpass',f:3200,f2:1400,dur:.04,g:.022,q:8}]},
  mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1850,f2:650,ff:1850,ff2:650,dur:.13,g:.075,q:6.5},{t:'tone',w:'sine',f:950,f2:325,dur:.12,g:.042},{t:'tone',w:'sine',f:2950,f2:1300,dur:.08,g:.012},{t:'tone',w:'sine',f:2100,f2:880,dur:.10,g:.014},{t:'tone',w:'sine',f:390,f2:140,dur:.13,g:.056},{t:'noise',ft:'bandpass',f:2500,f2:1000,dur:.04,g:.02,q:8}]},
@@ -1305,7 +1305,7 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  anchorCap:{thr:900,layers:[{t:'tone',w:'triangle',ft:'lowpass',f:1800,f2:1800,ff:185,ff2:196,dur:1.1,g:.26},{t:'tone',w:'triangle',ft:'lowpass',f:1800,f2:1800,ff:277,ff2:294,dur:1.1,g:.20,delay:.06},{t:'tone',w:'triangle',ft:'lowpass',f:1800,f2:1800,ff:370,ff2:392,dur:1.1,g:.16,delay:.12},{t:'tone',w:'sine',f:92,f2:44,dur:.7,g:.30}]},
  crownUnlock:{thr:1200,layers:[{t:'tone',w:'sawtooth',ft:'lowpass',f:1400,f2:1400,ff:220,ff2:440,dur:.75,g:.22,atk:.15},{t:'tone',w:'sine',ft:'lowpass',f:1400,f2:1400,ff:220,ff2:440,dur:.75,g:.14,atk:.15},{t:'tone',w:'sawtooth',ft:'lowpass',f:1400,f2:1400,ff:440,ff2:660,dur:.8,g:.20,atk:.12,delay:.6},{t:'tone',w:'sine',ft:'lowpass',f:1400,f2:1400,ff:440,ff2:660,dur:.8,g:.13,atk:.12,delay:.6}]},
  fwdRespawn:{thr:600,layers:[{t:'tone',w:'sine',f:320,f2:640,dur:.45,g:.14,atk:.04},{t:'noise',ft:'highpass',f:1200,f2:2400,dur:.45,g:.05,atk:.06}]}}; // knockout/release: falling tether snap, distinct from capture swell
-const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.24,bump:.22,whoosh:.35,rumble:.35,descend:.35,laser:.36,shield:.40,deathSmall:.42,swell:.45,landSoft:.34,landHard:.40,spoolStrain:.28,liftoff:.40,moonCap:.48,moonKnock:.42,build:.15,upgradeDone:.2,demolish:.3,researchDone:.22,slotUp:.3,discover:.3,engineer:.3,achieve:.25,satLaunch:.22,satStable:.25,shieldUp:.4,shieldBreak:.4,kill:.3,reloadReady:.12,astBreak:.32,tractor:.4,denied:.05,warnLow:.08,warnSun:.08,warnEnergy:.15,chatBlip:.06,crash:.50,boom:.55,deathBig:.55,lanceTele:.25,lanceFire:.45,aegisPulse:.50,capTick:.15,anchorCap:.45,crownUnlock:.50,fwdRespawn:.35}; // reverb send per kind: explosions/weapons wet, UI dry
+const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.24,bump:.22,whoosh:.35,rumble:.35,descend:.35,laser:.22,shield:.40,deathSmall:.42,swell:.45,landSoft:.34,landHard:.40,spoolStrain:.28,liftoff:.40,moonCap:.48,moonKnock:.42,build:.15,upgradeDone:.2,demolish:.3,researchDone:.22,slotUp:.3,discover:.3,engineer:.3,achieve:.25,satLaunch:.22,satStable:.25,shieldUp:.4,shieldBreak:.4,kill:.3,reloadReady:.12,astBreak:.32,tractor:.4,denied:.05,warnLow:.08,warnSun:.08,warnEnergy:.15,chatBlip:.06,crash:.50,boom:.55,deathBig:.55,lanceTele:.25,lanceFire:.45,aegisPulse:.50,capTick:.15,anchorCap:.45,crownUnlock:.50,fwdRespawn:.35}; // reverb send per kind: explosions/weapons wet, UI dry
 function sfx(kind,opts){try{return sfxInner(kind,opts)}catch(e){return false}} // fix72: audio failure must never break phys/input/rocket
 function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
  if(_sfxInMenu()&&kind!=='click')return false; // fix88: lobby gate, UI click only; combat/world/own/milestone/warning SFX never audible on main page
@@ -1361,24 +1361,26 @@ function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPr
 // up: sfxLoopsFrame(activeList) stops every loop not in the list.
 const SFX_MAX_LOOPS=5;let _sfxLoops=new Map(),_sfxLoopAt=0;
 function _loopStop(key){let L=_sfxLoops.get(key);if(!L)return;_sfxLoops.delete(key);
- try{let t=_ac.currentTime,_rel=L.kind==='thr'?.14:.09;L.gain.gain.cancelScheduledValues(t);L.gain.gain.setValueAtTime(L.gain.gain.value||.0001,t);L.gain.gain.setTargetAtTime(0,t,_rel); // anchor prevents Safari pop when loop stolen mid-ramp (Gemini fix84) // thruster release ~0.4s smooth fade, no abrupt cut (fix80)
+ try{let t=_ac.currentTime,_rel=L.kind==='thr'?.14:L.kind==='laser'?.14:.09;L.gain.gain.cancelScheduledValues(t);L.gain.gain.setValueAtTime(L.gain.gain.value||.0001,t);L.gain.gain.setTargetAtTime(0,t,_rel); // anchor prevents Safari pop when loop stolen mid-ramp (Gemini fix84) // thruster release ~0.4s smooth fade, no abrupt cut (fix80)
   for(let src of L.srcs)try{src.stop(t+(L.kind==='thr'?.65:.4))}catch(e){}
   setTimeout(()=>{try{L.gain.disconnect();if(L.wet)L.wet.disconnect()}catch(e){}},500)}catch(e){}}
 function sfxLoopsStopAll(){for(let k of[..._sfxLoops.keys()])_loopStop(k)}
 function sfxVoicesStopAll(){try{if(_ac)for(let v of _sfxVoices){try{v.gain.gain.cancelScheduledValues(_ac.currentTime);v.gain.gain.setTargetAtTime(0,_ac.currentTime,.01)}catch(e){}}}catch(e){}_sfxVoices=[]} // fix88: kill in-flight world one-shots on menu return, only reverb tail decays
 function _loopStart(key,kind){let t=_ac.currentTime;
  let gain=_ac.createGain();gain.gain.setValueAtTime(.0001,t);gain.connect(_master);
- let wet=null;if(_verbIn){wet=_ac.createGain();wet.gain.value=kind==='hum'?.35:kind==='laser'?.30:kind==='refuel'?.25:.18;gain.connect(wet);wet.connect(_verbIn)}
+ let wet=null;if(_verbIn){wet=_ac.createGain();wet.gain.value=kind==='hum'?.35:kind==='laser'?.22:kind==='refuel'?.25:.18;gain.connect(wet);wet.connect(_verbIn)}
  let srcs=[],nodes={};
  if(kind==='refuel'){let o1=_ac.createOscillator();o1.type='sine';o1.frequency.value=196;
   let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=294;
   let g2=_ac.createGain();g2.gain.value=.4;o1.connect(gain);o2.connect(g2);g2.connect(gain);
   srcs=[o1,o2];nodes={o1,o2}}
- else if(kind==='laser'){let o1=_ac.createOscillator();o1.type='sawtooth';o1.frequency.value=1200; // fix82 stable concentrated-energy JIU, softer: steady 1200Hz (was 1500), no sweep/fluctuation, no 3000Hz harmonic (hurt ears)
-  let fl=_ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1450;fl.Q.value=1.1; // lowpass soften (was bandpass Q8 sharp peak)
-  let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=600;
-  let g2=_ac.createGain();g2.gain.value=.35;o1.connect(fl);fl.connect(gain);o2.connect(g2);g2.connect(gain);
-  srcs=[o1,o2];nodes={o1,o2,fl}}
+ else if(kind==='laser'){let o1=_ac.createOscillator();o1.type='sine';o1.frequency.value=440; // fix121 soft beam hum remake (was 1200Hz sawtooth, too sharp): sine fundamental + fifth + soft triangle octave, stable pitch, no sweep
+  let fl=_ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=950;fl.Q.value=.5;
+  let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=660;
+  let o3=_ac.createOscillator();o3.type='triangle';o3.frequency.value=880;
+  let g2=_ac.createGain();g2.gain.value=.35;let g3=_ac.createGain();g3.gain.value=.18;
+  o1.connect(gain);o2.connect(g2);g2.connect(gain);o3.connect(fl);fl.connect(g3);g3.connect(gain);
+  srcs=[o1,o2,o3];nodes={o1,o2,o3,fl}}
  else if(kind==='hum'){let o1=_ac.createOscillator();o1.type='sine';o1.frequency.value=98;
   let o2=_ac.createOscillator();o2.type='triangle';o2.frequency.value=196;
   let g2=_ac.createGain();g2.gain.value=.35;o1.connect(gain);o2.connect(g2);g2.connect(gain);
@@ -1407,10 +1409,10 @@ function sfxLoopsFrame(list){try{
  for(let k of[..._sfxLoops.keys()])if(!keep.has(k))_loopStop(k);
  let t=_ac.currentTime;
  for(let it of items){let L=_sfxLoops.get(it.key)||_loopStart(it.key,it.kind);
-  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:it.kind==='refuel'?.035*it.vol:it.kind==='laser'?.026*it.vol:(.095*it.vol); // fix80: thruster 100% .11 / 150% .165 (was .16/.24), laser .028 (fix82, was .045), both below turret firing
-  L.gain.gain.setTargetAtTime(Math.min(.30,g),t,it.kind==='thr'?.13:.09); // thruster attack ~0.4s smooth ramp (fix80), no abrupt on/off
+  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:it.kind==='refuel'?.035*it.vol:it.kind==='laser'?.032*it.vol:(.095*it.vol); // fix80: thruster 100% .11 / 150% .165 (was .16/.24), laser .028 (fix82, was .045), both below turret firing
+  L.gain.gain.setTargetAtTime(Math.min(.30,g),t,it.kind==='thr'?.13:it.kind==='laser'?.14:.09); // laser soft attack // thruster attack ~0.4s smooth ramp (fix80), no abrupt on/off
   if(it.kind==='refuel'){let f=185+35*Math.sin(now/700);L.nodes.o1.frequency.setTargetAtTime(f,t,.15);L.nodes.o2.frequency.setTargetAtTime(f*1.5,t,.15)}
-  else if(it.kind==='laser'){L.nodes.o1.frequency.setTargetAtTime(1200,t,.05);L.nodes.fl.frequency.setTargetAtTime(1450,t,.05);L.nodes.o2.frequency.setTargetAtTime(600,t,.05)} // stable tone held, no fluctuation (fix80, softened fix82)
+  else if(it.kind==='laser'){L.nodes.o1.frequency.setTargetAtTime(440,t,.08);L.nodes.fl.frequency.setTargetAtTime(950,t,.08);L.nodes.o2.frequency.setTargetAtTime(660,t,.08);if(L.nodes.o3)L.nodes.o3.frequency.setTargetAtTime(880,t,.08)} // fix121 soft hum held stable, no fluctuation
   else if(it.kind==='hum'){let f=98+98*it.level; // tether hum rises with capture progress
    L.nodes.o1.frequency.setTargetAtTime(f,t,.12);L.nodes.o2.frequency.setTargetAtTime(f*2,t,.12)}
   else{let p=it.pitch||1; // power: filter+sub pitch rise, overdrive audibly stronger
@@ -2763,7 +2765,7 @@ function spawnShotVisual(sh,serverTime){
  let x=(sh.x||0)+(sh.vx||0)*age,y=(sh.y||0)+(sh.vy||0)*age;
  if(sh.src==='laser'){
   if(age>.4)return; // stale beam: damage event fallback only
-  let hx=sh.hx??x,hy=sh.hy??y;laserBeams.push({mx:sh.x,my:sh.y,x:hx,y:hy,life:.14,blocked:true,pierce:[]}); // renderer draws laserBeams[] only: singular laserBeam was reset same phys step, remote/worker-bot laser invisible
+  let hx=sh.hx??x,hy=sh.hy??y;laserBeams.push({mx:sh.x,my:sh.y,x:hx,y:hy,life:.14,blocked:true,pierce:[],owner,slot:sh.slot,aim:sh.ang}); // renderer draws laserBeams[] only: singular laserBeam was reset same phys step, remote/worker-bot laser invisible
   let tgt=[me,...bots,...remotes].find(q=>q.name===sh.targetName);
   if(tgt&&Math.hypot(hx-tgt.x,hy-tgt.y)<planetRadius(tgt)+80){
    impactFx({weapon:'laser',entity:'earth',dmg:sh.dmg||18,x:hx,y:hy,nx:(hx-tgt.x)/(Math.hypot(hx-tgt.x,hy-tgt.y)||1),ny:(hy-tgt.y)/(Math.hypot(hx-tgt.x,hy-tgt.y)||1),shielded:shieldActive(tgt),vx:tgt.vx,vy:tgt.vy,anchor:tgt});
@@ -3043,7 +3045,7 @@ function botBattleTick(b,dt,eff,targets){let tur=counts(b,10)+counts(b,11)*2+cou
     if(Math.abs(wrapAng(a-slotAngle(b,i)))>TURRET_ARC)continue;
     if(id===12){if(!b.tech.has(7)||b.gas<.1||!sunPeaceFire(b,a,.5))continue;b.gas-=.1;b._turretCd[i]=.1/Math.max(eff,.05);let lm=turretMuzzle(b,i,a);
      let tr=planetRadius(cand)+(shieldActive(cand)?6:0),hx=cand.x-Math.cos(a)*tr,hy=cand.y-Math.sin(a)*tr;
-     laserBeams.push({mx:lm.x,my:lm.y,x:hx,y:hy,life:.14,blocked:true,pierce:[]});impactFx({weapon:'laser',entity:'earth',dmg:18,x:hx,y:hy,nx:(hx-cand.x)/(tr||1),ny:(hy-cand.y)/(tr||1),shielded:shieldActive(cand),vx:cand.vx,vy:cand.vy,anchor:cand});let _mom=hitMomentum(cand,Math.cos(a),Math.sin(a),18,1.3);queueKick(cand,_mom.dvx,_mom.dvy);if(!isMoonSlot(b,i))recoil(b,a,.5);tagHostile(cand,b,5,'laser');damagePlanet(cand,5,'laser',hx,hy)} // bot laser beam visible + impact/momentum parity player (was singular laserBeam reset same step: damage with no beam)
+     laserBeams.push({mx:lm.x,my:lm.y,x:hx,y:hy,life:.14,blocked:true,pierce:[],owner:b,slot:i,aim:a});impactFx({weapon:'laser',entity:'earth',dmg:18,x:hx,y:hy,nx:(hx-cand.x)/(tr||1),ny:(hy-cand.y)/(tr||1),shielded:shieldActive(cand),vx:cand.vx,vy:cand.vy,anchor:cand});let _mom=hitMomentum(cand,Math.cos(a),Math.sin(a),18,1.3);queueKick(cand,_mom.dvx,_mom.dvy);if(!isMoonSlot(b,i))recoil(b,a,.5);tagHostile(cand,b,5,'laser');damagePlanet(cand,5,'laser',hx,hy)} // bot laser beam visible + impact/momentum parity player (was singular laserBeam reset same step: damage with no beam)
     else{if(!sunPeaceFire(b,a,.35))continue;b._turretCd[i]=(id===11?.12:.2)/Math.max(eff,.05);
      if(fireBullet(b,a,{dmg:id===11?12:15,slot:i})&&!isMoonSlot(b,i))recoil(b,a,.35)}}} // moon turret: zero recoil
   // Rocket launcher: homing rocket at fight target
@@ -3357,8 +3359,8 @@ laserCd-=dt;laserBeam=null;laserBeams=laserBeams.filter(b=>(b.life-=dt)>0);manua
       else if(h.sat)satHit(h.o,18,hx,hy,'laser',{conscious:true});else if(h.drone){h.o.hp=(h.o.hp??40)-18;h.o.flash=.15;if(h.o.hp<=0)droneBoom(h.o)}else if(!h.o.body)damageAsteroid(h.o,9,'laser');
       if(h.block){endT={x:hx,y:hy};break}else piercePts.push({x:hx,y:hy})}
      // laser sound = sustained JIUUU loop from laserBeams (sfxLoopsFrame), no per-tick one-shot
-     if(endT){laserBeam={x:endT.x,y:endT.y,mx:lm.x,my:lm.y};laserBeams.push({mx:lm.x,my:lm.y,x:endT.x,y:endT.y,life:.14,blocked:true,pierce:piercePts})}
-     else{laserBeam={x:lm.x+Math.cos(la)*620,y:lm.y+Math.sin(la)*620,mx:lm.x,my:lm.y};laserBeams.push({mx:lm.x,my:lm.y,x:laserBeam.x,y:laserBeam.y,life:.14,blocked:false,pierce:piercePts});
+     if(endT){laserBeam={x:endT.x,y:endT.y,mx:lm.x,my:lm.y};laserBeams.push({mx:lm.x,my:lm.y,x:endT.x,y:endT.y,life:.14,blocked:true,pierce:piercePts,owner:me,slot:i,aim:la})}
+     else{laserBeam={x:lm.x+Math.cos(la)*620,y:lm.y+Math.sin(la)*620,mx:lm.x,my:lm.y};laserBeams.push({mx:lm.x,my:lm.y,x:laserBeam.x,y:laserBeam.y,life:.14,blocked:false,pierce:piercePts,owner:me,slot:i,aim:la});
       if(!shotSent)queueShot('laser',i,la,lm.x,lm.y,0,0,5,0,null,laserBeam.x,laserBeam.y)}
     }else{ // kinetic/machine projectile body from THIS slot
      me._turretCd[i]=(id===11?.12:.2)/Math.max(eff,.05);
@@ -4013,13 +4015,17 @@ bullets.forEach(b=>{if(Math.hypot(b.rx-me.rx,b.ry-me.ry)>vision(me)+24&&Math.hyp
  ctx.lineWidth=1.5;ctx.strokeStyle='#ffffff';ctx.stroke()}); // tracer world-scaled radius 4
 rockets.forEach(r=>{if(r.owner===me||seenByMe(r.rx,r.ry,30))drawSpr('rocketProj',r.rx,r.ry,44,r.head)}); // own rocket always drawn; enemy in own+satellite FOV
 for(let lb of laserBeams){if(Math.hypot(lb.mx-me.rx,lb.my-me.ry)>vision(me)+700)continue;let fade=Math.min(1,lb.life/.14);
+ let ox=lb.mx,oy=lb.my; // fix121 exact orb origin: recompute blue-orb centre from RENDER geometry every frame (stored physics origin drifted off the orb as planet moved/rotated/interpolated); endpoint+pierce shift by same delta
+ if(lb.anchor){let ap=sirAnchorPos(lb.anchor);ox=ap.x;oy=ap.y}
+ else if(lb.owner&&Number.isInteger(lb.slot)&&lb.owner.slots&&lb.owner.slots[lb.slot]===12&&Number.isFinite(lb.aim)){let om=turretMuzzle(lb.owner,lb.slot,lb.aim,true);ox=om.x;oy=om.y}
+ let dx=ox-lb.mx,dy=oy-lb.my,ex=lb.x+dx,ey=lb.y+dy;
  ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(lb.mx,lb.my);ctx.lineTo(lb.x,lb.y);ctx.strokeStyle='rgba(0,229,255,.35)';ctx.lineWidth=6/cam.z;ctx.stroke();
- ctx.beginPath();ctx.moveTo(lb.mx,lb.my);ctx.lineTo(lb.x,lb.y);ctx.strokeStyle='rgba(0,180,255,.95)';ctx.lineWidth=2.5/cam.z;ctx.stroke();
- ctx.beginPath();ctx.moveTo(lb.mx,lb.my);ctx.lineTo(lb.x,lb.y);ctx.strokeStyle='#bffcff';ctx.lineWidth=1/cam.z;ctx.stroke();
- for(let pt of lb.pierce||[]){ctx.beginPath();ctx.arc(pt.x,pt.y,10/cam.z,0,6.29);ctx.fillStyle='rgba(255,180,60,.8)';ctx.fill()} // pierce entry glow, beam continues
- if(lb.blocked){ctx.beginPath();ctx.arc(lb.x,lb.y,16/cam.z,0,6.29);ctx.fillStyle='rgba(255,220,120,.95)';ctx.fill();
-  ctx.beginPath();ctx.arc(lb.x,lb.y,7/cam.z,0,6.29);ctx.fillStyle='#fff';ctx.fill()} // blocked endpoint blast, beam stops
+ ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.strokeStyle='rgba(0,229,255,.35)';ctx.lineWidth=6/cam.z;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.strokeStyle='rgba(0,180,255,.95)';ctx.lineWidth=2.5/cam.z;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);ctx.strokeStyle='#bffcff';ctx.lineWidth=1/cam.z;ctx.stroke();
+ for(let pt of lb.pierce||[]){ctx.beginPath();ctx.arc(pt.x+dx,pt.y+dy,10/cam.z,0,6.29);ctx.fillStyle='rgba(255,180,60,.8)';ctx.fill()} // pierce entry glow, beam continues
+ if(lb.blocked){ctx.beginPath();ctx.arc(ex,ey,16/cam.z,0,6.29);ctx.fillStyle='rgba(255,220,120,.95)';ctx.fill();
+  ctx.beginPath();ctx.arc(ex,ey,7/cam.z,0,6.29);ctx.fillStyle='#fff';ctx.fill()} // blocked endpoint blast, beam stops
  ctx.restore()}
 if(mode==='solo'||mode==='sandbox'||(room&&hasNetSnap)){let safeDraw=(p,isMe)=>{ctx.save();try{drawPlanet(p,isMe)}catch(e){if(window.__planetarErr=(window.__planetarErr||0)+1,window.__planetarErr<3)console.error('drawPlanet',e)}finally{ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}};
  let vrP=vision(me);ctx.save();clipVision();bots.forEach(b=>{if(seenByMe(b.rx,b.ry,planetRadius(b)+80))safeDraw(b,false)});remotes.forEach(p=>{if(seenByMe(p.rx,p.ry,planetRadius(p)+80))safeDraw(p,false)});ctx.restore();if(!dead)safeDraw(me,true)}

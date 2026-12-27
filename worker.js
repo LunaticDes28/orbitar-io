@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix120';
+const BUILD='2026-12-28-beta2-fix121';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -173,11 +173,11 @@ function groundSinkOf(id,p,moon){let n=Math.max(1,(p.slots||[]).filter((v,i)=>!i
 function turretMuzzleOf(p,i,aim,advance){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
  let g=slotGeomOf(p,i),a=g.angle,ring=g.ring,id=p.slots[i];
  // CALCULATED barrel MOUTH parity client: kinetic (0,-52), machine twin
- // mouths (-14,-46)/(+14,-46) alternate per shot, laser front (0,-84),
+ // mouths (-14,-46)/(+14,-46) alternate per shot, laser blue-orb centre (0,-44) fix121,
  // rocket nose (0,-56) in slot frame. Ball centre sprite (0,28).
  if(id===20){let rad=ring-groundSinkOf(20,p,g.moon)+56*sc;return{x:g.cx+Math.cos(a)*rad,y:g.cy+Math.sin(a)*rad}}
  let rad=ring-groundSinkOf(id,p,g.moon)-28*sc;
- let bx=g.cx+Math.cos(a)*rad,by=g.cy+Math.sin(a)*rad,tip=(id===12?84:id===11?46:52)*sc,lat=0;
+ let bx=g.cx+Math.cos(a)*rad,by=g.cy+Math.sin(a)*rad,tip=(id===12?72:id===11?46:52)*sc,lat=0;
  if(id===11){p._barrelSide=Array.isArray(p._barrelSide)?p._barrelSide:[];lat=(p._barrelSide[i]?14:-14)*sc;if(advance)p._barrelSide[i]=p._barrelSide[i]?0:1}
  return{x:bx+Math.cos(aim)*tip-Math.sin(aim)*lat,y:by+Math.sin(aim)*tip+Math.cos(aim)*lat,lat}}
 function turretAimAngleOf(p,i,tx,ty){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
@@ -710,7 +710,7 @@ export class Room{
      if(src==='satellite'||src==='drone'){b.shotId=this.spawnProjectile(b,slot,ang,320,dmg,src,1.6,1.3,cand,now);return true}
      b.shotId='s'+(++this.shotSeq);
      this.recordShot({shotId:b.shotId,src,slot,ang,head:ang,
-      x:turretMuzzleOf(b,slot,ang).x,y:turretMuzzleOf(b,slot,ang).y, // laser origin = actual turret lens, not centre line
+      x:turretMuzzleOf(b,slot,ang).x,y:turretMuzzleOf(b,slot,ang).y, // laser origin = blue orb centre exact (fix121), not centre line
       vx:0,vy:0,dmg,life:0,ownerName:b.name,ownerId:null,ownerVx:b.vx||0,ownerVy:b.vy||0,
       targetName:cand.name,hx,hy,t:now});
      let mom=hitMomentumDv(cand,dx,dy,dmg,1.3);
