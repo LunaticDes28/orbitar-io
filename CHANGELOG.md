@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix87
+
+- Settings no longer overlaps Research panel: Settings button/panel
+  hidden while build/research panel open (body.panelOpen, toggled in
+  renderPanel/clearSelectionState, settings auto-closed on panel
+  open); back in lobby/in-game when panel closed. Desktop+portrait.
+- Removed "Asteroid shattered on impact!" toast (SFX/FX/shards kept;
+  massive/collision damage messages kept).
+
 ## 2026-12-27-beta1-fix86
 
 - Satellite launch SFX: removed low noise "foommph" (noise lowpass
