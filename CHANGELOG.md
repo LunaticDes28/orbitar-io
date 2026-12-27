@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix130
+
+- Sirius A and Sirius B orbit paths are now drawn: both stars circle
+  the barycentre on one shared circle (equal separation, opposite
+  phase), shown as alternating blue/gold dashes. Shadowed outside
+  FOV and bright inside, consistent with the stars and anchors.
+
 ## 2026-12-28-beta2-fix129
 
 - Sirius Assault zoom-out now fits the whole map: minimum zoom is
