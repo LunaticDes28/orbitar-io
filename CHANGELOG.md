@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix131
+
+- Sirius emergency sun-fall false alarm fixed: periapsis now
+  integrates the true future path in the inertial frame with both
+  Sirius stars at their future positions (90s horizon, segment
+  closest approach), instead of a fixed nearest-star frame that
+  ignored the other star and star motion. The close-range trigger
+  is now star surface + margin instead of 4032 (the whole anchor
+  zone), and the alarm clears once the future path is safe again.
+  Emergency still unlocks 150% overdrive on a true collision risk.
+
 ## 2026-12-28-beta2-fix130
 
 - Sirius star outlines now use the consistent flat stroke: line
