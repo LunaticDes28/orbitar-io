@@ -33,6 +33,13 @@ clients older than `minProto` are told to reload.
   A4/B4 centre gap 9110. Fresh Sirius instance
   SIRIUS-20261228-FIX136 (Sirius timer reset 60:00); Solar Arena
   instance/timer untouched.
+- Bug fix: Sirius planet angle on the client used page-local simTime
+  while the Worker used match elapsed, so rendered planets/rings sat
+  thousands of units from their authoritative capture position (an
+  apparently empty B1 ring grew orange progress from a bot capturing
+  at the real position). Client bodyPos now uses match time, matching
+  Worker sirBodyAt. Capture update itself verified headless:
+  empty ring decays, owner-only rewinds, enemy-only grows, both stall.
 
 ## 2026-12-28-beta2-fix135
 

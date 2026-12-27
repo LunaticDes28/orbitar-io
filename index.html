@@ -274,7 +274,7 @@ function moonBreakCheck(m,imp,kind,ivx,ivy){if(!m||!m.owner||m.dead)return false
  return true}
 
 chatBubbles=[],chatSeen=new Set(),pendingChats=[];
-function bodyPos(b,t){if(t===simTime&&b._bpT===t)return b._bp;let period=b._per||(b._per=240*Math.pow(b.orbit/850,1.5));let a=b.phase+6.283185307*(t/period);let o={x:Math.cos(a)*b.orbit,y:Math.sin(a)*b.orbit,vx:-Math.sin(a)*6.283185307*b.orbit/period,vy:Math.cos(a)*6.283185307*b.orbit/period};if(b.sys!==undefined&&typeof SIR!=='undefined'&&SIR.active){let _ss=sirStarPos(b.sys,t);o.x+=_ss.x;o.y+=_ss.y;o.vx+=_ss.vx;o.vy+=_ss.vy}if(t===simTime){b._bpT=t;b._bp=o}return o} // per-step cache: trig+pow per call everywhere
+function bodyPos(b,t){if(t===simTime&&b._bpT===t)return b._bp;let period=b._per||(b._per=240*Math.pow(b.orbit/850,1.5));let te=(b.sys!==undefined&&typeof SIR!=='undefined'&&SIR.active)?sirMatchT(t):t;let a=b.phase+6.283185307*(te/period); /* fix136 Sirius planet angle uses MATCH time like Worker sirBodyAt, not page-local simTime: rendered planet/ring now matches authoritative capture position */let o={x:Math.cos(a)*b.orbit,y:Math.sin(a)*b.orbit,vx:-Math.sin(a)*6.283185307*b.orbit/period,vy:Math.cos(a)*6.283185307*b.orbit/period};if(b.sys!==undefined&&typeof SIR!=='undefined'&&SIR.active){let _ss=sirStarPos(b.sys,t);o.x+=_ss.x;o.y+=_ss.y;o.vx+=_ss.vx;o.vy+=_ss.vy}if(t===simTime){b._bpT=t;b._bp=o}return o} // per-step cache: trig+pow per call everywhere
 function teamOf(p){return p&&Number.isInteger(p.team)?p.team:-1}
 function sameTeam(a,b){return !!(a&&b&&a.team>=0&&a.team===b.team)}
 /* fix96 Sirius Assault: dual-star ephemeris, anchors, capture */
