@@ -9,6 +9,25 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix50
+
+- Research sequence rearranged by research position: Sample Analysis
+  (needs Optics) now sits right after Optics in the TECH display order
+  and in the tree exploration column under Satellites (630,370);
+  Electrolysis (needs Gas Condensation) sits right after Fuel
+  Collection in display order and in the tree gas column under Fuel
+  Collection (210,370). Tech ids 19/20 unchanged (save/Worker
+  compatibility), costs/prerequisites/bot sequence unchanged.
+- How to play rewritten concise and easy: Basics wall of text
+  (723 words) cut to 10 short icon rows (131 words); Combat and
+  Exploration are icon bullet rows (7 icons each, one idea per line,
+  bold key numbers); Buildings/Research intros shortened, tables
+  kept; Records intro shortened. Essential numbers preserved
+  (Collector Mercury break-even, rocket range 100 / 4s emergence /
+  19s / 50 HP, Defense priority, shield -25%, satellite red/blue,
+  drone FOV, moon 750 HP / knockout 225 / release, Engineering 5,
+  landing green/red). Help Close button clear red (#d92b2b).
+
 ## 2026-12-27-beta1-fix49
 
 - Universal SFX: WebAudio synthesized only, no assets/music. One helper

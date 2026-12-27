@@ -187,7 +187,7 @@ Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
 Landing on a discovered planet + Sampler collects its special resource;
 5 engineers a permanent Engineering upgrade (7 planets). In-game
 **How to play** (Basics/Buildings/Research/Combat/Exploration/Records)
-is the player-facing source; **Records** holds local achievements. Costs/power are in `index.html` (`BLD` / `TECH` tables) with
+is the player-facing source (concise icon rows; Sample Analysis after Optics, Electrolysis after Fuel Collection in research order/tree); **Records** holds local achievements. Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
 - Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000mAs (vanilla 1500).
