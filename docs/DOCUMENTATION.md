@@ -126,7 +126,9 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   research, upgrades, converter and Collector. Battery stores surplus
   (5000mAs each, OVERRIDE; vanilla 1500) and covers deficit at full
   efficiency until empty. Rocket spike and emergency overdrive draw stored
-  charge.
+  charge. Powered animations/HUD use visual hysteresis (off after 2s
+  empty-in-deficit, restore >100mAs or .5s surplus) so production
+  oscillating around use does not flicker; gameplay efficiency is exact.
 - Mass: vanilla scale. Spawn mass 15626, slot thresholds `(25×slots)²`,
   max 140625 at 15 slots. Mass Converter 320 mass/s, Quantum 416/s
   (VANILLA rates), consuming gas and energy.

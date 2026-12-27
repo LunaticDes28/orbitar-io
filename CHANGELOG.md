@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix66
+
+- Battery-empty visual smoothing only (user: minimal gameplay
+  effects, prevent flicker): powered building animations + HUD
+  efficiency use hysteresis — powered visual off only after
+  charge==0 in deficit sustained 2s, restores at charge>100mAs or
+  surplus sustained .5s, trickle charge holds state; HUD/drill
+  efficiency % EMA-smoothed (tau .4s). Gameplay efficiency, charge
+  drain, rocket 800mAs spike and overdrive thresholds unchanged.
+  Headless oscillation test: powered flips 31 -> 0 per 20s.
+
 ## 2026-12-27-beta1-fix65
 
 - Rocket cost correction (user): Rocket Launcher /s drain reverted
