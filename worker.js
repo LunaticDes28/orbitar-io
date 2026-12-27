@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta2-fix105';
+const BUILD='2026-12-27-beta2-fix106';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -337,10 +337,10 @@ function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
 
 // fix98 Sirius authoritative match (Worker): ephemeris parity client fix96.
 const SIR_DUR=1800,SIR_ROT=1500,SIR_SEP0=14000,SIR_SEP1=8200,SIR_STAR_R=520,SIR_FAR=15500;
-const SIR_BODY_DEF=[['Mercury',1600,140,20],['Venus',2050,180,20],['Mars',3150,160,30],['Jupiter',3950,400,45],['Saturn',4750,360,45],['Uranus',5450,290,60],['Neptune',6050,280,60]];
+const SIR_BODY_DEF=[['Mercury',1600,140,20],['Venus',2050,180,20],['Mars',3150,160,30],['Jupiter',3950,400,45]]; /* fix106 A1-A4/B1-B4 only */
 const SIR_ANCHOR_DEF=[['Aegis',800,75],['Lance',1000,90],['Crown',1200,120]];
 const SIR_NAMES=['Sirius A','Sirius B'];
-function sirBodyIdx(n){let k=parseInt(String(n).slice(1));return k>=1&&k<=7?k-1:SIR_BODY_DEF.findIndex(d=>d[0]===n)} // A1..A7/B1..B7, old Solar names fallback
+function sirBodyIdx(n){let k=parseInt(String(n).slice(1));return k>=1&&k<=4?k-1:SIR_BODY_DEF.findIndex(d=>d[0]===n)} /* A1..A4/B1..B4, old Solar names fallback */
 function sirSepAt(mt){let k=Math.max(0,Math.min(1,mt/SIR_DUR)),e=k*k*(3-2*k);return SIR_SEP0+(SIR_SEP1-SIR_SEP0)*e}
 function sirStarAt(team,mt){let sep=sirSepAt(mt),a=6.283185307*mt/SIR_ROT+(team?0:Math.PI);
  let x=Math.cos(a)*sep/2,y=Math.sin(a)*sep/2,sep2=sirSepAt(mt+1),a2=6.283185307*(mt+1)/SIR_ROT+(team?0:Math.PI);
@@ -352,7 +352,7 @@ function sirBodyAt(sys,i,mt){let d=SIR_BODY_DEF[i],base=SOLAR_BODIES[i],period=2
  return{x:s.x+Math.cos(a)*d[1],y:s.y+Math.sin(a)*d[1],vx:s.vx-Math.sin(a)*6.283185307*d[1]/period,vy:s.vy+Math.cos(a)*6.283185307*d[1]/period,r:d[2],name:(sys?'B':'A')+(i+1),sys,orbit:d[1]}}
 function sirAnchorAt(an,mt){let s=sirStarAt(an.star,mt),orbit=SIR_ANCHOR_DEF[an.kind][1],om=sirCirc(1000)/1000,a=an.kind*2.094395102+mt*om;
  return{x:s.x+Math.cos(a)*orbit,y:s.y+Math.sin(a)*orbit,vx:s.vx-Math.sin(a)*om*orbit,vy:s.vy+Math.cos(a)*om*orbit,ang:a}} // common om parity client: 0/120/240 never clusters
-function sirSpawnAt(team,idx,mt){let s=sirStarAt(team,mt),a=idx*2.399963+team*1.3,r=2550+(idx%3)*160,v=sirCirc(r);
+function sirSpawnAt(team,idx,mt){let s=sirStarAt(team,mt),a=idx*2.399963+team*1.3,r=1350+(idx%3)*80 /* spawn near mother star */,v=sirCirc(r);
  return{x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v}}
 function sirFreshState(t0){let planets=[];for(let sys=0;sys<2;sys++)for(let i=0;i<SIR_BODY_DEF.length;i++)
   planets.push({sys,name:(sys?'B':'A')+(i+1),owner:(i<2)?sys:-1,prog:0,progTeam:-1,checkpoint:0,announced:0,contested:false});
@@ -876,7 +876,7 @@ export class Room{
  sirEnsure(now){
   if(!this.isSir())return null;
   if(!this.sir){let saved=this.metaGet('sirius_state');
-   if(saved&&saved.t0&&Array.isArray(saved.planets)&&Array.isArray(saved.anchors)){saved.planets.forEach((p,i)=>{p.name=(p.sys?'B':'A')+((i%7)+1)});this.sir=saved}
+   if(saved&&saved.t0&&Array.isArray(saved.planets)&&Array.isArray(saved.anchors)){if(saved.planets.length===8){saved.planets.forEach((p,i)=>{p.name=(p.sys?'B':'A')+((i%4)+1)});this.sir=saved}else{this.sir=sirFreshState(saved.t0||now);this.sirPersist()} /* fix106 migrate 14-planet saves to 8 */}
    else{let oldT0=this.metaGet('sirius_t0');this.sir=sirFreshState(oldT0||now);this.sirPersist()}}
   let st=this.sir,elapsed=(now-st.t0)/1000;
   if(elapsed>=SIR_DUR){let s0=sirScoreOf(st,0),s1=sirScoreOf(st,1),winner=s0===s1?-1:(s0>s1?0:1);
@@ -944,7 +944,7 @@ export class Room{
   let st=this.sir;if(!st)return null;let mt=Math.max(0,(now-st.t0)/1000),team=b.team,enemy=1-team;
   let role=b.role||0,target=null;
   let ownThreat=st.anchors.filter(a=>a.star===team&&(a.prog>0.05||a.contested));
-  if(b.hp<300||b.fuel<240){let s=sirStarAt(team,mt);target={x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:2550}}
+  if(b.hp<300||b.fuel<240){let s=sirStarAt(team,mt);target={x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:1500}}
   else if(role===3||ownThreat.length&&role!==0&&role!==1){
    let an=ownThreat[0]||st.anchors.find(a=>a.star===team&&a.kind===(b.sirRank||0)%3)||st.anchors[team*3];
    let ap=sirAnchorAt(an,mt);target={...ap,ring:300}}
