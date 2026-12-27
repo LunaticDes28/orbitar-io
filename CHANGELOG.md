@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix126
+
+- Satellite vision raised: navigating 1100 -> 1200, stable captured
+  orbit 1700 -> 1800. Moon Observatory vision is unchanged (total
+  2200: 1000 base + 1200 moon Observatory contribution).
+
 ## 2026-12-28-beta2-fix125
 
 - Satellite stable orbit raised from planet radius+260 to radius+500,
