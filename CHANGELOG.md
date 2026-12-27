@@ -9,6 +9,22 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix127
+
+- Sirius Assault scaled proportionally x50000/15500 (3.226x): boundary
+  15500 -> 50000, same as Solar Arena. Star separation, star radius,
+  A1-A4/B1-B4 orbits and radii, anchor orbits/rings/art, spawn, capture
+  rings, Aegis/Lance ranges, belt and collector distances all scale
+  together, so the A4/B4 nearest-gap ratio is preserved. Gravity,
+  thrust and orbital velocities scale with the map, keeping orbital
+  periods and travel times unchanged.
+- The two stars no longer draw closer: separation is fixed, rotation
+  kept. At 30 minutes the higher score (anchors x400 + kills x25)
+  wins, draw if tied.
+- Emergency 150% thruster overdrive now works falling into Sirius A
+  or Sirius B (it was Solar-only): emergency detection is relative
+  to the nearest star.
+
 ## 2026-12-28-beta2-fix126
 
 - Satellite vision raised: navigating 1100 -> 1200, stable captured
