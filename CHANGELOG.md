@@ -25,6 +25,10 @@ clients older than `minProto` are told to reload.
   sub-steps synchronously inside the first join message. Catch-up
   is now capped at 0.5s/15 steps per call and spreads over later
   syncs instead of one freeze.
+- Bot build order fixed: Thruster in the first 5 slots deadlocked
+  Mass Converter growth. Bots now build Turbine, Extractor, Lab,
+  Turbine, Mass Converter (5th), Gas Condenser (6th), Thruster
+  (7th), client and Worker.
 
 ## 2026-12-28-beta2-fix138
 

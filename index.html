@@ -3104,7 +3104,7 @@ function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math
 // converter growth, turret, thruster, collector, then higher tech buildings
 // (magnet/battery/observatory/solar/laser/satellite/rocket). Tech-locked
 // wants are skipped (slot never stalls), first buildable want is saved for.
-const BOT_WISH=[[7,1],[2,1],[1,1],[4,1],[17,1],[7,2],[5,1],[10,1],[4,2],[18,1],[14,1],[20,1],[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
+const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[17,1],[10,1],[4,2], /* fix139 Turbine/Extractor/Lab/Turbine/Mass Converter(5th)/Gas Condenser(6th)/Thruster(7th): Thruster in first 5 deadlocked slot growth */[18,1],[14,1],[20,1],[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
 const BOT_TECH_SEQ=[1,2,10,3,16,19,5,4,6,7,11,8,9,13,14,12,15,17]; /* fix137 Thrusters tech third: bots must earn flight like players */ // rockets right after lasers, mining/fighter before shields/geo/gravity
 function botCountTier(b,id){let n=counts(b,id),t=id;while(UPGRADE[t]){t=upgradeTarget(b,t);n+=counts(b,t)}return n}
 function botUpgradeWant(b){b.upgraded=b.upgraded||new Set();if(b.upgFrom)return 0;
