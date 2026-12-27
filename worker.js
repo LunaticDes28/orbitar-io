@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix48';
+const BUILD='2026-12-27-beta1-fix49';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
@@ -154,7 +154,10 @@ function turretSlotInArc(p,aim,ids){for(let i=0;i<(p.slots||[]).length;i++){let 
  if(Math.abs(wrapAng(aim-slotAngleOf(p,i)))<=TURRET_ARC)return i}return -1} // exact weapon slot or -1: recoil/shot/cooldown ONLY on >=0
 function turretInArc(p,aim,ids=[10,11,12]){return turretSlotInArc(p,aim,ids)>=0}
 function rocketSlotOf(p,aim){let best=-1,bd=1e9;for(let i=0;i<(p.slots||[]).length;i++){if(p.slots[i]!==20)continue;let d=Math.abs(wrapAng(aim-slotAngleOf(p,i)));if(d<bd){bd=d;best=i}}return best} // nearest launcher, no arc gate
-function rocketLaunchHeadOf(p,i,aim){let n=slotAngleOf(p,i);return n+Math.max(-ROCKET_ARC,Math.min(ROCKET_ARC,wrapAng(aim-n)))}
+function rocketLaunchHeadOf(p,i,aim){let n=slotAngleOf(p,i),g=slotGeomOf(p,i),m=turretMuzzleOf(p,i,n);
+ let d=Math.hypot(m.x-g.cx,m.y-g.cy),clear=(g.moon?48:radiusOf(p))+22;
+ let maxArc=d>clear?Math.min(ROCKET_ARC,Math.PI-Math.asin(Math.min(1,clear/d))):Math.PI/2; // parity client: launch line clears owner disc
+ return n+Math.max(-maxArc,Math.min(maxArc,wrapAng(aim-n)))}
 function groundSinkOf(id,p,moon){let n=Math.max(1,(p.slots||[]).filter((v,i)=>!isMoonIdx(p.moonSlots,i)).length),ring=moon?62:radiusOf(p)*1.28,ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
  let tang=({10:24,11:23,12:24,20:30}[id]||30)*sc,surfR=moon?48:radiusOf(p),baseY=(id>=10&&id<=12)?52:50;
  let want=Math.sqrt(Math.max(120,surfR*surfR-tang*tang))-1.5;
@@ -542,8 +545,21 @@ export class Room{
      let surf=Math.max(0,dist-radiusOf(tgt)),spd=Math.min(285,75+surf*.6),lead=Math.min(2.2,dist/Math.max(80,spd));
      let axp=tgt.x+(tgt.vx||0)*lead,ayp=tgt.y+(tgt.vy||0)*lead,ad=Math.hypot(axp-q.x,ayp-q.y)||1;
      let blend=Math.max(0,Math.min(1,(q.age-.12)/.43));blend=blend*blend*(3-2*blend); // parity client fix47 steering authority .12->.55s
-     _rax=((axp-q.x)/ad*spd+(tgt.vx||0)*.92-q.vx)*3.0*blend;_ray=((ayp-q.y)/ad*spd+(tgt.vy||0)*.92-q.vy)*3.0*blend;
-     if(q.age<.45){let bst=160*(1-q.age/.45*.4);_rax+=Math.cos(q.head)*bst;_ray+=Math.sin(q.head)*bst} // boost along nose, parity client
+     let _dvx=(axp-q.x)/ad*spd+(tgt.vx||0)*.92,_dvy=(ayp-q.y)/ad*spd+(tgt.vy||0)*.92;
+     {let _own0=[...humans,...this.bots].find(c=>c&&c.name===q.ownerName);
+      if(_own0&&!q._clearedOwner){let _odx0=q.x-_own0.x,_ody0=q.y-_own0.y,_od0=Math.hypot(_odx0,_ody0)||1;
+       if(_od0<radiusOf(_own0)+175){let _nx0=_odx0/_od0,_ny0=_ody0/_od0,_td=Math.hypot(axp-q.x,ayp-q.y)||1;
+        if((_nx0*(axp-q.x)+_ny0*(ayp-q.y))/_td<.35){
+         if(q._avSide===undefined)q._avSide=(_nx0*(ayp-q.y)-_ny0*(axp-q.x))>=0?1:-1;
+         _dvx=(_own0.vx||0)+(-_ny0*q._avSide)*spd*.88+_nx0*75;_dvy=(_own0.vy||0)+(_nx0*q._avSide)*spd*.88+_ny0*75}}}} // tangential launch waypoint parity client
+     _rax=(_dvx-q.vx)*3.0*blend;_ray=(_dvy-q.vy)*3.0*blend;
+     if(q.age<.45){let bst=215*(1-q.age/.45*.4);_rax+=Math.cos(q.head)*bst;_ray+=Math.sin(q.head)*bst} // boost along nose, parity client fix49
+     {let _own=[...humans,...this.bots].find(c=>c&&c.name===q.ownerName);
+      if(_own){let _odx=q.x-_own.x,_ody=q.y-_own.y,_od=Math.hypot(_odx,_ody)||1,_oR=radiusOf(_own),_safe=_oR+95;
+       if(_od>_oR+90)q._clearedOwner=true;
+       if(_od<_safe){let _nx=_odx/_od,_ny=_ody/_od,_vn=(q.vx-(_own.vx||0))*_nx+(q.vy-(_own.vy||0))*_ny;
+        if(_vn<30){if(q._avSide===undefined)q._avSide=(_nx*(ayp-q.y)-_ny*(axp-q.x))>=0?1:-1;
+         let _w=Math.max(.25,1-_od/_safe);_rax+=(-_ny*q._avSide*240+_nx*260)*_w;_ray+=(_nx*q._avSide*240+_ny*260)*_w}}}} // launch avoidance parity client
      let sam=Math.hypot(_rax,_ray),scap=190+75*blend;if(sam>scap){_rax*=scap/sam;_ray*=scap/sam}
      let vh=Math.hypot(q.vx,q.vy)>20?Math.atan2(q.vy,q.vx):Math.atan2(ayp-q.y,axp-q.x),hd=wrapAng(vh-q.head);
      q.head+=Math.max(-3.2*h,Math.min(3.2*h,hd*(1-Math.exp(-h*6))))}} // nose tracks velocity
@@ -552,6 +568,7 @@ export class Room{
    q.x+=q.vx*h+.5*ax*h*h;q.y+=q.vy*h+.5*ay*h*h;q.vx+=ax*h;q.vy+=ay*h;
    let best=null,bestP=null;
    for(let cand of[...humans,...this.bots]){if(!cand||cand.hp<=0)continue;
+    if(cand.name===q.ownerName&&q.src==='rocket'&&!q._clearedOwner&&q.age<2.5)continue; // launch grace parity client
     if(cand.name===q.ownerName&&q.age<.18)continue;
     let R=radiusOf(cand)+((countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false)?6:0);
     let cx0=Number.isFinite(cand.px)?cand.px:cand.x,cy0=Number.isFinite(cand.py)?cand.py:cand.y;
@@ -643,7 +660,7 @@ export class Room{
      if(recoilDv&&!(src==='laser'&&slot>=0&&isMoonIdx(b.moonSlots,slot)))botRecoil(b,ang,recoilDv); // moon laser zero recoil, rocket recoil unchanged
      let tr=radiusOf(cand),hx=cand.x-Math.cos(ang)*tr,hy=cand.y-Math.sin(ang)*tr;
      b.shotAt=now;b.shotTx=hx;b.shotTy=hy;b.shotAng=ang;b.shotSlot=slot;b.shotKind=src;b.shotTarget=cand.name;b.shotDmg=dmg;
-     if(src==='rocket'){b.shotId=this.spawnProjectile(b,slot,ang,60,dmg,'rocket',ROCKET_LIFE,2.6,cand,now);return true}
+     if(src==='rocket'){b.shotId=this.spawnProjectile(b,slot,ang,95,dmg,'rocket',ROCKET_LIFE,2.6,cand,now);return true}
      if(src==='satellite'||src==='drone'){b.shotId=this.spawnProjectile(b,slot,ang,320,dmg,src,1.6,1.3,cand,now);return true}
      b.shotId='s'+(++this.shotSeq);
      this.recordShot({shotId:b.shotId,src,slot,ang,head:ang,

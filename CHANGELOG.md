@@ -9,6 +9,49 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix49
+
+- Universal SFX: WebAudio synthesized only, no assets/music. One helper
+  sfx(kind,opts), 24 kinds from tone/noise layer primitives parameterised
+  by pitch/volume/duration/filter, same weapon x entity matrix as
+  impactFx (kinetic crack, twin tick, defense ping, laser hum-zap
+  throttled 280ms, rocket whoosh/boom, fighter zap, mining tick, hit
+  tick pitched by entity, Earth thump, shield ping, death tiers) plus
+  events (landing thud, takeoff rumble, crash, research/build/upgrade
+  chime, moon capture swell / lost descend, satellite stable blip,
+  achievement chime, warning tone throttled 4s, demolish crunch, shard
+  collect tick, UI click). Rules: own+satellite FOV only, distance
+  attenuation 1/(1+d/850), per-kind throttle/merge, 12-voice polyphony
+  cap (own priority evicts oldest), AudioContext only after user
+  gesture, never blocks game. Default on at 50% master volume; Sound
+  toggle + volume slider in lobby, Sound button in game, N mute,
+  persisted localStorage planetarSfx. Gameplay numbers unchanged.
+- Shield dome bottom hole closed: latitude hex rows stopped at
+  +-75.6deg leaving polar holes (tilt puts front pole at dome bottom).
+  Added sparse polar ring at +-85deg plus pole hex; shell continuous
+  all around, pale shiny bright yellow / curvature / ripple unchanged.
+- Rocket launch spin/explode fixed. Root cause: +-130deg launch head
+  on R125-200 planets has closest approach inside the owner disc, so
+  the rocket dived into its owner and exploded at 0.57-0.68s in sim
+  (aim 130/170deg); owner-avoidance tangential side sign was inverted
+  and scaled by a tiny weight near the muzzle, so steering won and
+  the nose spun. Fix: launch head clamped by geometry so the launch
+  line clears disc+22 (max ~116deg at R200, ~122deg at R125, ~120deg
+  at R50), initial speed 60->95, boost 160->215, tangential launch
+  waypoint steering around owner until clear, strong owner avoidance
+  with correct side, owner/own-drone/satellite collision grace until
+  cleared R+90 (genuine fly-back later still self-hits), head tracks
+  owner-relative velocity with low-speed hold. Sim after: all
+  R50/125/200 x aim 0/60/90/130/170 target hit, clear R+100 in
+  0.39-1.20s, speed at 0.5s 190-202, min owner distance > R.
+  Worker bot rocket parity (clamp/speed/boost/waypoint/grace).
+- Rocket reload emergence: seated rocket visible when ready,
+  disappears on launch, new rocket gradually rises from launcher
+  base over the cooldown (4s/eff own, 4s bots; remote cooldown not
+  synced so remote shows ready seated), ready glint. Earth+moon slots.
+- Play-unverified: SFX feel/volume balance, shield dome look, rocket
+  launch feel, reload emergence readability.
+
 ## 2026-12-27-beta1-fix48
 
 - Universal impact animation: one patternisable system,
