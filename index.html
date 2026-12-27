@@ -431,12 +431,12 @@ function sirEndMatchLocal(){
  sirHomePlace(me,SIR.myTeam);me.hp=me.maxhp;me.fuel=1800;
  for(let b of bots){sirHomePlace(b,b.team);b.hp=1000;b.fuel=1800}
  cam.x=me.x;cam.y=me.y;msg('New Sirius match',2,{dedupe:0})}
-function aegisPulseFx(ap,an){effects.push({ring:true,x:ap.x,y:ap.y,vx:ap.vx,vy:ap.vy,t:0,life:.7,size:731,col:SIR_COLS[an.star]}); /* fix136 expanding ring to pulse radius 2194: push source readable */
+function aegisPulseFx(ap,an,pushedMe){effects.push({ring:true,x:ap.x,y:ap.y,vx:ap.vx,vy:ap.vy,t:0,life:.7,size:731,col:SIR_COLS[an.star]}); /* fix136 expanding ring to pulse radius 2194: push source readable */
  let dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);
- if(d<2194&&d>1&&!dead)for(let i=0;i<10;i++){let a=Math.atan2(dy,dx)+(Math.random()-.5)*.7;
+ if(pushedMe&&d<2194&&d>1&&!dead)for(let i=0;i<10;i++){let a=Math.atan2(dy,dx)+(Math.random()-.5)*.7;
   effects.push({streak:1,x:me.x+(Math.random()-.5)*160,y:me.y+(Math.random()-.5)*160,vx:me.vx+Math.cos(a)*260,vy:me.vy+Math.sin(a)*260,t:0,life:.45,size:3,col:SIR_COLS[an.star]})}}
 function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let mt=sirMatchT();
- if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&!an.destroyed){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an);aegisPulseFx(ap,an);let dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(an.star!==SIR.myTeam&&d<2194&&d>1&&!dead){queueKick(me,dx/d*65,dy/d*65);sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}
+ if(room==='SIRIUS'){for(let an of SIR.anchors){if(an.kind===0&&!an.destroyed){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let ap=sirAnchorPos(an);aegisPulseFx(ap,an,an.star!==SIR.myTeam);let dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);if(an.star!==SIR.myTeam&&d<2194&&d>1&&!dead){queueKick(me,dx/d*65,dy/d*65);sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}}}return}
  if(SIR.ending){if(performance.now()>=SIR.endingUntil)sirEndMatchLocal();return} /* capture frozen during ending */
  if(mt>=SIR.dur){let{totals}=sirTotals();sirBeginEndingLocal(totals[0]===totals[1]?-1:(totals[0]>totals[1]?0:1),'timeout');return}
  for(let i=0;i<SOLAR_BODIES.length;i++){let bd=SOLAR_BODIES[i],bp=bodyPos(bd,simTime);
@@ -448,7 +448,7 @@ function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let 
   if(an.destroyed){an.tele=null;continue}
   if(an.kind===0){an.pulseT-=dt;if(an.pulseT<=0){an.pulseT=6;let all=[me].concat(bots);
    for(let p of all){if(p.team===an.star||p.hp<=0)continue;let dx=p.x-ap.x,dy=p.y-ap.y,d=Math.hypot(dx,dy);
-    if(d<2194&&d>1){queueKick(p,dx/d*65,dy/d*65)}}aegisPulseFx(ap,an);sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}
+    if(d<2194&&d>1){queueKick(p,dx/d*65,dy/d*65)}}aegisPulseFx(ap,an,an.star!==me.team);sfx('aegisPulse',{x:ap.x,y:ap.y,pri:1})}}
   if(an.kind===1){if(an.tele){an.tele.t-=dt;
     if(an.tele.t<=0){let tg=an.tele;an.tele=null;let all=[me].concat(bots);
      for(let p of all){if(p.team===an.star||p.hp<=0)continue;if(Math.hypot(p.x-tg.x,p.y-tg.y)<548)damagePlanet(p,90,'lance',p.x,p.y)}
