@@ -1,17 +1,19 @@
-const BUILD='2026-12-27-beta1-fix77';
+const BUILD='2026-12-27-beta1-fix78';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
-function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@6000 -> 50@6750 -> 100@7500+
+function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
 const SLOT_MASS=[15625,22799,32812,46136,63244,84610,110706,142005,178981,222106,271854],ACTIVE_MS=15000,RESTORE_MS=120000,IDLE_MS=300000,BELT_R=11000,BELT_W=1600;
 const MOMENTUM_INERTIA=4/3; // parity client escape-favored: gravity/I=0.75x accumulation, thruster full raw, thrust/(g/I)=1.333x old
 function gravG(r){r=Math.max(1,r);return 470/Math.pow(r,.7)+50.6*Math.exp(-Math.max(0,r-575)/170)}
 const SOLAR_BODIES=[{name:'Mercury',disc:500,orbit:2800,r:260,density:1.4,phase:.7},{name:'Venus',disc:700,orbit:4000,r:340,density:1.1,phase:2.4},{name:'Mars',disc:1200,orbit:9000,r:300,density:.9,phase:4.1},{name:'Jupiter',disc:2500,orbit:15000,r:900,density:.35,phase:1.2},{name:'Saturn',disc:4000,orbit:22000,r:800,density:.3,phase:5.3},{name:'Uranus',disc:6500,orbit:30000,r:620,density:.45,phase:3.0},{name:'Neptune',disc:10000,orbit:40000,r:600,density:.5,phase:.2}];
 function bodyPosOf(b,t){let period=240*Math.pow(b.orbit/850,1.5);let a=b.phase+6.283185307*(t/period);return{x:Math.cos(a)*b.orbit,y:Math.sin(a)*b.orbit}}
 const MOONS_OF=Array.from({length:6},(_,i)=>({orbit:6000+i*4800,r:48,density:1.1,phase:i*1.07,period:240*Math.pow((6000+i*4800)/850,1.5)}));
-function planetGravOf(x,y,t){let gx=0,gy=0;for(let b of SOLAR_BODIES){let bp=bodyPosOf(b,t),dx=bp.x-x,dy=bp.y-y,dd=Math.hypot(dx,dy)||1,influence=b.r*7; // parity client planetGrav: mu=density*r^3*0.0125 tapered, influence r*7
+function planetGravOf(x,y,t,owners){let gx=0,gy=0;for(let b of SOLAR_BODIES){let bp=bodyPosOf(b,t),dx=bp.x-x,dy=bp.y-y,dd=Math.hypot(dx,dy)||1,influence=b.r*7; // parity client planetGrav: mu=density*r^3*0.0125 tapered, influence r*7
  if(dd<influence){let mu=b.density*Math.pow(b.r,3)*.0125;let g=mu/(Math.max(dd,b.r)*Math.max(dd,b.r))*(1-dd/influence*.35);gx+=dx/dd*g;gy+=dy/dd*g}}
  for(let m of MOONS_OF){let a=m.phase+6.283185307*(t/m.period),dx=Math.cos(a)*m.orbit-x,dy=Math.sin(a)*m.orbit-y,dd=Math.hypot(dx,dy)||1,influence=m.r*7; // roaming moon gravity parity; owned moons client-side only
   if(dd<influence){let mu=m.density*Math.pow(m.r,3)*.0125;let g=mu/(Math.max(dd,m.r)*Math.max(dd,m.r))*(1-dd/influence*.35);gx+=dx/dd*g;gy+=dy/dd*g}}
+ for(let o of owners||[]){if(!o||!(o.moonSlots||[]).length||o.moonAng==null)continue;let or=radiusOf(o)+180,dx=o.x+Math.cos(o.moonAng)*or-x,dy=o.y+Math.sin(o.moonAng)*or-y,dd=Math.hypot(dx,dy)||1,influence=48*7; // fix78 owned-moon gravity parity (was client-only)
+  if(dd<influence){let mu=1.1*Math.pow(48,3)*.0125;let g=mu/(Math.max(dd,48)*Math.max(dd,48))*(1-dd/influence*.35);gx+=dx/dd*g;gy+=dy/dd*g}}
  return[gx,gy]}
 function circVel(r){return Math.sqrt(gravG(r)*r/MOMENTUM_INERTIA)}
 function thrustAccel(x,y,count,mass){let r=Math.max(SUN_R+50,Math.hypot(x,y));
@@ -71,7 +73,7 @@ function energyEffOf(slots,x,y,hp,moonSlots){const cap=energyCapOf(slots,x,y,hp,
 function publicPlayer(v){
  return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:v.x,y:v.y,vx:v.vx,vy:v.vy,
   hp:v.hp,slots:v.slots,moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
-  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
+  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,rocketCd:v.rocketCd||0,rocketCdTotal:v.rocketCdTotal||4,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
 }
 function extrapolated(v,now){
  let age=Math.min(IDLE_MS/1000,Math.max(0,(now-v.t)/1000));
@@ -99,7 +101,9 @@ function extrapolated(v,now){
   out.slots=[...(v.slots||[])];
   while(out.slots.length<target)out.slots.push(0)}
  out.score=scoreOf(out);
- if(out.fuel!==undefined)out.fuel=Math.max(0,out.fuel-ea);
+ if(out.fuel!==undefined){let cg=(v.tech||[]).includes(16)?collectorFactorOf(v.slots,v.moonSlots)*eff*ea*(collectorGain(Math.hypot(v.x,v.y))+collectorGain(Math.hypot(x,y)))/2:0;out.fuel=Math.min(fuelCapOf(v),Math.max(0,out.fuel-ea+cg))} // fix78 collector gain in extrapolation (parked sunward idle no longer drains to death)
+ if(out.moonAng!=null)out.moonAng+=ea*0.22; // owned moon keeps orbiting while idle
+ if(out.rocketCd!==undefined)out.rocketCd=Math.max(0,(out.rocketCd||0)-ea);
  if(out.researchLeft!==undefined)out.researchLeft=dead?0:Math.max(0,out.researchLeft-ea);
  if(out.upgLeft!==undefined)out.upgLeft=dead?0:Math.max(0,out.upgLeft-ea);
  return out;
@@ -115,10 +119,10 @@ function cleanName(v){return String(v||'Commander').replace(/[<>&"'\\]/g,'').tri
 function stateFromPayload(p){
  const slots=cleanSlots(p.slots);
  return{x:clamp(p.x,-42000,42000,0),y:clamp(p.y,-42000,42000,0), // beyond far-damage 6000 so an ejected player can still thrust back, not clamped at the boundary
-  vx:clamp(p.vx,-300,300,0),vy:clamp(p.vy,-300,300,0),hp:clamp(p.hp,0,1000,1000),
+  vx:clamp(p.vx,-300,300,0),vy:clamp(p.vy,-300,300,0),hp:clamp(p.hp,0,1000+25*Math.max(0,Math.min(15,slots.length)-5),1000),rocketCd:clamp(p.rocketCd,0,80,0),rocketCdTotal:clamp(p.rocketCdTotal,1,80,4),
   min:clamp(p.min,0,1e6,130),gas:clamp(p.gas,0,1e6,25),shieldOn:!!p.shieldOn,discScore:clamp(p.discScore,0,25400,0),discovered:Array.isArray(p.discovered)?[...new Set(p.discovered.filter(x=>['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(x)))]:[],labUp:Array.isArray(p.labUp)?[...new Set(p.labUp.filter(x=>['heat','acid','iron','he3','ring','exotic','deep'].includes(x)))]:[],specialRes:(p.specialRes&&typeof p.specialRes==='object')?Object.fromEntries(Object.entries(p.specialRes).slice(0,12).map(([k,v])=>[String(k).slice(0,32),clamp(v,0,1e6,0)])):{},battleScore:clamp(p.battleScore,0,1e6,0),sats:Array.isArray(p.sats)?p.sats.slice(0,25).map(z=>({x:clamp(z.x,-42000,42000,0),y:clamp(z.y,-42000,42000,0),vx:clamp(z.vx,-400,400,0),vy:clamp(z.vy,-400,400,0),hp:clamp(z.hp,0,60,60),capName:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(z.capName)?z.capName:null,capStable:z.capStable?1:0,capAng:clamp(z.capAng,-7,7,0)})):[],tech:cleanTech(p.tech),
-  mass:clamp(p.mass,15625,271854,15626),aimAng:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
-  research:clamp(p.research,0,20,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:Number.isFinite(+p.moonAng)?clamp(p.moonAng,-3.2,3.2,0):null,moonPhase:Number.isFinite(+p.moonPhase)?clamp(p.moonPhase,-7,7,0):null,moonHp:Number.isFinite(+p.moonHp)?clamp(p.moonHp,0,750,750):null,upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14].includes(x)))]:[],
+  mass:clamp(p.mass,15625,271854,15626),aimAng:p.aimAng==null?null:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
+  research:clamp(p.research,0,20,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:p.moonAng==null?null:clamp(p.moonAng,-3.2,3.2,0),moonPhase:p.moonPhase==null?null:clamp(p.moonPhase,-7,7,0),moonHp:p.moonHp==null?null:clamp(p.moonHp,0,750,750),upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14].includes(x)))]:[],
   slots:slots.slice(0,MAX_TOTAL_SLOTS),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
 }
 function b64url(bytes){let s='';for(let b of bytes)s+=String.fromCharCode(b);
@@ -287,7 +291,7 @@ function botNavWant(b,eff,battleWant,stance){
  if(r<SUN_R+radiusOf(b)+160||(r<1000&&vr<-24)||botPeriapsis(b)<SUN_R+radiusOf(b)+(b.collect===1?55:190)){targetR=1500;if(b.collect===1)b.collect=2;b.stance='sun-escape'}
  else if(stance==='flee'&&battleWant)return battleWant;
  else if(b.collect===1){
-  let need=(fuelDrainOf(b)/(countId(b.slots,18)*Math.max(.3,eff))+.15)*(frac<.2?1.8:frac<.35?1.35:1); // parity: urgent dives deepertargetR=2000;
+  let need=(fuelDrainOf(b)/(countId(b.slots,18)*Math.max(.3,eff))+.15)*(frac<.2?1.8:frac<.35?1.35:1);targetR=1900; // fix78 fallback deepest searched (was comment-swallowed: eff collapse = no target, drain to death)
   for(let rr=3200;rr>=1900;rr-=10) // outermost sufficient radius: dive only to ~Mercury orbit/break-even, not deep sun{if(collectorGain(rr)>=need){targetR=rr;break}}
   b.stance='collect'}
  else if(b.collect===2){targetR=3400;b.stance='collect-return'}
@@ -466,7 +470,7 @@ export class Room{
    if(this.dirty.size||this.dirtyBots)candidates.push(now+5000); // checkpoint flush
    let hasActive=this.active(now).length>0||this.wsSockets().length>0;
    if(hasActive)candidates.push(Math.max(now+1000,(this.lastRollup||now)+ROLLUP_MS));
-   let tomb=[...this.players.values()].map(v=>v.t+(v.leftAt?RESTORE_MS:IDLE_MS)).filter(t=>t>now).sort((a,b)=>a-b)[0];
+   let tomb=[...this.players.values()].map(v=>Math.max(v.t,v.leftAt||0)+(v.leftAt?RESTORE_MS:IDLE_MS)).filter(t=>t>now).sort((a,b)=>a-b)[0];
    if(tomb)candidates.push(tomb);
    for(let exp of this.closedSessions.values())candidates.push(exp);
    if(!candidates.length){
@@ -494,7 +498,7 @@ export class Room{
   let sockIds=this.socketIds();
   for(let[k,v]of this.players){
    let limit=v.leftAt?RESTORE_MS:(v.idle||sockIds.has(k)?IDLE_MS:RESTORE_MS);
-   if(now-v.t>limit){
+   if(now-Math.max(v.t,v.leftAt||0)>limit){ // restore window from leave time, not last sync
     this.players.delete(k);this.dirty.add(k);this.log('expire',{id:k,idle:!!v.idle,activeN:this.active(now).length})}}
   this.events=this.events.filter(e=>now-e.t<EVENT_TTL_MS);
   if(this.events.length>MAX_EVENTS)this.events=this.events.slice(-MAX_EVENTS);
@@ -504,7 +508,8 @@ export class Room{
  }
  socketIds(){let ids=new Set();for(let ws of this.wsSockets()){try{let a=ws.deserializeAttachment();if(a&&a.id)ids.add(a.id)}catch(e){}}return ids}
  active(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>
-  (v.leftAt?now-v.leftAt<=RESTORE_MS:(now-v.t<=ACTIVE_MS||sockIds.has(v.id)&&now-v.t<=IDLE_MS)))} // disconnected planet stays in arena+leaderboard 2m, reconnect restores; background/idle tab stays, 5m without update disconnects it
+  (v.leftAt?now-v.leftAt<=RESTORE_MS:(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS)))} // idle grace holds after socket close
+ nameActive(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>!v.leftAt&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS))} // left tombstone keeps planet 2m but reserves no name // disconnected planet stays in arena+leaderboard 2m, reconnect restores; background/idle tab stays, 5m without update disconnects it
  maybeRollup(now){
   if(!this.lastRollup){this.lastRollup=now;return}
   if(now-this.lastRollup<ROLLUP_MS)return;
@@ -563,7 +568,7 @@ export class Room{
         if(vn<30){q.vx+=(30-vn)*nx;q.vy+=(30-vn)*ny}}}}
      let vh=Math.hypot(q.vx,q.vy)>30?Math.atan2(q.vy,q.vx):q.head;
      q.head+=Math.max(-3*h,Math.min(3*h,wrapAng(vh-q.head)))}}
-   let d=Math.hypot(q.x,q.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(q.x,q.y,(now||Date.now())/1000); // uniform planet gravity on projectiles
+   let d=Math.hypot(q.x,q.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(q.x,q.y,(now||Date.now())/1000,humans); // uniform planet gravity on projectiles
    let ax=k*q.x+pgx+_rax,ay=k*q.y+pgy+_ray;
    q.x+=q.vx*h+.5*ax*h*h;q.y+=q.vy*h+.5*ay*h*h;q.vx+=ax*h;q.vy+=ay*h;
    let best=null,bestP=null;
@@ -687,7 +692,7 @@ export class Room{
     let want=botNavSlew(b,botNavWant(b,eff,null,'truce'),h);
     if(want){b.spool=Math.min(1,(b.spool||0)+.55*h);let wl=Math.hypot(want[0],want[1])||1,power=want[2]||1,od=(b.stance==='sun-escape'&&batteryCountOf(b.slots)&&(b.batteryCharge||0)>0)?1.5:1,ta=thrustAccel(b.x,b.y,countId(b.slots,17),b.mass)*.8*power*od*b.spool;moveX=want[0]/wl*ta;moveY=want[1]/wl*ta;if(od>1)b.batteryCharge=Math.max(0,b.batteryCharge-500*countId(b.slots,17)*b.spool*h);b.gas=Math.max(0,b.gas-h*1.1*b.spool*power*od)}
     else b.spool=Math.max(0,(b.spool||0)-.9*h)}
-   let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d,px0=b.x,py0=b.y;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000); // uniform planet gravity on Worker bots
+   let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d,px0=b.x,py0=b.y;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000,[...this.players.values()]); // uniform planet gravity on Worker bots
    b.vx+=(k*b.x/MOMENTUM_INERTIA+pgx/MOMENTUM_INERTIA+moveX)*h;b.vy+=(k*b.y/MOMENTUM_INERTIA+pgy/MOMENTUM_INERTIA+moveY)*h; // gravity/I, thruster full raw
    {let sp=Math.hypot(b.vx,b.vy);if(sp>360){b.vx*=360/sp;b.vy*=360/sp}} // pathological speed sanity clamp (also repairs persisted pre-fix accumulated velocity)
    b.x+=b.vx*h;b.y+=b.vy*h; // position integration (was swallowed by comment: velocity accumulated unbounded at fixed point)
@@ -719,7 +724,7 @@ export class Room{
   let base=cleanName(requested);
   // Only ACTIVE connections reserve a name. A left/inactive restore tombstone
   // keeps its planet for 120s but must not force AKSFSW -> AKSFSW 2/3.
-  let activeSet=new Set(this.active(now));
+  let activeSet=new Set(this.nameActive(now));
   let taken=new Set([...activeSet].filter(v=>v.id!==selfId).map(v=>v.name));
   if(!taken.has(base))return base;
   let m=base.match(/^(.*?)\s+(\d+)$/),stem=(m&&m[1])?m[1]:base,n=(m&&m[1])?+m[2]+1:2;
@@ -1006,7 +1011,7 @@ export class Room{
   let wantedName=cleanName(p.name||'');
   let isCustom=wantedName&&!/^Commander( \d+)?$/.test(wantedName);
   if(isCustom&&p.join){
-   let holder=this.active(now).find(v=>v.id!==(existing?existing.id:'')&&v.name===wantedName);
+   let holder=this.nameActive(now).find(v=>v.id!==(existing?existing.id:'')&&v.name===wantedName);
    if(holder){
     this.log('name_taken',{id:existing?existing.id:'',sessTag:sessTag(session)});
     return{status:409,body:{build:BUILD,nameTaken:true,nameInUse:true,name:wantedName,players:[],bots:[],events:[]}};
@@ -1054,7 +1059,7 @@ export class Room{
    }
    let oldName=existing.name;
    if(!isNew&&!p.respawn&&existing.upgChoice&&[11,31].includes(existing.upgChoice[10]|0)){let _lock=existing.upgChoice[10]|0;st.upgChoice={10:_lock};if(!st.upg.includes(10))st.upg.push(10);st.slots=st.slots.map(id=>(id===11||id===31)?_lock:id);if(st.upgFrom===10&&st.upgTo!==_lock){st.upgFrom=0;st.upgTo=0;st.upgLeft=0}} // fork lock-in permanent: server ignores later switch attempts, converts other path to chosen
-   if(p.respawn){st.upgChoice={};st.upg=[];st.upgFrom=0;st.upgTo=0;st.upgLeft=0}
+   if(p.respawn){st.fuel=1800;st.upgChoice={};st.upg=[];st.upgFrom=0;st.upgTo=0;st.upgLeft=0}
    if(existing.respawnProg&&st.respawnProg){st.respawnProg.spent=Math.max(existing.respawnProg.spent||0,st.respawnProg.spent||0);st.respawnProg.milestones=(existing.respawnProg.milestones||0)|(st.respawnProg.milestones||0)} // anti-farming: spent/milestones monotonic server-side
    Object.assign(existing,st,{id,t:now,session,seq,spawnIndex:idx,leftAt:0,closedSession:''});
    existing.name=this.uniqueName(p.name||existing.name,id,now);

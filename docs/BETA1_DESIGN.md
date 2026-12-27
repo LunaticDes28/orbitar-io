@@ -161,7 +161,7 @@ Mechanic:
   sensor radius — exact position, name, orbit. Probe is consumed. This is
   the active, skill-based finder and the reason to build satellites before
   an expedition.
-- **Discovery is shared with your team** in both Arena (3 teams) and Conquest.
+- **Discovery is shared with your team** in both Arena (3 teams) and Conquest. (Design only: live discovery is per-client, not team-shared — fix78 audit.)
   First discovery of Uranus/Neptune in Arena announces to the room and pays
   a mineral/gas bounty; in Conquest it is team intelligence.
 - **In-game chat (arras.io style):** Enter opens chat, Tab switches
@@ -216,7 +216,7 @@ endless living system; Conquest is the match.
 - No win condition, no timer. Score, discovery, planet orbit rewards and
   team territory (which planets your team currently holds orbit rewards on)
   are ongoing. Join/leave anytime; bots backfill teams.
-- Discovery is shared within a team. Expedition escort, outer-planet
+- Discovery is shared within a team (design only, not live). Expedition escort, outer-planet
   contests and inner-system defence are team jobs.
 - Why 3 teams instead of FFA or 2 teams: two teams snowball (winner keeps
   winning); three teams self-balance because the two weaker teams naturally
@@ -324,7 +324,7 @@ finish the kill. That is the mode's identity:
   minimap/system map, kill feed, capture announcements. Team colours are
   Red / Blue / Green (Arena) and Red / Blue (Conquest), distinct from
   planet/building colours and readable on the dark background.
-- Leaderboard groups by team first (team score header in team colour),
+- Leaderboard groups by team first (team score header in team colour) — design only; live board is one ranked list with team-coloured names (fix78 audit),
   then players inside the team by score. Arena shows 3 team sections;
   Conquest shows 2 plus capture progress (planets held, star progress).
 - Room-code Arena is FFA: no team colours, single ranked list as now.

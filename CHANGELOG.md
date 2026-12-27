@@ -9,6 +9,39 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix78
+
+Known-defects pack (audit + fix, no new systems/balance/art):
+- Collector: spawn gain 0 by design, no zero-fuel lock (not-a-bug);
+  fixed Worker extrapolation omitting collector gain (idle sunward
+  drained to death), comment-swallowed bot collect fallback in both
+  files (eff collapse = no target), respawn fuel forced 1800.
+- Name/identity: left tombstone no longer reserves name (nameActive),
+  restore window measured from leave time (full 2m), idle 5m grace
+  holds after socket close.
+- Armed build card: right/middle click disarms (never places/fires),
+  disarms when build panel closes/switches, occupied-slot click no
+  longer redirects placement to nearest empty slot.
+- Room bots: visible ghost drones/satellites (deterministic F-M ring,
+  visual only — Worker counts have no positions, honest limit);
+  remote human satellites drawn at synced positions, no signal dot.
+- Worker parity: owned-moon gravity for bots/projectiles, remote
+  rocket reload synced, labUp/moonHp survive restore (moonPhase
+  preferred), moonAng null no longer becomes 0 (ghost moon on every
+  remote), Worker hp clamp 1000 -> maxHp formula (1250), kill ledger
+  survives snapshots/resets on respawn, credit any cause.
+- Portrait: compact leaderboard top5+you (was hidden <=700px),
+  button stack guard, bars/converter/msg/help stacking.
+- Labels: Solar card/help +60..260 (was +20), Electrolyser -50
+  everywhere (no -60 in code; help states same on moon), boundary
+  help 100 HP/s by 51,500 + zoom range, stale farDps comments.
+- Docs: stale rename gap corrected; BETA1_DESIGN leaderboard/
+  discovery claims marked design-only (3-team Arena is live, FFA is
+  room-code only, as designed).
+- Headless: Worker unit checks (hp1250, moonAng null, collector
+  extrapolation fuel 940 -> 1055.8 over 60s idle at r2400, owned-moon
+  gravity pull), syntax gate client+Worker.
+
 ## 2026-12-27-beta1-fix77
 
 - Milestone SFX pack: build placed, upgrade complete, demolish,

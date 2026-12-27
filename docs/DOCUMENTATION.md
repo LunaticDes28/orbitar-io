@@ -255,9 +255,10 @@ diminishing returns versus VM measurement.
 3. Human state not fully server-authoritative.
 4. Observatory/magnet exact magnitudes; kinetic/machine firing power cost.
 5. Landing/trajectory feel still in playtest iteration (see CHANGELOG fix
-   series); portrait leaderboard missing (landscape verified).
-6. Repo/Cloudflare naming still says `replica`; game name is
-   orbitar.io since fix75, account rename pending.
+   series); portrait leaderboard compact top5+you since fix78 (play verify pending).
+6. Legacy `planetar-io-replica.pages.dev` link and `planetar-api`
+   Worker name retained for compatibility; repo/Pages/game are
+   orbitar.io since fix75.
 
 ## 10. Next
 
