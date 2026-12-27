@@ -905,8 +905,8 @@ function musicSave(){try{localStorage.setItem('planetarMusic',JSON.stringify(_mu
 let _musicGain=null,_musicDuck=null,_musicTimer=null,_musicBar=0,_musicNextT=0,_musicIntensity=0;
 function musicGainUpdate(){if(_musicGain)_musicGain.gain.value=_musicPrefs.muted?0:_sfxPrefs.vol*_musicPrefs.vol}
 function musicDuck(){if(!_ac||!_musicDuck)return;let t=_ac.currentTime;
- try{_musicDuck.gain.cancelScheduledValues(t);_musicDuck.gain.setTargetAtTime(.32,t,.03);
-  _musicDuck.gain.setTargetAtTime(1,t+.45,.55)}catch(e){}} // explosions push music down, slow return
+ try{_musicDuck.gain.cancelScheduledValues(t);_musicDuck.gain.setTargetAtTime(.38,t,.05);
+  _musicDuck.gain.setTargetAtTime(1,t+.45,.70)}catch(e){}} // explosions push music down, slow smooth return
 function _midi(m){return 440*Math.pow(2,(m-69)/12)}
 function _musicVoice(midi,t,dur,type,peak,lpHz,detune){let o=_ac.createOscillator();o.type=type;
  o.frequency.value=_midi(midi);if(detune)o.detune.value=detune;
@@ -952,7 +952,7 @@ function sfxResume(){if(!_ac)return;try{let r=_ac.resume&&_ac.resume();if(r&&r.c
 function sfxInit(fromGesture){if(_ac){if(_ac.state!=='running')sfxResume();return true}if(!fromGesture)return false; // fix73: never create AudioContext outside a gesture (Safari suspended-born context may never resume); phys sounds before first gesture are dropped, unlock creates it
  try{let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   _ac=new AC();_master=_ac.createGain();_master.gain.value=_sfxPrefs.muted?0:Math.max(.25,_sfxPrefs.vol); // fix73 audible floor when Sound On
-  _master.connect(_ac.destination); // fix72: dry path guaranteed first; wet buses below are optional and can never silence SFX
+  try{let _comp=_ac.createDynamicsCompressor();_comp.threshold.value=-14;_comp.knee.value=18;_comp.ratio.value=8;_comp.attack.value=.003;_comp.release.value=.18;_master.connect(_comp);_comp.connect(_ac.destination)}catch(e){_master.connect(_ac.destination)} // limiter: many voices never clip; dry fallback guaranteed (fix72)
   try{let masterLP=_ac.createBiquadFilter();_masterLP=masterLP;masterLP.type='lowpass';masterLP.frequency.value=8200;masterLP.Q.value=.5}catch(e){_masterLP=null}
   // Generated stereo impulse: 1.8s noise decay, darkened tail. No assets.
   try{let irLen=Math.floor(_ac.sampleRate*.9),ir=_ac.createBuffer(2,irLen,_ac.sampleRate); // fix72: .9s IR (was 1.8s stereo convolution, heavy on Safari)
@@ -984,20 +984,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_ac&&_ac.
 addEventListener('keydown',e=>{sfxUnlock();let ae=document.activeElement;
  if((e.key==='n'||e.key==='N')&&!(ae&&(/INPUT|TEXTAREA|SELECT/.test(ae.tagName)||ae.isContentEditable))&&!e.metaKey&&!e.ctrlKey&&!e.altKey)sfxToggle()}); // N = mute (M is menu)
 const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metallic resonance, pitch drops; no high beep/chirp/square cartoon (was sine 1250-2150Hz beeps)
- click:{thr:70,layers:[{t:'noise',ft:'lowpass',f:1400,f2:500,dur:.04,g:.16},{t:'tone',w:'sine',f:320,f2:180,dur:.05,g:.12}]},
- kinetic:{thr:55,layers:[{t:'noise',ft:'lowpass',f:2600,f2:500,dur:.09,g:.28},{t:'tone',w:'sine',f:110,f2:45,dur:.14,g:.30},{t:'noise',ft:'bandpass',f:900,f2:600,dur:.06,g:.08,q:8}]},
- twin:{thr:45,layers:[{t:'noise',ft:'lowpass',f:2200,f2:600,dur:.06,g:.20},{t:'tone',w:'sine',f:140,f2:60,dur:.09,g:.20}]},
- defense:{thr:90,layers:[{t:'noise',ft:'bandpass',f:1800,f2:900,dur:.05,g:.14,q:6},{t:'tone',w:'sine',f:420,f2:180,dur:.07,g:.12}]},
+ click:{thr:70,layers:[{t:'noise',ft:'lowpass',f:1400,f2:500,dur:.04,g:.13},{t:'tone',w:'sine',f:320,f2:180,dur:.05,g:.10}]},
+ kinetic:{thr:55,layers:[{t:'noise',ft:'lowpass',f:2600,f2:500,dur:.09,g:.20},{t:'tone',w:'sine',f:110,f2:45,dur:.14,g:.21},{t:'noise',ft:'bandpass',f:900,f2:600,dur:.06,g:.06,q:8}]},
+ twin:{thr:45,layers:[{t:'noise',ft:'lowpass',f:2200,f2:600,dur:.06,g:.14},{t:'tone',w:'sine',f:140,f2:60,dur:.09,g:.14}]},
+ defense:{thr:90,layers:[{t:'noise',ft:'bandpass',f:1800,f2:900,dur:.05,g:.10,q:6},{t:'tone',w:'sine',f:420,f2:180,dur:.07,g:.085}]},
  laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'lowpass',f:700,f2:300,dur:.28,g:.07,ff:160,ff2:70},{t:'tone',w:'sine',f:320,f2:140,dur:.28,g:.05},{t:'noise',ft:'lowpass',f:1200,f2:400,dur:.20,g:.04}]},
  whoosh:{thr:300,layers:[{t:'noise',ft:'lowpass',f:300,f2:900,dur:.70,g:.30,atk:.10},{t:'tone',w:'sine',f:48,f2:80,dur:.70,g:.26,atk:.10}]},
- zap:{thr:95,layers:[{t:'noise',ft:'bandpass',f:1400,f2:700,dur:.07,g:.10,q:9},{t:'tone',w:'sine',f:240,f2:110,dur:.08,g:.10}]},
- mineTick:{thr:115,layers:[{t:'noise',ft:'bandpass',f:700,f2:450,dur:.05,g:.07,q:7},{t:'tone',w:'sine',f:150,f2:90,dur:.06,g:.07}]},
- hit:{thr:70,layers:[{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.09,g:.16,q:10},{t:'noise',ft:'lowpass',f:1600,f2:500,dur:.07,g:.16},{t:'tone',w:'sine',f:180,f2:80,dur:.10,g:.14}]},
+ zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1500,f2:380,ff:1500,ff2:380,dur:.14,g:.11,q:7},{t:'tone',w:'sine',f:750,f2:240,dur:.13,g:.06},{t:'noise',ft:'bandpass',f:2200,f2:800,dur:.05,g:.035,q:9}]},
+ mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:950,f2:270,ff:950,ff2:270,dur:.13,g:.09,q:7},{t:'tone',w:'sine',f:470,f2:170,dur:.12,g:.05},{t:'noise',ft:'bandpass',f:1500,f2:600,dur:.05,g:.03,q:9}]},
+ hit:{thr:70,layers:[{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.09,g:.17,q:10},{t:'noise',ft:'lowpass',f:1600,f2:500,dur:.07,g:.17},{t:'tone',w:'sine',f:180,f2:80,dur:.10,g:.15}]},
  thump:{thr:90,layers:[{t:'noise',ft:'lowpass',f:420,f2:120,dur:.18,g:.26},{t:'tone',w:'sine',f:90,f2:38,dur:.18,g:.24}]},
- shield:{thr:130,layers:[{t:'tone',w:'sine',f:196,f2:147,dur:.35,g:.12},{t:'tone',w:'sine',f:392,f2:294,dur:.30,g:.05}]},
+ shield:{thr:130,layers:[{t:'tone',w:'sine',f:196,f2:147,dur:.35,g:.14},{t:'tone',w:'sine',f:392,f2:294,dur:.30,g:.06}]},
  boom:{thr:150,layers:[{t:'noise',ft:'lowpass',f:700,f2:50,dur:.85,g:.85},{t:'tone',w:'sine',f:70,f2:26,dur:.85,g:.75},{t:'noise',ft:'bandpass',f:600,f2:200,dur:.40,g:.18,q:4,delay:.08}]},
  deathSmall:{thr:130,layers:[{t:'noise',ft:'lowpass',f:1000,f2:180,dur:.38,g:.34},{t:'noise',ft:'bandpass',f:900,f2:400,dur:.22,g:.14,q:8},{t:'tone',w:'sine',f:140,f2:50,dur:.36,g:.22}]},
- deathBig:{thr:320,layers:[{t:'noise',ft:'lowpass',f:600,f2:45,dur:1.0,g:.70},{t:'tone',w:'sine',f:58,f2:24,dur:1.0,g:.65},{t:'noise',ft:'bandpass',f:500,f2:180,dur:.5,g:.16,q:4,delay:.1}]},
+ deathBig:{thr:320,layers:[{t:'noise',ft:'lowpass',f:600,f2:45,dur:1.0,g:.70},{t:'tone',w:'sine',f:58,f2:24,dur:1.0,g:.70},{t:'noise',ft:'bandpass',f:500,f2:180,dur:.5,g:.16,q:4,delay:.1}]},
  thud:{thr:450,layers:[{t:'noise',ft:'lowpass',f:350,f2:100,dur:.28,g:.35},{t:'tone',w:'sine',f:70,f2:36,dur:.30,g:.32}]},
  rumble:{thr:650,layers:[{t:'noise',ft:'lowpass',f:240,f2:600,dur:.75,g:.30,atk:.15},{t:'tone',w:'sine',f:44,f2:76,dur:.75,g:.26,atk:.15}]},
  crash:{thr:550,layers:[{t:'noise',ft:'lowpass',f:700,f2:80,dur:.60,g:.60},{t:'noise',ft:'bandpass',f:800,f2:300,dur:.30,g:.18,q:6},{t:'tone',w:'sine',f:88,f2:32,dur:.60,g:.50}]},
@@ -1008,7 +1008,7 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  warn:{thr:4000,layers:[{t:'tone',w:'triangle',f:147,f2:139,dur:.24,g:.13}]},
  crunch:{thr:320,layers:[{t:'noise',ft:'lowpass',f:700,f2:220,dur:.19,g:.20}]},
  collect:{thr:150,layers:[{t:'tone',w:'sine',f:784,f2:1046,dur:.07,g:.03}]}};
-const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.18,crunch:.20,twin:.22,defense:.24,zap:.26,kinetic:.28,hit:.30,thud:.30,thump:.32,whoosh:.35,rumble:.35,descend:.35,laser:.38,shield:.40,deathSmall:.42,swell:.45,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
+const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.26,crunch:.20,twin:.22,defense:.24,zap:.30,kinetic:.28,hit:.30,thud:.30,thump:.32,whoosh:.35,rumble:.35,descend:.35,laser:.38,shield:.40,deathSmall:.42,swell:.45,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
 function sfx(kind,opts){try{return sfxInner(kind,opts)}catch(e){return false}} // fix72: audio failure must never break phys/input/rocket
 function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
  if(kind==='boom'||kind==='deathBig'||kind==='crash'){_musicIntensity=Math.min(1,_musicIntensity+.45);musicDuck()}
@@ -1024,13 +1024,13 @@ function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPr
  _sfxVoices=_sfxVoices.filter(v=>v.until>_ac.currentTime&&v.wall>now);
  if(_sfxVoices.length>=SFX_MAX_VOICES){if(!(opts.pri>=1)&&!opts.own)return false; // fix73: own shots/explosions evict oldest, never dropped by ambient voices
   let old=_sfxVoices.shift();try{old.gain.gain.cancelScheduledValues(_ac.currentTime);old.gain.gain.setTargetAtTime(0,_ac.currentTime,.01)}catch(e){}} // own priority evicts oldest
- let t0=_ac.currentTime+(opts.delay||0),pitch=opts.pitch||1;
+ let t0=_ac.currentTime+(opts.delay||0),pitch=(opts.pitch||1)*(['click','warn','chime','collect','blip'].includes(kind)?1:.94+Math.random()*.12); // per-shot pitch jitter +-6%: repeated fire never identical, UI stable
  let vg=_ac.createGain();vg.gain.value=vol;let maxDur=0;
  // Vacuum space: per-voice distance muffling, dry/wet split. Far sounds
  // lose highs and gain relative echo; own/UI stay clear and dry.
  let muffle=_ac.createBiquadFilter();muffle.type='lowpass';muffle.Q.value=.4;
  muffle.frequency.value=Math.max(650,10000/(1+dist/420));
- let wet=Math.min(.75,(SFX_WET[kind]||0)+(dist>0?(1-att)*.25:0));
+ let wet=Math.min(.75,(SFX_WET[kind]||0)+(dist>0?(1-att)*.30:0)); // far = more vacuum echo
  let dryG=_ac.createGain();dryG.gain.value=1-wet*.45;
  let wetG=null,echoG=null;
  vg.connect(muffle);muffle.connect(dryG);dryG.connect(_master);
@@ -1038,7 +1038,7 @@ function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPr
  if(_echoIn&&wet>.01){echoG=_ac.createGain();echoG.gain.value=wet*.35;muffle.connect(echoG);echoG.connect(_echoIn)}
  for(let L of def.layers){let t=t0+(L.delay||0),dur=L.dur;maxDur=Math.max(maxDur,(L.delay||0)+dur);
   let lg=_ac.createGain(),atk=L.atk||.005;
-  lg.gain.setValueAtTime(.0001,t);lg.gain.exponentialRampToValueAtTime(Math.max(.0002,L.g),t+atk);
+  lg.gain.setValueAtTime(.0001,t);lg.gain.exponentialRampToValueAtTime(Math.max(.0002,L.g*(.92+Math.random()*.13)),t+atk); // gain jitter
   lg.gain.exponentialRampToValueAtTime(.0001,t+dur);lg.connect(vg);
   let src;
   if(L.t==='noise'){if(!_noiseBuf){_noiseBuf=_ac.createBuffer(1,_ac.sampleRate,_ac.sampleRate);

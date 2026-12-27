@@ -48,6 +48,17 @@ clients older than `minProto` are told to reload.
   own/teammate no crash no damage, enemy crashes). Fog-hidden
   enemy drone crash: your rocket explosion is now always
   visible to you (FX spawn+draw were fog-culled = ghost hit).
+- SFX polish (palette/echo/music kept, turret+rocket character
+  preserved): turret firing volume -30% (kinetic .28/.30/.08
+  -> .20/.21/.06, twin .20/.20 -> .14/.14, defense .14/.12
+  -> .10/.085); drone fire remade pew-pew (fighter zap saw
+  1500->380Hz bandpass + 750->240 sine, mining 950->270 +
+  470->170, echo send zap .26->.30 mineTick .18->.26);
+  per-shot pitch jitter +-6% + gain jitter (UI stable);
+  master compressor limiter (dry fallback); click quieter
+  .16/.12->.13/.10, hit .16/.16/.14->.17/.17/.15, shield
+  .12/.05->.14/.06, deathBig sub .65->.70; distance echo
+  factor .25->.30; music duck .32->.38 smoother return.
 - Rename completed: GitHub LunaticDes28/orbitar-io,
   https://orbitar-io.pages.dev/ live, legacy
   planetar-io-replica.pages.dev kept live, Worker planetar-api.
