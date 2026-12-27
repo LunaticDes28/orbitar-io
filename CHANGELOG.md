@@ -9,6 +9,27 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix135
+
+- Sirius barycentre orbit is now subtle like a normal planet orbit:
+  1.2px screen-constant, alpha ~.12 faint alternating blue/gold
+  dashes (was 2.5px at alpha ~.67), still fog/shadow-consistent and
+  occluded inside the star discs. Band boundary strokes remain the
+  stronger lines.
+- Band width is now proportional to planet size instead of equal:
+  width = 4.5x planet radius, each orbit re-spaced to sit exactly
+  at its band centre. A1/B1 radius 452, band 4950-6984, orbit 5967;
+  A2/B2 radius 581, band 6984-9599, orbit 8291; A3/B3 radius 516,
+  band 9599-11921, orbit 10760; A4/B4 radius 1290, band
+  11921-17726, orbit 14823. Every planet disc and capture ring now
+  fits entirely inside its own band (A4 disc radial 13533-16113,
+  ring 13049-16597, inside 11921-17726). Spawn belt unchanged
+  4200-4800 below band-1 inner 4950; A4/B4 nearest centre gap
+  15515, band outer 17726 < half separation 22580.
+- Leaderboard team row: board widened in Sirius (300px desktop)
+  with slightly smaller anchor icons/planet dots, so the full team
+  name ("SIRIUS A (YOU)") is visible on one line, never truncated.
+
 ## 2026-12-28-beta2-fix134
 
 - Sirius planets re-distanced so every orbit sits exactly at its

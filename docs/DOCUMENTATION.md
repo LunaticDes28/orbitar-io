@@ -19,18 +19,18 @@ Related: [`../README.md`](../README.md) ·
 [`../CHANGELOG.md`](../CHANGELOG.md) ·
 [`BETA1_DESIGN.md`](BETA1_DESIGN.md)
 
-## 2.1 Sirius Assault rules (fix133, live)
+## 2.1 Sirius Assault rules (fix135, live)
 
 - **Planets = vision territory.** A1 owned by Sirius A, B1 by Sirius B,
   A2-A4/B2-B4 neutral; all planets capturable including A1/B1. A captured
   planet gives the owner's whole team FOV over its whole orbit band
-  (planet 1: 4950-7950, 2: 7950-10950, 3: 10950-13950, 4: 13950-16950; orbits exactly at band centres 6450/9450/12450/15450, equal 3000 spacing,
+  (planet 1: 4950-6984, 2: 6984-9599, 3: 9599-11921, 4: 11921-17726; band width proportional to planet size, 4.5x radius 452/581/516/1290 = widths 2034/2615/2322/5805, orbits exactly at band centres 5967/8291/10760/14823, disc and capture ring fully inside every band,
   radial from that planet's star) in addition to own Earth + satellites.
   Enemies inside the band get -30% energy production; no stacking, own
   band cancels. Bands render as a faint owner-colour annulus with dashed
   edges; planet disc takes the owner shade/ring (neutral grey/white).
 - **Spawn** is always the home belt 4200-4800 (outside outer anchor 3871,
-  below band-1 inner radius 4950, well inside A1/B1 orbit 6450), at the belt
+  below band-1 inner radius 4950, well inside A1/B1 orbit 5967), at the belt
   position furthest from existing Earths (enemies weighted double), with
   correct orbital velocity. Join + respawn, humans + bots, online +
   sandbox. No forward respawn, planet score or refuel.
