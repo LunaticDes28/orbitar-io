@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix123
+
+- Sirius sandbox corrected to 10v10 total including the player
+  (you + 9 bots vs 10 bots), not 9v9.
+
 ## 2026-12-28-beta2-fix122
 
 - Rocket crashes into non-Earth targets are smooth: the proximity
