@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix116
+
+- Trajectory first-impact cross now labels the body it will crash into
+  in small text (Sirius A/B, Solar, Jupiter, A1, Moon), so a ghost-star
+  cross in empty space reads as the moving star's future position.
+- Locked Crown is just grey/desaturated with label "Crown" only;
+  no "(locked)" text and no chain/shield icon.
+
 ## 2026-12-28-beta2-fix115
 
 - In-game Changelog now has subheader navigation buttons Proto 9 /
