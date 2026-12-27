@@ -9,6 +9,43 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix54
+
+- Lag (sandbox/Moonbase only, arena fine; user concern arena would lag
+  too with more entities/FOV): fix53 entity growth (282 asteroids,
+  346 shards) on top of sandbox 20 maxed bots (126 drones, 63
+  satellites, bullet volume) hit O(n^2)/O(n*m) pair loops every 60Hz
+  step: asteroid-asteroid 39.6k pairs, drone-asteroid 35.5k,
+  miner-shard 21.8k, satellite-asteroid 17.8k, bullet-everything
+  ~471/bullet, drone-drone 7.9k, shard-planet 7.3k with counts()
+  per pair. Universal spatial-hash broadphase (384 cell, numeric
+  keys, grids built once per step for asteroids/shards/drones/
+  satellites/rockets): all pair loops query nearby cells only, cost
+  bounded by nearby entities not totals, sandbox and arena alike.
+  Squared-distance rejects, per-planet magnet/radius hoisting,
+  squad/load maps counted once, mining seek grid + 0.25s retry
+  stagger, defense pools from grid within range, solar positions
+  cached per step, seenByOwner squared. Headless scaling bench
+  (checks/step x1/x2/x4 entities): ast-ast 39621->40 / 158766->172
+  / 635628->718; drone-ast 35532->26 / 142128->163 / 568512->585;
+  miner-shard 21798->38; drone-drone 7875->158; bullet-all(100)
+  47100->698. Density/gameplay preserved.
+- Trajectory readability: post-bounce alpha fell to ~0.03 so the
+  light core vanished and the dark underlay alone read as a
+  black/green dashed curve; alpha floor 0.22, post-bounce 0.62x
+  (was 0.32x), underlay narrower/weaker. Red/green balls were
+  overlapping soft-impact (green) + crash (red) filled dot markers;
+  bounce dot now small (4.5) outlined, cross 11/cam.z screen-
+  consistent. Segment paint terminal only: green = soft landing,
+  red = fatal; bounce gets dot only (green segment on a soft
+  bounce was the mystery green dashes).
+- Rocket range/lifespan far longer (user): life 19s -> 38s, range
+  cruise 275 x 38 = ~10450 (was ~5225), lock range 1100 -> 9500,
+  Worker shot retention 20s -> 40s, bot parity. HP 50, splash 100,
+  4s reload emergence preserved; Defense still 3 hits. Long-range
+  controller sim: target 6000 hit 23.1s, 9000 hit 34.5s, nose turn
+  <=31deg, clean.
+
 ## 2026-12-27-beta1-fix53
 
 - Rocket clean control (deep audit; user: still spinning/stuck).

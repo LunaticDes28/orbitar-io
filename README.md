@@ -48,7 +48,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Kinetic Turret | 15 damage, 0.20s |
 | Machine Gun | 12 damage, 0.12s |
 | Laser Turret | 5 damage per 0.10s tick, 1 gas/s per laser while firing |
-| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, 30 minerals + 15 gas + 600mAs battery spike; aim any direction (launch head clamped ±130° from launcher, then homing steering), 19s life, 50 HP (3 Defense hits) |
+| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, 30 minerals + 15 gas + 600mAs battery spike; aim any direction (launch head clamped ±130° from launcher, then homing steering), 38s life, 50 HP (3 Defense hits) |
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1100, stable captured orbit 1700; red dot navigating, blue dot stable (own satellites only) |
 | Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > satellites > mining drones (never planets); damage 20, arc ±120°, range 320 + planet radius |
 | Moon | 6 roaming moons, 750 HP; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone) |
