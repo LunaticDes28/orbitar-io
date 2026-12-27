@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix64
+
+- Trajectory terminal classification: green segment/cross only for
+  terminal soft landing on a discovered body (was: green segment on
+  any solar contact incl. hard bounce, green dot for any soft bounce
+  at the body's future surface point — read as a green ball ending
+  in empty space/fog). Soft bounce dot is now neutral on the path
+  point, hard impact red dot bounce continues, terminal crash red
+  cross + red final segment, fatal sun unchanged.
+- Prediction-horizon end fades to nothing (was abrupt stop at alpha
+  floor); closed orbit / terminal impact / far-boundary ends keep
+  full alpha. Surface-offset smoothing is arc-length based (700u)
+  and terminal land/fatal only, removing the hook/kink into bounce
+  dots when near-body steps are dense.
+
 ## 2026-12-27-beta1-fix63
 
 - Collision fairness gaps fixed: satellite-satellite body

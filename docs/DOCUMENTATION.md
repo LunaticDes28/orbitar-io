@@ -103,7 +103,7 @@ GitHub repo (single source)
 | Spawn planet radius | 50, grows with slots (15 Earth + 3 moon = 18 max) | OVERRIDE scale |
 | Far boundary | 50000; leaving-system damage ramps beyond it, max 100 DPS | OVERRIDE |
 | Fog/vision | World visible only inside union of own Earth + own satellite FOV (satellite 1100, stable captured 1700, fighter drone 300); enemy satellites never shine through fog | OVERRIDE |
-| Trajectory | Sun always predicted; out-of-FOV planets do not bend it; cross terminal only (green soft landing, red fatal crash); hard planet impact = red dot, bounce continues; landed = no trajectory; own moon excluded from prediction | OVERRIDE |
+| Trajectory | Sun always predicted; out-of-FOV planets do not bend it; cross terminal only (green soft landing on body, red fatal/terminal crash); soft bounce = neutral dot, hard impact = red dot, bounce continues; horizon end fades out with no marker; landed = no trajectory; own moon excluded from prediction | OVERRIDE |
 | Gravity | `g(r) = 470 / r^0.7 + 50.6·exp(-(r-575)/170)`, accumulation `g/I`, `I = 4/3` | OVERRIDE tuned; vanilla `mu=800` in ms units |
 | Entity mass | `radius² / 100 × density` | OVERRIDE, Beta 1 foundation |
 | Earth density / mass | 1.0; mass 25 at spawn → 225 at max | OVERRIDE |
