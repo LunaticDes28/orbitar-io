@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>planetar.io</title><meta name=build-id content="2026-12-27-beta1-fix71">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>planetar.io</title><meta name=build-id content="2026-12-27-beta1-fix72">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix71';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix72';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -909,9 +909,8 @@ function _musicTimpani(t,peak){let o=_ac.createOscillator();o.type='sine';
 const MUSIC_CHORDS=[[50,53,57],[46,50,53],[53,57,60],[48,52,55]]; // Dm Bb F C pads
 const MUSIC_MOTIF=[62,0,65,0,69,67,65,0,64,0,62,0,60,62,0,0]; // original slow motif, half-note steps
 function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%4],inten=_musicIntensity;
- for(let m of chord){_musicVoice(m,t,4.4,'sawtooth',.030,650+850*inten,-6);
-  _musicVoice(m,t,4.4,'sawtooth',.030,650+850*inten,6);
-  _musicVoice(m+12,t,4.4,'sawtooth',.008,1200+900*inten,9)} // choir-ish detuned octave
+ for(let m of chord){_musicVoice(m,t,4.4,'sawtooth',.042,650+850*inten,-6);
+  if(inten>.3)_musicVoice(m+12,t,4.4,'sawtooth',.008,1200+900*inten,9)} // fix72: one pad voice/note (was detune pair+choir = 10 continuous voices, Safari hitch)
  _musicVoice(chord[0]-12,t,4.4,'triangle',.055,420,0); // bass root
  if(bar%2===0){let base=(bar/2%2)*8;
   for(let i=0;i<4;i++){let m=MUSIC_MOTIF[base+i*2];if(m)
@@ -921,10 +920,10 @@ function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%4],inten=_musicInte
  _musicIntensity*=.80}
 function musicStart(){if(_musicPrefs.muted)return;if(!sfxInit()||!_ac)return;
  if(!_musicGain){_musicGain=_ac.createGain();_musicDuck=_ac.createGain();_musicDuck.gain.value=1;
-  _musicDuck.connect(_musicGain);_musicGain.connect(_masterLP);musicGainUpdate()}
+  _musicDuck.connect(_musicGain);_musicGain.connect(_master);musicGainUpdate()}
  if(_musicTimer)return;_musicNextT=Math.max(_ac.currentTime+.1,_musicNextT||0);
- _musicTimer=setInterval(()=>{if(_musicPrefs.muted||!_ac)return;
-  while(_musicNextT<_ac.currentTime+1.2){_musicScheduleBar(_musicBar++,_musicNextT);_musicNextT+=4.0}},300)}
+ _musicTimer=setInterval(()=>{try{if(_musicPrefs.muted||!_ac)return;
+  while(_musicNextT<_ac.currentTime+1.2){_musicScheduleBar(_musicBar++,_musicNextT);_musicNextT+=4.0}}catch(e){}},300)} // music scheduler can never throw (fix72)
 function musicUi(){let b=document.getElementById('musicBtn'),v=document.getElementById('musicVol');
  if(b)b.textContent=(_musicPrefs.muted||_musicPrefs.vol<=0)?'Music: Off':'Music: On';
  if(v)v.value=Math.round(_musicPrefs.vol*100)}
@@ -935,11 +934,10 @@ function sfxResume(){if(!_ac)return;try{let r=_ac.resume&&_ac.resume();if(r&&r.c
 function sfxInit(){if(_ac){if(_ac.state!=='running')sfxResume();return true}
  try{let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   _ac=new AC();_master=_ac.createGain();_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;
-  let comp=_ac.createDynamicsCompressor();
-  let masterLP=_ac.createBiquadFilter();_masterLP=masterLP;masterLP.type='lowpass';masterLP.frequency.value=8200;masterLP.Q.value=.5;
-  _master.connect(masterLP);masterLP.connect(comp);comp.connect(_ac.destination);
+  _master.connect(_ac.destination); // fix72: dry path guaranteed first; wet buses below are optional and can never silence SFX
+  try{let masterLP=_ac.createBiquadFilter();_masterLP=masterLP;masterLP.type='lowpass';masterLP.frequency.value=8200;masterLP.Q.value=.5}catch(e){_masterLP=null}
   // Generated stereo impulse: 1.8s noise decay, darkened tail. No assets.
-  let irLen=Math.floor(_ac.sampleRate*1.8),ir=_ac.createBuffer(2,irLen,_ac.sampleRate);
+  try{let irLen=Math.floor(_ac.sampleRate*.9),ir=_ac.createBuffer(2,irLen,_ac.sampleRate); // fix72: .9s IR (was 1.8s stereo convolution, heavy on Safari)
   for(let c=0;c<2;c++){let ch=ir.getChannelData(c);
    for(let i=0;i<irLen;i++){let t=i/irLen;ch[i]=(Math.random()*2-1)*Math.pow(1-t,2.6)*.55}}
   let verb=_ac.createConvolver();verb.buffer=ir;
@@ -954,10 +952,11 @@ function sfxInit(){if(_ac){if(_ac.state!=='running')sfxResume();return true}
   let echoOut=_ac.createGain();echoOut.gain.value=.42;
   _echoIn=_ac.createGain();_echoIn.gain.value=1;
   _echoIn.connect(echo);echo.connect(echoLP);echoLP.connect(echoFb);echoFb.connect(echo);
-  echo.connect(echoOut);echoOut.connect(_master);
+  echo.connect(echoOut);echoOut.connect(_master)}catch(e){_verbIn=null;_echoIn=null} // convolver/delay failure = dry SFX, never silence
   if(_ac.state!=='running')sfxResume();return true}catch(e){return false}}
-function sfxUnlock(){sfxInit();if(_ac&&_ac.state!=='running')sfxResume();musicStart();
- if(!_sfxUnlocked&&!_sfxPrefs.muted){_sfxUnlocked=true;sfx('click',{own:1,pri:2,vol:1.4})}} // first gesture: audible click proof; scheduled while suspended, plays the moment context resumes
+function sfxUnlock(){try{sfxInit();if(_ac&&_ac.state!=='running')sfxResume();
+ if(!_sfxUnlocked&&!_sfxPrefs.muted){_sfxUnlocked=true;sfx('click',{own:1,pri:2,vol:1.4})}
+ try{musicStart()}catch(e){}}catch(e){}} // audio can never throw into input/phys (fix72) // first gesture: audible click proof; scheduled while suspended, plays the moment context resumes
 addEventListener('pointerdown',sfxUnlock,{passive:true});
 addEventListener('touchend',sfxUnlock,{passive:true});
 addEventListener('click',sfxUnlock,{passive:true});
@@ -989,18 +988,19 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  crunch:{thr:320,layers:[{t:'noise',ft:'lowpass',f:700,f2:220,dur:.19,g:.20}]},
  collect:{thr:150,layers:[{t:'tone',w:'sine',f:784,f2:1046,dur:.07,g:.03}]}};
 const SFX_WET={click:0,warn:.06,collect:.08,blip:.15,chime:.18,mineTick:.18,crunch:.20,twin:.22,defense:.24,zap:.26,kinetic:.28,hit:.30,thud:.30,thump:.32,whoosh:.35,rumble:.35,descend:.35,laser:.38,shield:.40,deathSmall:.42,swell:.45,crash:.50,boom:.55,deathBig:.55}; // reverb send per kind: explosions/weapons wet, UI dry
-function sfx(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
+function sfx(kind,opts){try{return sfxInner(kind,opts)}catch(e){return false}} // fix72: audio failure must never break phys/input/rocket
+function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.muted)return false;
  if(kind==='boom'||kind==='deathBig'||kind==='crash'){_musicIntensity=Math.min(1,_musicIntensity+.45);musicDuck()}
  else if(kind==='kinetic'||kind==='laser'||kind==='hit'||kind==='deathSmall')_musicIntensity=Math.min(1,_musicIntensity+.12);
  if(!opts.own&&opts.x!==undefined){if(!me||!seenByMe(opts.x,opts.y||0,120))return false} // fog: own+satellite FOV only, no leak
- if(!sfxInit()||!_ac)return false;if(_ac.state!=='running')sfxResume(); // schedule anyway: currentTime is frozen while suspended, nodes play on resume (was: state!=='running' dropped every sound until a resume that Safari never granted outside the exact gesture stack)
+ if(!sfxInit()||!_ac)return false;if(_ac.state!=='running'){sfxResume();if(!(opts.pri>=2))return false} // fix72: suspended context currentTime frozen, voices piled to cap and blocked all later SFX; only priority proof-click schedules: currentTime is frozen while suspended, nodes play on resume (was: state!=='running' dropped every sound until a resume that Safari never granted outside the exact gesture stack)
  let now=performance.now(),key=opts.key||kind,thr=opts.thr!==undefined?opts.thr:def.thr;
  if(!(opts.pri>=2)){let _b=(now/16)|0;if(_sfxBucket!==_b){_sfxBucket=_b;_sfxBucketN=0}if(++_sfxBucketN>3)return false} // max 3 non-own voices/frame: Safari node creation per hit in sandbox combat
  if(thr&&key in _sfxLast&&now-_sfxLast[key]<thr&&!(opts.pri>=2))return false; // first-ever sound not throttled by performance.now() epoch
  _sfxLast[key]=now; // identical events merge
  let att=1,dist=0;if(!opts.own&&opts.x!==undefined&&me){dist=Math.hypot(opts.x-me.x,(opts.y||0)-me.y);att=Math.max(.06,1/(1+dist/850))}
  let vol=(opts.vol!==undefined?opts.vol:1)*att;if(vol<.015)return false;
- _sfxVoices=_sfxVoices.filter(v=>v.until>_ac.currentTime);
+ _sfxVoices=_sfxVoices.filter(v=>v.until>_ac.currentTime&&v.wall>now);
  if(_sfxVoices.length>=SFX_MAX_VOICES){if(!(opts.pri>=2))return false;
   let old=_sfxVoices.shift();try{old.gain.gain.cancelScheduledValues(_ac.currentTime);old.gain.gain.setTargetAtTime(0,_ac.currentTime,.01)}catch(e){}} // own priority evicts oldest
  let t0=_ac.currentTime+(opts.delay||0),pitch=opts.pitch||1;
@@ -1011,11 +1011,10 @@ function sfx(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.m
  muffle.frequency.value=Math.max(650,10000/(1+dist/420));
  let wet=Math.min(.75,(SFX_WET[kind]||0)+(dist>0?(1-att)*.25:0));
  let dryG=_ac.createGain();dryG.gain.value=1-wet*.45;
- let wetG=_ac.createGain();wetG.gain.value=wet;
- let echoG=_ac.createGain();echoG.gain.value=wet*.35;
+ let wetG=null,echoG=null;
  vg.connect(muffle);muffle.connect(dryG);dryG.connect(_master);
- if(_verbIn){muffle.connect(wetG);wetG.connect(_verbIn)}
- if(_echoIn){muffle.connect(echoG);echoG.connect(_echoIn)}
+ if(_verbIn&&wet>.01){wetG=_ac.createGain();wetG.gain.value=wet;muffle.connect(wetG);wetG.connect(_verbIn)}
+ if(_echoIn&&wet>.01){echoG=_ac.createGain();echoG.gain.value=wet*.35;muffle.connect(echoG);echoG.connect(_echoIn)}
  for(let L of def.layers){let t=t0+(L.delay||0),dur=L.dur;maxDur=Math.max(maxDur,(L.delay||0)+dur);
   let lg=_ac.createGain(),atk=L.atk||.005;
   lg.gain.setValueAtTime(.0001,t);lg.gain.exponentialRampToValueAtTime(Math.max(.0002,L.g),t+atk);
@@ -1031,9 +1030,9 @@ function sfx(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPrefs.m
     src.frequency.setValueAtTime((L.ff||L.f)*pitch,t);src.frequency.exponentialRampToValueAtTime(Math.max(20,(L.ff2||L.f2)*pitch),t+dur);
     if(L.ft){let fl=_ac.createBiquadFilter();fl.type=L.ft;if(L.q)fl.Q.value=L.q;fl.frequency.setValueAtTime(L.f*pitch,t);fl.frequency.exponentialRampToValueAtTime(Math.max(30,L.f2*pitch),t+dur);src.connect(fl);fl.connect(lg)}else src.connect(lg)}
   src.start(t);src.stop(t+dur+.05)}
- _sfxVoices.push({until:t0+maxDur+.05,gain:vg,pri:opts.pri||0});
+ _sfxVoices.push({until:t0+maxDur+.05,wall:now+(maxDur+(opts.delay||0))*1000+100,gain:vg,pri:opts.pri||0});
  let _cleanup=()=>{if(_ac.currentTime<t0+maxDur){setTimeout(_cleanup,250);return}
-  try{vg.disconnect();muffle.disconnect();dryG.disconnect();wetG.disconnect();echoG.disconnect()}catch(e){}};
+  try{vg.disconnect();muffle.disconnect();dryG.disconnect();if(wetG)wetG.disconnect();if(echoG)echoG.disconnect()}catch(e){}};
  setTimeout(_cleanup,(maxDur+(opts.delay||0))*1000+300); // tail lives in shared buses, voice nodes can go
  return true}
 function sfxImpact(o,dmg,delay){ // hit/death sound from the same matrix as impactFx

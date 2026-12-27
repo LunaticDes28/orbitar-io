@@ -9,6 +9,26 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix72
+
+- Rocket control broken again + no SFX after fix71. Audit diff
+  fix67 (dcc677ce) -> fix71 (2089dc58): rocket controller, launch,
+  lock, steering, input paths byte-identical; only audio/music,
+  drone FOV, moon capture, trajectory changed. Common cause =
+  fix71 audio: sfx() called inside phys (whoosh/kinetic) could
+  throw/hitch, 1.8s stereo convolver + 10 continuous music voices
+  heavy on Safari, suspended-context voices piled to cap blocking
+  later SFX, wet buses in critical path.
+- Fix: sfx/sfxUnlock/music scheduler can never throw into
+  phys/input; dry master->destination guaranteed first, reverb/
+  delay optional (failure = dry SFX, never silence); IR .9s;
+  music one pad voice/note, music gain to master; suspended
+  context only priority click schedules, voice prune wall-clock;
+  wet/echo gains only when wet. Rocket behaviour = last-good
+  fix53/67 exactly, headless sweep 111/111 hit, max nose 192deg.
+  Fake-AudioContext: click/whoosh/boom true with convolver
+  throwing, dry master->destination verified.
+
 ## 2026-12-27-beta1-fix71
 
 - SFX space/echo (user: too clear, lacking echo feel in a vacuum
