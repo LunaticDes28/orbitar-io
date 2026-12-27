@@ -1,4 +1,4 @@
-const BUILD='2026-12-27-beta1-fix78';
+const BUILD='2026-12-27-beta1-fix79';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -292,7 +292,7 @@ function botNavWant(b,eff,battleWant,stance){
  else if(stance==='flee'&&battleWant)return battleWant;
  else if(b.collect===1){
   let need=(fuelDrainOf(b)/(countId(b.slots,18)*Math.max(.3,eff))+.15)*(frac<.2?1.8:frac<.35?1.35:1);targetR=1900; // fix78 fallback deepest searched (was comment-swallowed: eff collapse = no target, drain to death)
-  for(let rr=3200;rr>=1900;rr-=10) // outermost sufficient radius: dive only to ~Mercury orbit/break-even, not deep sun{if(collectorGain(rr)>=need){targetR=rr;break}}
+  for(let rr=3200;rr>=1900;rr-=10){if(collectorGain(rr)>=need){targetR=rr;break}} // outermost sufficient radius: dive only to ~Mercury orbit/break-even, not deep sun (fix79: body was comment-swallowed, loop dead)
   b.stance='collect'}
  else if(b.collect===2){targetR=3400;b.stance='collect-return'}
  else if(battleWant){if(r<1400){let inw=-(battleWant[0]*ux+battleWant[1]*uy);if(inw>0){battleWant=[battleWant[0]+ux*inw,battleWant[1]+uy*inw];if(Math.hypot(battleWant[0],battleWant[1])<.25)targetR=1500;else return battleWant}else return battleWant}else return battleWant}

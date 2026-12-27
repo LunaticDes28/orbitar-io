@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix78">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix79">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -102,14 +102,24 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 @media(max-width:700px){#helpBox>div{flex-direction:column!important;padding:12px!important}.helpNav{flex-direction:row!important;flex-wrap:wrap;min-width:0!important}.helpNav button{width:auto!important;height:38px!important}#helpClose{margin-top:0!important}}
 #panel.build .scard .cost{top:-19px;left:0}#panel.build .scard .energy{bottom:-19px;left:0}
 .buildRow.open{margin-bottom:20px}
+#settingsBtn{position:fixed;left:12px;top:12px;z-index:35;width:132px;height:40px;padding:0;box-sizing:border-box;background:#37404c;font-size:15px;border-radius:9px;text-align:center}
+body.inGame #settingsBtn{top:78px}
+#settingsPanel{position:fixed;left:12px;top:58px;z-index:35;width:min(342px,calc(100vw - 24px));box-sizing:border-box;background:rgba(28,34,43,.97);border:3px solid rgba(0,0,0,.35);border-radius:12px;padding:14px 16px;display:none;color:#fff}
+body.inGame #settingsPanel{top:124px}
+#settingsPanel h3{margin:0 0 10px;font-size:18px}
+#settingsPanel .setRow{display:flex;gap:12px;align-items:center;margin-top:10px}
+#settingsPanel .setRow button{flex:0 0 118px;padding:10px 6px;font-size:15px;border-radius:8px;background:#59636f}
+#settingsPanel .setRow input{flex:1;min-width:0;align-self:center;padding:0;border:0;background:transparent}
+@media(max-width:700px){#settingsBtn{width:118px;height:38px;font-size:14px}#settingsPanel{top:56px}body.inGame #settingsPanel{top:122px}#settingsPanel .setRow button{flex-basis:104px}}
 </style></head><body>
 <canvas id=c></canvas>
 <div id=hud>
 <div id=res class=out><span class=resItem><span class="cyan ric">⬢</span><span id=min>130</span></span><span class=resItem><span class="green ric">⬟</span><span id=gas>25</span></span><span class=resItem><span class="yel ric">⚡</span><span id=energy>0/s</span></span><span id=capacity class=resItem style="display:none"></span></div>
 <div id=roomBar class=box><span class="roomCode out" id=roomCode>Menu</span><button id=roomCopy>Copy link</button><button id=menuBtn>Menu</button></div>
 <div id=sys class=out><small>Star system</small>Gamma Serpens</div>
-<button id=invBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:384px;display:none;background:#2b6cb0">Invulnerable: ON</button><button id=termBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:422px;background:#a32727">Terminate</button><button id=sfxBtnGame class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:308px">Sound</button><button id=focusBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:346px">FOV: Focus</button><div id=board class=box><h3 id=roomTitle class=out>9 Planets</h3><div id=boardRows></div></div>
-<div id=lobby><div class="sheet out"><svg width="210" height="150" viewBox="0 0 210 150" aria-hidden="true"><ellipse cx="105" cy="78" rx="98" ry="52" fill="none" stroke="#4a5260" stroke-width="4" stroke-dasharray="22 11"/><polygon points="18,28 34,20 42,34 30,44 16,40" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><polygon points="176,112 192,104 200,118 188,128 174,124" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><circle cx="105" cy="75" r="46" fill="#3cb54a"/><clipPath id="pc"><circle cx="105" cy="75" r="46"/></clipPath><g clip-path="url(#pc)" fill="#6fc3e7"><ellipse cx="82" cy="52" rx="24" ry="17"/><ellipse cx="128" cy="66" rx="20" ry="15"/><ellipse cx="94" cy="102" rx="22" ry="14"/><ellipse cx="132" cy="104" rx="13" ry="10"/></g><circle cx="105" cy="75" r="45" fill="none" stroke="#1e7a3a" stroke-width="5"/><path d="M68 48 A45 45 0 0 1 126 36" fill="none" stroke="#2f7fb8" stroke-width="5"/></svg><h1>orbitar.io</h1><div id=haltOverlay></div><input id=name value="Commander 1" maxlength="24" placeholder="Name"><button id=playBtn>Play</button><div class=modeRow><button id=soloBtn>Singleplayer</button><button id=roomToggle>Room</button></div><div class=modeRow><button id=sandboxBtn>Sandbox</button></div><div class=modeRow><button id=helpBtn>How to play</button><button id=recordsBtn>Records</button></div><div class=modeRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume" style="flex:1;align-self:center"></div><div class=modeRow><button id=musicBtn>Music: On</button><input id=musicVol type=range min=0 max=100 value=30 title="Music volume (relative to sound)" style="flex:1;align-self:center"></div><div id=roomRow><input id=room placeholder="CODE" maxlength="12"><button id=createBtn>Create</button><button id=joinBtn>Join</button></div><div id=net>Play = public arena, everyone together</div><div id=helpBox style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);align-items:center;justify-content:center"><div style="background:#1c222b;border-radius:14px;padding:20px;max-width:min(920px,94vw);width:920px;max-height:88vh;display:flex;gap:16px;text-align:left;font-size:14px;line-height:1.5;color:#fff"><div class=helpNav style="display:flex;flex-direction:column;gap:8px;min-width:150px;align-self:stretch"><button data-sec=Basics>Basics</button><button data-sec=Buildings>Buildings</button><button data-sec=Research>Research</button><button data-sec=Combat>Combat</button><button data-sec=Exploration>Exploration</button><button data-sec=Records>Records</button><button id=helpClose style="margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;border-radius:9px;cursor:pointer">Close</button></div><div id=helpBody style="overflow:auto;flex:1;padding-right:6px"></div></div></div></div></div>
+<button id=invBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:384px;display:none;background:#2b6cb0">Invulnerable: ON</button><button id=termBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:422px;background:#a32727">Terminate</button><button id=focusBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:346px">FOV: Focus</button><div id=board class=box><h3 id=roomTitle class=out>9 Planets</h3><div id=boardRows></div></div>
+<button id=settingsBtn aria-expanded="false" aria-controls="settingsPanel">⚙ Settings</button><div id=settingsPanel role="dialog" aria-label="Settings"><h3>Settings</h3><div class=setRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume"></div><div class=setRow><button id=musicBtn>Music: On</button><input id=musicVol type=range min=0 max=100 value=30 title="Music volume (relative to sound)"></div></div>
+<div id=lobby><div class="sheet out"><svg width="210" height="150" viewBox="0 0 210 150" aria-hidden="true"><ellipse cx="105" cy="78" rx="98" ry="52" fill="none" stroke="#4a5260" stroke-width="4" stroke-dasharray="22 11"/><polygon points="18,28 34,20 42,34 30,44 16,40" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><polygon points="176,112 192,104 200,118 188,128 174,124" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><circle cx="105" cy="75" r="46" fill="#3cb54a"/><clipPath id="pc"><circle cx="105" cy="75" r="46"/></clipPath><g clip-path="url(#pc)" fill="#6fc3e7"><ellipse cx="82" cy="52" rx="24" ry="17"/><ellipse cx="128" cy="66" rx="20" ry="15"/><ellipse cx="94" cy="102" rx="22" ry="14"/><ellipse cx="132" cy="104" rx="13" ry="10"/></g><circle cx="105" cy="75" r="45" fill="none" stroke="#1e7a3a" stroke-width="5"/><path d="M68 48 A45 45 0 0 1 126 36" fill="none" stroke="#2f7fb8" stroke-width="5"/></svg><h1>orbitar.io</h1><div id=haltOverlay></div><input id=name value="Commander 1" maxlength="24" placeholder="Name"><button id=playBtn>Play</button><div class=modeRow><button id=soloBtn>Singleplayer</button><button id=roomToggle>Room</button></div><div class=modeRow><button id=sandboxBtn>Sandbox</button></div><div class=modeRow><button id=helpBtn>How to play</button><button id=recordsBtn>Records</button></div><div id=roomRow><input id=room placeholder="CODE" maxlength="12"><button id=createBtn>Create</button><button id=joinBtn>Join</button></div><div id=net>Play = public arena, everyone together</div><div id=helpBox style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);align-items:center;justify-content:center"><div style="background:#1c222b;border-radius:14px;padding:20px;max-width:min(920px,94vw);width:920px;max-height:88vh;display:flex;gap:16px;text-align:left;font-size:14px;line-height:1.5;color:#fff"><div class=helpNav style="display:flex;flex-direction:column;gap:8px;min-width:150px;align-self:stretch"><button data-sec=Basics>Basics</button><button data-sec=Buildings>Buildings</button><button data-sec=Research>Research</button><button data-sec=Combat>Combat</button><button data-sec=Exploration>Exploration</button><button data-sec=Records>Records</button><button id=helpClose style="margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;border-radius:9px;cursor:pointer">Close</button></div><div id=helpBody style="overflow:auto;flex:1;padding-right:6px"></div></div></div></div></div>
 <div id=panel class=box></div><div id=destroyBox class=out>Destroy</div><div id=slotTip class=out></div>
 <div id=emergency><div>EMERGENCY — sun fall</div></div>
 <div id=thr class="box out"><div>Adjust thrusters direction and power</div><div id=thrPad><div id=thrArrow></div></div><div id=thrInfo>Drag here · burns gas</div></div>
@@ -118,7 +128,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix78';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix79';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -1163,14 +1173,14 @@ function sfxImpact(o,dmg,delay){ // hit/death sound from the same matrix as impa
  if((o.entity==='fight'||o.entity==='mine'||o.entity==='satellite')&&o.weapon!=='laser'&&o.weapon!=='rocket')return false; // small bullet hits on drones/satellites silent: only lethal/explosion/rocket/laser/planet hits audible, no hit spam
  let pitch={fight:1.05,mine:.9,satellite:1.15,rocket:1,moon:.6,asteroid:.5,massive:.42,solar:.75}[o.entity]||1;
  return sfx('hit',{x,y,vol:vol*.8,pitch,pri,delay,key:'hit:'+o.entity+':'+(o.weapon||'')})}
-function sfxUi(){let b=document.getElementById('sfxBtn'),g=document.getElementById('sfxBtnGame'),v=document.getElementById('sfxVol');
- let label=(_sfxPrefs.muted||_sfxPrefs.vol<=0)?'Sound: Off':'Sound: On';if(b)b.textContent=label;if(g)g.textContent=label;
+function sfxUi(){let b=document.getElementById('sfxBtn'),v=document.getElementById('sfxVol');
+ let label=(_sfxPrefs.muted||_sfxPrefs.vol<=0)?'Sound: Off':'Sound: On';if(b)b.textContent=label;
  if(v)v.value=Math.round(_sfxPrefs.vol*100)}
 function sfxToggle(){_sfxPrefs.muted=!_sfxPrefs.muted;sfxSave();if(_sfxPrefs.muted)sfxLoopsStopAll();
  if(_master)_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;sfxUi();musicGainUpdate();
  if(!_sfxPrefs.muted){if(_sfxPrefs.vol<=0)_sfxPrefs.vol=.5;sfxUnlock();sfx('click',{own:1,pri:2,vol:1.4})}}
-{let b=document.getElementById('sfxBtn'),g=document.getElementById('sfxBtnGame'),v=document.getElementById('sfxVol');
- if(b)b.onclick=sfxToggle;if(g)g.onclick=sfxToggle;
+{let b=document.getElementById('sfxBtn'),v=document.getElementById('sfxVol');
+ if(b)b.onclick=sfxToggle;
  if(v)v.oninput=()=>{_sfxPrefs.vol=Math.max(0,Math.min(1,v.value/100));if(_sfxPrefs.vol>0)_sfxPrefs.muted=false;
   if(_master)_master.gain.value=_sfxPrefs.muted?0:_sfxPrefs.vol;sfxSave();sfxUi();musicGainUpdate();sfxUnlock()}; // slider drag is a gesture: unlock + click proof
  sfxUi();
@@ -1180,7 +1190,12 @@ function sfxToggle(){_sfxPrefs.muted=!_sfxPrefs.muted;sfxSave();if(_sfxPrefs.mut
   musicSave();musicUi();musicGainUpdate();sfxUnlock()};
  musicUi();
  document.addEventListener('click',e=>{let btn=e.target&&e.target.closest?e.target.closest('button'):null;
-  if(btn&&btn.id!=='sfxBtn'&&btn.id!=='sfxBtnGame'&&btn.id!=='musicBtn')sfx('click',{own:1})})} // subtle UI click, one pattern everywhere
+  if(btn&&btn.id!=='sfxBtn'&&btn.id!=='musicBtn')sfx('click',{own:1})});
+ let _setBtn=document.getElementById('settingsBtn'),_setPanel=document.getElementById('settingsPanel');
+ window.settingsClose=()=>{if(_setPanel)_setPanel.style.display='none';if(_setBtn)_setBtn.setAttribute('aria-expanded','false')};
+ if(_setBtn&&_setPanel)_setBtn.onclick=()=>{let open=_setPanel.style.display!=='block';_setPanel.style.display=open?'block':'none';_setBtn.setAttribute('aria-expanded',open?'true':'false');if(open){sfxUi();musicUi()}};
+ document.addEventListener('pointerdown',e=>{if(_setPanel&&_setPanel.style.display==='block'&&!_setPanel.contains(e.target)&&e.target!==_setBtn)settingsClose()},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')settingsClose()})} // subtle UI click, one pattern everywhere; settings panel closes on outside click / Esc / button toggle
 // === SFX SYSTEM END ===
 
 let _moonGravCache={t:null,pos:[]};
@@ -1856,7 +1871,7 @@ const HELP_TEXT=`
 <p>${icoHelp('b10')}<b>Combat:</b> turrets aim where you point. Details in <b>Combat</b> tab.</p>
 <p>${icoHelp('sat')}<b>Vision:</b> own Earth + satellites only. Satellite <b>red = navigating, blue = stable orbit</b>.</p>
 <p>${icoHelp('techMoon')}<b>Moon:</b> capture for <b>+3 slots</b>. Details in <b>Exploration</b> tab.</p>
-<p><b>Sound:</b> on by default, <b>N</b> mutes. Ambient music has its own lobby toggle/volume, quieter than effects.</p>`;
+<p><b>Sound:</b> on by default, <b>N</b> mutes. Sound and music toggles/volumes live in the ⚙ Settings button (top-left, lobby and in-game); music is quieter than effects.</p>`;
 function helpSection(name){let body=document.getElementById('helpBody');body.scrollTop=0;
  document.querySelectorAll('.helpNav button[data-sec]').forEach(b=>b.style.background=b.dataset.sec===name?'#2f9be8':'#2a323e');
  let tbl=(head,rows)=>'<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'+head.map(h=>'<th align=left style="padding:6px;border-bottom:2px solid #3a4452">'+h+'</th>').join('')+'</tr>'+rows+'</table>';
@@ -1902,7 +1917,7 @@ function startMode(m,code){
  REQUESTED_NAME=typedName;
  if(room)terminateConnection(true); // switching mode ends the old connection now
  claimingIdentity=false;netHalted=false;
- mode=m;if(m!=='sandbox'){records.games++;saveRecords(records)}dead=null;lifeStartAt=performance.now();document.getElementById('lobby').style.display='none';let _ds=document.getElementById('death');if(_ds)_ds.style.display='none';
+ mode=m;if(m!=='sandbox'){records.games++;saveRecords(records)}dead=null;lifeStartAt=performance.now();document.body.classList.add('inGame');if(window.settingsClose)settingsClose();document.getElementById('lobby').style.display='none';let _ds=document.getElementById('death');if(_ds)_ds.style.display='none';
  if(m==='sandbox'){roomClaimGen++;room='';resetWorldForMode(typedName,'local');sandboxSetup();needJoin=false;showRoom();}
  else if(m==='solo'){
   roomClaimGen++;room='';
@@ -1928,7 +1943,7 @@ function openMenu(){try{sfxLoopsStopAll()}catch(e){}dead=null;let _dm=document.g
  if(room){terminateConnection(true);room='';mode='menu';roomClaimGen++;claimingIdentity=false;
   resetWorldForMode(REQUESTED_NAME||document.getElementById('name').value.trim()||'Commander 1','menu');
   needJoin=false;showRoom()}
- document.getElementById('lobby').style.display='flex'}
+ document.body.classList.remove('inGame');if(window.settingsClose)settingsClose();document.getElementById('lobby').style.display='flex'}
 document.getElementById('menuBtn').onclick=openMenu;
 document.getElementById('respawnBtn').onclick=()=>{document.getElementById('death').style.display='none';
  // Respawn DIRECTLY in game, never reload to main page (update banner stays for later)
@@ -1984,7 +1999,7 @@ function haltNet(message,buttons){
   ho.style.display='block'}
  releaseIdentity();CLIENT_ID='';CLIENT_TOKEN='';room='';mode='menu';roomClaimGen++;
  resetWorldForMode(REQUESTED_NAME||me.name,'menu');needJoin=false;showRoom();
- document.getElementById('lobby').style.display='flex';
+ document.body.classList.remove('inGame');if(window.settingsClose)settingsClose();document.getElementById('lobby').style.display='flex';
  document.getElementById('net').textContent=message;msg(message)}
 async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
  if(gen!==syncGen||room!==roomAtStart)return; // mode/room changed: stale response
@@ -2362,7 +2377,7 @@ function botNavWant(b,eff,battleWant,stance){
  else if(stance==='flee'&&battleWant)return battleWant;
  else if(b.collect===1){
   let need=(fuelDrain(b)/(counts(b,18)*Math.max(.3,eff))+.15)*(frac<.2?1.8:frac<.35?1.35:1);targetR=1900; // fix78 fallback deepest searched (was comment-swallowed)
-  for(let rr=3200;rr>=1900;rr-=10) // outermost sufficient radius: dive only to ~Mercury orbit/break-even, not deep sun{if(collectorGain(rr)>=need){targetR=rr;break}}
+  for(let rr=3200;rr>=1900;rr-=10){if(collectorGain(rr)>=need){targetR=rr;break}} // outermost sufficient radius: dive only to ~Mercury orbit/break-even, not deep sun (fix79: body was comment-swallowed, loop dead)
   b.stance='collect'}
  else if(b.collect===2){targetR=3400;b.stance='collect-return'}
  else if(battleWant){if(r<1400){let inw=-(battleWant[0]*ux+battleWant[1]*uy);if(inw>0){battleWant=[battleWant[0]+ux*inw,battleWant[1]+uy*inw];if(Math.hypot(battleWant[0],battleWant[1])<.25){targetR=1500}else return battleWant}else return battleWant}else return battleWant}
@@ -3442,7 +3457,7 @@ let esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 let myIdx=rows.findIndex(p=>p.tag===' (you)'),_bn=matchMedia('(max-width:700px)').matches?5:10;let shown=myIdx>=_bn?[...rows.slice(0,_bn-1),rows[myIdx]]:rows.slice(0,_bn);let html=shown.map(p=>`<div style="${p.team>=0?'border-left-color:'+TEAM_COLS[p.team]+';':''}${p.tag===' (you)'?'background:rgba(255,216,61,.28);outline:2px solid #ffd83d;font-weight:900':''}"><span class=pname style="${p.team>=0?'color:'+TEAM_COLS[p.team]+';font-weight:800':''}" title="${esc(p.name+(p.tag===' (bot)'?' (bot)':''))}">${esc(p.name+(p.tag===' (bot)'?' (bot)':''))}</span><b class=score>${Math.floor(p.score||0)}</b></div>`).join('');
 if(html!==lastBoardHtml){lastBoardHtml=html;hudEls.boardRows.innerHTML=html}
 hudEls.roomTitle.textContent=rows.length+' Planet'+(rows.length===1?'':'s')}
-{let _bb=document.getElementById('board').getBoundingClientRect(),_sb=document.getElementById('sfxBtnGame'),_fb=document.getElementById('focusBtn'),_tb=document.getElementById('termBtn'),_ib=document.getElementById('invBtn');let _y=(_bb.height?_bb.bottom:44)+8;_sb.style.top=_y+'px';_fb.style.top=(_y+38)+'px';_ib.style.display=mode==='sandbox'?'block':'none';_ib.style.top=(_y+76)+'px';_tb.style.top=(_y+(mode==='sandbox'?114:76))+'px'} // right stack below leaderboard: Sound/Focus/(Invulnerable)/Terminate, 38px steps, no overlap any board height
+{let _bb=document.getElementById('board').getBoundingClientRect(),_fb=document.getElementById('focusBtn'),_tb=document.getElementById('termBtn'),_ib=document.getElementById('invBtn');let _y=(_bb.height?_bb.bottom:44)+8;_fb.style.top=_y+'px';_ib.style.display=mode==='sandbox'?'block':'none';_ib.style.top=(_y+38)+'px';_tb.style.top=(_y+(mode==='sandbox'?76:38))+'px'} // right stack below leaderboard: Focus/(Invulnerable)/Terminate (Sound moved to top-left Settings fix79), 38px steps, no overlap any board height
 }
 hudCd-=frameDt;if(hudCd>0)return;hudCd=.25;try{
 let fuelLeft=dead?Math.ceil(dead.fuelLeft):Math.max(0,Math.ceil((fuelEndAt-now)/1000));lastFuelShown=fuelLeft;

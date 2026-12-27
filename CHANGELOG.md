@@ -9,6 +9,19 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix79
+
+- Settings button (approved preview): ⚙ Settings top-left in lobby,
+  opens panel with Sound/Music toggles + sliders; lobby bottom
+  Sound/Music rows removed. Same button in-game (below resources/room
+  bar, no HUD/leaderboard overlap, portrait checked), right-stack
+  Sound button removed. Panel closes on outside click / Esc / toggle.
+  Stored keys planetarSfx/planetarMusic, volume floors, gesture-born
+  audio and proof click unchanged. No gameplay/balance change.
+- Gate catch: collector outermost-radius loop body was still
+  comment-swallowed in client+Worker (loop dead, fix78 fallback
+  masked it); brace moved before comment.
+
 ## 2026-12-27-beta1-fix78
 
 Known-defects pack (audit + fix, no new systems/balance/art):
