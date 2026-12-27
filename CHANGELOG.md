@@ -9,6 +9,33 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix76
+
+- Mining drones no longer crash into the asteroid they are shooting:
+  steering is now in the asteroid frame (asteroid velocity
+  feedforward, closing speed brakes to ~0 at the same surface+90
+  standoff ring, tangential strafe while shooting), shard chase
+  routes around a blocking asteroid via a surface+80 waypoint
+  (shard inside/behind the disc: hold at ring, magnet pulls it
+  out), and a keep-out braking curve + push-out inside
+  surface+42 applies to all mining drones. Mining bullet now
+  lead-aims the moving asteroid. Same mining rate/DPS/range,
+  same drone AI otherwise (Earth-FOV recognition, 0.25s retarget,
+  enemy avoidance/flee, distance decay, F-M ring). Worker mining
+  is abstract (no physical drones), slug only.
+  Headless sim (28 cases: r14/30/60/110 x stationary/toward/away/
+  crossing/fast-orbital + shard behind/inside, 20s each):
+  contacts 173 -> 0, shots 708 -> 760, hits 599 -> 745,
+  yield 386.76 -> 419.19 minerals, shards collected 8/8 both.
+- Moon art = original planetar home-page moon: flat #8a8a8a disc,
+  #6f6f6f irregular blobby maria clipped to disc, thick #525252
+  rim (7.5% of radius, min 3px screen, inside edge, size
+  unchanged), no gradient/terminator. Roaming + owned moons;
+  HP bar/label/slots/buildings/capture/fog unchanged.
+- Rename completed: GitHub LunaticDes28/orbitar-io,
+  https://orbitar-io.pages.dev/ live, legacy
+  planetar-io-replica.pages.dev kept live, Worker planetar-api.
+
 ## 2026-12-27-beta1-fix75
 
 - Renamed in-game branding planetar.io -> orbitar.io (title, lobby,

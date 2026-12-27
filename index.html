@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix75">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix76">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -117,7 +117,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix75';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix76';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -405,6 +405,13 @@ function drawPlanetDisc(g,id,x,y,r){let c=ENG_PLANET[id];if(!c||!(r>0))return;g.
  else if(c.spot){g.fillStyle=c.spot;g.beginPath();g.ellipse(x+r*.28,y+r*.18,r*.3,r*.19,0,0,6.29);g.fill()}
  g.beginPath();g.ellipse(x+r*.66,y,r*.72,r*1.04,0,0,6.29);g.fillStyle='rgba(20,28,48,.34)';g.fill();g.restore();
  if(c.ring){g.save();g.beginPath();g.ellipse(x,y,r*1.55,r*.42,-.18,0,Math.PI);g.strokeStyle=c.ring;g.lineWidth=Math.max(1,r*.22);g.stroke();g.restore()}}
+
+const MOON_PATCHES=[[[-.95,-.35],[-.75,-.72],[-.45,-.78],[-.28,-.62],[-.05,-.70],[.08,-.45],[-.02,-.28],[-.35,-.30],[-.55,-.18],[-.80,-.22]],[[.38,-.45],[.58,-.55],[.75,-.38],[.70,-.15],[.48,-.12],[.35,-.28]],[[-.85,.05],[-.62,-.08],[-.35,-.02],[-.18,.12],[-.05,.05],[.02,.28],[-.12,.45],[.05,.62],[-.18,.85],[-.45,.72],[-.62,.55],[-.85,.48]],[[.30,.28],[.55,.18],[.78,.30],[.82,.52],[.62,.62],[.45,.55],[.28,.48]]];
+function drawMoonDisc(g,x,y,r){
+ g.save();g.beginPath();g.arc(x,y,r,0,6.29);g.fillStyle='#8a8a8a';g.fill();g.clip();
+ g.fillStyle='#6f6f6f';
+ for(let patch of MOON_PATCHES){g.beginPath();patch.forEach((pt,i)=>{if(i)g.lineTo(x+pt[0]*r,y+pt[1]*r);else g.moveTo(x+pt[0]*r,y+pt[1]*r)});g.closePath();g.fill()}
+ g.restore();let _lw=Math.max(r*.075,3/(typeof cam!=='undefined'&&cam.z?cam.z:1));g.beginPath();g.arc(x,y,Math.max(1,r-_lw/2),0,6.29);g.lineWidth=_lw;g.strokeStyle='#525252';g.stroke()}
 
 const UPGRADE={2:3,5:6,7:8,8:9,10:11,14:34};const UPGRADE_CHOICES={10:[11,31]};const UPGRADE_COST_TO={11:[790,75],31:[500,50]}; // Kinetic fork: Twin Turret OR Defense Turret, exclusive planet-wide; upgrade replaces placed buildings in slots; ultra tiers never in Build
 function upgradeTarget(p,from){return (p&&p.upgChoice&&p.upgChoice[from])||UPGRADE[from]}
@@ -1646,8 +1653,7 @@ if(id){ctx.translate(0,groundSink(id,p,g.moon)/(ss/38));let tNow=performance.now
   ctx.save();ctx.rotate(Number.isFinite(p.rrot)?p.rrot:(p.rot||0));ctx.scale(pR2/57,pR2/57);planetRim(ctx,p.hp<400);ctx.restore()}} // direct vector disc, isolated, plain fallback
 drawShieldDome(p);
 if((p.moonSlots&&p.moonSlots.length)||(p===me&&myMoon)||Number.isFinite(p.moonAng)){let mp=ownedMoonPos(p,true),mx=mp.x-(p.rx??p.x),my=mp.y-(p.ry??p.y); // moon disc over moon building bases, like planet disc over planet buildings
- ctx.beginPath();ctx.arc(mx,my,MOON_R,0,6.29);ctx.fillStyle='#c8ccd4';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=isMe?'#35c759':'rgba(0,0,0,.3)';ctx.stroke();
- ctx.fillStyle='rgba(90,95,105,.5)';ctx.beginPath();ctx.arc(mx-10,my-6,7,0,6.29);ctx.fill();ctx.beginPath();ctx.arc(mx+12,my+10,5,0,6.29);ctx.fill();
+ drawMoonDisc(ctx,mx,my,MOON_R);
  {let _mhp=p.moonHp;if(!isMe&&Number.isFinite(_mhp)&&_mhp<750){let _bw=64,_bh=5;ctx.fillStyle='#333';ctx.fillRect(mx-_bw/2,my+MOON_R+4,_bw,_bh);ctx.fillStyle=_mhp<225?'#e5484d':_mhp<450?'#f5a623':'#35c759';ctx.fillRect(mx-_bw/2,my+MOON_R+4,_bw*Math.max(0,Math.min(1,_mhp/750)),_bh)}}}
 for(let i=0;i<nn;i++){let g=slotGeom(p,i,true),a=g.angle,x=g.x-(p.rx??p.x),y=g.y-(p.ry??p.y);ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI/2);ctx.scale(ss/38,ss/38);
 let id=p.slots?p.slots[i]:0;
@@ -1768,7 +1774,7 @@ function helpSection(name){let body=document.getElementById('helpBody');body.scr
  +'<p>'+icoHelp('b31')+'<b>Defense Turret:</b> Kinetic fork instead of Twin, permanent. Auto-intercepts <b>rockets → fighters → mining</b>, never planets/satellites (only offense turrets destroy satellites). AFK defence; Twin = manual DPS.</p>'
  +'<p>'+icoHelp('b28')+'<b>Shield Generator:</b> <b>−25% damage</b> while minerals last.</p>'
  +'<p>'+icoHelp('droneFight')+'<b>Fighter drones:</b> intercept attackers on your Earth/moon → enemy Earth → enemy moon → enemy fighters → enemy mining. Drones/satellites/defense never target satellites; accidental projectile/body crashes still damage them physically. Only inside your Earth vision — satellites do not guide drones. Mining drones avoid enemies, flee if one closes in, and retarget faster than fighters.</p>'
- +'<p>'+icoHelp('droneMine')+'<b>Mining drones:</b> seek asteroids/shards inside your Earth vision only.</p>'
+ +'<p>'+icoHelp('droneMine')+'<b>Mining drones:</b> seek asteroids/shards inside your Earth vision only; they hold a standoff ring around the asteroid and route around it for shards instead of crashing through.</p>'
  +'<p>'+icoHelp('techMoon')+'<b>Kills</b> drop shards + battle score. Your moon (<b>750 HP</b>) can be attacked.</p>';
  else if(name==='Exploration')body.innerHTML='<h3>Exploration</h3>'
  +'<p>'+icoHelp('planet')+'<b>Discover Mercury → Neptune:</b> 500 → 10,000 score + special resources. Fog = own + satellite vision only; undiscovered planets do not bend your trajectory.</p>'
@@ -2976,8 +2982,29 @@ drones=drones.filter((q,qi)=>{let _coarse=q.owner!==me&&(q.x-me.x)**2+(q.y-me.y)
    if(q.mineTgt){let _ma=Math.atan2(q.y-q.mineTgt.y,q.x-q.mineTgt.x),_mr=q.mineTgt.r+90;tx=q.mineTgt.x+Math.cos(_ma)*_mr;ty=q.mineTgt.y+Math.sin(_ma)*_mr}}
   q._flee=0;{let _th=null,_td=1e9;for(let e of _enemyList()){let d=Math.hypot(q.x-e.x,q.y-e.y)-e.r;if(d<_td){_td=d;_th=e}}
    if(_th&&_td<380){q._flee=1;let _ax=q.x-_th.x,_ay=q.y-_th.y,_ad=Math.hypot(_ax,_ay)||1,_hx=q.owner.x-q.x,_hy=q.owner.y-q.y,_hd=Math.hypot(_hx,_hy)||1;tx=q.x+_ax/_ad*320+_hx/_hd*180;ty=q.y+_ay/_ad*320+_hy/_hd*180}} // enemy close: flee away + toward Earth, overrides mining target until clear
+  q._mineDes=null;
+  if(!q._flee&&(q.shard||q.mineTgt)){
+   let _tgt=q.shard||q.mineTgt;
+   if(q._mineDirTgt!==_tgt){q._mineDirTgt=_tgt;let _rx=q.x-_tgt.x,_ry=q.y-_tgt.y,_rd=Math.hypot(_rx,_ry)||1;let _tv=((q.dvx??q.owner.vx)-(_tgt.vx||0))*(-_ry/_rd)+((q.dvy??q.owner.vy)-(_tgt.vy||0))*(_rx/_rd);q._mineDir=Math.abs(_tv)>8?Math.sign(_tv):((q.mSlot||0)%2?-1:1)}
+   if(q.shard){
+    let _sh=q.shard,_dx=_sh.x-q.x,_dy=_sh.y-q.y,_dist=Math.hypot(_dx,_dy)||1,_blocker=null,_bProj=1e9;
+    if(_dist<1100)gridEach(_gridAst,q.x+_dx/2,q.y+_dy/2,_dist/2+170,a2=>{if(a2.dead)return;let _t=((a2.x-q.x)*_dx+(a2.y-q.y)*_dy)/(_dist*_dist);if(_t<.02||_t>.98)return;let _px=q.x+_dx*_t,_py=q.y+_dy*_t;let _shD=Math.hypot(_sh.x-a2.x,_sh.y-a2.y);
+     if(Math.hypot(a2.x-_px,a2.y-_py)<a2.r+46&&_shD>a2.r+16&&_t<_bProj){_bProj=_t;_blocker=a2}
+     else if(_shD<=a2.r+16&&Math.hypot(q.x-a2.x,q.y-a2.y)>a2.r+46){_blocker=a2;_bProj=_t}});
+    let _tx,_ty,_bvx,_bvy;
+    if(_blocker){let _a=_blocker,_angQ=Math.atan2(q.y-_a.y,q.x-_a.x),_angS=Math.atan2(_sh.y-_a.y,_sh.x-_a.x);let _dAng=((_angS-_angQ+Math.PI*3)%(Math.PI*2))-Math.PI;if(Math.abs(_dAng)>2.6)_dAng=(q._mineDir||1)*Math.PI;let _wp=_angQ+Math.max(-.95,Math.min(.95,_dAng));_tx=_a.x+Math.cos(_wp)*(_a.r+80);_ty=_a.y+Math.sin(_wp)*(_a.r+80);_bvx=_a.vx;_bvy=_a.vy}
+    else{_tx=_sh.x;_ty=_sh.y;_bvx=_sh.vx||0;_bvy=_sh.vy||0}
+    let _ddx=_tx-q.x,_ddy=_ty-q.y,_dd=Math.hypot(_ddx,_ddy)||1;let _sp=Math.min(170,Math.sqrt(170*Math.max(0,_dd-12))+24);
+    q._mineDes=[_bvx+_ddx/_dd*_sp,_bvy+_ddy/_dd*_sp];
+   }else{
+    let _a=q.mineTgt,_rx=q.x-_a.x,_ry=q.y-_a.y,_d=Math.hypot(_rx,_ry)||1,_nx=_rx/_d,_ny=_ry/_d;
+    let _err=_d-(_a.r+90);let _vr=-Math.max(-120,Math.min(150,_err*1.3));
+    let _vt=(q._mineDir||1)*38*Math.max(.25,Math.min(1,1-_err/300));
+    q._mineDes=[_a.vx+_nx*_vr-_ny*_vt,_a.vy+_ny*_vr+_nx*_vt];
+   }
+  }
  }
- q.px=q.x;q.py=q.y;let dx2=tx-q.x,dy2=ty-q.y,dd2=Math.hypot(dx2,dy2)||1;let _bv=(q.kind==='fight'&&q.fightTgt)?q.fightTgt:q.owner;let _spd=q._flee?185:(q.shard?170:((q.kind==='mine'&&q.mineTgt)?150:(q.kind==='fight'?110:130))),_arr=q.kind==='fight'?.9:1.4;let desX=(_bv.vx||0)+dx2/dd2*Math.min(_spd,dd2*_arr),desY=(_bv.vy||0)+dy2/dd2*Math.min(_spd,dd2*_arr); // pursuit matches target velocity
+ q.px=q.x;q.py=q.y;let dx2=tx-q.x,dy2=ty-q.y,dd2=Math.hypot(dx2,dy2)||1;let _bv=(q.kind==='fight'&&q.fightTgt)?q.fightTgt:q.owner;let _spd=q._flee?185:(q.shard?170:((q.kind==='mine'&&q.mineTgt)?150:(q.kind==='fight'?110:130))),_arr=q.kind==='fight'?.9:1.4;let desX=(_bv.vx||0)+dx2/dd2*Math.min(_spd,dd2*_arr),desY=(_bv.vy||0)+dy2/dd2*Math.min(_spd,dd2*_arr);if(q._mineDes){desX=q._mineDes[0];desY=q._mineDes[1]} // mining: asteroid/shard-frame desired velocity (fix76), others pursuit matches target velocity
  let _idle=!(q.kind==='fight'&&q.fightTgt)&&!(q.kind==='mine'&&(q.shard||q.mineTgt))&&!q.transit;
  if(_idle){let _om=q._omega||.28,_cx=dx2*1.6,_cy=dy2*1.6,_cm=Math.hypot(_cx,_cy),_ccap=dd2>300?150:90;if(_cm>_ccap){_cx*=_ccap/_cm;_cy*=_ccap/_cm} // far from ring after target loss: return correction 150 (was 90), settles to 90 near ring
   desX=q.owner.vx-Math.sin(_idleAng)*_om*_ringR+_cx;desY=q.owner.vy+Math.cos(_idleAng)*_om*_ringR+_cy} // slot-velocity feedforward + correction (was: chase moving slot point with speed cap 110 vs slot tangential 89 at R200 = 104-unit lag, chord-cutting cluster)
@@ -2996,12 +3023,13 @@ drones=drones.filter((q,qi)=>{let _coarse=q.owner!==me&&(q.x-me.x)**2+(q.y-me.y)
  if(_od<_oR+60){let _push=150*(1-Math.max(0,_od-_oR-14)/46);desX+=_odx/_od*_push;desY+=_ody/_od*_push} // surface avoidance inside R+60 only (mining ring +82 was inside old R+84 zone, constantly pushed)
  if(q.kind==='fight'&&!_idle){let _lp=1-Math.exp(-_qdt/.35);q.sdesX=q.sdesX===undefined?desX:q.sdesX+(desX-q.sdesX)*_lp;q.sdesY=q.sdesY===undefined?desY:q.sdesY+(desY-q.sdesY)*_lp;desX=q.sdesX;desY=q.sdesY} // pursuit desired velocity low-passed; idle feedforward already smooth, low-pass only added rotating lag
  if(_idle){let _om=q._omega||.28;q.ffx=-_om*_om*_odx;q.ffy=-_om*_om*_ody} // centripetal feedforward: ring tracking slot error 104 -> ~2 in sim
+ if(q.kind==='mine')gridEach(_gridAst,q.x,q.y,340,a2=>{if(a2.dead)return;let _rx=q.x-a2.x,_ry=q.y-a2.y,_d=Math.hypot(_rx,_ry)||1,_keep=a2.r+42;if(_d>_keep+110)return;let _nx=_rx/_d,_ny=_ry/_d;let _allow=Math.sqrt(170*Math.max(0,_d-_keep))+6;let _desRad=(desX-a2.vx)*_nx+(desY-a2.vy)*_ny;if(_desRad<-_allow){desX+=_nx*(-_allow-_desRad);desY+=_ny*(-_allow-_desRad)}if(_d<_keep){let _push=(_keep-_d)*2.2+34;desX+=_nx*_push;desY+=_ny*_push}}); // mining keep-out: braking curve caps closing speed, hard push-out inside surface+42
  let _gain=_idle?2.0:(q.kind==='fight'?1.4:2.2);let _ax=(desX-(q.dvx??q.owner.vx))*_gain+(q.ffx||0),_ay=(desY-(q.dvy??q.owner.vy))*_gain+(q.ffy||0),_am=Math.hypot(_ax,_ay),_cap=_idle?170:(q.kind==='fight'?120:160);if(_am>_cap){_ax*=_cap/_am;_ay*=_cap/_am}q.dvx=(q.dvx??q.owner.vx)+_ax*_qdt;q.dvy=(q.dvy??q.owner.vy)+_ay*_qdt; // propulsion thrust cap 160 u/s^2, gravity applied next line at full strength
  {let[pgx,pgy]=accel(q.x,q.y);q.dvx+=pgx*_qdt;q.dvy+=pgy*_qdt} // uniform gravity: drones feel sun+planet gravity like everything else, steering is propulsion on top
  q.x+=q.dvx*_qdt;q.y+=q.dvy*_qdt;q.vx=q.dvx;q.vy=q.dvy;
  if(q.kind==='mine'){let _nearSh=[];gridEach(_gridShard,q.x,q.y,220,sh=>_nearSh.push(sh));for(let sh of _nearSh){let dx=sh.x-q.x,dy=sh.y-q.y,d=Math.hypot(dx,dy)||1;if(d<190){let pull=_qdt*(240+1500*Math.pow(1-d/190,2));sh.vx-=dx/d*pull;sh.vy-=dy/d*pull;let rvx=sh.vx-q.dvx,rvy=sh.vy-q.dvy,vr=(rvx*dx+rvy*dy)/d,damp=1-Math.exp(-3*_qdt);sh.vx-=(rvx-vr*dx/d)*damp;sh.vy-=(rvy-vr*dy/d)*damp;sh.shrink=Math.max(.25,Math.min(1,d/90))} // mini-magnet: accelerating pull, tangential damping, shrink as it nears
   if(d<18){sh.life=0;shards=shards.filter(x=>x!==sh);if(q.shard===sh)q.shard=null;if(sh.kind==='min')q.owner.min+=sh.amt||8;else q.owner.gas+=sh.amt||6;addBurst(q.x,q.y,q.dvx,q.dvy,4,[sh.kind==='min'?'#59d7f2':'#3cb54a','#ffffff'],35,.25,1.8,true);if(q.owner===me)sfx('collect',{x:q.x,y:q.y})}}}
- if(q.kind==='mine'){let ba=(q.mineTgt&&!q.mineTgt.dead&&(q.mineTgt.x-q.x)**2+(q.mineTgt.y-q.y)**2<460*460)?q.mineTgt:null;if(!ba){let bdd=460*460;gridEach(_gridAst,q.x,q.y,500,a2=>{if(a2.dead)return;let d=(a2.x-q.x)**2+(a2.y-q.y)**2;if(d<bdd&&Math.hypot(a2.x-q.owner.x,a2.y-q.owner.y)<=earthVision(q.owner)){bdd=d;ba=a2}})}q.owner.min+=(ba?.8:.25)*_qdt;if(ba&&q.cd<=0){q.cd=.7;let a=Math.atan2(ba.y-q.y,ba.x-q.x);addBurst(q.x+Math.cos(a)*16,q.y+Math.sin(a)*16,q.vx,q.vy,3,['#e5484d','#ffffff'],35,.16,1.8,true);bullets.push({owner:q.owner,dmg:8,src:'mineDrone',x:q.x,y:q.y,px:q.x,py:q.y,vx:q.owner.vx+Math.cos(a)*320,vy:q.owner.vy+Math.sin(a)*320,life:1.6,age:0,shotId:null});sfx('mineTick',{x:q.x,y:q.y,own:q.owner===me})}}
+ if(q.kind==='mine'){let ba=(q.mineTgt&&!q.mineTgt.dead&&(q.mineTgt.x-q.x)**2+(q.mineTgt.y-q.y)**2<460*460)?q.mineTgt:null;if(!ba){let bdd=460*460;gridEach(_gridAst,q.x,q.y,500,a2=>{if(a2.dead)return;let d=(a2.x-q.x)**2+(a2.y-q.y)**2;if(d<bdd&&Math.hypot(a2.x-q.owner.x,a2.y-q.owner.y)<=earthVision(q.owner)){bdd=d;ba=a2}})}q.owner.min+=(ba?.8:.25)*_qdt;if(ba&&q.cd<=0){q.cd=.7;let _lead=Math.hypot(ba.x-q.x,ba.y-q.y)/320;let a=Math.atan2(ba.y+(ba.vy-q.owner.vy)*_lead-q.y,ba.x+(ba.vx-q.owner.vx)*_lead-q.x);addBurst(q.x+Math.cos(a)*16,q.y+Math.sin(a)*16,q.vx,q.vy,3,['#e5484d','#ffffff'],35,.16,1.8,true);bullets.push({owner:q.owner,dmg:8,src:'mineDrone',x:q.x,y:q.y,px:q.x,py:q.y,vx:q.owner.vx+Math.cos(a)*320,vy:q.owner.vy+Math.sin(a)*320,life:1.6,age:0,shotId:null});sfx('mineTick',{x:q.x,y:q.y,own:q.owner===me})}}
  else if(q.cd<=0){let best=null,bd=1e18;
   if(q.fightTgt&&q.fightTgt.hp>0&&(q.fightTgt.slots||q.fightTgt.isMoon||q.fightTgt.kind==='fight'||q.fightTgt.kind==='mine')&&(q.fightTgt.x-q.x)**2+(q.fightTgt.y-q.y)**2<430*430)best=q.fightTgt;
   else if(!q.fightTgt){let _mt=MOONS.filter(m=>!m.dead&&m.owner&&m.owner!==q.owner&&!sameTeam(q.owner,m.owner)) /*committed: shoot only pursuit target*/ .map(m=>{let mp=moonPos(m,simTime);let t=m._ftgt||(m._ftgt={isMoon:true,moon:m});t.x=mp.x;t.y=mp.y;t.vx=mp.vx;t.vy=mp.vy;t.hp=m.hp;t.owner=m.owner;return t});for(let p of[...allPlanets,..._mt,...drones.filter(z=>z.owner!==q.owner&&(z.kind==='fight'||z.kind==='mine'))]){if(p===q.owner||p.hp<=0||sameTeam(q.owner,p.owner||p))continue;if(Math.hypot(p.x-q.owner.x,p.y-q.owner.y)>earthVision(q.owner))continue;let _raw=(p.x-q.x)**2+(p.y-q.y)**2;if(_raw>=430*430)continue;let _om2=MOONS.find(m=>m.owner===q.owner&&!m.dead),_omp=_om2?moonPos(_om2,simTime):null,_atk=p.kind==='fight'&&(p.fightTgt===q.owner||(p.fightTgt&&p.fightTgt.isMoon&&p.fightTgt.owner===q.owner)||Math.hypot(p.x-q.owner.x,p.y-q.owner.y)<=planetRadius(q.owner)+430||(_omp&&Math.hypot(p.x-_omp.x,p.y-_omp.y)<=MOON_R+430));let d=(_atk?0:(p.slots?1:(p.isMoon?2:(p.kind==='fight'?3:4))))*1e12+_raw;if(d<bd){bd=d;best=p}}} // shoot attacker > earth > moon > fighter > mining; drones/satellites never target satellites
@@ -3188,7 +3216,7 @@ let _tc=performance.now()-_tt;__prof.traj=__prof.traj*.85+_tc*.15;window._trajIn
   let fieldR=planetRadius(me)+260;if(!dead&&!landedOn&&counts(me,22)&&m.owner!==me&&md<fieldR+200){ // manipulated gravity field: boundary = surface-relative capture range
    ctx.save();ctx.strokeStyle='rgba(89,215,242,.55)';ctx.lineWidth=3/cam.z;ctx.setLineDash([14/cam.z,9/cam.z]);ctx.beginPath();ctx.arc(me.rx,me.ry,fieldR,0,6.29);ctx.stroke();ctx.setLineDash([]);text('gravity field',me.rx,me.ry-fieldR-10/cam.z,11/cam.z,'rgba(89,215,242,.8)');
    ctx.restore()}
-  if(m.owner!==me){ctx.beginPath();ctx.arc(mp.x,mp.y,m.r,0,6.29);ctx.fillStyle='#c8ccd4';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.3)';ctx.stroke();ctx.fillStyle='rgba(90,95,105,.5)';ctx.beginPath();ctx.arc(mp.x-10,mp.y-6,7,0,6.29);ctx.fill();ctx.beginPath();ctx.arc(mp.x+12,mp.y+10,5,0,6.29);ctx.fill()} // owned disc drawn in drawPlanet over building bases
+  if(m.owner!==me){drawMoonDisc(ctx,mp.x,mp.y,m.r)} // owned disc drawn in drawPlanet over building bases
   if(m.cap>0&&m.owner!==me&&m.capState){let _cp=Math.min(1,m.cap/18),_pulse=.5+.5*Math.sin(performance.now()/280);
    ctx.save();ctx.strokeStyle='rgba(89,215,242,'+(.28+.4*_cp)+')';ctx.lineWidth=(2+2*_cp)/cam.z;ctx.setLineDash([10/cam.z,7/cam.z]);ctx.lineDashOffset=-performance.now()/22; // tether lines owner->moon, tightening with progress
    for(let _k=-1;_k<=1;_k++){let _ta=Math.atan2(mp.y-me.ry,mp.x-me.rx)+_k*.16*(1-_cp*.7);ctx.beginPath();ctx.moveTo(me.rx+Math.cos(_ta)*planetRadius(me),me.ry+Math.sin(_ta)*planetRadius(me));ctx.lineTo(mp.x-Math.cos(_ta)*(m.r+6),mp.y-Math.sin(_ta)*(m.r+6));ctx.stroke()}ctx.setLineDash([]);
