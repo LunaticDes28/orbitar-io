@@ -9,6 +9,25 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-27-beta1-fix80
+
+- BUG Earth disappears landing/takeoff: landing-light `let col` was
+  comment-swallowed, ReferenceError aborted draw before drawPlanet(me)
+  whenever near a planet and not landed (visible while landed because
+  block skipped). Fixed; state-machine draw test approach/landed/
+  takeoff/far all draw Earth.
+- Thruster volume .16/.24 -> .11/.165 (100%/150%), attack/release
+  ~0.4s smooth ramps. Laser stable steady 1500Hz + 750/3000 harmonics,
+  gain .07 -> .045, no sweep fluctuation. Drone piu heavier metallic
+  partials + body (fighter 4200/2900/520, mining 3100/2150/390).
+- Music recomposed epic + moving: 108 BPM (bar 2.22s, was 60 BPM/4s),
+  Dm Gm Bb A | Dm F Gm A, original brass theme question/answer
+  (D5 F5 A5... rises E6, resolves D), pulsing bass + strings ostinato
+  eighths, strings pad, choir, timpani from bar 1. Default music vol
+  30% -> 45%; motif peak .030 -> .072 (audible level ~3.6x, still
+  below effects, ducking kept). Audit: old music ran but was buried
+  (peak .0045 at defaults) and slow.
+
 ## 2026-12-27-beta1-fix79
 
 - Settings button (approved preview): ⚙ Settings top-left in lobby,

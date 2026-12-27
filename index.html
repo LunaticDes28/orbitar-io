@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix79">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-27-beta1-fix80">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -118,7 +118,7 @@ body.inGame #settingsPanel{top:124px}
 <div id=roomBar class=box><span class="roomCode out" id=roomCode>Menu</span><button id=roomCopy>Copy link</button><button id=menuBtn>Menu</button></div>
 <div id=sys class=out><small>Star system</small>Gamma Serpens</div>
 <button id=invBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:384px;display:none;background:#2b6cb0">Invulnerable: ON</button><button id=termBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:422px;background:#a32727">Terminate</button><button id=focusBtn class=box style="position:absolute;right:12px;width:150px;height:34px;padding:0;box-sizing:border-box;font-size:13px;font-weight:700;border-radius:9px;text-align:center;z-index:8;pointer-events:auto;color:#fff;top:346px">FOV: Focus</button><div id=board class=box><h3 id=roomTitle class=out>9 Planets</h3><div id=boardRows></div></div>
-<button id=settingsBtn aria-expanded="false" aria-controls="settingsPanel">⚙ Settings</button><div id=settingsPanel role="dialog" aria-label="Settings"><h3>Settings</h3><div class=setRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume"></div><div class=setRow><button id=musicBtn>Music: On</button><input id=musicVol type=range min=0 max=100 value=30 title="Music volume (relative to sound)"></div></div>
+<button id=settingsBtn aria-expanded="false" aria-controls="settingsPanel">⚙ Settings</button><div id=settingsPanel role="dialog" aria-label="Settings"><h3>Settings</h3><div class=setRow><button id=sfxBtn>Sound: On</button><input id=sfxVol type=range min=0 max=100 value=50 title="Sound volume"></div><div class=setRow><button id=musicBtn>Music: On</button><input id=musicVol type=range min=0 max=100 value=45 title="Music volume (relative to sound)"></div></div>
 <div id=lobby><div class="sheet out"><svg width="210" height="150" viewBox="0 0 210 150" aria-hidden="true"><ellipse cx="105" cy="78" rx="98" ry="52" fill="none" stroke="#4a5260" stroke-width="4" stroke-dasharray="22 11"/><polygon points="18,28 34,20 42,34 30,44 16,40" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><polygon points="176,112 192,104 200,118 188,128 174,124" fill="#a85f28" stroke="#7a441c" stroke-width="3"/><circle cx="105" cy="75" r="46" fill="#3cb54a"/><clipPath id="pc"><circle cx="105" cy="75" r="46"/></clipPath><g clip-path="url(#pc)" fill="#6fc3e7"><ellipse cx="82" cy="52" rx="24" ry="17"/><ellipse cx="128" cy="66" rx="20" ry="15"/><ellipse cx="94" cy="102" rx="22" ry="14"/><ellipse cx="132" cy="104" rx="13" ry="10"/></g><circle cx="105" cy="75" r="45" fill="none" stroke="#1e7a3a" stroke-width="5"/><path d="M68 48 A45 45 0 0 1 126 36" fill="none" stroke="#2f7fb8" stroke-width="5"/></svg><h1>orbitar.io</h1><div id=haltOverlay></div><input id=name value="Commander 1" maxlength="24" placeholder="Name"><button id=playBtn>Play</button><div class=modeRow><button id=soloBtn>Singleplayer</button><button id=roomToggle>Room</button></div><div class=modeRow><button id=sandboxBtn>Sandbox</button></div><div class=modeRow><button id=helpBtn>How to play</button><button id=recordsBtn>Records</button></div><div id=roomRow><input id=room placeholder="CODE" maxlength="12"><button id=createBtn>Create</button><button id=joinBtn>Join</button></div><div id=net>Play = public arena, everyone together</div><div id=helpBox style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);align-items:center;justify-content:center"><div style="background:#1c222b;border-radius:14px;padding:20px;max-width:min(920px,94vw);width:920px;max-height:88vh;display:flex;gap:16px;text-align:left;font-size:14px;line-height:1.5;color:#fff"><div class=helpNav style="display:flex;flex-direction:column;gap:8px;min-width:150px;align-self:stretch"><button data-sec=Basics>Basics</button><button data-sec=Buildings>Buildings</button><button data-sec=Research>Research</button><button data-sec=Combat>Combat</button><button data-sec=Exploration>Exploration</button><button data-sec=Records>Records</button><button id=helpClose style="margin-top:auto;width:150px;height:44px;padding:0 12px;box-sizing:border-box;background:#d92b2b;color:#fff;font-weight:700;font-size:14px;text-align:left;border-radius:9px;cursor:pointer">Close</button></div><div id=helpBody style="overflow:auto;flex:1;padding-right:6px"></div></div></div></div></div>
 <div id=panel class=box></div><div id=destroyBox class=out>Destroy</div><div id=slotTip class=out></div>
 <div id=emergency><div>EMERGENCY — sun fall</div></div>
@@ -128,7 +128,7 @@ body.inGame #settingsPanel{top:124px}
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=fps class=out style="position:absolute;right:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-27-beta1-fix79';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-27-beta1-fix80';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -910,7 +910,7 @@ function sfxSave(){try{localStorage.setItem('planetarSfx',JSON.stringify(_sfxPre
 // Original generative ambient space-opera music, synthesized, no assets.
 // Slow string pads + sparse brass-like motif + choir detune + timpani in
 // combat. Motif is original (D-F-A-G-F-E-D), not any film theme.
-let _musicPrefs={vol:.30,muted:false}; // default 30% of SFX level, ambient under effects
+let _musicPrefs={vol:.45,muted:false}; // fix80 default 45% (was 30%): old motif peak .030 x gain .15=.0045 buried, felt unchanged
 try{let _mp=JSON.parse(localStorage.getItem('planetarMusic')||'null');if(_mp&&Number.isFinite(+_mp.vol)){_musicPrefs.vol=Math.max(0,Math.min(1,+_mp.vol));_musicPrefs.muted=!!_mp.muted}}catch(e){}
 function musicSave(){try{localStorage.setItem('planetarMusic',JSON.stringify(_musicPrefs))}catch(e){}}
 let _musicGain=null,_musicDuck=null,_musicTimer=null,_musicBar=0,_musicNextT=0,_musicIntensity=0;
@@ -919,11 +919,11 @@ function musicDuck(){if(!_ac||!_musicDuck)return;let t=_ac.currentTime;
  try{_musicDuck.gain.cancelScheduledValues(t);_musicDuck.gain.setTargetAtTime(.38,t,.05);
   _musicDuck.gain.setTargetAtTime(1,t+.45,.70)}catch(e){}} // explosions push music down, slow smooth return
 function _midi(m){return 440*Math.pow(2,(m-69)/12)}
-function _musicVoice(midi,t,dur,type,peak,lpHz,detune){let o=_ac.createOscillator();o.type=type;
+function _musicVoice(midi,t,dur,type,peak,lpHz,detune,atk){let o=_ac.createOscillator();o.type=type;
  o.frequency.value=_midi(midi);if(detune)o.detune.value=detune;
  let fl=_ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lpHz;fl.Q.value=.5;
  let g=_ac.createGain();g.gain.setValueAtTime(.0001,t);
- g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+Math.min(1.2,dur*.35));
+ g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+(atk||Math.min(.18,dur*.3))); // brass/ostinato speak fast, pads pass slow atk
  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(fl);fl.connect(g);g.connect(_musicDuck);
  let wet=_ac.createGain();wet.gain.value=.5;g.connect(wet);if(_verbIn)wet.connect(_verbIn);
@@ -935,37 +935,34 @@ function _musicTimpani(t,peak){let o=_ac.createOscillator();o.type='sine';
  o.connect(g);g.connect(_musicDuck);
  let wet=_ac.createGain();wet.gain.value=.6;g.connect(wet);if(_verbIn)wet.connect(_verbIn);
  o.start(t);o.stop(t+.8)}
-const MUSIC_CHORDS=[[50,53,57],[46,50,53],[53,57,60],[48,52,55],[50,53,57],[46,50,53],[43,46,50],[45,49,52]]; // 8-bar arc Dm Bb F C | Dm Bb Gm A(dominant)->resolve Dm, original
-const MUSIC_MOTIF=[62,0,65,0,69,67,65,0,64,0,62,0,60,62,0,0]; // original slow motif, half-note steps
-const MUSIC_ANSWER=[65,0,69,0,72,70,69,0,67,0,65,0,64,0,62,0]; // answer phrase: motif developed higher, resolves down
-const MUSIC_COUNTER=[57,0,60,0,62,60,58,0,57,0,55,0,53,55,0,0]; // counter-melody under motif in combat
-function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%8],inten=_musicIntensity;
- for(let m of chord){_musicVoice(m,t,4.4,'sawtooth',.040+.018*inten,650+950*inten,-6); // pad swell grows with combat
-  if(inten>.3)_musicVoice(m+12,t,4.4,'sawtooth',.008,1200+900*inten,9)} // octave shimmer in combat
- if(inten>.45)_musicVoice(chord[0]+19,t,4.4,'triangle',.013,900+700*inten,5); // choir fifth above root, epic weight
- _musicVoice(chord[0]-12,t,4.4,'triangle',.055,420,0); // bass root
- _musicVoice(chord[0]-5,t+2,2.2,'triangle',.038+.02*inten,460,0); // bass fifth movement mid-bar
- if(inten>.55)_musicVoice(chord[0],t+3,1.1,'triangle',.030,520,0); // bass octave approach into next bar
- if(bar%2===0){let phrase=(bar/2)%4,src=phrase===2?MUSIC_ANSWER:MUSIC_MOTIF,base=(phrase%2)*8;
-  for(let i=0;i<4;i++){let m=src[base+i*2];if(!m)continue;
-   _musicVoice(m,t+i*1.0,1.5,'sawtooth',.030+.050*inten,1100+1200*inten,0); // brass motif, develops to answer phrase bar 5-6
-   if(inten>.5)_musicVoice(m-7,t+i*1.0,1.5,'sawtooth',.016+.02*inten,900+800*inten,-4)} // brass harmony fifth below
-  if(inten>.25){for(let i=0;i<4;i++){let m=MUSIC_COUNTER[base+i*2];if(m)
-   _musicVoice(m,t+i*1.0+.5,1.2,'triangle',.014+.02*inten,800+600*inten,3)}}} // counter-melody off-beats
- if(inten>.32){_musicTimpani(t,.11*inten);_musicTimpani(t+2,.09*inten);
-  if(inten>.65){_musicTimpani(t+3,.08*inten);_musicTimpani(t+3.5,.06*inten)}}
- _musicIntensity*=.86} // slower decay: explore->combat->resolve arc breathes
+const MUSIC_BPM=108,MUSIC_BAR=240/MUSIC_BPM; // fix80: 108 BPM, bar 2.22s (was 4.0s = 60 BPM slow pads)
+const MUSIC_CHORDS=[[50,53,57],[55,58,62],[58,62,65],[57,61,64],[50,53,57],[53,57,60],[55,58,62],[57,61,64]]; // Dm Gm Bb A | Dm F Gm A : i-iv-VI-V tension, V resolves to Dm (was Dm Bb F C loop)
+const MUSIC_THEME=[[74,0,77,81,0,81,79,77],[79,0,82,81,79,0,74,0],[77,0,82,86,0,82,81,79],[81,0,85,88,0,85,81,0],[86,0,81,77,74,0,77,81],[84,0,81,77,81,0,84,86],[82,0,79,74,79,0,82,85],[85,0,81,76,74,0,0,0]]; // original brass theme, eighth-note grid: bars1-4 question rises to E6 over A, bars5-8 answer falls home to D
+function _musicScheduleBar(bar,t){let chord=MUSIC_CHORDS[bar%8],inten=_musicIntensity,beat=MUSIC_BAR/4,e8=beat/2,root=chord[0];
+ for(let m of chord)_musicVoice(m,t,MUSIC_BAR*1.05,'sawtooth',.034+.016*inten,750+800*inten,-6,.55); // strings pad
+ _musicVoice(root+19,t,MUSIC_BAR,'triangle',.016+.012*inten,1100,5,.5); // choir fifth
+ _musicVoice(root+24,t,MUSIC_BAR,'triangle',.008+.008*inten,1400,-4,.6); // choir octave shimmer
+ for(let i=0;i<8;i++){let bm=root-12+[0,0,12,0,7,0,12,7][i]; // pulsing bass ostinato, driving eighths
+  _musicVoice(bm,t+i*e8,e8*.92,'triangle',.052+.02*inten,520,0,.02);
+  _musicVoice(chord[i%3]+12,t+i*e8,e8*.8,'sawtooth',.011+.013*inten,1500+900*inten,4,.015)} // strings ostinato arpeggio
+ let theme=MUSIC_THEME[bar%8];
+ for(let i=0;i<8;i++){let m=theme[i];if(!m)continue;let dur=e8*(theme[i+1]?1.6:2.6);
+  _musicVoice(m,t+i*e8,dur,'sawtooth',.072+.03*inten,1700+900*inten,0,.045); // brass theme, clear from bar 1
+  _musicVoice(m-7,t+i*e8,dur,'sawtooth',.020+.016*inten,1200,0,.05)} // brass harmony fifth below
+ _musicTimpani(t,.075+.05*inten);_musicTimpani(t+2*beat,.06+.04*inten);
+ _musicTimpani(t+3.5*beat,.05+.04*inten);if(inten>.5)_musicTimpani(t+3.75*beat,.055*inten);
+ _musicIntensity*=.88} // dynamics arc: explore already moving, combat adds weight, resolve decays
 function musicStart(){if(_musicPrefs.muted)return;if(!sfxInit(true)||!_ac)return;
  if(!_musicGain){_musicGain=_ac.createGain();_musicDuck=_ac.createGain();_musicDuck.gain.value=1;
   _musicDuck.connect(_musicGain);_musicGain.connect(_master);musicGainUpdate()}
  if(_musicTimer)return;_musicNextT=Math.max(_ac.currentTime+.1,_musicNextT||0);
  _musicTimer=setInterval(()=>{try{if(_musicPrefs.muted||!_ac)return;
-  while(_musicNextT<_ac.currentTime+1.2){_musicScheduleBar(_musicBar++,_musicNextT);_musicNextT+=4.0}}catch(e){}},300)} // music scheduler can never throw (fix72)
+  while(_musicNextT<_ac.currentTime+1.2){_musicScheduleBar(_musicBar++,_musicNextT);_musicNextT+=MUSIC_BAR}}catch(e){}},300)} // music scheduler can never throw (fix72)
 function musicUi(){let b=document.getElementById('musicBtn'),v=document.getElementById('musicVol');
  if(b)b.textContent=(_musicPrefs.muted||_musicPrefs.vol<=0)?'Music: Off':'Music: On';
  if(v)v.value=Math.round(_musicPrefs.vol*100)}
 function musicToggle(){_musicPrefs.muted=!_musicPrefs.muted;musicSave();musicGainUpdate();musicUi();
- if(!_musicPrefs.muted){if(_musicPrefs.vol<=0)_musicPrefs.vol=.30;musicSave();musicUi();musicStart()}}
+ if(!_musicPrefs.muted){if(_musicPrefs.vol<=0)_musicPrefs.vol=.45;musicSave();musicUi();musicStart()}}
 let _sfxUnlocked=false;
 function sfxResume(){if(!_ac)return;try{let r=_ac.resume&&_ac.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}} // Safari: resume() may not return a promise; .catch on undefined threw and audio never unlocked
 function sfxInit(fromGesture){if(_ac){if(_ac.state!=='running')sfxResume();return true}if(!fromGesture)return false; // fix73: never create AudioContext outside a gesture (Safari suspended-born context may never resume); phys sounds before first gesture are dropped, unlock creates it
@@ -1007,10 +1004,10 @@ const SFX_DEF={ // fix69 scifi-war palette: sub thump + filtered noise + metalli
  kinetic:{thr:55,layers:[{t:'noise',ft:'lowpass',f:2600,f2:500,dur:.09,g:.20},{t:'tone',w:'sine',f:110,f2:45,dur:.14,g:.21},{t:'noise',ft:'bandpass',f:900,f2:600,dur:.06,g:.06,q:8}]},
  twin:{thr:45,layers:[{t:'noise',ft:'lowpass',f:2200,f2:600,dur:.06,g:.14},{t:'tone',w:'sine',f:140,f2:60,dur:.09,g:.14}]},
  defense:{thr:90,layers:[{t:'noise',ft:'bandpass',f:1800,f2:900,dur:.05,g:.10,q:6},{t:'tone',w:'sine',f:420,f2:180,dur:.07,g:.085}]},
- laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2400,f2:1300,dur:.38,g:.065,ff:2400,ff2:1300,q:6},{t:'tone',w:'sine',f:1200,f2:650,dur:.38,g:.03}]},
+ laser:{thr:280,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1500,f2:1480,dur:.38,g:.045,ff:1500,ff2:1480,q:8},{t:'tone',w:'sine',f:750,f2:740,dur:.38,g:.02},{t:'tone',w:'sine',f:3000,f2:2960,dur:.38,g:.008}]},
  whoosh:{thr:300,layers:[{t:'noise',ft:'lowpass',f:300,f2:900,dur:.70,g:.30,atk:.10},{t:'tone',w:'sine',f:48,f2:80,dur:.70,g:.26,atk:.10}]},
- zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2600,f2:900,ff:2600,ff2:900,dur:.12,g:.09,q:7},{t:'tone',w:'sine',f:1300,f2:450,dur:.11,g:.05},{t:'noise',ft:'bandpass',f:3400,f2:1400,dur:.04,g:.025,q:9}]},
- mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1900,f2:650,ff:1900,ff2:650,dur:.12,g:.075,q:7},{t:'tone',w:'sine',f:950,f2:325,dur:.11,g:.042},{t:'noise',ft:'bandpass',f:2600,f2:1000,dur:.04,g:.022,q:9}]},
+ zap:{thr:95,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:2600,f2:900,ff:2600,ff2:900,dur:.13,g:.09,q:7},{t:'tone',w:'sine',f:1300,f2:450,dur:.12,g:.05},{t:'tone',w:'sine',f:4200,f2:1800,dur:.09,g:.030},{t:'tone',w:'sine',f:2900,f2:1200,dur:.11,g:.025},{t:'tone',w:'sine',f:520,f2:180,dur:.13,g:.06},{t:'noise',ft:'bandpass',f:3400,f2:1400,dur:.04,g:.025,q:9}]},
+ mineTick:{thr:115,layers:[{t:'tone',w:'sawtooth',ft:'bandpass',f:1900,f2:650,ff:1900,ff2:650,dur:.13,g:.075,q:7},{t:'tone',w:'sine',f:950,f2:325,dur:.12,g:.042},{t:'tone',w:'sine',f:3100,f2:1350,dur:.09,g:.026},{t:'tone',w:'sine',f:2150,f2:900,dur:.11,g:.022},{t:'tone',w:'sine',f:390,f2:140,dur:.13,g:.052},{t:'noise',ft:'bandpass',f:2600,f2:1000,dur:.04,g:.022,q:9}]},
  hit:{thr:70,layers:[{t:'noise',ft:'bandpass',f:1100,f2:600,dur:.09,g:.17,q:10},{t:'noise',ft:'lowpass',f:1600,f2:500,dur:.07,g:.17},{t:'tone',w:'sine',f:180,f2:80,dur:.10,g:.15}]},
  thump:{thr:90,layers:[{t:'noise',ft:'lowpass',f:420,f2:120,dur:.18,g:.26},{t:'tone',w:'sine',f:90,f2:38,dur:.18,g:.24}]},
  shield:{thr:130,layers:[{t:'tone',w:'sine',f:196,f2:147,dur:.35,g:.14},{t:'tone',w:'sine',f:392,f2:294,dur:.30,g:.06}]},
@@ -1106,8 +1103,8 @@ function sfxInner(kind,opts){opts=opts||{};let def=SFX_DEF[kind];if(!def||_sfxPr
 // up: sfxLoopsFrame(activeList) stops every loop not in the list.
 const SFX_MAX_LOOPS=5;let _sfxLoops=new Map(),_sfxLoopAt=0;
 function _loopStop(key){let L=_sfxLoops.get(key);if(!L)return;_sfxLoops.delete(key);
- try{let t=_ac.currentTime;L.gain.gain.cancelScheduledValues(t);L.gain.gain.setTargetAtTime(0,t,.09);
-  for(let src of L.srcs)try{src.stop(t+.4)}catch(e){}
+ try{let t=_ac.currentTime,_rel=L.kind==='thr'?.14:.09;L.gain.gain.cancelScheduledValues(t);L.gain.gain.setTargetAtTime(0,t,_rel); // thruster release ~0.4s smooth fade, no abrupt cut (fix80)
+  for(let src of L.srcs)try{src.stop(t+(L.kind==='thr'?.65:.4))}catch(e){}
   setTimeout(()=>{try{L.gain.disconnect();if(L.wet)L.wet.disconnect()}catch(e){}},500)}catch(e){}}
 function sfxLoopsStopAll(){for(let k of[..._sfxLoops.keys()])_loopStop(k)}
 function _loopStart(key,kind){let t=_ac.currentTime;
@@ -1118,11 +1115,13 @@ function _loopStart(key,kind){let t=_ac.currentTime;
   let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=294;
   let g2=_ac.createGain();g2.gain.value=.4;o1.connect(gain);o2.connect(g2);g2.connect(gain);
   srcs=[o1,o2];nodes={o1,o2}}
- else if(kind==='laser'){let o1=_ac.createOscillator();o1.type='sawtooth';o1.frequency.value=2200;
-  let fl=_ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2200;fl.Q.value=6;
-  let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=1100;
-  let g2=_ac.createGain();g2.gain.value=.3;o1.connect(fl);fl.connect(gain);o2.connect(g2);g2.connect(gain);
-  srcs=[o1,o2];nodes={o1,o2,fl}}
+ else if(kind==='laser'){let o1=_ac.createOscillator();o1.type='sawtooth';o1.frequency.value=1500; // fix80 stable concentrated-energy JIU: steady 1500Hz, no sweep/fluctuation
+  let fl=_ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1500;fl.Q.value=8;
+  let o2=_ac.createOscillator();o2.type='sine';o2.frequency.value=750;
+  let g2=_ac.createGain();g2.gain.value=.35;o1.connect(fl);fl.connect(gain);o2.connect(g2);g2.connect(gain);
+  let o3=_ac.createOscillator();o3.type='sine';o3.frequency.value=3000; // delicate machine harmonic
+  let g3=_ac.createGain();g3.gain.value=.12;o3.connect(g3);g3.connect(gain);
+  srcs=[o1,o2,o3];nodes={o1,o2,fl}}
  else if(kind==='hum'){let o1=_ac.createOscillator();o1.type='sine';o1.frequency.value=98;
   let o2=_ac.createOscillator();o2.type='triangle';o2.frequency.value=196;
   let g2=_ac.createGain();g2.gain.value=.35;o1.connect(gain);o2.connect(g2);g2.connect(gain);
@@ -1151,11 +1150,10 @@ function sfxLoopsFrame(list){try{
  for(let k of[..._sfxLoops.keys()])if(!keep.has(k))_loopStop(k);
  let t=_ac.currentTime;
  for(let it of items){let L=_sfxLoops.get(it.key)||_loopStart(it.key,it.kind);
-  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:it.kind==='refuel'?.035*it.vol:it.kind==='laser'?.07*it.vol:(.16*it.vol); // laser JIUUU quiet: below turret firing, well below explosions // hum gain by progress, att only; thruster gain by level // thruster under firing/explosions, hum quiet
-  L.gain.gain.setTargetAtTime(Math.min(.30,g),t,.09); // smooth attack, no clicks
+  let g=it.kind==='hum'?(.045+.075*it.level)*it.att:it.kind==='refuel'?.035*it.vol:it.kind==='laser'?.045*it.vol:(.11*it.vol); // fix80: thruster 100% .11 / 150% .165 (was .16/.24), laser .045 (was .07), both below turret firing
+  L.gain.gain.setTargetAtTime(Math.min(.30,g),t,it.kind==='thr'?.13:.09); // thruster attack ~0.4s smooth ramp (fix80), no abrupt on/off
   if(it.kind==='refuel'){let f=185+35*Math.sin(now/700);L.nodes.o1.frequency.setTargetAtTime(f,t,.15);L.nodes.o2.frequency.setTargetAtTime(f*1.5,t,.15)}
-  else if(it.kind==='laser'){let f=1850+550*Math.cos(now/143); // JIUUUU: smooth high sweep 2400->1300Hz, ~0.9s cycle, no reset click
-   L.nodes.o1.frequency.setTargetAtTime(f,t,.05);L.nodes.fl.frequency.setTargetAtTime(f,t,.05);L.nodes.o2.frequency.setTargetAtTime(f/2,t,.05)}
+  else if(it.kind==='laser'){L.nodes.o1.frequency.setTargetAtTime(1500,t,.05);L.nodes.fl.frequency.setTargetAtTime(1500,t,.05);L.nodes.o2.frequency.setTargetAtTime(750,t,.05)} // stable tone held, no fluctuation (fix80)
   else if(it.kind==='hum'){let f=98+98*it.level; // tether hum rises with capture progress
    L.nodes.o1.frequency.setTargetAtTime(f,t,.12);L.nodes.o2.frequency.setTargetAtTime(f*2,t,.12)}
   else{let p=it.pitch||1; // power: filter+sub pitch rise, overdrive audibly stronger
@@ -3354,7 +3352,7 @@ let _tc=performance.now()-_tt;__prof.traj=__prof.traj*.85+_tc*.15;window._trajIn
    if(al<=.85)text('thruster aligning',me.rx,me.ry-pr-30/cam.z,12/cam.z,'#ffd83d')}}}
 {if(!dead&&!landedOn){let bestBd=null,bestD=1e9,bestBp=null;for(let bd of SOLAR_BODIES){if(!discovered.has(bd.name))continue;let bp=bodyPos(bd,simTime);let dd=Math.hypot(me.x-bp.x,me.y-bp.y);if(dd<bd.r*7&&dd<bestD) // sim pos, not render rx/ry mixed with sim velocity
 {bestD=dd;bestBd=bd;bestBp=bp}}
- if(bestBd&&bestD<bestBd.r+planetRadius(me)+420){let nx=(me.x-bestBp.x)/(bestD||1),ny=(me.y-bestBp.y)/(bestD||1);let rvx=me.vx-bestBp.vx,rvy=me.vy-bestBp.vy;let rel=Math.hypot(rvx,rvy);let tangV=rvx*(-ny)+rvy*nx,tang=Math.abs(tangV),closing=-(rvx*nx+rvy*ny);let _tl3=Math.hypot(thrust.x,thrust.y)||1;let _thrustOut=(thrust.x||thrust.y)&&((thrust.x*nx+thrust.y*ny)/_tl3)>.6;let safe=closing>1&&closing<20&&tang<28&&!_thrustOut&&bestD<bestBd.r+planetRadius(me)+200; // landing light separate from trajectory (fix74): close-range only, green = soft approach heldlet col=safe?'#35c759':'#ff5a5a'; // green guarantees land if held: actually approaching, strict soft, not thrusting away, and either close or trajectory predicts soft landing (gravity would harden a far ballistic approach)
+ if(bestBd&&bestD<bestBd.r+planetRadius(me)+420){let nx=(me.x-bestBp.x)/(bestD||1),ny=(me.y-bestBp.y)/(bestD||1);let rvx=me.vx-bestBp.vx,rvy=me.vy-bestBp.vy;let rel=Math.hypot(rvx,rvy);let tangV=rvx*(-ny)+rvy*nx,tang=Math.abs(tangV),closing=-(rvx*nx+rvy*ny);let _tl3=Math.hypot(thrust.x,thrust.y)||1;let _thrustOut=(thrust.x||thrust.y)&&((thrust.x*nx+thrust.y*ny)/_tl3)>.6;let safe=closing>1&&closing<20&&tang<28&&!_thrustOut&&bestD<bestBd.r+planetRadius(me)+200;let col=safe?'#35c759':'#ff5a5a'; // landing light separate from trajectory (fix74): close-range only, green = soft approach held, guarantees land if held (fix80: let col was comment-swallowed -> ReferenceError aborted draw before drawPlanet(me) whenever near a planet and not landed: Earth invisible on landing approach + takeoff, visible while landed)
   // traffic light only: green safe / yellow rough / red danger, no numbers anywhere
   let px=me.rx,py=me.ry-planetRadius(me)-46/cam.z;ctx.save();ctx.fillStyle='rgba(10,14,20,.88)';ctx.beginPath();ctx.roundRect(px-26/cam.z,py-13/cam.z,52/cam.z,26/cam.z,13/cam.z);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2/cam.z;ctx.stroke();
   ['#ff5a5a','#35c759'].forEach((c,i)=>{ctx.beginPath();ctx.arc(px+(i-.5)*22/cam.z,py,7/cam.z,0,6.29);ctx.fillStyle=c===col?c:'rgba(255,255,255,.14)';ctx.fill()});ctx.restore();
