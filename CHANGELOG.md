@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix117
+
+- Explosion fog clip: all effect particles, boom glow, shockwave rings
+  and flashes are now rendered inside the owner+satellite FOV union
+  clip. Centre culling alone let a big sun-crash glow centred just
+  outside vision spill across the fog; now nothing shows outside FOV.
+
 ## 2026-12-28-beta2-fix116
 
 - Trajectory first-impact cross now labels the body it will crash into
