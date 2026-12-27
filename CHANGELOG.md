@@ -27,10 +27,11 @@ clients older than `minProto` are told to reload.
   crossing/fast-orbital + shard behind/inside, 20s each):
   contacts 173 -> 0, shots 708 -> 760, hits 599 -> 745,
   yield 386.76 -> 419.19 minerals, shards collected 8/8 both.
-- Moon art = original planetar home-page moon: flat #8a8a8a disc,
-  #6f6f6f irregular blobby maria clipped to disc, thick #525252
-  rim (7.5% of radius, min 3px screen, inside edge, size
-  unchanged), no gradient/terminator. Roaming + owned moons;
+- Moon art = original planetar home-page moon, exact exe palette:
+  flat #666666 disc, #555555 irregular blobby maria clipped to
+  disc, #484848 rim centred on the disc boundary (5.5% of radius,
+  min 3px screen, outermost ring darkest, no light band), no
+  gradient/terminator. Roaming + owned moons;
   HP bar/label/slots/buildings/capture/fog unchanged.
 - Rename completed: GitHub LunaticDes28/orbitar-io,
   https://orbitar-io.pages.dev/ live, legacy

@@ -408,10 +408,10 @@ function drawPlanetDisc(g,id,x,y,r){let c=ENG_PLANET[id];if(!c||!(r>0))return;g.
 
 const MOON_PATCHES=[[[-.95,-.35],[-.75,-.72],[-.45,-.78],[-.28,-.62],[-.05,-.70],[.08,-.45],[-.02,-.28],[-.35,-.30],[-.55,-.18],[-.80,-.22]],[[.38,-.45],[.58,-.55],[.75,-.38],[.70,-.15],[.48,-.12],[.35,-.28]],[[-.85,.05],[-.62,-.08],[-.35,-.02],[-.18,.12],[-.05,.05],[.02,.28],[-.12,.45],[.05,.62],[-.18,.85],[-.45,.72],[-.62,.55],[-.85,.48]],[[.30,.28],[.55,.18],[.78,.30],[.82,.52],[.62,.62],[.45,.55],[.28,.48]]];
 function drawMoonDisc(g,x,y,r){
- g.save();g.beginPath();g.arc(x,y,r,0,6.29);g.fillStyle='#8a8a8a';g.fill();g.clip();
- g.fillStyle='#6f6f6f';
+ g.save();g.beginPath();g.arc(x,y,r,0,6.29);g.fillStyle='#666666';g.fill();g.clip();
+ g.fillStyle='#555555';
  for(let patch of MOON_PATCHES){g.beginPath();patch.forEach((pt,i)=>{if(i)g.lineTo(x+pt[0]*r,y+pt[1]*r);else g.moveTo(x+pt[0]*r,y+pt[1]*r)});g.closePath();g.fill()}
- g.restore();let _lw=Math.max(r*.075,3/(typeof cam!=='undefined'&&cam.z?cam.z:1));g.beginPath();g.arc(x,y,Math.max(1,r-_lw/2),0,6.29);g.lineWidth=_lw;g.strokeStyle='#525252';g.stroke()}
+ g.restore();let _lw=Math.max(r*.055,3/(typeof cam!=='undefined'&&cam.z?cam.z:1));g.beginPath();g.arc(x,y,r,0,6.29);g.lineWidth=_lw;g.strokeStyle='#484848';g.stroke()}
 
 const UPGRADE={2:3,5:6,7:8,8:9,10:11,14:34};const UPGRADE_CHOICES={10:[11,31]};const UPGRADE_COST_TO={11:[790,75],31:[500,50]}; // Kinetic fork: Twin Turret OR Defense Turret, exclusive planet-wide; upgrade replaces placed buildings in slots; ultra tiers never in Build
 function upgradeTarget(p,from){return (p&&p.upgChoice&&p.upgChoice[from])||UPGRADE[from]}
