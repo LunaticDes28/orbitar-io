@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix207">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix209">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -298,9 +298,35 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
  .modeRow button{padding:1.2dvh 6px;font-size:3.4dvh}
  #net{margin-top:1dvh;font-size:2.8dvh}
 }
+
+/* fix209 smaller phone buttons (dvh-scaled), custom fullscreen, no double-tap zoom on lobby/logo */
+#lobby,#logoTitle{touch-action:none}
+#logoTitle{cursor:pointer;padding:6px 18px}
+#fsBtn{background:rgba(28,34,43,.94);border:3px solid rgba(255,228,94,.55);border-radius:12px}
+@media (pointer:coarse) and (max-height:560px){
+ #menu button{width:13.5dvh;height:13.5dvh;font-size:3dvh}
+ #menu button#thrBtn{width:13.5dvh;height:7dvh;flex-basis:13.5dvh;font-size:2.7dvh}
+ #panel.build .card{--cs:13.5dvh}
+ .buildRow{min-height:13.5dvh}.buildRow button{flex-basis:13.5dvh;width:13.5dvh;height:13.5dvh;font-size:3dvh}
+ #board{width:38dvh!important}
+ #board h3{font-size:3.2dvh;padding:1.4dvh 6px}
+ #focusBtn,#invBtn,#termBtn{width:30dvh!important;height:7dvh!important;font-size:2.8dvh!important}
+ #res{font-size:3.4dvh;gap:2.4dvh}
+ #sys{font-size:3.8dvh}#sys small{font-size:2.4dvh}
+ #thr{width:46dvh;padding:1.4dvh;font-size:3dvh}
+ #thrPad{width:34dvh;height:34dvh;margin:1dvh auto}
+ #bars{width:min(300px,34vw)}
+ #chatInput{width:22vw;font-size:3dvh}
+ #chatLog{width:22vw;font-size:2.7dvh}
+ #settingsBtn,#changelogBtn{width:22dvh;height:7.5dvh;font-size:3dvh}
+ #changelogBtn{left:calc(22dvh + 14px)}
+ #fsBtn{width:11dvh;height:11dvh}
+ body.phone.inGame #fsBtn{bottom:13dvh}
+ #roomBar{top:16dvh}
+}
 </style></head><body>
 <canvas id=c></canvas>
-<div id=hud><button id=fsBtn aria-label="Fullscreen" title="Fullscreen">&#9974;</button><div id=rotateHint><div class=sheet><h2>Rotate your phone</h2><p>orbitar.io is best played horizontal (landscape). Turn your phone sideways for the full view.</p><button id=rotateOk>Play anyway</button></div></div>
+<div id=hud><button id=fsBtn aria-label="Fullscreen" title="Fullscreen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffe45e" stroke-width="3" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id=rotateHint><div class=sheet><h2>Rotate your phone</h2><p>orbitar.io is best played horizontal (landscape). Turn your phone sideways for the full view.</p><button id=rotateOk>Play anyway</button></div></div>
 <div id=res class=out><span class=resItem><span class="cyan ric">⬢</span><span id=min>130</span></span><span class=resItem><span class="green ric">⬟</span><span id=gas>25</span></span><span class=resItem><span class="yel ric">⚡︎</span><span id=energy>0/s</span></span><span id=capacity class=resItem style="display:none"></span></div>
 <div id=roomBar class=box><span class="roomCode out" id=roomCode>Menu</span><button id=roomCopy>Copy link</button><button id=menuBtn>Menu</button></div>
 <div id=sys class=out><small>Star system</small><span id=sysName>Solar</span></div>
@@ -315,7 +341,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-28-beta2-fix207';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-28-beta2-fix209';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -3100,7 +3126,8 @@ document.getElementById('hud').appendChild(document.getElementById('helpBox'));d
 document.getElementById('helpClose').onclick=e=>{e.stopPropagation();helpPopClose();document.getElementById('helpBox').style.display='none'};
 document.getElementById('helpBox').onclick=e=>{e.stopPropagation();if(e.target.id==='helpBox'){helpPopClose();e.target.style.display='none'}};
 document.getElementById('recordsBtn').onclick=showRecords;
-let _logoClicks=0,_logoT=0;document.getElementById('logoTitle').onclick=()=>{let now=Date.now();if(now-_logoT>3000)_logoClicks=0;_logoT=now;if(++_logoClicks>=5){_logoClicks=0;document.getElementById('sandboxBtn').click()}};
+let _logoClicks=0,_logoT=0;function _logoTap(){let now=Date.now();if(now-_logoT>4000)_logoClicks=0;_logoT=now;if(++_logoClicks>=5){_logoClicks=0;document.getElementById('sandboxBtn').click()}}
+document.getElementById('logoTitle').onclick=_logoTap;{let _ls=document.querySelector('#lobby .sheet>svg');if(_ls){_ls.style.cursor='pointer';_ls.addEventListener('click',_logoTap)}} /* fix209 sandbox taps: planet logo or title, forgiving 4s window */
 document.getElementById('sandboxBtn').onclick=()=>{if(modeSel===1){let pw=prompt('Sirius sandbox password');if(pw!=='anchorfall'){document.getElementById('net').textContent='Wrong sandbox password';return}let tm=(prompt('Sirius team: A or B','A')||'A').trim().toUpperCase();startMode('sandboxSir',tm==='B'?1:0)}else{let pw=prompt('Sandbox password');if(pw==='moonbase')startMode('sandbox');else document.getElementById('net').textContent='Wrong sandbox password'}}; /* fix200 sandbox follows the mode previewed in the lobby carousel, no mode prompt */
 document.getElementById('roomToggle').onclick=()=>{let r=document.getElementById('roomRow');r.style.display=r.style.display==='flex'?'none':'flex'};
 document.getElementById('createBtn').onclick=()=>startMode('room','');
@@ -4749,12 +4776,24 @@ let el=document.querySelector('.researchTimer');if(el)el.textContent='Researchin
  let fs=document.getElementById('fsBtn');
  function goFs(){let el=document.documentElement;
   try{if(document.fullscreenElement)document.exitFullscreen();
-   else if(el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}catch(e){}
+   else if(el.requestFullscreen){let p;try{p=el.requestFullscreen({navigationUI:'hide'})}catch(e){p=null}
+    if(p&&p.catch)p.catch(()=>{try{el.requestFullscreen()}catch(e){}})}
+   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}catch(e){} /* fix209 fallback: some phone browsers reject the options object and did nothing */
   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
  if(fs)fs.onclick=goFs;
  let pb=document.getElementById('playBtn');
  if(phone&&pb)pb.addEventListener('click',()=>{if(!document.fullscreenElement)goFs()},true);
+ /* fix208 lobby auto-fit: measure sheet vs real viewport, scale down on any phone that would overflow */
+ let sheet=document.querySelector('#lobby .sheet'),helpBox=document.getElementById('helpBox');
+ function fitLobby(){if(!sheet)return;
+  if(helpBox&&helpBox.style.display==='flex'){sheet.style.transform='';return}
+  sheet.style.transform='';let h=sheet.scrollHeight,w=sheet.scrollWidth;
+  let k=Math.min(1,(innerHeight-4)/Math.max(1,h),(innerWidth-4)/Math.max(1,w));
+  sheet.style.transformOrigin='center center';
+  sheet.style.transform=k<1?'scale('+k.toFixed(3)+')':''}
+ addEventListener('resize',fitLobby);addEventListener('orientationchange',()=>setTimeout(fitLobby,80));
+ if(helpBox)new MutationObserver(fitLobby).observe(helpBox,{attributes:true,attributeFilter:['style']});
+ fitLobby();setTimeout(fitLobby,300);
  let pts=new Map(),pinchD=0;
  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){let a=[...pts.values()];pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);mouse.down=false}}});

@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix209
+- Phone buttons scale further with screen height (menu/build cards, right stack, thruster panel, resources, chat, settings), fullscreen button is a custom game-style SVG icon with a fallback request for browsers that reject fullscreen options (toolbar kept appearing because the request silently failed), lobby/logo double-tap zoom disabled, and sandbox entry taps count on the planet logo or the title with a forgiving 4-second window instead of needing five accurate title clicks.
+
+## 2026-12-28-beta2-fix208
+- Lobby auto-fit: the sheet is measured against the real viewport on load, resize and rotation, and scaled down if it would overflow, so every phone size fits without per-device tuning. Help overlay temporarily unscales so it stays full-screen.
+
 ## 2026-12-28-beta2-fix207
 - Phone lobby fits landscape height: logo, title, name, mode box, Play and rows are sized in viewport-height units on short coarse-pointer screens, so nothing is cut off below the fold. The mode box height was still the desktop 250px.
 
