@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix203
+- Lance firing and telegraph SFX are now audible whole-map. They existed but were fog-gated at the anchor position, so zoomed out watching the whole-map beam you heard nothing; anchor shadow events are public information, so the sound now bypasses the fog gate with an audible distance floor.
+
 ## 2026-12-28-beta2-fix202
 - Lance charged beam damage raised again, past fix201: phase 1 350, phase 2 350+175 piercing, phase 3 shards 200 each. Aegis force field covers all three anchors, so Lance is the punishment for staying inside; a direct hit is now 28-35 percent of a 1000-1250 HP bar before shield/heat-lab reduction. Telegraph, radius, cycle and range unchanged. Client and Worker parity; Worker deploy still held until quota refresh.
 
