@@ -346,7 +346,7 @@ function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
  return names.map((nm,i)=>{let sp=spawnFor(i,placed,i*2.1+1.3);let b=freshBot(nm,sp.angle,sp.radius,i%3);placed.push(b);return b})}
 
 // fix98 Sirius authoritative match (Worker): ephemeris parity client fix96.
-const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=36000,SIR_STAR_R=1677,SIR_FAR=36000; /* fix145 sep/boundary36000 closing to18414 */ /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
+const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=36000,SIR_STAR_R=1677,SIR_FAR=36000; /* fix145 sep/boundary36000 closing to20500 fix167 */ /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
 const SIR_BODY_DEF=[['Mercury',7033,452,75],['Venus',11383,581,90],['Mars',15825,516,120]]; /* fix145 A1-A3/B1-B3 */
 const SIR_ANCHOR_DEF=[['Aegis',3871,300],['Lance',3226,420],['Crown',2581,600]]; /* fix133 progression inward: Aegis outer, Lance middle, Crown inner; base seconds at 1x */
 const SIR_BANDS=[[4950,9115],[9115,13651],[13651,18000]]; /* fix145 affine widths4165/4536/4349 parity client */
@@ -354,7 +354,7 @@ const SIR_ANCHOR_W=[100,200,300]; /* fix133 timeout tiebreak weights outer-to-in
 const SIR_SPAWN_R=[4200,4800];
 const SIR_CLOSE_T=2700,SIR_CLOSE_END=2880;
 function sirCloseU(mt){let u=Math.max(0,Math.min(1,((mt||0)-SIR_CLOSE_T)/180));return u*u*(3-2*u)}
-function sirSepAt2(mt){return 36000+(18414-36000)*sirCloseU(mt)}
+function sirSepAt2(mt){return 36000+(20500-36000) /* fix167 less closing parity client: sep20500, A3/B3 band gap2086 */*sirCloseU(mt)}
 function sirFarAt(mt){return sirSepAt2(mt)}
 function sirOrbitR(idx,mt){return idx===2?15825+(7033-15825)*sirCloseU(mt):SIR_BODY_DEF[idx][1]}
 function sirBand(idx,mt){if(idx!==2)return SIR_BANDS[idx];let r=sirOrbitR(2,mt);return[r-4349/2,r+4349/2]}
@@ -1269,8 +1269,8 @@ export class Room{
    kills:st.kills,winner:st.winner,banner:st.banner,ending:st.ending||null,lastEnding:st.lastEnding||null,
    totals,perAnchor,weights:SIR_ANCHOR_W,
    objective:st.objective,ann:st.ann.slice(-6),
-   planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam,contested:!!b.contested,pres:b.pres||[0,0],exploded:sirExplodedIdx(sirBodyIdx(b.name),elapsed)})),
-   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:_r2(a.prog),progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,phase:a.phase||1,charge:_r0(a.charge||0),tele:a.tele?{x:_r0(a.tele.x),y:_r0(a.tele.y),t:_r2(a.tele.t)}:null,teles:(a.teles||[]).map(z=>({x:_r0(z.x),y:_r0(z.y),t:_r2(z.t)})),pulseT:a.pulseT}))}}
+   planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:Math.round((b.prog||0)*10000)/10000,progTeam:b.progTeam,contested:!!b.contested,pres:b.pres||[0,0],exploded:sirExplodedIdx(sirBodyIdx(b.name),elapsed)})),
+   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:Math.round((a.prog||0)*10000)/10000,progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,phase:a.phase||1,charge:_r0(a.charge||0),tele:a.tele?{x:_r0(a.tele.x),y:_r0(a.tele.y),t:_r2(a.tele.t)}:null,teles:(a.teles||[]).map(z=>({x:_r0(z.x),y:_r0(z.y),t:_r2(z.t)})),pulseT:a.pulseT}))}}
  arenaEnsure(now){
   if(!this.isArena())return null;
   if(!this.arenaT0){this.arenaT0=this.metaGet('arena_t0')||now;this.arenaCycle=this.metaGet('arena_cycle')||0;

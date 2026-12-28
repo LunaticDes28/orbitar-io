@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix167
+
+- Sirius closing tail is one continuous tipped curved triangle along the star's past path with gradient fade, replacing overlapping circles.
+- Closing less far: separation 36000→20500 (was 18414); A3/B3 band 4858-9207 each, outer edges now leave a 2086 gap instead of tangent/overlapping read. Legacy rings keep only original A3 orbit; exploded A1/A2 rings removed so one remaining band reads as one band.
+- Anchor capture feedback: exact progress % + own capture rate %/s shown in ring (Crown base 600s, spawn mass 1x = +0.17%/s, max mass 3x; defender in ring = STALLED). Snapshot progress precision 1%→0.01% so early progress is visible. Mass was not too small: minimum factor is 1x, never below.
+
 ## 2026-12-28-beta2-fix158
 
 - Earth stroke/rim unified single drawPlanet path: body radius R, original stroke centred at R width 2.6px screen colour shade(body core) f=0.81 (land rgb(48,146,60), ocean rgb(89,157,187)); team rim centre R + w/2 + rimW/2, rimW capped min(2px, max(1px, 12% Earth screen radius)), full team colour not darkened, zero overlap/gap, parity local/bot/remote zoom in/out. Arena killed/fresh instance on deploy, Sirius kept.

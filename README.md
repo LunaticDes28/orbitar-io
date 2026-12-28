@@ -26,7 +26,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (locked/dormant until the other two are destroyed or 45:00 closing);
   Crown destroyed wins, otherwise weighted anchor progress (100/200/300)
   decides at 60 minutes. At 45:00 A1/A2/B1/B2 explode and the stars close
-  36000→18414 by 48:00, dragging A3/B3 to orbit 7033. No team score, no
+  36000→20500 by 48:00, dragging A3/B3 to orbit 7033. No team score, no
   forward respawn; public fixed 5v5 bots humans extra, Sandbox Assault
   10v10 bots + human, capture/ending server-run. Design history:
   [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
