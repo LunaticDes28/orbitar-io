@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix211
+- Laser damage bypasses shields: the shield 25 percent reduction no longer applies to laser turrets or the Lance charged beam, client and Worker parity. Heat lab reduction still applies. Shields keep full effect against kinetic, twin, defense, rockets, drones and collisions.
+
 ## 2026-12-28-beta2-fix210
 - Sandbox Autoplay button: the same bot brain that drives sandbox bots drives your planet (Sirius objective logic in Assault sandbox, battle/economy logic in Solar sandbox); tap again to take back control. How to play, Records/changelog/settings panels and the Sirius leaderboard resize for short landscape phones. Phone frame rate: canvas pixel ratio capped at 1.5 on coarse pointers and adapts down to 1.0 under load, recovering when frames are fast again.
 

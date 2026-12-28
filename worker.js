@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix210';
+const BUILD='2026-12-28-beta2-fix211';
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -729,7 +729,7 @@ export class Room{
       this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id);
       let _own=this.bots.find(b=>b.name===q.ownerName);
       if(_own)this.sirTag(c.id,c.team,{key:'bot:'+_own.name,name:_own.name,team:_own.team},dmg+Math.hypot(mom.dvx,mom.dvy)*2,now)}
-     else{let sd=countId(c.slots,28)&&c.min>0&&c.shieldOn!==false?dmg*.75:dmg;let _wa=c.hp>0;c.hp=Math.max(0,c.hp-sd);queueKick(c,mom.dvx,mom.dvy);
+     else{let sd=q.src!=='laser'&&countId(c.slots,28)&&c.min>0&&c.shieldOn!==false?dmg*.75:dmg; /* fix211 laser bypass shield */let _wa=c.hp>0;c.hp=Math.max(0,c.hp-sd);queueKick(c,mom.dvx,mom.dvy);
      let _own=this.bots.find(b=>b.name===q.ownerName);
      if(_own)this.sirTag('bot:'+c.name,c.team,{key:'bot:'+_own.name,name:_own.name,team:_own.team},dmg+Math.hypot(mom.dvx,mom.dvy)*2,now);
      if(_wa&&c.hp<=0)this.sirCreditKill('bot:'+c.name,c.name,c.team,scoreOf(c),now,'direct')}}
@@ -839,7 +839,7 @@ export class Room{
      let mom=hitMomentumDv(cand,dx,dy,dmg,1.3);
      this.sirTag(cand.id||('bot:'+cand.name),cand.team,{key:'bot:'+b.name,name:b.name,team:b.team},dmg,now);
      if(cand.id){let ev={id:'bot'+now+'-'+b.shotId,shotId:b.shotId,type:'damage',target:cand.id,dmg,src,hx,hy,dvx:mom.dvx,dvy:mom.dvy,from:'bot:'+b.name,t:now};this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}
-     else{let sd=countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false?dmg*.75:dmg;let _wa=cand.hp>0;cand.hp=Math.max(0,cand.hp-sd);queueKick(cand,mom.dvx,mom.dvy);
+     else{let sd=src!=='laser'&&countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false?dmg*.75:dmg;let _wa=cand.hp>0;cand.hp=Math.max(0,cand.hp-sd);queueKick(cand,mom.dvx,mom.dvy);
       if(_wa&&cand.hp<=0)this.sirCreditKill('bot:'+cand.name,cand.name,cand.team,scoreOf(cand),now,'direct')}return true};
     if(fight&&countId(b.slots,12)&&b.tech.includes(7)&&b.laserCd<=0){let _n=countId(b.slots,12),_hit=false;for(let _k=0;_k<_n;_k++){if(b.gas<.1)break;if(botHit(5,'laser',.95,[12],.5)){b.gas-=.1;_hit=true}}if(_hit)b.laserCd=.1/Math.max(eff,.05);else{b.laserCd=.3}} // laser gas 1/s per laser // laser slot arc only, kinetic arc does not authorize
     if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=rocketSlotOf(b,Math.atan2(dy,dx)),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 800mAs spike // spike consumed only on actual launch, not arc-blocked
@@ -994,7 +994,7 @@ export class Room{
    let dvl=Math.hypot(dvx,dvy);if(dvl>2.6){dvx*=2.6/dvl;dvy*=2.6/dvl} // momentum cap, no catapult via forged event
    this.eventKeys.add(key);this.stats.evOk++;
    this.sirTag(targetId,target.team,{key:attacker.id,name:attacker.name,team:attacker.team},dmg+Math.hypot(dvx,dvy)*2,now);
-   if(targetBot){let sd=countId(targetBot.slots,28)&&targetBot.min>0&&targetBot.shieldOn!==false?dmg*.75:dmg;
+   if(targetBot){let sd=src!=='laser'&&countId(targetBot.slots,28)&&targetBot.min>0&&targetBot.shieldOn!==false?dmg*.75:dmg;
     let _wasAlive=targetBot.hp>0;targetBot.hp=Math.max(0,targetBot.hp-sd);queueKick(targetBot,dvx,dvy);targetBot.flashAt=now;
     if(_wasAlive&&targetBot.hp<=0){this.sirEnsure(now);this.sirCreditKill(targetId,targetBot.name,targetBot.team,scoreOf(targetBot),now,'direct')}
    }else{let out={id:evId,type:'damage',target:targetId,dmg,src,hx,hy,dvx,dvy,from:attacker.id,t:now,shotId:ev.shotId?String(ev.shotId).slice(0,80):null};
