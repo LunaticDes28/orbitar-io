@@ -1,11 +1,11 @@
-const BUILD='2026-12-28-beta2-fix189';
+const BUILD='2026-12-28-beta2-fix190';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
 const SLOT_MASS=[15625,22799,32812,46136,63244,84610,110706,142005,178981,222106,271854],ACTIVE_MS=15000,RESTORE_MS=120000,IDLE_MS=1200000 /* fix143 idle players kept 20m, then properly kicked */,BELT_R=11000,BELT_W=1600;
 const MOMENTUM_INERTIA=4/3; // parity client escape-favored: gravity/I=0.75x accumulation, thruster full raw, thrust/(g/I)=1.333x old
 function gravG(r){r=Math.max(1,r);return 470/Math.pow(r,.7)+50.6*Math.exp(-Math.max(0,r-575)/170)}
-const SOLAR_BODIES=[{name:'Mercury',disc:500,orbit:2800,r:260,density:1.4,phase:.7},{name:'Venus',disc:700,orbit:4000,r:340,density:1.1,phase:2.4},{name:'Mars',disc:1200,orbit:9000,r:300,density:.9,phase:4.1},{name:'Jupiter',disc:2500,orbit:15000,r:900,density:.35,phase:1.2},{name:'Saturn',disc:4000,orbit:22000,r:800,density:.3,phase:5.3},{name:'Uranus',disc:6500,orbit:30000,r:620,density:.45,phase:3.0},{name:'Neptune',disc:10000,orbit:40000,r:600,density:.5,phase:.2}];
+const SOLAR_BODIES=[{name:'Mercury',disc:500,orbit:2800,r:260,density:1.4,res:'Heat Alloy',phase:.7},{name:'Venus',disc:700,orbit:4000,r:340,density:1.1,res:'Acid Gas',phase:2.4},{name:'Mars',disc:1200,orbit:9000,r:300,density:.9,res:'Iron',phase:4.1},{name:'Jupiter',disc:2500,orbit:15000,r:900,density:.35,res:'Helium-3',phase:1.2},{name:'Saturn',disc:4000,orbit:22000,r:800,density:.3,res:'Ring Ice',phase:5.3},{name:'Uranus',disc:6500,orbit:30000,r:620,density:.45,res:'Exotic Ice',phase:3.0},{name:'Neptune',disc:10000,orbit:40000,r:600,density:.5,res:'Deep Exotic',phase:.2}];
 function bodyPosOf(b,t){let period=240*Math.pow(b.orbit/850,1.5);let a=b.phase+6.283185307*(t/period);return{x:Math.cos(a)*b.orbit,y:Math.sin(a)*b.orbit}}
 const MOONS_OF=Array.from({length:6},(_,i)=>({orbit:6000+i*4800,r:48,density:1.1,phase:i*1.07,period:240*Math.pow((6000+i*4800)/850,1.5)}));
 function planetGravOf(x,y,t,owners){let gx=0,gy=0;for(let b of SOLAR_BODIES){let bp=bodyPosOf(b,t),dx=bp.x-x,dy=bp.y-y,dd=Math.hypot(dx,dy)||1,influence=b.r*7; // parity client planetGrav: mu=density*r^3*0.0125 tapered, influence r*7
@@ -392,7 +392,19 @@ function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/M
 function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)} /* diminishing teammates, cap 4x */
 function sirTotalsOf(st){let tot=[0,0],per=[[],[]];for(let team=0;team<2;team++)for(let k=0;k<3;k++){let an=st.anchors.find(a=>a.star===1-team&&a.kind===k);let pr=an?(an.destroyed?1:Math.max(0,Math.min(1,an.prog||0))):0;per[team].push(pr);tot[team]+=SIR_ANCHOR_W[k]*pr}return{totals:tot,perAnchor:per}} /* weighted anchor progress on ENEMY anchors */
 function sirFieldFactor(planets,team,x,y,mt){if(!planets||(team!==0&&team!==1))return 1;let own=false,enemy=false;for(let bd of planets){if(bd.owner!==0&&bd.owner!==1)continue;let i=sirBodyIdx(bd.name);if(sirExplodedIdx(i,mt||0))continue;let band=sirBand(i,mt||0);if(!band)continue;let st=sirStarAt(bd.sys,mt||0),d=Math.hypot(x-st.x,y-st.y);if(d>=band[0]&&d<=band[1]){if(bd.owner===team)own=true;else enemy=true}}return enemy&&!own?.7:1} /* -30% energy in enemy band, cancelled in own band, never stacks */
-function sirSpawnPick(team,mt,others){let s=sirStarAt(team,mt);let best=null;for(let k=0;k<72;k++){let a=k/72*6.283185307+team*1.3;for(let r of[4200,4500,4800]){let x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r,minD=1e18,minE=1e18;for(let o of others||[]){if(!o||o.hp<=0)continue;let d=Math.hypot(x-o.x,y-o.y);if(d<minD)minD=d;if(o.team!==team&&d<minE)minE=d}let score=Math.min(minE,9000)*2+Math.min(minD,9000);if(!best||score>best.score)best={x,y,r,a,score,minD,minE}}}let v=sirCirc(best.r);return{x:best.x,y:best.y,vx:s.vx-Math.sin(best.a)*v,vy:s.vy+Math.cos(best.a)*v,spawnR:best.r}} /* furthest belt position from Earths, enemies weighted double: anti spawn-camp */
+function sirSpawnSafe(team,mt,cands){ /* fix190 spawn orbit safety: enemy star accel is ~23% of own at spawn belt, plain circular velocity decays into mother star (audit: 1720/1728 spawns hit star <600s no-thrust, worst 146s). Forward-simulate top candidates 300s exact two-star gravity, pick velocity (tangential scale + radial) maximizing periapsis, penalize leaving home system. Audit best periapsis >=2612 (935 above surface), maxD ~4900 pre-closing. */
+ let stars=[];for(let i=0;i<=300;i++)stars.push([sirStarAt(0,mt+i),sirStarAt(1,mt+i)]);
+ let s0=stars[0][team],best=null;
+ for(let c of cands)for(let vs of[.95,1,1.05,1.1])for(let rad of[-.12,0,.12]){
+  let v=sirCirc(c.r)*vs,x=c.x,y=c.y,vx=s0.vx-Math.sin(c.a)*v+Math.cos(c.a)*v*rad,vy=s0.vy+Math.cos(c.a)*v+Math.sin(c.a)*v*rad,minD=1e18,maxD=0;
+  for(let i=0;i<300;i++){let gx=0,gy=0;for(let tm=0;tm<2;tm++){let st=stars[i][tm],dx=st.x-x,dy=st.y-y,d=Math.hypot(dx,dy)||1,k=SIR_SCALE*gravG(Math.max(d/SIR_SCALE,1500))/(d*MOMENTUM_INERTIA);gx+=k*dx;gy+=k*dy}
+   vx+=gx;vy+=gy;x+=vx;y+=vy;
+   for(let tm=0;tm<2;tm++){let st=stars[i+1][tm],d=Math.hypot(x-st.x,y-st.y);if(d<minD)minD=d;if(tm===team&&d>maxD)maxD=d}
+   if(minD<SIR_STAR_R+300)break}
+  let score=Math.min(minD,3800)-Math.max(0,maxD-8500)*.5+(c.score||0)*.004;
+  if(!best||score>best.score)best={score,x:c.x,y:c.y,vx:s0.vx-Math.sin(c.a)*v+Math.cos(c.a)*v*rad,vy:s0.vy+Math.cos(c.a)*v+Math.sin(c.a)*v*rad,spawnR:c.r,peri:Math.round(minD)}}
+ return best}
+function sirSpawnPick(team,mt,others){let s=sirStarAt(team,mt),cands=[];for(let k=0;k<72;k++){let a=k/72*6.283185307+team*1.3;for(let r of[4200,4500,4800]){let x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r,minD=1e18,minE=1e18;for(let o of others||[]){if(!o||o.hp<=0)continue;let d=Math.hypot(x-o.x,y-o.y);if(d<minD)minD=d;if(o.team!==team&&d<minE)minE=d}cands.push({x,y,r,a,score:Math.min(minE,9000)*2+Math.min(minD,9000)})}}cands.sort((p,q)=>q.score-p.score);return sirSpawnSafe(team,mt,cands.slice(0,24))} /* furthest-from-Earths top24, then fix190 orbit-safety sim picks position+velocity: anti spawn-camp AND no soon star crash */
 const SIR_NAMES=['Sirius A','Sirius B'];
 function sirBodyIdx(n){let k=parseInt(String(n).slice(1));return k>=1&&k<=3?k-1:SIR_BODY_DEF.findIndex(d=>d[0]===n)}
 function sirSepAt(mt){return sirSepAt2(mt)}
@@ -409,8 +421,7 @@ function sirBodyAt(sys,i,mt){let d=SIR_BODY_DEF[i],base=SOLAR_BODIES[i],r=sirOrb
  return{x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,vx:s.vx+Math.cos(a)*drdt-Math.sin(a)*r*om,vy:s.vy+Math.sin(a)*drdt+Math.cos(a)*r*om,r:d[2],name:(sys?'B':'A')+(i+1),sys,orbit:r,exploded:sirExplodedIdx(i,mt)}}
 function sirAnchorAt(an,mt){let s=sirStarAt(an.star,mt),orbit=SIR_ANCHOR_DEF[an.kind][1],om=sirCirc(3226)/3226,a=an.kind*2.094395102+mt*om;
  return{x:s.x+Math.cos(a)*orbit,y:s.y+Math.sin(a)*orbit,vx:s.vx-Math.sin(a)*om*orbit,vy:s.vy+Math.cos(a)*om*orbit,ang:a}} // common om parity client: 0/120/240 never clusters
-function sirSpawnAt(team,idx,mt,others){if(others&&others.length)return sirSpawnPick(team,mt,others);let s=sirStarAt(team,mt),a=idx*2.399963+team*1.3,r=4200+(idx%3)*300 /* fix133 spawn belt 4200-4800 */,v=sirCirc(r);
- return{x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,vx:s.vx-Math.sin(a)*v,vy:s.vy+Math.cos(a)*v,spawnR:r}}
+function sirSpawnAt(team,idx,mt,others){if(others&&others.length)return sirSpawnPick(team,mt,others);let s=sirStarAt(team,mt),cands=[];for(let k=0;k<24;k++){let a=idx*2.399963+team*1.3+k*6.283185307/24,r=4200+((idx+k)%3)*300;cands.push({x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r,r,a,score:0})}return sirSpawnSafe(team,mt,cands)} /* fix190 no-others path also safety-simulated */
 function sirFreshState(t0){let planets=[];for(let sys=0;sys<2;sys++)for(let i=0;i<SIR_BODY_DEF.length;i++)
   planets.push({sys,name:(sys?'B':'A')+(i+1),owner:i===0?sys:-1,prog:0,progTeam:-1,checkpoint:0,announced:0,contested:false}); /* fix133 only A1/B1 start owned, all capturable */
  let anchors=[];for(let star=0;star<2;star++)for(let k=0;k<3;k++)
@@ -1625,7 +1636,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX183':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX136':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1755,7 +1766,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX183':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX136':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});

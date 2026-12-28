@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix190
+- Assault spawn orbit safety: enemy-star gravity at the 4200-4800 spawn belt is ~23% of mother-star gravity, so plain circular spawn velocity decayed into the mother Sirius (audit: 1720/1728 spawn angles/radii/teams/match-times hit the star within 600s no-thrust, worst 146s; single-star orbit was stable, binary tide is the cause). Spawn now forward-simulates the top-24 furthest-from-Earths candidates for 300s under exact two-star gravity over tangential-velocity scales 0.95-1.10 and radial -0.12/0/+0.12, picking position+velocity maximizing periapsis (audit best >=2612, 935 above the 1677 surface, staying within ~4900 pre-closing). Client + Worker parity, all join/respawn/match-reset/bot paths.
+- Arena instance moved to existing ARENA-20261228-FIX136 Durable Object: FIX183 returned HTTP 500/1101 persistently after fix189 deploy (two deploys), Sirius FIX145 unaffected. Arena match restarts on the older object.
+- Worker Solar bodies carry sampler resource names (parity client).
+
 ## 2026-12-28-beta2-fix189
 - Sirius recovery: Assault state/connect restored on the existing SIRIUS-20261228-FIX145 Durable Object (new DO names return 1101 on this script; Arena stays ARENA-20261228-FIX183). No new instance names.
 - Shield zoom-out: hex detail now draws down to 13px screen radius (sparse subset), fill/rim/hex alpha and rim width boost as the shield shrinks on screen — no longer faint/invisible zoomed out.
