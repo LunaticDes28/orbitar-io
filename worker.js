@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix190';
+const BUILD='2026-12-28-beta2-fix191';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1003,7 +1003,7 @@ export class Room{
   let minAmt=cause==='fuel'?150:10; /* fix189 asteroid last-hit credits contributing player */
   if(!list.length||list[0].amt<minAmt)return null;
   let killer=list[0],crew=list.filter(e=>e.team===killer.team&&e.amt>=25);
-  let pool=Math.round(300+(vScore||1500)*.08),tot=crew.reduce((t,e)=>t+e.amt,0),paid=0;
+  let pool=Math.round(300+(vScore||1500)*.15) /* fix191 parity client */,tot=crew.reduce((t,e)=>t+e.amt,0),paid=0;
   let shares=crew.map((e,i)=>{let sh=i===0?0:Math.floor(pool*e.amt/tot);paid+=sh;return{key:e.key,name:e.name,team:e.team,share:sh}});
   shares[0].share=pool-paid;
   for(let s of shares){
