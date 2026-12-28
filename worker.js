@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix212';
+const BUILD='2026-12-28-beta2-fix213';
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -260,11 +260,11 @@ function collidePair(a,b,h,fixedA,positionalOnly){
    let jtMax=Math.max(Math.abs(jt)*invA,Math.abs(jt)*invB);if(jtMax>6)jt*=6/jtMax;
    if(!fixedA){a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv}if(!_anchB){b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}}} // instant friction parity client; fix185/186 fixed/landed no friction drag
  return impact}
-const COLLECTOR_RANGE=3400; // range starts at Mercury orbit (2800) after map scale-up; inner gains unchanged from old curve, buff is outer range only
+const COLLECTOR_RANGE=3800; /* fix213 collector buff: gain x1.5, range 3400->3800 (crowded sun in real multiplayer made fuel hard to get) */
 function collectorGain(d){if(!Number.isFinite(d)||d>=COLLECTOR_RANGE)return 0;
- if(d>2800)return Math.exp((2800-d)/592)*Math.max(0,(3400-d)/600); // taper beyond Mercury: 3100=0.30, 3400=0
- const A=[[2800,1],[2400,1.9],[2150,2.6],[2000,3.0],[1900,5.7],[1750,7.8],[1600,10.7],[1500,12.5]]; // 2800 break-even; r<=2000 anchors = old curve (2000:3.0 1900:5.7 1750:7.8 1600:10.7 1500:12.5), no silent inner buff
- if(d<=1500)return 12.5;for(let i=0;i<A.length-1;i++){let a=A[i],b=A[i+1];if(d<=a[0]&&d>=b[0])return Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*(a[0]-d)/(a[0]-b[0]))}return 1} // taper beyond Mercury orbit: 3100=0.29, 3400=0 // global buff3 parity rate>range
+ if(d>2800)return 1.5*Math.exp((2800-d)/592)*Math.max(0,(3800-d)/1000); // taper beyond Mercury: 2800=1.5, 3100=0.63, 3400=0.22, 3800=0
+ const A=[[2800,1.5],[2400,2.85],[2150,3.9],[2000,4.5],[1900,8.55],[1750,11.7],[1600,16.05],[1500,18.75]]; /* fix213 x1.5 */ // 2800 break-even; r<=2000 anchors = old curve (2000:3.0 1900:5.7 1750:7.8 1600:10.7 1500:12.5), no silent inner buff
+ if(d<=1500)return 18.75;for(let i=0;i<A.length-1;i++){let a=A[i],b=A[i+1];if(d<=a[0]&&d>=b[0])return Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*(a[0]-d)/(a[0]-b[0]))}return 1} // taper beyond Mercury orbit: 3100=0.29, 3400=0 // global buff3 parity rate>range
 function fuelDrainOf(p){return 1}function fuelCapSecondsOf(p){return (1800+180*Math.max(0,Math.min(15,(p.slots||[]).length||5)-5))}function fuelCapOf(p){return fuelCapSecondsOf(p)*fuelDrainOf(p)} // parity client 30min@5 slots -> 60min@15
 function planetStrength(p){let tur=countId(p.slots,10)+countId(p.slots,11)*2+countId(p.slots,12)*2;return (p.hp||0)/1000+tur*.45+builtCount(p.slots)*.08+((p.tech||[]).length)*.04}
 function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l2));return Math.hypot(x1+t*dx,y1+t*dy)<SUN_R+20}
@@ -1291,7 +1291,7 @@ export class Room{
      if(Math.hypot(p.x-x,p.y-y)>=ring)continue;
      let c=sirMassFactor(p.mass);
      if(bd){let landed=p.landed===bd.name||(Math.hypot(p.x-x,p.y-y)<bd.r+radiusOf(p)+90&&Math.hypot((p.vx||0)-bd.vx,(p.vy||0)-bd.vy)<90);
-      if(landed)c*=1.5}
+      if(landed){c*=1.5;if(countId(p.slots,33))c*=1.5}} /* fix213 landed Sampler capture x2.25 total parity client */
      lists[p.team].push(c)}return lists};
     for(let bd of st.planets){let i=sirBodyIdx(bd.name);if(sirExplodedIdx(i,mts))continue;let bp=sirBodyAt(bd.sys,i,mts);
      if(this.sirCaptureStep(bd,bp.x,bp.y,bp.r+484,SIR_BODY_DEF[i][3],h,bd.name,false,presence(bp.x,bp.y,bp.r+484,{...bd,...bp}),now,{anchor:false},mts))changed=true}

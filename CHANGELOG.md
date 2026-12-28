@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix213
+- Collector buffed: fuel gain x1.5 at every distance and range extended 3400 to 3800, after real multiplayer play showed fuel is hard to get with many players crowding the sun. Break-even against fuel drain moves from Mercury orbit outward; refuelling takes about a third less time. Sirius Sampler no longer reuses Solar planet samples or Engineering: in Assault a landed Sampler surveys the planet and captures it faster (landed capture power 1.5x, with Sampler 2.25x), client and Worker parity.
+
 ## 2026-12-28-beta2-fix212
 - Rocket launch capacity consumption nerfed from 800 to 700 mAs per launch, client and Worker parity, Help and tooltips updated.
 
