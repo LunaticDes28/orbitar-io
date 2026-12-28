@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix173';
+const BUILD='2026-12-28-beta2-fix174';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -696,9 +696,9 @@ export class Room{
      advances by the simulated dt, so backlog spreads over later syncs
      (catching up at ~2x while syncs arrive every 0.25s) instead of one
      freeze. Normal play dt<=0.5 is unchanged. */
-  let dt=Math.min(.35,dtRaw); /* fix143 smaller catch-up slice per message: rejoin must not freeze */
-  this.botsT+=dt*1000;if(dtRaw<=.35)this.botsT=now;
-  let steps=Math.min(11,Math.ceil(dt*30)),h=dt/steps; // h<=1/30: coarse .25s sub-steps let bot centre cross human, normal flipped, pass-through
+  let dt=dtRaw<=1.25?dtRaw:.35; /* fix174 normal sync cadence (~0.6-0.85s) simulates full wall-clock dt: bots were capped .35s/call = ~half speed vs match timer/charge, no A2/A3 by 8min; gap>1.25s keeps fix143 .35 backlog slice so rejoin never freezes */
+  this.botsT+=dt*1000;if(dtRaw<=1.25)this.botsT=now;
+  let steps=Math.min(38,Math.ceil(dt*30)),h=dt/steps; // h<=1/30: coarse .25s sub-steps let bot centre cross human, normal flipped, pass-through
   // Humans extrapolated to now, bots simulated botsT->now: rewind human copy
   // by dt so both advance same interval, collision compares same-time positions.
   let humans=[...this.players.values()].filter(v=>!v.leftAt&&v.hp>0).map(v=>{let e=extrapolated(v,now,this.room,this.sir&&this.sir.planets);e.x-=(e.vx||0)*dt;e.y-=(e.vy||0)*dt;return e});
