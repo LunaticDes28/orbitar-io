@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix181';
+const BUILD='2026-12-28-beta2-fix182';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1103,10 +1103,10 @@ export class Room{
   let nearExploding=mt>=2580&&mt<SIR_CLOSE_T&&live.some(x=>sirBodyIdx(x.name)<2&&(()=>{let bp=sirBodyAt(x.sys,sirBodyIdx(x.name),mt);return Math.hypot(bp.x-b.x,bp.y-b.y)<bp.r+1200})());
   if(b.hp<300||b.fuel<240){let s=sirStarAt(team,mt);target={x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:4839}}
   else if(nearExploding){let a3=live.find(x=>x.sys===team&&sirBodyIdx(x.name)===2);target=a3?{...sirBodyAt(a3.sys,2,mt),ring:1000}:(()=>{let s=sirStarAt(team,mt);return{x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:4839}})()}
-  else{let stage=this.sirStage(team,mt);
-   let job=role===4?'defence':stage>=3?'anchor':(stage===2&&role===3)?'anchor':'planet'; /* fix147 allocation 4/0/1 -> 3/1/1 -> 0/4/1, sandbox doubled */
+  else{let stage=this.sirStage(team,mt),ownMissing=live.some(x=>x.sys===team&&x.owner!==team),closingPlanet=mt>=SIR_CLOSE_T&&live.some(x=>sirBodyIdx(x.name)===2&&x.owner!==team);
+   let job=role===4?'defence':closingPlanet?(role>=2?'planet':'anchor'):ownMissing?'planet':stage>=3?'anchor':(stage===2&&role===3)?'anchor':'planet'; /* fix182 own missing 2+2 planet; closing A3/B3 */
    {let need=st.anchors.some(a=>a.star===team&&!a.destroyed&&((a.kind===2&&a.prog>0)||a.prog>=.5))?3:(ownThreat.length||ownPlanetThreat.length)?2:1; /* fix147 dynamic defence, FOV-legal signals only: anchor shadow prog, own-band planet capture */
-    let sets=Math.max(1,Math.round(this.bots.filter(x=>x.team===team).length/5)),extra=(need-1)*sets;
+    let sets=Math.max(1,Math.round(this.bots.filter(x=>x.team===team).length/5)),extra=(need-1)*sets;if(ownMissing)extra=need>=3?Math.min(extra,sets):0;
     if(extra>0&&job!=='defence'){let cand=[];for(let r of[0,1,2,3])for(let q=0;q<sets;q++)cand.push([r,q]);
      let mySet=(b.sirRank||0)>=5?1:0;if(cand.slice(0,extra).some(([r,q])=>r===role&&q===mySet))job='defence'}}
    if(job==='defence'){ /* always guard charging planet first, then threatened anchor, else lowest-phase charging planet */
@@ -1242,7 +1242,7 @@ export class Room{
          for(let v of humans){if(v.team!==an.star&&Math.hypot(v.x-tg.x,v.y-tg.y)<548){
           let ev={id:'lance'+now+'-'+an.star+'-'+ti+'-'+v.id,shotId:null,type:'damage',target:v.id,dmg,src:'laser',hx:v.x,hy:v.y,dvx:0,dvy:0,from:'bot:Lance Anchor',t:now};
           this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}}
-         this.recordShot({shotId:'lance'+now+'-'+an.star+'-'+ti,src:'lance',slot:-1,ang:Math.atan2(tg.y-ap.y,tg.x-ap.x),head:0,x:ap.x,y:ap.y,vx:0,vy:0,dmg,life:0,ownerName:'Lance Anchor',ownerId:null,ownerVx:0,ownerVy:0,targetName:null,hx:tg.x,hy:tg.y,t:now})})}}
+         this.recordShot({shotId:'lance'+now+'-'+an.star+'-'+ti,src:'lance',star:an.star,phase:an.phase||1,ti,slot:-1, /* fix182 tip+team */ang:Math.atan2(tg.y-ap.y,tg.x-ap.x),head:0,x:ap.x,y:ap.y,vx:0,vy:0,dmg,life:0,ownerName:'Lance Anchor',ownerId:null,ownerVx:0,ownerVy:0,targetName:null,hx:tg.x,hy:tg.y,t:now})})}}
       else{an.lanceT-=h;
        if(an.lanceT<=0){an.lanceT=5;let cand=all.filter(p=>p.team!==an.star&&Math.hypot(p.x-ap.x,p.y-ap.y)<1806)
         .sort((a,b)=>Math.hypot(a.x-ap.x,a.y-ap.y)-Math.hypot(b.x-ap.x,b.y-ap.y));

@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix182
+- Lance attack rework (design unchanged): anchor spins to aim during the 1.2s accumulation, energy gathers exactly on the orb (glow, charge arc, converging sparks, orb-to-tip stream), then laser bursts from the accurate tip (phase 1 grey tip, phase 2 diamond, phase 3 central spear + side blades), all in team colour tone (telegraph, blast disc, beam, ring; white core/countdown).
+- A3/B3 overlap: band fills/boundaries plus legacy and ghost A3 rings clipped to each star's half-plane, so no ring crosses the midline into the other system. Band discs themselves never overlapped (outer edge <= half separation, gap 2085 after closing).
+- Bots capture A3/B3: while any own planet is missing, roles 0-3 are planet bots (2 to A2, 2 to A3) and dynamic defence cannot steal them; during closing roles 2-3 capture A3/B3 while roles 0-1 attack anchors. Client + Worker parity.
+
 ## 2026-12-28-beta2-fix176
 - Lance phase 2/3 components redesigned (grey fins with team inlay and layered tip diamond, then central spear and side blades). Team rim is a filled ring, no zoom flicker arcs. Cross-mode snapshots after terminate/switch are dropped and the Assault ending overlay clears on mode switch. Arena reset to a fresh instance.
 
