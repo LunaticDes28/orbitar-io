@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix200
+- Sandbox entry now follows the mode previewed in the lobby carousel (Solar preview opens Solar sandbox, Sirius preview opens Sirius sandbox); the type-solar-or-sirius prompt is gone. Password and Sirius team prompts unchanged.
+
 ## 2026-12-28-beta2-fix199
 - Assault charging: conquering an enemy planet no longer charges your own anchor. Only your own planet charges your own anchor (A1 Aegis, A2 Lance, A3 Crown); holding the enemy planet only denies their charging. Client and Worker parity.
 - Assault geometry: star separation 36000 to 40000, so A3/B3 orbit circles have a 8350 gap (was 4350) and their band outer edges a 4000 gap (was tangent at the barycentre, reading as overlap). Closing still ends at separation 20500 from 45:00.
