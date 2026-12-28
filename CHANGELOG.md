@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix154
+
+- Team rim ring capped scale: width min(2.6px screen, max(1.2px, 15% of Earth screen radius)), offset capped similarly; tiny Earth at zoom-out keeps thin rim, original darkened stroke retained inside.
+
 ## 2026-12-28-beta2-fix153
 
 - Original Earth stroke darkened shade rule (~0.65 of body: land #276f30, ocean #487a96) redrawn over buildings inside the full team-colour rim ring outside it, parity local/bot/remote all modes.
