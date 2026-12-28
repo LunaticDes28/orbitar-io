@@ -652,7 +652,7 @@ export class Room{
     return false}
    return q.life>0&&(this.isSir()?sirStarDist(q.x,q.y,this.sir?Math.max(0,((now||Date.now())-this.sir.t0)/1000):0)>SIR_STAR_R:Math.hypot(q.x,q.y)>SUN_R)})}
  advanceBots(now){
-  if(this.isSir()){this.sirEnsure(now);this.sirEnsureBots(now,false)}
+  if(this.isSir()){this.sirEnsure(now);if(this.sir&&this.sir.ending){this.botsT=now;return} /* fix144 settlement frozen: no bot sim/score drift */ this.sirEnsureBots(now,false)}
   if(this.isArena())this.arenaEnsure(now);
   if(!this.botsT){this.botsT=now;this.dirtyBots=true;return}
   // Continuous sub-second bot simulation: fractional dt, no whole-second
@@ -982,7 +982,7 @@ export class Room{
   st.ending={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now+60000,banner,prevT0:st.t0,planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam}))}; /* fix144 60s grand ending */
   st.winner=winner;st.banner=banner;
   this.sirAnnounce(banner,now,{kind:'ending',winner,reason});
-  this.sirPersist();this.log('sirius_ending',{winner,reason,totals});
+  this._phaseBroadcast='settlement';this.sirPersist();this.log('sirius_ending',{winner,reason,totals});
   return st.ending}
  freshPlanet(v){ /* fix144 new match = full fresh planet, scores+mass reset */
   Object.assign(v,{hp:1000,slots:[0,0,0,0,0],moonSlots:[],moonAng:null,moonPhase:null,moonHp:null,
@@ -1003,7 +1003,7 @@ export class Room{
    let sp=sirSpawnAt(v.team,0,mt,placed);this.freshPlanet(v);Object.assign(v,sp);v.leftAt=0;v._resetT0=this.sir.t0;this.dirty.add(v.id);placed.push(v)}
   this.sirEnsureBots(now,true);
   for(let b of this.bots){let sp=sirSpawnAt(b.team,0,mt,placed);let _role=b.role;this.freshPlanet(b);Object.assign(b,sp);b.role=_role;placed.push(b)}
-  this.dirtyBots=true;this.sirPersist();this.flushSql(true,true);
+  this._phaseBroadcast='playing';this.dirtyBots=true;this.sirPersist();this.flushSql(true,true);
   this.log('sirius_reset',{winner,why})}
  sirEnsureBots(now,forcePlace){
   if(!this.isSir())return;
@@ -1186,7 +1186,12 @@ export class Room{
   let st=this.sirEnsure(now);if(!st)return null;
   let elapsed=Math.max(0,(now-st.t0)/1000);
   let{totals,perAnchor}=sirTotalsOf(st);
+  let _hum=[0,0];for(let v of this.active(now))if(!v.leftAt&&(v.team===0||v.team===1))_hum[v.team]++;
+  let _bot=[0,0];for(let b of this.bots)if(b.team===0||b.team===1)_bot[b.team]++;
   return{t0:st.t0,dur:SIR_DUR,now,elapsed,timeLeft:st.ending?0:Math.max(0,SIR_DUR-elapsed),
+   phase:st.ending?'settlement':'playing',settlementEndsAt:st.ending?st.ending.endAt:null,
+   settlementLeft:st.ending?Math.max(0,(st.ending.endAt-now)/1000):0,
+   counts:{humans:_hum,bots:_bot,totals:[_hum[0]+_bot[0],_hum[1]+_bot[1]],totalHumans:_hum[0]+_hum[1]}, /* fix144 player counts: active humans (idle<=20m, left/kicked excluded) + fixed bots */
    kills:st.kills,winner:st.winner,banner:st.banner,ending:st.ending||null,lastEnding:st.lastEnding||null,
    totals,perAnchor,weights:SIR_ANCHOR_W,
    objective:st.objective,ann:st.ann.slice(-6),
@@ -1562,6 +1567,7 @@ export class Room{
   this.maybeRollup(now);
   let res=await this.handlePayload(p,now);
   if(res.presence)this.broadcastPresence(res.presence);
+  if(this._phaseBroadcast){this.broadcastPresence('phase:'+this._phaseBroadcast);this._phaseBroadcast=null}
   if(res.accepted)this.broadcastDamage(res.accepted);
   return Response.json(res.body,{status:res.status,headers:cors});
  }
@@ -1604,6 +1610,7 @@ export class Room{
    if(p.join)this.closeOldSockets(body.you.id,String(p.session||''));
   }
   if(res.presence)this.broadcastPresence(res.presence,ws);
+  if(this._phaseBroadcast){this.broadcastPresence('phase:'+this._phaseBroadcast);this._phaseBroadcast=null}
   if(res.accepted)this.broadcastDamage(res.accepted);
   if(p.terminate&&res.status===200){try{ws.close(1000,'terminated')}catch(e){}}
   else if(body.replaced){try{ws.close(4001,'replaced')}catch(e){}}
