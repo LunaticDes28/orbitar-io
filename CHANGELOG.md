@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix210
+- Sandbox Autoplay button: the same bot brain that drives sandbox bots drives your planet (Sirius objective logic in Assault sandbox, battle/economy logic in Solar sandbox); tap again to take back control. How to play, Records/changelog/settings panels and the Sirius leaderboard resize for short landscape phones. Phone frame rate: canvas pixel ratio capped at 1.5 on coarse pointers and adapts down to 1.0 under load, recovering when frames are fast again.
+
 ## 2026-12-28-beta2-fix209
 - Phone buttons scale further with screen height (menu/build cards, right stack, thruster panel, resources, chat, settings), fullscreen button is a custom game-style SVG icon with a fallback request for browsers that reject fullscreen options (toolbar kept appearing because the request silently failed), lobby/logo double-tap zoom disabled, and sandbox entry taps count on the planet logo or the title with a forgiving 4-second window instead of needing five accurate title clicks.
 
