@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix192';
+const BUILD='2026-12-28-beta2-fix194';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -526,7 +526,7 @@ export class Room{
  flushSql(force=false,skipBots=false){
   if(!this.sql)return;
   let now=Date.now();
-  if(!force&&now-this.lastFlush<5000)return;
+  if(!force&&now-this.lastFlush<30000)return; /* fix194 checkpoint 30s not 5s: rows-written quota */
   if(!force&&!this.dirty.size&&!this.dirtyBots)return;
   let write=()=>{
    for(let id of this.dirty){
@@ -548,15 +548,16 @@ export class Room{
       JSON.stringify({bots:this.bots,botsT:this.botsT,build:BUILD}),now);
     this.stats.dbWrites++;
    }
-   this.sql.exec('DELETE FROM players WHERE last_seen<?',now-IDLE_MS);
-   this.sql.exec('DELETE FROM events WHERE created_at<?',now-EVENT_TTL_MS);
-   this.sql.exec('DELETE FROM closed_sessions WHERE expires_at<?',now);
+   if(now-(this._lastPrune||0)>3600000){this._lastPrune=now; /* fix194 prune hourly, was 3 DELETEs every flush/alarm */
+    this.sql.exec('DELETE FROM players WHERE last_seen<?',now-IDLE_MS);
+    this.sql.exec('DELETE FROM events WHERE created_at<?',now-EVENT_TTL_MS);
+    this.sql.exec('DELETE FROM closed_sessions WHERE expires_at<?',now)}
   };
   try{
    // One transaction per checkpoint batch, never one write per player/event.
    if(this.sql.transactionSync)this.sql.transactionSync(write);else write();
    this.dirty.clear();if(!skipBots)this.dirtyBots=false;this.lastFlush=now;
-  }catch(e){this.log('sql_flush_fail',{reason:String(e&&e.message||e).slice(0,160)})}
+  }catch(e){this.sqlFail(e);this.log('sql_flush_fail',{reason:String(e&&e.message||e).slice(0,160)})}
  }
  wsSockets(){
   try{return this.state.getWebSockets?this.state.getWebSockets():[]}catch(e){return[]}
@@ -565,7 +566,7 @@ export class Room{
   try{
    if(!this.state.storage||!this.state.storage.setAlarm)return;
    let candidates=[];
-   if(this.dirty.size||this.dirtyBots)candidates.push(now+5000); // checkpoint flush
+   if(this.dirty.size||this.dirtyBots)candidates.push(now+30000); // checkpoint flush fix194
    let hasActive=this.active(now).length>0||this.wsSockets().length>0;
    if(this.isSir()&&this.sir)candidates.push(this.sir.ending?this.sir.ending.endAt:this.sir.t0+SIR_DUR*1000);
    if(this.isArena()&&this.arenaT0)candidates.push(this.arenaT0+21600000);
@@ -590,7 +591,7 @@ export class Room{
  }
  async alarm(){
   this.alarmAt=0;
-  let now=Date.now();this.cleanup(now);this.advanceBots(now);if(this.isSir())this.sirAdvance(now);if(this.isArena())this.arenaEnsure(now);this.flushSql(true);
+  let now=Date.now();this.cleanup(now);this.advanceBots(now);if(this.isSir())this.sirAdvance(now);if(this.isArena())this.arenaEnsure(now);this.flushSql(false); /* fix194 alarm 1s must not force SQL writes */
   this.maybeRollup(now); // rollup at most every 60s, alarm or not
   if(this.wsSockets().length)this.broadcastPresence('alarm'); /* fix175 no snapshot build when nobody connected */
   await this.scheduleAlarm(now);
@@ -980,9 +981,10 @@ export class Room{
 
  isSir(){return this.room.startsWith('SIRIUS')} /* fix133 dated instance names */
  isArena(){return this.room.startsWith('ARENA')}
- metaGet(key){if(!this.sql)return null;for(let row of this.sql.exec("SELECT val FROM room_meta WHERE key=?",key)){try{return JSON.parse(row.val)}catch(e){}}return null}
- metaSet(key,val){if(!this.sql)return;try{this.sql.exec(`INSERT INTO room_meta(key,val,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET val=excluded.val,updated_at=excluded.updated_at`,key,JSON.stringify(val),Date.now());this.stats.dbWrites++}catch(e){}}
- sirPersist(){if(this.sir)this.metaSet('sirius_state',this.sir)}
+ sqlFail(e){let m=String(e&&e.message||e);if(/rows read or written|free tier/i.test(m)){this.sql=null;this.log('sql_quota_off',{reason:m.slice(0,160)})}return m}
+ metaGet(key){if(!this.sql)return null;try{for(let row of this.sql.exec("SELECT val FROM room_meta WHERE key=?",key)){try{return JSON.parse(row.val)}catch(e){}}}catch(e){this.sqlFail(e)}return null} /* fix194 quota error must degrade to memory-only, never 1101 arena/state */
+ metaSet(key,val){if(!this.sql)return;try{this.sql.exec(`INSERT INTO room_meta(key,val,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET val=excluded.val,updated_at=excluded.updated_at`,key,JSON.stringify(val),Date.now());this.stats.dbWrites++}catch(e){this.sqlFail(e)}}
+ sirPersist(force=false){if(!this.sir)return;let now=Date.now();if(!force&&now-(this._sirPersistAt||0)<30000)return;this._sirPersistAt=now;this.metaSet('sirius_state',this.sir)} /* fix194 was ~1 write/s = 86400/day, burned DO free rows-written quota */
  sirAnnounce(text,now,extra){let st=this.sir;st.ann.push({id:++st.annSeq,t:now,text,...(extra||{})});st.ann=st.ann.slice(-30);this.log('sirius_announce',{text})}
  // fix118 team kill: 15s hostile-contribution ledger per victim. On a
  // credited Sirius death the battle-score pool (300 + 8% of victim score,
@@ -1042,7 +1044,7 @@ export class Room{
   st.ending={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now+60000,banner,prevT0:st.t0,planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam}))}; /* fix144 60s grand ending */
   st.winner=winner;st.banner=banner;
   this.sirAnnounce(banner,now,{kind:'ending',winner,reason});
-  this._phaseBroadcast='settlement';this.sirPersist();this.log('sirius_ending',{winner,reason,totals});
+  this._phaseBroadcast='settlement';this.sirPersist(true);this.log('sirius_ending',{winner,reason,totals});
   return st.ending}
  freshPlanet(v){ /* fix144 new match = full fresh planet, scores+mass reset */
   Object.assign(v,{hp:1000,slots:[0,0,0,0,0],moonSlots:[],moonAng:null,moonPhase:null,moonHp:null,
@@ -1063,7 +1065,7 @@ export class Room{
    let sp=sirSpawnAt(v.team,0,mt,placed);this.freshPlanet(v);Object.assign(v,sp);v.leftAt=0;v._resetT0=this.sir.t0;this.dirty.add(v.id);placed.push(v)}
   this.sirEnsureBots(now,true);
   for(let b of this.bots){let sp=sirSpawnAt(b.team,0,mt,placed);let _role=b.role;this.freshPlanet(b);Object.assign(b,sp);b.role=_role;placed.push(b)}
-  this._phaseBroadcast='playing';this.dirtyBots=true;this.sirPersist();this.flushSql(true,true);
+  this._phaseBroadcast='playing';this.dirtyBots=true;this.sirPersist(true);this.flushSql(true,true);
   this.log('sirius_reset',{winner,why})}
  sirEnsureBots(now,forcePlace){
   if(!this.isSir())return;
@@ -1765,9 +1767,10 @@ export class Room{
   this.log('ws_error',{id:att&&att.id||'',reason:String(error&&error.message||error).slice(0,120)});
  }
 }
+export class ArenaRoom extends Room{} /* fix193 fresh SQLite namespace for Arena/generic rooms; Sirius stays on existing Room object */
 export default{async fetch(req,env){const u=new URL(req.url);
 let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX133':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});
-let stub=env.ROOMS.get(env.ROOMS.idFromName(name.toUpperCase()));return stub.fetch(req)}}
+let ns=name.startsWith('SIRIUS-')?env.ROOMS:(env.ARENA_ROOMS||env.ROOMS);let stub=ns.get(ns.idFromName(name.toUpperCase()));return stub.fetch(req)}} /* fix193 Sirius preserved on Room; Arena/generic on ArenaRoom */

@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix194
+- Arena 1101 root cause: Durable Objects free-tier rows read/written quota exhausted (per-second Sirius state persist + 1s alarm force-flush); unguarded metaGet then threw on arena/state. Fix: quota errors degrade to memory-only, persistence checkpoint throttled to 30s, prune hourly.
+
+## 2026-12-28-beta2-fix193
+- Arena recovery: Arena/generic rooms move to a new SQLite Durable Object class ArenaRoom (migration v2); Sirius stays on the existing Room namespace/object. Arena restarts fresh.
+
 ## 2026-12-28-beta2-fix192
 - Kill resource drops: gas mass/240 (was mass/300), minerals mass/80 unchanged. Single client death-drop path (Worker has no shard drops).
 

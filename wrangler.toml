@@ -13,3 +13,15 @@ enabled = true
 head_sampling_rate = 1
 invocation_logs = false
 persist = true
+
+[[durable_objects.bindings]]
+name = "ARENA_ROOMS"
+class_name = "ArenaRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ArenaRoom"]
