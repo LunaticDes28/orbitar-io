@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix212
+- Rocket launch capacity consumption nerfed from 800 to 700 mAs per launch, client and Worker parity, Help and tooltips updated.
+
 ## 2026-12-28-beta2-fix211
 - Laser damage bypasses shields: the shield 25 percent reduction no longer applies to laser turrets or the Lance charged beam, client and Worker parity. Heat lab reduction still applies. Shields keep full effect against kinetic, twin, defense, rockets, drones and collisions.
 
