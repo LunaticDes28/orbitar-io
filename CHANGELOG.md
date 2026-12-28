@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix196
+- How to play: Sirius Assault tab replaced by Gamemode section with selectable Solar and Sirius options; Solar topics added, existing Sirius topics preserved, default option follows the lobby mode selected.
+- Lobby layout: Play button fixed 64px height in Solar/Sirius/closed states, closed label one line with reopen time shown in the player's local timezone (no timezone abbreviation), compact short-viewport lobby spacing so mode switching does not shift How to play/Records or require scroll at desktop size. Arena-priority routing and automatic Sirius reopen at the quota-refresh cutoff unchanged.
+
 ## 2026-12-28-beta2-fix195
 - Arena priority until Cloudflare quota refresh 2026-12-29 08:00 HKT: Solar/Arena temporarily runs memory-only on the existing Sirius Room object with hard state isolation; Sirius is closed at the router/lobby with reopen time shown. At cutoff routing automatically returns Arena to ArenaRoom and Sirius to Room with fresh Sirius state; no manual deploy needed.
 

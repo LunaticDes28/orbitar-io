@@ -1,8 +1,8 @@
-const BUILD='2026-12-28-beta2-fix195';
-const ARENA_PRIORITY_UNTIL=Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 08:00 HKT */
+const BUILD='2026-12-28-beta2-fix196';
+const ARENA_PRIORITY_UNTIL=Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
-function siriusMaintenanceBody(){return{service:'sirius',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER,instance:SIRIUS_INSTANCE,maintenance:true,closed:true,phase:'maintenance',error:'sirius_maintenance',message:'Sirius is temporarily closed. Solar is open. Sirius reopens 2026-12-29 08:00 HKT.',reopenAt:ARENA_PRIORITY_UNTIL,reopenAtHKT:'2026-12-29 08:00 HKT',t0:0,dur:3600,timeLeft:0,counts:{humans:[0,0],bots:[0,0],totals:[0,0],totalHumans:0},players:[],bots:[],events:[]}}
+function siriusMaintenanceBody(){return{service:'sirius',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER,instance:SIRIUS_INSTANCE,maintenance:true,closed:true,phase:'maintenance',error:'sirius_maintenance',message:'Sirius is temporarily closed. Solar is open.',reopenAt:ARENA_PRIORITY_UNTIL,t0:0,dur:3600,timeLeft:0,counts:{humans:[0,0],bots:[0,0],totals:[0,0],totalHumans:0},players:[],bots:[],events:[]}}
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -528,7 +528,7 @@ export class Room{
    if(!this._arenaRoomClass&&targetRoom===SIRIUS_INSTANCE&&!arenaPriority(now)&&!this.sql&&this._sqlRef)this.sql=this._sqlRef;
    return false}
   let from=this._servedRoom||this.room;
-  for(let ws of this.wsSockets()){try{ws.send(JSON.stringify({build:BUILD,maintenance:targetRoom===ARENA_INSTANCE,closed:targetRoom===ARENA_INSTANCE,error:'mode_switch',message:targetRoom===ARENA_INSTANCE?'Sirius is temporarily closed. Solar is open. Sirius reopens 2026-12-29 08:00 HKT.':'Sirius has reopened.',reopenAt:ARENA_PRIORITY_UNTIL,players:[],bots:[],events:[]}))}catch(e){}try{ws.close(4002,'mode switch')}catch(e){}}
+  for(let ws of this.wsSockets()){try{ws.send(JSON.stringify({build:BUILD,maintenance:targetRoom===ARENA_INSTANCE,closed:targetRoom===ARENA_INSTANCE,error:'mode_switch',message:targetRoom===ARENA_INSTANCE?'Sirius is temporarily closed. Solar is open.':'Sirius has reopened.',reopenAt:ARENA_PRIORITY_UNTIL,players:[],bots:[],events:[]}))}catch(e){}try{ws.close(4002,'mode switch')}catch(e){}}
   this.players.clear();this.respawns.clear();this.closedSessions.clear();this.rate.clear();
   this.events=[];this.eventKeys=new Set();this.chats=[];this.projectiles=[];this.shotEvents=[];this.shotSeq=0;
   this.bots=freshBots();this.botsT=now;this.dirty.clear();this.dirtyBots=false;this.lastFlush=now;this.lastRollup=now;
