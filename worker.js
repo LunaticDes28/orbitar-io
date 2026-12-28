@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix174';
+const BUILD='2026-12-28-beta2-fix175';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -536,6 +536,7 @@ export class Room{
    if(this.isSir()&&this.sir)candidates.push(this.sir.ending?this.sir.ending.endAt:this.sir.t0+SIR_DUR*1000);
    if(this.isArena()&&this.arenaT0)candidates.push(this.arenaT0+21600000);
    if(hasActive)candidates.push(Math.max(now+1000,(this.lastRollup||now)+ROLLUP_MS));
+   if((this.isSir()&&this.sir&&!this.sir.ending)||(this.isArena()&&hasActive))candidates.push(now+1000); /* fix175 bot sim ticks on Worker alarm 1s, independent of client sync cadence/hidden tab: bots were ~half-to-1/8 speed vs wall-clock match timer, no A2/A3 by 8-15min */
    let tomb=[...this.players.values()].flatMap(v=>[Math.max(v.t,v.leftAt||0)+(v.leftAt?RESTORE_MS:IDLE_MS),v.idleSince?v.idleSince+IDLE_MS:0]).filter(t=>t>now).sort((a,b)=>a-b)[0];
    if(tomb)candidates.push(tomb);
    for(let exp of this.closedSessions.values())candidates.push(exp);
@@ -557,7 +558,7 @@ export class Room{
   this.alarmAt=0;
   let now=Date.now();this.cleanup(now);this.advanceBots(now);if(this.isSir())this.sirAdvance(now);if(this.isArena())this.arenaEnsure(now);this.flushSql(true);
   this.maybeRollup(now); // rollup at most every 60s, alarm or not
-  this.broadcastPresence('alarm');
+  if(this.wsSockets().length)this.broadcastPresence('alarm'); /* fix175 no snapshot build when nobody connected */
   await this.scheduleAlarm(now);
  }
  cleanup(now){

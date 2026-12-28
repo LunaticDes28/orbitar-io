@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix175
+- Sirius/Arena bots tick on the server every second, independent of tab sync/hidden state, so bot pace matches the match timer.
+
 ## 2026-12-28-beta2-fix174
 - Sirius bots simulate full wall-clock time at normal sync cadence (was capped 0.35s per ~0.7s sync = half speed vs match timer, so no A2/A3 progress by 8 minutes); long-gap catch-up still sliced so rejoin never freezes.
 
