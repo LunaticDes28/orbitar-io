@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix149
+
+- Crown locked: capture ring grey/dim only on map and leaderboard inner ring, no opponent capture arc while locked; coloured phase charge arc and 3 phase dots still display banked phase.
+
 ## 2026-12-28-beta2-fix148
 
 - Earth rim stroke team colour (blue/gold) parity local/bot/remote, redrawn over building bases and ocean patches, width max(1.8px screen, min(4.5% radius, 3.2px screen)); dark-green body-shade outline removed.
