@@ -2876,7 +2876,7 @@ async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
   pendingShots=pendingShots.filter(e=>!sentShotUids.has(e.uid));
   sentEventsBySeq.delete(seq);
  }
- hasNetSnap=true;if(!serverJoinTime&&j.serverTime)serverJoinTime=j.serverTime;
+ if(!hasNetSnap){acc=0;last=performance.now();trajLastAt=performance.now()+1500;trajN=0} /* fix144 join/wake: drop catch-up backlog, defer first trajectory recompute 1.5s */ hasNetSnap=true;if(!serverJoinTime&&j.serverTime)serverJoinTime=j.serverTime;
  if(j.you&&Number.isInteger(j.you.team)){me.team=j.you.team;if(mode==='sirius'){SIR.myTeam=j.you.team;let _sn=document.getElementById('sysName');if(_sn)_sn.textContent=SIR_NAMES[SIR.myTeam]}}
  if(j.sirius&&room==='SIRIUS')sirApplyServer(j.sirius); /* fix133 mode-isolated snapshots: Arena state never applies in Assault and vice versa */
  if(j.arena&&room==='ARENA'){if(window._arenaCycle!==undefined&&j.arena.cycle!==window._arenaCycle&&spawnApplied&&j.you){
@@ -2986,9 +2986,9 @@ async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
  // authoritative in-flight projectiles fallback. Dedup by shotId.
  for(let sh of[...(j.shots||[]),...(j.projectiles||[])])spawnShotVisual(sh,j.serverTime||nowMs);
  for(let[k,t]of seenShotIds)if(nowMs-t>20000)seenShotIds.delete(k);
- document.getElementById('net').textContent='online '+(room==='ARENA'?'public arena':room==='SIRIUS'?'Sirius Assault':room)+
-  ' · '+(remotes.length+1)+' real players'+(bots.length?' + '+bots.length+' bots':'')+
-  (wsReady?' · ws':'');
+ {let _nt='online '+(room==='ARENA'?'public arena':room==='SIRIUS'?'Sirius Assault':room)+
+  ' \u00b7 '+(remotes.length+1)+' real players'+(bots.length?' + '+bots.length+' bots':'')+
+  (wsReady?' \u00b7 ws':'');let _ne=document.getElementById('net');if(_ne.textContent!==_nt)_ne.textContent=_nt}
  if(syncPending&&!netHalted){syncPending=false;syncNet(true)}
 }
 function spawnShotVisual(sh,serverTime){
@@ -3113,7 +3113,7 @@ if(typeof PerformanceObserver!=='undefined'){try{new PerformanceObserver(l=>{for
 function advance(now,drawIt){
 if(drawIt){__prof.gap=__prof.lastRaf?now-__prof.lastRaf:16.7;__prof.lastRaf=now;
 __prof.bins[__prof.gap<19?0:__prof.gap<28?1:__prof.gap<38?2:3]++}
-let frame=Math.max(0,Math.min(drawIt?.12:2,(now-last)/1000));frameDt=frame||1/60;last=now;acc+=frame;let n=0,maxSteps=drawIt?5:120; // anti-spiral: 15 catch-up steps of slow sandbox phys froze FOV (UI stayed responsive); slow-mo beats freeze
+let frame=Math.max(0,Math.min(drawIt?.12:2,(now-last)/1000));frameDt=frame||1/60;last=now;acc+=frame;let n=0,maxSteps=drawIt?(__prof.phys>14?1:__prof.phys>8?2:5):120; /* fix144 adaptive: expensive phys step -> fewer substeps, slow-mo beats freeze */ // anti-spiral: 15 catch-up steps of slow sandbox phys froze FOV (UI stayed responsive); slow-mo beats freeze
 try{let _t0=performance.now();while(acc>=H_STEP&&n<maxSteps){phys(H_STEP,now);simTime+=H_STEP;acc-=H_STEP;n++}__prof.phys=__prof.phys*.85+(performance.now()-_t0)*.15;
 if(acc>H_STEP)acc=H_STEP; // dt catch-up clamp: drop backlog beyond one step, never spiral
 if(drawIt){let _t1=performance.now();let alpha=Math.min(1,acc/H_STEP);

@@ -15,6 +15,7 @@ clients older than `minProto` are told to reload.
 - New Sirius match resets scores and mass: every human and bot starts as a full fresh planet (spawn mass, 5 empty slots, cleared tech/research/satellites/scores), client adopts it wholesale and old-match syncs cannot overwrite it. Arena and Sirius instances reset on this deploy.
 - Settlement phase broadcast: server phase playing/settlement with countdown in snapshot and lobby, leaderboard freezes final standings with team totals, winner highlighted and player counts per team; lobby card shows player counts and settlement countdown.
 - Ending delivery: server keeps lastEnding into the fresh match; a client that was in the old match but missed the ending window (lag/reconnect) replays the calculation overlay once on transition, late joiners never see a stale ending. Ending is a grand 60-second sequence: title reveal, anchors outer-to-inner with count-ups, bars/totals, planet summary, countdown; click to skip.
+- Rejoin freeze: adaptive physics substeps when a step is expensive, catch-up backlog dropped on join/wake, first trajectory recompute deferred 1.5s after join, server bot backlog dropped on join.
 - Assault lag: bot snapshot trimmed to fields the client reads with rounded floats (bots were ~85% of snapshot bytes), shots/chats/announcements caps trimmed, join/hello defers bot catch-up simulation to the next sync instead of freezing rejoin, presence broadcasts stringify the shared snapshot once, socket-id list cached 100ms, trajectory ephemeris buffers reused.
 
 ## 2026-12-28-beta2-fix143

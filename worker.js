@@ -1272,6 +1272,7 @@ export class Room{
  // Core join/sync/leave logic shared by HTTP fallback and WebSocket hello/sync.
  // Returns {status,body,accepted,presence}.
  async handlePayload(p,now){
+  if(p.join&&this.botsT&&now-this.botsT>1000)this.botsT=now-350; /* fix144 join drops bot catch-up backlog, no stepped freeze */
   if(this.isSir()){this.sirEnsure(now);this.sirEnsureBots(now,false)}if(this.isArena())this.arenaEnsure(now);
   let session=String(p.session||'').slice(0,64);
   let prevSession=String(p.prevSession||'').slice(0,64);
