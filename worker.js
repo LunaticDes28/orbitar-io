@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix186';
+const BUILD='2026-12-28-beta2-fix187';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -359,7 +359,7 @@ function freshBot(name,a,r,team=-1){
  let x=Math.cos(a)*r,y=Math.sin(a)*r;
  return{bot:true,name,x,y,vx:-Math.sin(a)*circVel(r),vy:Math.cos(a)*circVel(r),
   hp:1000,team,slots:Array(5).fill(0),min:110+((name.charCodeAt(0)*37)%90),gas:18+((name.charCodeAt(1)*29)%35),researchCd:(name.charCodeAt(0)*7)%61,
-  tech:[],upg:[],mass:15626,batteryCharge:0,rot:Math.random()*6,fuel:1800,score:580,battleScore:0,stance:'truce',fireCd:0,burst:0};
+  tech:[],upg:[],mass:15626,batteryCharge:0,rot:Math.random()*6,fuel:1800,score:580,battleScore:0,discScore:0,disc:[],moonSlots:[],moonAng:null,labUp:[],upgChoice:{},upgFrom:0,upgTo:0,upgLeft:0,research:0,researchLeft:0,shieldOn:false,landed:null,aimAng:null,aimPoint:null,targetName:null,satLife:[],mineDrones:[],fightDrones:[],spool:0,thrX:0,thrY:0,stance:'truce',fireCd:0,burst:0}; /* fix187 complete fresh fields: respawn Object.assign retained discScore/moon buildings/upgrades absent here */
 }
 function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
  return names.map((nm,i)=>{let sp=spawnFor(i,placed,i*2.1+1.3);let b=freshBot(nm,sp.angle,sp.radius,i%3);placed.push(b);return b})}
@@ -834,11 +834,11 @@ export class Room{
    if(this.isSir()){if(sirStarDist(b.x,b.y,_mt)<=SIR_STAR_R+radiusOf(b))b.hp=0;
     else{let fr=Math.max(0,Math.min(1,(Math.hypot(b.x,b.y)-sirFarAt(_mt))/1500));b.hp=Math.max(0,b.hp-100*fr*fr*(3-2*fr)*h)}}
    else if(sunTouch(b,px0,py0))b.hp=0;else b.hp=Math.max(0,b.hp-farDps(Math.hypot(b.x,b.y))*h);
-   if(b.hp<=0||b.fuel<=0){let _bt=b.team,_br=b.role,_sr=b.sirRank,_bs=b.battleScore||0;
+   if(b.hp<=0||b.fuel<=0){let _bt=b.team,_br=b.role,_sr=b.sirRank; /* fix187 battleScore NOT preserved: respawn clean score */
     if(this.isSir())this.sirCreditKill('bot:'+b.name,b.name,_bt,scoreOf(b),now,b.fuel<=0&&b.hp>0?'fuel':'direct');
     if(this.isSir()){let sp=this.sirHomeSpawn(_bt,now,b);Object.assign(b,freshBot(b.name,0,3000,_bt),sp);b.min=160;b.gas=40} /* fix133 no forward respawn: home belt, furthest from Earths */
     else{let sp=spawnFor((Math.random()*12)|0,[...this.players.values(),b,...this.bots.filter(q=>q!==b)],Math.random()*6.283); /* fix186 b=death spot */Object.assign(b,freshBot(b.name,sp.angle,sp.radius,_bt))}
-    b.role=_br;b.sirRank=_sr;b.battleScore=_bs}
+    b.role=_br;b.sirRank=_sr;b.battleScore=0;b.discScore=0;b.score=scoreOf(b)}
    b.score=scoreOf(b);
   }
   // Contact resolution every sub-step: humans advance in local extrapolated
