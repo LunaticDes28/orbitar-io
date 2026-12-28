@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix188
+- Thruster state clean on death/respawn/restart/match reset: thrust vector, spool, emergency/capacity-depleted flags and the pad arrow/power text (stale 150%) reset via one central resetThrusterState() on every path (reset, mode switch, death, sandbox Sirius respawn, Arena cycle adopt, Sirius match-reset adopt, respawn spawn adopt, server-reset kick). Capacity zeroed on fresh/respawn paths. Fresh Arena + Sirius instances (FIX188): both games restarted, everyone back to lobby.
+
+## 2026-12-28-beta2-fix187
+- Bot respawn clean (score/moon buildings/upgrades no longer retained), damaged bot hp climbs gradually instead of instant full on takeoff, turret/buildings vector-drawn (no atlas blank), Earth cull on render position (no disappear frames).
+
 ## 2026-12-28-beta2-fix186
 - Multiple Earths on one planet, all planets: landed Earth anchored against soft bumps (no drift, no bumper push), but a hard crash detaches by impact calculation — would-be landed delta-v (1+e)*impact*invLand/invSum >= 15 breaks the hold (equal size impact ~25, small-into-big ~61, big-into-small ~15), with knock-off message and outward break-free kick. Client + Worker parity.
 - Two Earths landed on the same planet de-overlap tangentially along the surface only, split half/half, no velocity change (no drift), never pushed into/through the planet.
