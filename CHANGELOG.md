@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix207
+- Phone lobby fits landscape height: logo, title, name, mode box, Play and rows are sized in viewport-height units on short coarse-pointer screens, so nothing is cut off below the fold. The mode box height was still the desktop 250px.
+
 ## 2026-12-28-beta2-fix206
 - Lance hits now animate on the Earth itself: long warm damage flash, surface impact burst toward the anchor, and a team-coloured ring. Sandbox invulnerability previously returned before any flash, so a beam hit showed nothing at all; invulnerable hits now flash too. Online Lance damage events get the same long flash and ring.
 
