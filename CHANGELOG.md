@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix171
+
+- Earth stroke/team rim guaranteed parity bot/remote/local: drawn right after disc and again final pass, so a building-overlay draw exception on trimmed bot snapshot objects can never skip stroke/rim (teammate bot Kepler missing both). Team field audited: publicBot/publicPlayer carry team, grey fallback otherwise.
+
 ## 2026-12-28-beta2-fix170
 
 - Ending totals consistent exact 1-decimal: components weight x percent = points, total = sum of components, leaderboard/banner same 1-decimal total (was independent rounding: 0+0+6 total 5). Anchor icons stroke shade(fill) x0.81. Ending click anywhere skips overlay (pointer-events:auto, was inherited none from HUD).
