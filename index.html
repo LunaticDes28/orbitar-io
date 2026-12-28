@@ -83,7 +83,7 @@ input{-webkit-user-select:text;user-select:text;font:700 16px Ubuntu;padding:8px
 #emergency div{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(120,10,10,.88);border:3px solid #ff5252;border-radius:8px;padding:7px 14px;font-weight:700;color:#fff;white-space:nowrap}
 @keyframes emPulse{from{box-shadow:inset 0 0 70px 24px rgba(255,30,30,.38)}to{box-shadow:inset 0 0 110px 44px rgba(255,30,30,.68)}}
 #thrArrow{position:absolute;left:50%;top:50%;width:4px;height:0;background:#fff;transform-origin:bottom center}
-#netBanner{display:none;font:inherit;font-weight:700;position:fixed;right:12px;bottom:178px;z-index:15;max-width:min(280px,72vw);background:rgba(30,58,95,.94);border:3px solid rgba(0,0,0,.19);border-radius:999px;color:#e6f1ff;font-size:12px;line-height:1.15;padding:7px 12px;text-align:center;cursor:pointer;pointer-events:auto}#haltOverlay button{margin:8px 4px 0;padding:8px 14px}#haltOverlay{display:none;margin:14px auto;padding:14px 18px;background:#5a1f24;border:3px solid #e5484d;border-radius:10px;color:#fff;font-weight:700;text-align:center;max-width:420px}#destroyBox{position:absolute;display:none;transform:translateX(-50%);background:#e5484d;border:3px solid rgba(0,0,0,.19);border-radius:8px;padding:6px 14px;font-size:14px;font-weight:700;pointer-events:auto;cursor:pointer;z-index:6}#slotTip{position:absolute;left:0;top:0;display:none;will-change:transform;background:rgba(35,40,46,.95);border:3px solid rgba(0,0,0,.35);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;pointer-events:none;z-index:6;white-space:nowrap}#msg:empty{display:none}#msg{position:absolute;top:112px;background:rgba(10,14,20,.72);border-radius:999px;padding:4px 16px;left:50%;transform:translateX(-50%);font-size:18px;max-width:min(560px,52vw);z-index:7;pointer-events:none;text-align:center;overflow-wrap:break-word}#dem{align-self:flex-start;margin-left:96px;width:auto;max-width:240px;padding:9px 14px;font-size:15px;line-height:1.1;white-space:normal;text-align:center;pointer-events:auto}.fit{overflow:hidden}#panel,#panel button,#panel .card,#board,#lobby,#thr{color:#fff;font-weight:700}.cardSpr{width:56px;height:56px;display:block;margin:2px auto 0;pointer-events:none}.tcard canvas.ico{padding:0;background:rgba(0,0,0,.18)}
+#netBanner{display:none;font:inherit;font-weight:700;position:fixed;right:12px;bottom:178px;z-index:15;max-width:min(280px,72vw);background:rgba(30,58,95,.94);border:3px solid rgba(0,0,0,.19);border-radius:999px;color:#e6f1ff;font-size:12px;line-height:1.15;padding:7px 12px;text-align:center;cursor:pointer;pointer-events:auto}#haltOverlay button{margin:8px 4px 0;padding:8px 14px}#haltOverlay{display:none;margin:14px auto;padding:14px 18px;background:#5a1f24;border:3px solid #e5484d;border-radius:10px;color:#fff;font-weight:700;text-align:center;max-width:420px}#destroyBox{position:absolute;display:none;transform:translateX(-50%);background:#e5484d;border:3px solid rgba(0,0,0,.19);border-radius:8px;padding:6px 14px;font-size:14px;font-weight:700;pointer-events:auto;cursor:pointer;z-index:6}#slotTip{position:absolute;left:0;top:0;display:none;will-change:transform;background:rgba(35,40,46,.95);border:3px solid rgba(0,0,0,.35);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;pointer-events:none;z-index:6;white-space:nowrap}#msg:empty{display:none}#msg{position:absolute;top:112px;left:50%;transform:translateX(-50%);font-size:18px;max-width:min(560px,52vw);z-index:7;pointer-events:none;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}/* fix147 stacked notifications max3 */#dem{align-self:flex-start;margin-left:96px;width:auto;max-width:240px;padding:9px 14px;font-size:15px;line-height:1.1;white-space:normal;text-align:center;pointer-events:auto}.fit{overflow:hidden}#panel,#panel button,#panel .card,#board,#lobby,#thr{color:#fff;font-weight:700}.cardSpr{width:56px;height:56px;display:block;margin:2px auto 0;pointer-events:none}.tcard canvas.ico{padding:0;background:rgba(0,0,0,.18)}
 #death{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,14,.55);z-index:14;pointer-events:auto}
 #death .sheet{background:rgba(35,40,46,.96);border:5px solid rgba(0,0,0,.19);border-radius:12px;padding:26px 34px;text-align:center;width:min(640px,94vw);box-sizing:border-box}
 #deathRows{margin:14px auto 4px;max-width:460px;text-align:left}
@@ -443,7 +443,7 @@ function sirApplyServer(sv){if(!sv||mode!=='sirius')return;
  for(let a of sv.ann||[]){if(SIR.annSeen.has(a.id))continue;SIR.annSeen.add(a.id);if(!hasNetSnap)continue;
   if(a.kind==='checkpoint'){if(a.anchor){let an=SIR.anchors.find(q=>q.star===a.star&&q.kind===a.kindIdx);if(an){let ap=sirAnchorPos(an);sfx('capTick',{x:ap.x,y:ap.y,pitch:[1,1.2599,1.4983,2][a.level-1]||1})}}continue}
   if(a.kind==='captured'||a.kind==='destroyed'){msg(a.text,2,{dedupe:0});sfx(a.anchor?'anchorCap':'achieve',{own:1,pri:a.anchor?2:1});continue}
-  if(a.kind==='phase'||a.kind==='closing'){msg(a.text,a.kind==='closing'?1:2,{dedupe:0});continue}
+  if(a.kind==='phase'||a.kind==='closing'){msg(a.text,a.kind==='closing'?1:0,{dedupe:0,dur:a.kind==='phase'?8000:undefined});continue} /* fix147 phase-up mission 8s both teams */
   if(a.kind==='ending')continue; /* overlay carries it */
   if(a.kind==='teamkill'){let mine=(a.shares||[]).find(q=>q.name===me.name);let causeTxt=a.cause==='fuel'?' \u2014 crippled, ran out of fuel':'';
    if(mine){sfx('kill',{own:1,pri:a.shares[0].name===me.name?2:1,vol:a.shares[0].name===me.name?1:.6,pitch:a.shares[0].name===me.name?1:.9});
@@ -511,7 +511,7 @@ function sirChargeTick(dt,announce){let mt=sirMatchT();for(let bd of SOLAR_BODIE
  if(bd.contested||(bd.pres&&bd.pres[1-bd.owner]>0))continue; /* fix147 enemy capturing/contesting stalls charging, bank kept */
  let an=SIR.anchors.find(a=>a.star===bd.owner&&a.kind===sirBdIdx(bd));if(!an||an.destroyed)continue;
  an.charge=(an.charge||0)+dt;let np=sirPhaseOf(an.charge);
- if(np>(an.phase||1)){an.phase=np;an._phaseAnimAt=performance.now();sirPhaseBurstFx(an);if(announce){msg(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,2,{dedupe:0});sfx('achieve',{own:an.star===SIR.myTeam?1:0,pri:2})}}}} /* permanent phase, pause when planet not held or enemy in ring; enemy holder charges theirs */
+ if(np>(an.phase||1)){an.phase=np;an._phaseAnimAt=performance.now();sirPhaseBurstFx(an);if(announce){msg(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,0,{dedupe:0,dur:8000});sfx('achieve',{own:an.star===SIR.myTeam?1:0,pri:2})}}}} /* permanent phase, pause when planet not held or enemy in ring; enemy holder charges theirs */
 function sirClosingEvents(all,online){let mt=sirMatchT();
  if(mt>=2640&&mt<SIR_CLOSE_T&&!SIR._warn44){SIR._warn44=true;msg('⚠ A1/A2/B1/B2 unstable — explosion at 45:00, evacuate',1,{dedupe:0});sfx('warnSun',{own:1,pri:1})}
  if(mt>=SIR_CLOSE_T&&!SIR._close45){SIR._close45=true;msg('Sirius closing — Crown unlocked',1,{dedupe:0});sfx('crownUnlock',{own:1,pri:2});
@@ -1390,27 +1390,25 @@ function clipVision(){if(_clipVisFrame!==_clipFrame){_clipVisFrame=_clipFrame;le
  _clipVisPath=p}ctx.clip(_clipVisPath)} /* fix138 cached Path2D, rebuilt once per frame not 7x */ /* fix133 FOV union = Earth + satellites + owned bands; annulus inner arc reversed (winding -1) so nonzero clip = union with hole, overlaps never cancel vision */
 function clipSirBand(bd){let i=sirBdIdx(bd),band=sirBand(i,sirMatchT()),st=sirStarPos(bd.sys);ctx.beginPath();ctx.arc(st.x,st.y,band[1],0,6.29);ctx.moveTo(st.x+band[0],st.y);ctx.arc(st.x,st.y,band[0],0,6.29);ctx.clip('evenodd')} /* one annulus per pass: overlapping bands never XOR a hole */ // FOV = owner + own satellites only; fighter/mining drones contribute no vision/knowledge // decompile: Optics research unlocks Observatory only, no direct FOV; Observatory vision non-stacking, total 1190 preserved
 const MSG_TIER=[{dur:6500,dedupe:Infinity},{dur:4500,dedupe:4000},{dur:3000,dedupe:6000},{dur:2200,dedupe:10000},{dur:1500,dedupe:15000}]; // fix119 Gemini importance tiers T0 mission 6.5s / T1 urgent 4.5s / T2 tactical 3.0s / T3 progression 2.2s / T4 trivial 1.5s
-let _msgTimer=0,_msgQueue=[],_msgCur=null,_msgLast={};const msgEl=document.getElementById('msg');
-function msgForget(prefix){for(let k in _msgLast)if(k.startsWith(prefix))delete _msgLast[k]}
-function _msgRender(){let m=_msgCur;if(!m){msgEl.textContent='';return}msgEl.textContent=m.t;msgEl.style.border='2px solid '+(m.t.startsWith('\u26a0')?'#ff5252':m.t.startsWith('\u2713')?'#35c759':'rgba(255,255,255,.25)');clearTimeout(_msgTimer);_msgTimer=setTimeout(()=>{_msgCur=_msgQueue.shift()||null;_msgRender()},MSG_TIER[m.tier].dur)}
+let _msgQueue=[],_msgStack=[],_msgLast={};const msgEl=document.getElementById('msg');
+function _msgRender(){msgEl.innerHTML=_msgStack.map(m=>'<div style="background:rgba(10,14,20,.72);border-radius:999px;padding:'+(m.leaving?'0 16px':'4px 16px')+';overflow:hidden;max-height:'+(m.leaving?'0':'60px')+';opacity:'+(m.leaving?'0':'1')+';transform:translateY('+(m.leaving?'-10px':'0')+');transition:all .35s ease;overflow-wrap:break-word;border:2px solid '+(m.t.startsWith('\u26a0')?'#ff5252':m.t.startsWith('\u2713')?'#35c759':'rgba(255,255,255,.25)')+'">'+m.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('')} /* fix147 retire upward: expiring pill collapses, rest slide up */
+function _msgPull(){while(_msgStack.length<3&&_msgQueue.length){let item=_msgQueue.shift();_msgStack.push(item);item.timer=setTimeout(()=>{item.leaving=true;_msgRender();setTimeout(()=>{_msgStack=_msgStack.filter(x=>x!==item);_msgPull()},360)},item.dur)}_msgRender()}
 function msg(t,tier,opts){if(!t)return false;tier=(tier===0||tier===1||tier===2||tier===3||tier===4)?tier:3;opts=opts||{};let now=performance.now();
  let key=opts.key||String(t).replace(/[0-9]+/g,'#');
- let dedupe=opts.dedupe!==undefined?opts.dedupe:MSG_TIER[tier].dedupe; // T2 danger 6s, distinct objective events pass dedupe:0
+ let dedupe=opts.dedupe!==undefined?opts.dedupe:MSG_TIER[tier].dedupe;
  if(dedupe>0&&key in _msgLast&&now-_msgLast[key]<dedupe)return false;
- if((_msgCur&&_msgCur.key===key)||_msgQueue.some(m=>m.key===key))return false;
- if(tier===4&&(_msgCur||_msgQueue.length))return false; // T4 never queues behind anything
- if(tier===3&&_msgCur&&_msgCur.tier<=1&&_msgQueue.length>=2)return false;
- if(_msgCur&&_msgQueue.length>=2){let idx=_msgQueue.findIndex(m=>m.tier>=3);
-  if(idx>=0&&tier<=2)_msgQueue.splice(idx,1); // T0/T1/T2 drop oldest T3/T4 when full
+ if(_msgStack.some(m=>m.key===key)||_msgQueue.some(m=>m.key===key))return false;
+ if(tier===4&&(_msgStack.length||_msgQueue.length))return false;
+ if(tier===3&&_msgStack.some(m=>m.tier<=1)&&_msgQueue.length>=2)return false;
+ if(_msgQueue.length>=2&&_msgStack.length>=3){let idx=_msgQueue.findIndex(m=>m.tier>=3);
+  if(idx>=0&&tier<=2)_msgQueue.splice(idx,1);
   else if(tier<=1){let li=0;for(let i=1;i<_msgQueue.length;i++)if(_msgQueue[i].tier>=_msgQueue[li].tier)li=i;_msgQueue.splice(li,1)}
   else return false}
  _msgLast[key]=now;
  if(String(t).startsWith('\u26a0')&&!String(t).includes('Crash landing'))sfx('warn',{own:1,pri:1});
- let item={t:String(t),tier,key};
- if(!_msgCur){_msgCur=item;_msgRender();return true}
- if((tier===0&&_msgCur.tier>=2)||(tier===1&&_msgCur.tier>=3)){_msgCur=item;_msgRender();return true} // T1 preempts T3/T4, T0 preempts T2+; T0 itself never cut short
+ let item={t:String(t),tier,key,dur:opts.dur||MSG_TIER[tier].dur}; /* fix147 stacked max3, each own duration, no overwrite */
  let pos=_msgQueue.findIndex(m=>m.tier>tier);if(pos<0)_msgQueue.push(item);else _msgQueue.splice(pos,0,item);
- return true}
+ _msgPull();return true}
 // === SFX SYSTEM (fix49): universal synthesized sound, patternisable ===
 // One helper, small primitive family (tone/noise layers parameterised by
 // pitch/volume/duration/filter), same weapon x entity matrix as impactFx.
