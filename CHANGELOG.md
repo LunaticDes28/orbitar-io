@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix168
+
+- Leaderboard anchor icons simplified: outermost phase/charge ring removed; capture progress is a partial-alpha shaded wedge inside the capture ring under the icon (like planet dot), phase pips kept. Worker build id parity fix168.
+
 ## 2026-12-28-beta2-fix167
 
 - Sirius closing tail is one continuous tipped curved triangle along the star's past path with gradient fade, replacing overlapping circles.

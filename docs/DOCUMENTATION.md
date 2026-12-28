@@ -62,7 +62,7 @@ Related: [`../README.md`](../README.md) ·
   stall only by entering the ring. 100% destroys for the match; Crown
   destroyed wins immediately.
 - **No team score.** Leaderboard team row: 3 columns, anchor icon above its
-  charging planet dot; inner ring enemy capture, outer arc charge to next
+  charging planet dot; shaded wedge enemy capture, pips phase, no outer ring; charge to next
   phase, 3 phase pips, planet dot owner colour with capture conic +
   charging pulse. Top 5 players per team + own row. Public fixed 5v5 bots
   humans extra; Sandbox/local Assault 10v10 bots + human.
