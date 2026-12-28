@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix205
+- Phone play: landscape-first layout. Phone browsers get a rotate hint in portrait (play-anyway allowed), a fullscreen button, and Play requests fullscreen plus landscape lock where the browser allows it. Everything rescales for short landscape screens (resources, system name, menu/build cards, bars, chat, thruster pad, lobby, settings/changelog), the leaderboard starts collapsed on phones and toggles by tapping its header, and two-finger pinch zooms the camera. Viewport no longer pinch-zooms the page itself.
+
 ## 2026-12-28-beta2-fix204
 - Lance phase 3 main shard now deals the full 350, side shards 200 each. Phase 3 spread was priced 200x3 total, which made a lone main target take less than phase 1; the primary target never takes less for the anchor phasing up.
 
