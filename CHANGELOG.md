@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix148
+
+- Earth rim stroke team colour (blue/gold) parity local/bot/remote, redrawn over building bases and ocean patches, width max(1.8px screen, min(4.5% radius, 3.2px screen)); dark-green body-shade outline removed.
+- Other Earths' flame: align gate .5->.35, spool gate .02->.01, bot thrust direction persists while spooling down instead of zeroing between steering ticks.
+- Announcement replay fixed: seen ids persisted per session/instance, announcements before join time not reshown on rejoin/terminate-rejoin (ending replay/settlement unchanged). Arena already fresh FIX147, Sirius kept.
+
 ## 2026-12-28-beta2-fix147
 
 - Leaderboard anchor columns: phase pips moved clear below the rings (SVG viewBox 40x48, pips cy44.5); inner capture ring starts full own team colour with opponent arc growing over it from top by capture progress; outer charge arc unchanged; destroyed red/X and locked grey preserved.

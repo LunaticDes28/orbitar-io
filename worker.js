@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix147';
+const BUILD='2026-12-28-beta2-fix148';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -803,7 +803,7 @@ export class Room{
      let ta=thrustAccel(_sd,0,countId(b.slots,17),b.mass,true)*.8*b.spool;
      let m=Math.min(ta,dl*1.4);moveX=dvx/dl*m;moveY=dvy/dl*m;
      b.gas=Math.max(0,b.gas-h*1.1*b.spool)}}
-   {let _mm=Math.hypot(moveX,moveY);if(_mm>0&&countId(b.slots,17)&&b.gas>0){b.thrX=moveX/_mm;b.thrY=moveY/_mm}else{b.thrX=0;b.thrY=0}} /* fix144 bot thrust dir for flame; spool already tracked */
+   {let _mm=Math.hypot(moveX,moveY);if(_mm>0&&countId(b.slots,17)&&b.gas>0){b.thrX=moveX/_mm;b.thrY=moveY/_mm}else if((b.spool||0)<=.02||!countId(b.slots,17)||b.gas<=0){b.thrX=0;b.thrY=0}} /* fix148 thr dir persists while spooling down, flame does not flicker off between steering ticks */ /* fix144 bot thrust dir for flame; spool already tracked */
    let px0=b.x,py0=b.y;
    if(this.isSir()){let[gx,gy]=sirAccel(b.x,b.y,_mt,MOMENTUM_INERTIA);b.vx+=(gx+moveX)*h;b.vy+=(gy+moveY)*h}
    else{let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000,[...this.players.values()]);
