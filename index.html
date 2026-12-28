@@ -671,7 +671,7 @@ function drawSiriusWorld(dim){let _mt=sirMatchT();
  ctx.restore();ctx.save();if(an.destroyed)ctx.globalAlpha=.45;let _grow=an._phaseAnimAt?Math.min(1,(performance.now()-an._phaseAnimAt)/1500):1;
  drawAnchorShape(ctx,ap.x,ap.y,484,an.kind,col,ap.ang,an.phase||1,_grow);
  if(_grow<1){ctx.beginPath();ctx.arc(ap.x,ap.y,300+420*_grow,0,6.29);ctx.strokeStyle=col;ctx.globalAlpha=.7*(1-_grow);ctx.lineWidth=6/cam.z;ctx.stroke()}
- ctx.restore();/* fix137 charge glow moved to drawAegisCharge(): once, unclipped, identical in/out FOV */if(an.destroyed){ctx.strokeStyle='#e5484d';ctx.lineWidth=10/cam.z;ctx.beginPath();ctx.moveTo(ap.x-260,ap.y-260);ctx.lineTo(ap.x+260,ap.y+260);ctx.moveTo(ap.x+260,ap.y-260);ctx.lineTo(ap.x-260,ap.y+260);ctx.stroke()}text(an.name+(an.destroyed?' ✕':''),ap.x+Math.cos(ap.ang)*435,ap.y+Math.sin(ap.ang)*435,15/cam.z,col);if(an.contested&&!an.destroyed)drawStalled(ap.x,ap.y,968,-1040)}if(!dim&&SIR.banner&&performance.now()<SIR.bannerUntil)text(SIR.banner,cam.x,cam.y-220/cam.z,30/cam.z,'#ffffff');if(dim)ctx.restore()}
+ ctx.restore();/* fix137 charge glow moved to drawAegisCharge(): once, unclipped, identical in/out FOV */if(an.destroyed){ctx.strokeStyle='#e5484d';ctx.lineWidth=10/cam.z;ctx.beginPath();ctx.moveTo(ap.x-260,ap.y-260);ctx.lineTo(ap.x+260,ap.y+260);ctx.moveTo(ap.x+260,ap.y-260);ctx.lineTo(ap.x-260,ap.y+260);ctx.stroke()}text(an.name+(an.destroyed?' ✕':''),ap.x+Math.cos(ap.ang)*700,ap.y+Math.sin(ap.ang)*700,17/cam.z,col); /* fix158 label outside phase3 components ~610, drawn after shape */if(an.contested&&!an.destroyed)drawStalled(ap.x,ap.y,968,-1040)}if(!dim&&SIR.banner&&performance.now()<SIR.bannerUntil)text(SIR.banner,cam.x,cam.y-220/cam.z,30/cam.z,'#ffffff');if(dim)ctx.restore()}
 
 function scoreOf(p,isMe){
  let techN=p.tech?(p.tech.size??p.tech.length??0):0;
@@ -2031,9 +2031,7 @@ function collidePlanets(a,b,dt,positionalOnly){ // DISC vs DISC only: buildings 
  // Network bot/remote is tx-driven: snapshot/smoothing drag must not bulldoze
  // me positionally step after step; it takes full positional correction
  // (impulse below still shared, motion affected). Solo bots keep mass split.
- let posInvA=invA,posInvB=invB;
- if(room&&a===me&&b.tx!==undefined){posInvA=0;posInvB=invB}
- else if(room&&b===me&&a.tx!==undefined){posInvB=0;posInvA=invA}
+ let posInvA=invA,posInvB=invB; /* fix158 positional inverse-mass always: small Earth no longer drags full large Earth full correction */
  let posSum=posInvA+posInvB;
  // Positional separation: mass-weighted, full interpenetration resolved to
  // exactly rr+0.02 (slop ~0, no visible overlap/gap). Applied to sim x/y,
@@ -2241,7 +2239,7 @@ addEventListener('pointermove',e=>{let pt=canvasPoint(e);mouse.x=pt.x;mouse.y=pt
   else{hoverSlot=null;cv.style.cursor='';tip.style.display='none'}}
  else tip.style.display='none'});
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable||e.metaKey||e.ctrlKey||e.altKey)return;keys[e.key.toLowerCase()]=true;if(e.key==='b')document.getElementById('buildBtn').click();if(e.key==='r')document.getElementById('resBtn').click();if(e.key==='t')document.getElementById('thrBtn').click();if(e.key.toLowerCase()==='f')toggleFocus();if(e.key==='Escape'){panelMode=null;selBuild=null;selSlot=null;selOcc=null;hoverSlot=null;document.getElementById('destroyBox').style.display='none';document.getElementById('slotTip').style.display='none';renderPanel()}});
-function text(t,x,y,s=16,col='#fff',align='center'){ctx.font=`700 ${s}px Ubuntu,system-ui,sans-serif`;ctx.textAlign=align;ctx.lineJoin='round';ctx.miterLimit=2;ctx.lineWidth=Math.max(2,s/8);ctx.strokeStyle='#333a40';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)}
+function text(t,x,y,s=16,col='#fff',align='center'){ctx.font=`700 ${s}px Ubuntu,system-ui,sans-serif`;ctx.textAlign=align;ctx.lineJoin='round';ctx.miterLimit=2;ctx.lineWidth=Math.max(2.5,s/6);ctx.strokeStyle='rgba(10,14,20,.92)'; /* fix158 contrast outline */ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)}
 function polyShape(x,y,r,n,rot,fill){ctx.beginPath();for(let i=0;i<n;i++){let a=rot+i/n*6.283,rr=r*(0.82+0.18*Math.sin(i*7.3));i?ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):ctx.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=3/cam.z;ctx.strokeStyle=fill[0]==='#'?shade(fill):'#454c54';ctx.stroke()}
 
 // Shield dome: delicate spherical hex shell, one consistent bend (orthographic
@@ -2809,7 +2807,7 @@ function drawModeSolar(g,W,H,t){
  g.fillStyle='rgba(217,169,31,.75)';
  g.beginPath();g.arc(cx-9,cy-6,5,0,Math.PI*2);g.arc(cx+11,cy+9,4,0,Math.PI*2);g.fill();
  for(let q of _pl)if(!q.behind)_drawPl(q);
- g.fillStyle='#ffd83d';g.font='700 30px Ubuntu,system-ui,sans-serif';g.textAlign='center';g.fillText('Solar',cx,H-18);
+ g.fillStyle='#ffd83d';g.font='700 30px Ubuntu,system-ui,sans-serif';g.textAlign='center';g.fillText('Solar',cx,cy+66); /* fix158 Solar label under sun, no fixed bottom duplicate */
  let _atl=arenaLobbyTimeLeft();g.fillStyle='rgba(10,14,20,.82)';g.beginPath();g.roundRect(cx-150,10,300,40,10);g.fill();g.strokeStyle='rgba(53,199,89,.8)';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='800 24px Ubuntu,system-ui,sans-serif';g.textAlign='center';
  g.fillText(_atl===null?'Timer --:--:--':'Timer '+Math.floor(_atl/3600)+':'+String(Math.floor(_atl%3600/60)).padStart(2,'0')+':'+String(Math.floor(_atl%60)).padStart(2,'0'),cx,38); // fix113 Timer H:MM:SS both modes
  {let _ac=_arenaLobby.counts;g.fillStyle='rgba(255,255,255,.85)';g.font='600 15px Ubuntu,system-ui,sans-serif';g.fillText(_ac?(_ac.total+' players \u00b7 '+_ac.humans+' human'+(_ac.humans===1?'':'s')+' + '+_ac.bots+' bots'):'',cx,68)} /* fix146 Arena lobby counts same format as Sirius */

@@ -218,25 +218,25 @@ function collidePair(a,b,h,fixedA,positionalOnly){
  else{let rvx0=b.vx-a.vx,rvy0=b.vy-a.vy,rl=Math.hypot(rvx0,rvy0);
   if(rl>0.001){nx=-rvx0/rl;ny=-rvy0/rl}else{nx=1;ny=0}dd=0}
  let invA=1/Math.sqrt(planetMassOf(a)),invB=1/Math.sqrt(planetMassOf(b)),invSum=invA+invB; // compressed sqrt collision mass max 3:1 parity client; impulse uses real shares even fixedA (was bot dv=(1+e)*impact regardless of mass)
- let posInvA=fixedA?0:invA,posSum=posInvA+invB;
+ let posInvA=invA,posSum=posInvA+invB; /* fix158 positional inverse-mass parity, fixedA no full drag */
  let corr=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(h||1/30)))/posSum; // deep separation rate-capped ~780px/s, no teleport
  a.x-=nx*corr*posInvA;a.y-=ny*corr*posInvA;b.x+=nx*corr*invB;b.y+=ny*corr*invB;
  let rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny,impact=vn<0?-vn:0,jn=0;
  if(vn<0&&!(a.bumpCd>0)&&!(b.bumpCd>0)){let e=vn<-8?.22:vn<-2?.08:0; // softened restitution parity client
-  jn=-(1+e)*vn/(fixedA?invB:invSum); // fixed human: bot alone must cancel+bounce (shared invSum left bot still closing vx=-11.7 at impact30)
-  let dvCap=fixedA?Math.max(16,impact*1.25):Math.max(16,impact*.75),dvMax=fixedA?jn*invB:Math.max(jn*invA,jn*invB);if(dvMax>dvCap)jn*=dvCap/dvMax; // cap still cancels closing velocity, parity client
+  jn=-(1+e)*vn/invSum; /* fix158 impulse shared inverse mass parity */ // fixed human: bot alone must cancel+bounce (shared invSum left bot still closing vx=-11.7 at impact30)
+  let dvCap=Math.max(16,impact*.75),dvMax=Math.max(jn*invA,jn*invB);if(dvMax>dvCap)jn*=dvCap/dvMax; // cap still cancels closing velocity, parity client
   let dax=-jn*invA*nx,day=-jn*invA*ny,dbx=jn*invB*nx,dby=jn*invB*ny;
   for(let[q,dx2,dy2]of[[a,dax,day],[b,dbx,dby]]){let r=Math.hypot(q.x,q.y)||1;if(r<1350){let ux=q.x/r,uy=q.y/r,c=dx2*ux+dy2*uy;
-    if(c<0){let f=Math.max(.15,Math.min(1,(r-680)/670));dx2-=ux*c*(1-f);dy2-=uy*c*(1-f)}}if(q===b||!fixedA){q.vx+=dx2;q.vy+=dy2}} // instant bounce, sunward softened, human fixedA untouched
+    if(c<0){let f=Math.max(.15,Math.min(1,(r-680)/670));dx2-=ux*c*(1-f);dy2-=uy*c*(1-f)}}{q.vx+=dx2;q.vy+=dy2}} // instant bounce, sunward softened, human fixedA untouched
   a.bumpCd=b.bumpCd=.18}
  if(!positionalOnly){
   rvx=b.vx-a.vx;rvy=b.vy-a.vy;
   let txv=-ny,tyv=nx,vt=rvx*txv+rvy*tyv;
   if(Math.abs(vt)>0.001){
    let load=jn+(1/invSum)*6*Math.max(0,h||0);
-   let jt=Math.max(-0.15*load,Math.min(0.15*load,-vt*0.12/(fixedA?invB:invSum)));
+   let jt=Math.max(-0.15*load,Math.min(0.15*load,-vt*0.12/invSum));
    let jtMax=Math.max(Math.abs(jt)*invA,Math.abs(jt)*invB);if(jtMax>6)jt*=6/jtMax;
-   if(!fixedA){a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv}b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}} // instant friction parity client
+   a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv;b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}} // instant friction parity client
  return impact}
 const COLLECTOR_RANGE=3400; // range starts at Mercury orbit (2800) after map scale-up; inner gains unchanged from old curve, buff is outer range only
 function collectorGain(d){if(!Number.isFinite(d)||d>=COLLECTOR_RANGE)return 0;
