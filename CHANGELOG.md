@@ -9,7 +9,7 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
-## 2026-12-28-beta2-fix157
+## 2026-12-28-beta2-fix158
 
 - Earth stroke/rim unified single drawPlanet path: body radius R, original stroke centred at R width 2.6px screen colour shade(body core) f=0.81 (land rgb(48,146,60), ocean rgb(89,157,187)); team rim centre R + w/2 + rimW/2, rimW capped min(2px, max(1px, 12% Earth screen radius)), full team colour not darkened, zero overlap/gap, parity local/bot/remote zoom in/out. Arena killed/fresh instance on deploy, Sirius kept.
 
