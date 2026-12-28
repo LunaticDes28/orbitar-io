@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix213';
+const BUILD='2026-12-28-beta2-fix214';
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -1268,7 +1268,8 @@ export class Room{
    for(let bd of st.planets){let i=sirBodyIdx(bd.name);if(bd.owner<0||(bd.name[0]==='B'?1:0)!==bd.owner||sirExplodedIdx(i,mt))continue; /* fix199 enemy planet charges nobody, parity client */
     if(bd.contested||(bd.pres&&bd.pres[1-bd.owner]>0)||(bd.prog>0&&bd.progTeam!==bd.owner))continue; /* fix156 charge only fully owned + no enemy capture progress/contest; partial capture never charges */
     let an=st.anchors.find(a=>a.star===bd.owner&&a.kind===i);if(!an||an.destroyed)continue;
-    an.charge=(an.charge||0)+dt;let np=sirPhaseOf(an.charge);
+    let _samp=0;{let _bp=sirBodyAt(bd.sys,i,mt);for(let p of[...this.bots,...this.active(now)]){if(!p||p.hp<=0||p.team!==bd.owner||!countId(p.slots,33))continue;let _landed=p.landed===bd.name||(Math.hypot(p.x-_bp.x,p.y-_bp.y)<bd.r+radiusOf(p)+90&&Math.hypot((p.vx||0)-_bp.vx,(p.vy||0)-_bp.vy)<90);if(_landed)_samp++}}
+    an.charge=(an.charge||0)+dt*(1+.5*Math.min(2,_samp));let np=sirPhaseOf(an.charge); /* fix214 landed Sampler phasing +50% each cap x2 parity client */
     if(np>(an.phase||1)){an.phase=np;this.sirAnnounce(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,now,{kind:'phase',star:an.star,kindIdx:an.kind,phase:np});changed=true}}
    /* Crown energy aura on bots (humans apply own client-side, state syncs) */
    for(let an of st.anchors){if(an.kind!==2||an.destroyed)continue;
