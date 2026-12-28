@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix180';
+const BUILD='2026-12-28-beta2-fix181';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1242,7 +1242,7 @@ export class Room{
          for(let v of humans){if(v.team!==an.star&&Math.hypot(v.x-tg.x,v.y-tg.y)<548){
           let ev={id:'lance'+now+'-'+an.star+'-'+ti+'-'+v.id,shotId:null,type:'damage',target:v.id,dmg,src:'laser',hx:v.x,hy:v.y,dvx:0,dvy:0,from:'bot:Lance Anchor',t:now};
           this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}}
-         this.recordShot({shotId:'lance'+now+'-'+an.star+'-'+ti,src:'laser',slot:-1,ang:Math.atan2(tg.y-ap.y,tg.x-ap.x),head:0,x:ap.x,y:ap.y,vx:0,vy:0,dmg,life:0,ownerName:'Lance Anchor',ownerId:null,ownerVx:0,ownerVy:0,targetName:null,hx:tg.x,hy:tg.y,t:now})})}}
+         this.recordShot({shotId:'lance'+now+'-'+an.star+'-'+ti,src:'lance',slot:-1,ang:Math.atan2(tg.y-ap.y,tg.x-ap.x),head:0,x:ap.x,y:ap.y,vx:0,vy:0,dmg,life:0,ownerName:'Lance Anchor',ownerId:null,ownerVx:0,ownerVy:0,targetName:null,hx:tg.x,hy:tg.y,t:now})})}}
       else{an.lanceT-=h;
        if(an.lanceT<=0){an.lanceT=5;let cand=all.filter(p=>p.team!==an.star&&Math.hypot(p.x-ap.x,p.y-ap.y)<1806)
         .sort((a,b)=>Math.hypot(a.x-ap.x,a.y-ap.y)-Math.hypot(b.x-ap.x,b.y-ap.y));
