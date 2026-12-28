@@ -1183,7 +1183,7 @@ export class Room{
    return st;
   }finally{this._sirBusy=false}}
  sirPublic(now){
-  let st=this.sirEnsure(now);if(!st)return null;
+  let st=this.sirEnsure(now);if(!st)return null;this.sirEnsureBots(now,false); /* counts correct in lobby before first join */
   let elapsed=Math.max(0,(now-st.t0)/1000);
   let{totals,perAnchor}=sirTotalsOf(st);
   let _hum=[0,0];for(let v of this.active(now))if(!v.leftAt&&(v.team===0||v.team===1))_hum[v.team]++;
