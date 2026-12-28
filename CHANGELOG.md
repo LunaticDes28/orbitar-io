@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix186
+- Multiple Earths on one planet, all planets: landed Earth anchored against soft bumps (no drift, no bumper push), but a hard crash detaches by impact calculation — would-be landed delta-v (1+e)*impact*invLand/invSum >= 15 breaks the hold (equal size impact ~25, small-into-big ~61, big-into-small ~15), with knock-off message and outward break-free kick. Client + Worker parity.
+- Two Earths landed on the same planet de-overlap tangentially along the surface only, split half/half, no velocity change (no drift), never pushed into/through the planet.
+- Dead respawn elsewhere: spawn separation >=1200 from every Earth including the death spot, and never on/near any planet surface (all planets). No reset; FIX183 instances kept.
+
 ## 2026-12-28-beta2-fix185
 - Collector continuous voice softer: gain 0.035 to 0.013, pitch 185±35Hz to 132±10Hz slow wobble, harmonic 0.4 to 0.16 through a 520Hz lowpass, reverb send halved. Background only.
 - Bot bumper: landed Earth is anchored (bot takes full separation/impulse/friction, landed velocity untouched); Worker human-fixed collision now gives the bot full separation instead of leaving it overlapping snapshot after snapshot; bots steer away inside contact+110 instead of thrusting into a near/landed Earth.

@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix185';
+const BUILD='2026-12-28-beta2-fix186';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -34,10 +34,11 @@ function spawnFor(index,others,seed=0){
   let minD=1e9;for(let o of others){let d=Math.hypot(x-(o.x||0),y-(o.y||0));if(d<minD)minD=d}
   if(!others.length)minD=9999;
   let beltPen=Math.max(0,350-Math.abs(r-BELT_R))*.5;
+  let _t=Date.now()/1000;for(let bd of SOLAR_BODIES){let bp=bodyPosOf(bd,_t),_d=Math.hypot(x-bp.x,y-bp.y),_clr=bd.r+1500;if(_d<_clr)beltPen+=(_clr-_d)*3} /* fix186 respawn elsewhere: never on/near any planet, all planets */
   let score=minD-beltPen;
   let cand={index,angle:a,radius:r,x,y,vx:-Math.sin(a)*circVel(r),vy:Math.cos(a)*circVel(r),minSeparation:minD,score};
   if(!best||score>best.score)best=cand;
-  if(k>=lanes.length&&minD>=750&&beltPen===0)return cand; // tried every lane, well separated
+  if(k>=lanes.length&&minD>=1200&&beltPen===0)return cand; // fix186 respawn separation >=1200 incl death spot in others
  }
  return best;
 }
@@ -203,6 +204,7 @@ function planetMassOf(p){let R=radiusOf(p);return R*R/2500}
 // NO collision: snapshots reset client tx/ty into interpenetration every
 // sync, so discs stayed visually overlapped after the elastic bounce.
 // fixedA: human planets are client-authoritative, bot takes full correction.
+function landedBodyW(p){if(p.landed){let bd=SOLAR_BODIES.find(z=>z.name===p.landed);if(bd)return bd}let t=Date.now()/1000;for(let bd of SOLAR_BODIES){let bp=bodyPosOf(bd,t),per=240*Math.pow(bd.orbit/850,1.5),aa=bd.phase+6.283185307*(t/per),bvx=-Math.sin(aa)*6.283185307*bd.orbit/per,bvy=Math.cos(aa)*6.283185307*bd.orbit/per;if(Math.hypot(p.x-bp.x,p.y-bp.y)<bd.r+radiusOf(p)+90&&Math.hypot((p.vx||0)-bvx,(p.vy||0)-bvy)<90)return bd}return null} /* fix186 landed inference parity client, all planets */
 function collidePair(a,b,h,fixedA,positionalOnly){
  let dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy),rr=radiusOf(a)+radiusOf(b);
  if(a.hp<=0||b.hp<=0)return 0;
@@ -220,15 +222,28 @@ function collidePair(a,b,h,fixedA,positionalOnly){
  else{let rvx0=b.vx-a.vx,rvy0=b.vy-a.vy,rl=Math.hypot(rvx0,rvy0);
   if(rl>0.001){nx=-rvx0/rl;ny=-rvy0/rl}else{nx=1;ny=0}dd=0}
  let invA=1/Math.sqrt(planetMassOf(a)),invB=1/Math.sqrt(planetMassOf(b)),invSum=invA+invB; // compressed sqrt collision mass max 3:1 parity client; impulse uses real shares even fixedA (was bot dv=(1+e)*impact regardless of mass)
- let posInvA=fixedA?0:invA,posSum=posInvA+invB; /* fix185 human authoritative fixed: bot takes full separation (partial left bot overlapping snapshot after snapshot, client pushed human = bumper); bot-bot inverse-mass unchanged */
+ /* fix186 parity client: landed anchored vs soft bump, hard crash detaches when would-be landed dv=(1+e)*impact*invLand/invSum>=15; both landed same planet = tangential de-overlap only, no drift */
+ let _lbA=landedBodyW(a),_lbB=landedBodyW(b);
+ let _vn0=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny,_imp0=_vn0<0?-_vn0:0,_e0=_imp0>8?.22:_imp0>2?.08:0;
+ let _detA=!!_lbA&&(1+_e0)*_imp0*invA/invSum>=15,_detB=!!_lbB&&(1+_e0)*_imp0*invB/invSum>=15;
+ if(_detB)b.landed=null;if(_detA&&!fixedA)a.landed=null;
+ if(_lbA&&_lbA===_lbB&&!_detA&&!_detB){let _bp=bodyPosOf(_lbA,Date.now()/1000),_mx=(a.x+b.x)/2-_bp.x,_my=(a.y+b.y)/2-_bp.y,_ml=Math.hypot(_mx,_my)||1;
+  let _tx=-_my/_ml,_ty=_mx/_ml,_dot=nx*_tx+ny*_ty;if(Math.abs(_dot)<.2)_dot=_dot<0?-.2:.2;
+  let _pen=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(h||1/30)));
+  if(_pen>0){let _c=_pen/(2*_dot);if(!fixedA){a.x-=_tx*_c;a.y-=_ty*_c;b.x+=_tx*_c;b.y+=_ty*_c}else{b.x+=_tx*_c*2;b.y+=_ty*_c*2}}
+  return 0}
+ let _anchB=!!_lbB&&!_detB;
+ let posInvA=fixedA?0:invA,posInvB=_anchB?0:invB,posSum=posInvA+posInvB;if(posSum<=0){posInvB=invB;posSum=posInvB} /* fix185/186 human fixed or landed bot anchored: other takes full separation */
  let corr=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(h||1/30)))/posSum; // deep separation rate-capped ~780px/s, no teleport
- a.x-=nx*corr*posInvA;a.y-=ny*corr*posInvA;b.x+=nx*corr*invB;b.y+=ny*corr*invB;
+ a.x-=nx*corr*posInvA;a.y-=ny*corr*posInvA;b.x+=nx*corr*posInvB;b.y+=ny*corr*posInvB;
  let rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny,impact=vn<0?-vn:0,jn=0;
  if(vn<0&&!(a.bumpCd>0)&&!(b.bumpCd>0)){let e=vn<-8?.22:vn<-2?.08:0; // softened restitution parity client
   jn=-(1+e)*vn/invSum; /* fix159 impulse shared inverse mass parity */ // fixed human: bot alone must cancel+bounce (shared invSum left bot still closing vx=-11.7 at impact30)
   let dvCap=Math.max(16,impact*.75),dvMax=Math.max(jn*invA,jn*invB);if(dvMax>dvCap)jn*=dvCap/dvMax; // cap still cancels closing velocity, parity client
   let dax=-jn*invA*nx,day=-jn*invA*ny,dbx=jn*invB*nx,dby=jn*invB*ny;
-  if(fixedA){let _dv=-(1+e)*vn,_cap2=Math.max(16,impact*1.25);if(Math.abs(_dv)>_cap2)_dv=Math.sign(_dv)*_cap2;dax=0;day=0;dbx=_dv*nx;dby=_dv*ny} /* fix185 bot alone cancels closing vs fixed human */
+  if(_anchB&&!fixedA){let _dv=-(1+e)*vn,_cap2=Math.max(16,impact*1.25);if(Math.abs(_dv)>_cap2)_dv=Math.sign(_dv)*_cap2;dbx=0;dby=0;dax=-_dv*nx;day=-_dv*ny} /* fix186 landed bot anchored: attacker alone bounces */
+  else if(fixedA&&!_detA){let _dv=-(1+e)*vn,_cap2=Math.max(16,impact*1.25);if(Math.abs(_dv)>_cap2)_dv=Math.sign(_dv)*_cap2;dax=0;day=0;dbx=_dv*nx;dby=_dv*ny} /* fix185 bot alone cancels closing vs fixed/landed human; fix186 detach crash = shared impulse, client detaches */
+  else if(fixedA){dax=0;day=0} /* detach: human client-authoritative takes its dv locally, bot keeps shared dbx/dby */
   for(let[q,dx2,dy2]of[[a,dax,day],[b,dbx,dby]]){let r=Math.hypot(q.x,q.y)||1;if(r<1350){let ux=q.x/r,uy=q.y/r,c=dx2*ux+dy2*uy;
     if(c<0){let f=Math.max(.15,Math.min(1,(r-680)/670));dx2-=ux*c*(1-f);dy2-=uy*c*(1-f)}}{q.vx+=dx2;q.vy+=dy2}} // instant bounce, sunward softened, human fixedA untouched
   a.bumpCd=b.bumpCd=.18}
@@ -239,7 +254,7 @@ function collidePair(a,b,h,fixedA,positionalOnly){
    let load=jn+(1/invSum)*6*Math.max(0,h||0);
    let jt=Math.max(-0.15*load,Math.min(0.15*load,-vt*0.12/invSum));
    let jtMax=Math.max(Math.abs(jt)*invA,Math.abs(jt)*invB);if(jtMax>6)jt*=6/jtMax;
-   if(!fixedA){a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv}b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}} // instant friction parity client; fix185 fixed human no friction drag
+   if(!fixedA){a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv}if(!_anchB){b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}}} // instant friction parity client; fix185/186 fixed/landed no friction drag
  return impact}
 const COLLECTOR_RANGE=3400; // range starts at Mercury orbit (2800) after map scale-up; inner gains unchanged from old curve, buff is outer range only
 function collectorGain(d){if(!Number.isFinite(d)||d>=COLLECTOR_RANGE)return 0;
@@ -822,7 +837,7 @@ export class Room{
    if(b.hp<=0||b.fuel<=0){let _bt=b.team,_br=b.role,_sr=b.sirRank,_bs=b.battleScore||0;
     if(this.isSir())this.sirCreditKill('bot:'+b.name,b.name,_bt,scoreOf(b),now,b.fuel<=0&&b.hp>0?'fuel':'direct');
     if(this.isSir()){let sp=this.sirHomeSpawn(_bt,now,b);Object.assign(b,freshBot(b.name,0,3000,_bt),sp);b.min=160;b.gas=40} /* fix133 no forward respawn: home belt, furthest from Earths */
-    else{let sp=spawnFor((Math.random()*12)|0,[...this.players.values(),...this.bots.filter(q=>q!==b)],Math.random()*6.283);Object.assign(b,freshBot(b.name,sp.angle,sp.radius,_bt))}
+    else{let sp=spawnFor((Math.random()*12)|0,[...this.players.values(),b,...this.bots.filter(q=>q!==b)],Math.random()*6.283); /* fix186 b=death spot */Object.assign(b,freshBot(b.name,sp.angle,sp.radius,_bt))}
     b.role=_br;b.sirRank=_sr;b.battleScore=_bs}
    b.score=scoreOf(b);
   }
@@ -1551,7 +1566,7 @@ export class Room{
     if(this.isSir()){let mt=Math.max(0,(now-this.sir.t0)/1000);
      spawn={...this.sirHomeSpawn(existing.team,now,existing),forward:null}; /* fix133 join+respawn home belt furthest */
      spawn={...spawn,index:idx}}
-    else spawn=spawnFor(idx,[...others.map(v=>extrapolated(v,now,this.room,this.sir&&this.sir.planets)),...this.bots],rc*1.7+idx);
+    else spawn=spawnFor(idx,[...others.map(v=>extrapolated(v,now,this.room,this.sir&&this.sir.planets)),...this.bots,...(p.respawn?[{x:existing.x,y:existing.y}]:[])],rc*1.7+idx); /* fix186 respawn elsewhere not death spot */
     st.x=spawn.x;st.y=spawn.y;st.vx=spawn.vx;st.vy=spawn.vy;
     if(p.respawn)this.log('respawn',{id,seq,activeN:this.active(now).length});
    }

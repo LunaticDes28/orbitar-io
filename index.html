@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix185">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>orbitar.io</title><meta name=build-id content="2026-12-28-beta2-fix186">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -233,7 +233,7 @@ html,body{overflow-x:hidden}
 <div id=converter class=out><div class=bar><i></i><span></span></div></div><div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-28-beta2-fix185';const API="https://planetar-api.tsaisteven1119.workers.dev";
+window.__BUILD_ID__='2026-12-28-beta2-fix186';const API="https://planetar-api.tsaisteven1119.workers.dev";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});let W,H,DPR=1;function rs(){let nd=Math.min(devicePixelRatio||1,2),nw=innerWidth,nh=innerHeight;if(nw===W&&nh===H&&nd===DPR&&cv.width)return;DPR=nd;W=nw;H=nh;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'}addEventListener('resize',rs);rs();
 const SUN_R=1400,PLANET_R=50,BELT_R=11000,BELT_W=1600,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 const TEAM_COLS=['#ff5a5a','#4da3ff','#35c759'],TEAM_NAMES=['Red','Blue','Green'];
@@ -1206,11 +1206,11 @@ function pickSpawn(others,index,seed){others=others||[];let lanes=spawnLanes(oth
   let x=Math.cos(a)*r,y=Math.sin(a)*r,minD=1e9;
   for(let o of others){let d=Math.hypot(x-o.x,y-o.y);if(d<minD)minD=d}
   if(!others.length)minD=9999;
-  let bodyPen=0;for(let bd of SOLAR_BODIES){if(bd.name!=='Venus'&&bd.name!=='Mars')continue;let bp=bodyPos(bd,simTime);let bdDist=Math.hypot(x-bp.x,y-bp.y);if(bdDist<2600)bodyPen+=(2600-bdDist)*2}
+  let bodyPen=0;for(let bd of SOLAR_BODIES){let bp=bodyPos(bd,simTime);let bdDist=Math.hypot(x-bp.x,y-bp.y);let _clr=bd.r+1500;if(bdDist<_clr)bodyPen+=(_clr-bdDist)*3;if((bd.name==='Venus'||bd.name==='Mars')&&bdDist<2600)bodyPen+=(2600-bdDist)*2} /* fix186 respawn elsewhere: never on/near any planet surface (dead landed teammate reviving in place), all planets */
   let score=minD-bodyPen-Math.max(0,350-Math.abs(r-BELT_R))*.5;
   let cand={angle:a,radius:r,minSeparation:minD,score};
   if(!best||score>best.score)best=cand;
-  if(k>=lanes.length&&minD>=750&&bodyPen===0)return cand}
+  if(k>=lanes.length&&minD>=1200&&bodyPen===0)return cand /* fix186 respawn separation >=1200 from every Earth incl death spot passed in others */}
  return best}
 const MOMENTUM_INERTIA=4/3; // ESCAPE-FAVORED: g(r) magnitude UNCHANGED but gravity accumulation /I=0.75x, thruster FULL raw (not divided): thrust/(g/I)=1.333x old ratio, radial-escape radius moves inward (R126 1thr 1152->1029, 2thr 1008->917, 3thr 942->861), orbital time x1.155. Asteroids/shards/bullets raw gravity.
 const _gravTab=(()=>{let t=new Float64Array(4097);for(let i=0;i<=4096;i++){let r=60000*(i/4096)*(i/4096);t[i]=470/Math.pow(Math.max(1,r),.7)+50.6*Math.exp(-Math.max(0,r-1075)/170)}return t})();
@@ -1258,7 +1258,7 @@ function spawnMassiveAsteroid(initial){let bands=[1,2,4,4,5,6],band=bands[(Math.
  for(let k=0;k<40;k++){let r=bandRadius(band),a=Math.random()*6.283,s=orbitState(a,r);if(me&&Math.hypot(s.x-me.x,s.y-me.y)<950)continue;
   let rad=(46+Math.random()*22)*Math.max(.85,Math.min(1.9,resSizeScale(r)*.85)),hp=Math.round(500+rad*7);
   asteroids.push({...s,r:rad,density:1,mass:rad*rad/100,massive:true,hp,maxHp:hp,seed:Math.random()*6.28,artSeed:Math.random()*100,variant:(Math.random()*6)|0,rotV:(Math.random()-.5)*.008,hitCd:0,band});return}}
-function reset(){let sp0=pickSpawn([],0,Math.random()*6.283);me=newPlanet(document.getElementById('name').value||"Commander 1",sp0.angle,sp0.radius,false);
+function reset(){let sp0=pickSpawn([...(typeof me!=='undefined'&&me?[me]:[]),...(typeof bots!=='undefined'?bots:[]),...(typeof remotes!=='undefined'?remotes:[])],0,Math.random()*6.283); /* fix186 respawn elsewhere, not death spot */me=newPlanet(document.getElementById('name').value||"Commander 1",sp0.angle,sp0.radius,false);
 me.team=0;landedOn=null;myMoon=null;for(let m of MOONS){m.owner=null;m.cap=0;m.capState=null;m.release=null;m.hp=750;m.dead=false;m.lastDmg=-99}discovered=new Set();specialRes={};discScore=0;battleScore=0;scanProg=0;bots=[];pickBotNames().forEach((nm,i)=>{let sp=pickSpawn([me,...bots],i+1,Math.random()*6.283);let nb=newPlanet(nm,sp.angle,sp.radius,true);nb.team=[0,0,1,1,1,2,2,2][i]??i%3;bots.push(nb)});bots.forEach((b,i)=>{b.fuel=1800;b.min=130+(i%3)*35;b.gas=25+(i%3)*10});me.fuel=1800;
 asteroids=[];for(let b=0;b<RES_BANDS.length;b++)for(let i=0;i<RES_BANDS[b][2];i++)spawnAsteroidBand(b);for(let i=0;i<5;i++)spawnMassiveAsteroid(true)
 shards=[];freeShardT=0;for(let b=0;b<RES_BANDS.length;b++)for(let i=0;i<RES_BANDS[b][3];i++)spawnFreeShard(null,b)
@@ -2088,8 +2088,24 @@ function collidePlanets(a,b,dt,positionalOnly){ // DISC vs DISC only: buildings 
  // me positionally step after step; it takes full positional correction
  // (impulse below still shared, motion affected). Solo bots keep mass split.
  let posInvA=invA,posInvB=invB; /* fix159 positional inverse-mass always: small Earth no longer drags full large Earth full correction */
- let _anchA=a===me&&landedOn,_anchB=b===me&&landedOn;if(_anchA)posInvA=0;if(_anchB)posInvB=0; /* fix185 landed Earth anchored to planet: bot bumper cannot positional-push it off Mercury, bot takes full separation */
- let posSum=posInvA+posInvB;
+ /* fix186 multiple Earths on one planet, ALL planets: landed Earth anchored vs soft bumps (no drift, no bumper push), but a hard crash detaches by impact calculation: would-be landed dv=(1+e)*impact*invLand/invSum >=15 breaks the hold (equal size impact~25, small-into-big ~61, big-into-small ~15). Below threshold attacker alone separates/bounces. */
+ let _lbA=a===me?landedOn:landedBodyOf(a),_lbB=b===me?landedOn:landedBodyOf(b);
+ let _vn0=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny,_imp0=_vn0<0?-_vn0:0,_e0=_imp0>8?.22:_imp0>2?.08:0;
+ let _detA=!!_lbA&&(1+_e0)*_imp0*invA/invSum>=15,_detB=!!_lbB&&(1+_e0)*_imp0*invB/invSum>=15;
+ if(_detA){if(a===me)me._detachBd=_lbA;else{a.landed=null;a._detachUntil=simTime+2.5}}
+ if(_detB){if(b===me)me._detachBd=_lbB;else{b.landed=null;b._detachUntil=simTime+2.5}}
+ let _anchA=!!_lbA&&!_detA,_anchB=!!_lbB&&!_detB;if(_anchA)posInvA=0;if(_anchB)posInvB=0;
+ if(_lbA&&_lbA===_lbB&&!_detA&&!_detB){ /* both landed same planet: de-overlap TANGENTIALLY along surface only, split half/half, no velocity change = no drift, never pushed into/through planet (messy overlap) */
+  let _bp=bodyPos(_lbA,simTime),_mx=(a.x+b.x)/2-_bp.x,_my=(a.y+b.y)/2-_bp.y,_ml=Math.hypot(_mx,_my)||1;
+  let _tx=-_my/_ml,_ty=_mx/_ml,_dot=nx*_tx+ny*_ty;if(Math.abs(_dot)<.2)_dot=_dot<0?-.2:.2;
+  let _pen=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(dt||1/60)));
+  if(_pen>0){let _c=_pen/(2*_dot);
+   for(let k of['x','tx','px','rx'])if(Number.isFinite(a[k]))a[k]-=_tx*_c;
+   for(let k of['y','ty','py','ry'])if(Number.isFinite(a[k]))a[k]-=_ty*_c;
+   for(let k of['x','tx','px','rx'])if(Number.isFinite(b[k]))b[k]+=_tx*_c;
+   for(let k of['y','ty','py','ry'])if(Number.isFinite(b[k]))b[k]+=_ty*_c}
+  return true}
+ let posSum=posInvA+posInvB;if(posSum<=0){posInvA=invA;posInvB=invB;posSum=posInvA+posInvB;_anchA=_anchB=false} /* landed on different planets touching: normal split, no div0 */
  // Positional separation: mass-weighted, full interpenetration resolved to
  // exactly rr+0.02 (slop ~0, no visible overlap/gap). Applied to sim x/y,
  // network target tx/ty, prev px/py and render rx/ry alike, so smoothing
@@ -3619,7 +3635,7 @@ let bb=Math.abs(starDist(b.x,b.y)-(SIR.active?13950:BELT_R))<(SIR.active?6000:BE
 let bmove=botBattleTick(b,dt,be,_botTargets);if(SIR.active)bmove=sirBotMove(b,dt);{let _mm=Math.hypot(bmove[0],bmove[1]);if(_mm>0&&counts(b,17)&&b.gas>0){b.thrX=bmove[0]/_mm;b.thrY=bmove[1]/_mm}else{b.thrX=0;b.thrY=0}} /* fix144 local/sandbox bot flame dir */ // shared list, tick skips self (was filter alloc per bot per step)
 applyKick(b,dt);verlet(b,dt,bmove[0],bmove[1],MOMENTUM_INERTIA);let bd=Math.hypot(b.x,b.y);if(sunTouch(b))b.hp=0;else if(bd>farR())b.hp=Math.max(0,b.hp-dt*farDps(bd));
 if(b.hp>0&&(counts(b,5)||counts(b,6))&&b.gas>0){b.gas=Math.max(0,b.gas-dt*.05*be);b.hp=Math.min(b.maxhp,b.hp+dt*(counts(b,6)?22:15)*be);b.mass=Math.min(271854,(b.mass||15626)+dt*be*(counts(b,5)*250+counts(b,6)*370));syncSlots(b)}
-if(b.hp<=0||b.fuel<=0){creditDeath(b,sunTouch(b)?'sun':bd>farR()?'far':b.fuel<=0&&b.hp>0?'fuel':'direct');if(sunTouch(b))sunCrashFx(b);let _bt=b.team,_br=b.role;let sp=pickSpawn([me,...bots.filter(q=>q!==b)],(Math.random()*12)|0,Math.random()*6.283);let nb=newPlanet(b.name,sp.angle,sp.radius,true);nb.fuel=1800;nb.team=_bt;Object.assign(b,nb);b.role=_br;if(SIR.active)sirHomePlace(b,_bt);if(mode==='sandbox')sandboxBotMax(b,bots.indexOf(b))} // sandbox respawn restores maxed bot, never weak fresh planet
+if(b.hp<=0||b.fuel<=0){creditDeath(b,sunTouch(b)?'sun':bd>farR()?'far':b.fuel<=0&&b.hp>0?'fuel':'direct');if(sunTouch(b))sunCrashFx(b);let _bt=b.team,_br=b.role;let sp=pickSpawn([me,b,...bots.filter(q=>q!==b)],(Math.random()*12)|0,Math.random()*6.283);let nb=newPlanet(b.name,sp.angle,sp.radius,true); /* fix186 b = death spot obstacle */nb.fuel=1800;nb.team=_bt;Object.assign(b,nb);b.role=_br;if(SIR.active)sirHomePlace(b,_bt);if(mode==='sandbox')sandboxBotMax(b,bots.indexOf(b))} // sandbox respawn restores maxed bot, never weak fresh planet
 b.score=scoreOf(b,false);if(!SIR.active&&bd<SUN_R+420){let a=Math.atan2(b.y,b.x);b.vx+=-Math.sin(a)*dt*3;b.vy+=Math.cos(a)*dt*3}});
 remotes.forEach(p=>{applyKick(p,dt);verlet(p,dt,0,0,MOMENTUM_INERTIA);if(p.tx!==undefined){p.tx+=p.vx*dt;p.ty+=p.vy*dt;let k=1-Math.exp(-6*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}});
  allPlanets.length=0;if(!dead)allPlanets.push(me);for(let b of bots)allPlanets.push(b);for(let r of remotes)allPlanets.push(r);
@@ -3682,7 +3698,8 @@ if(!dead){let wasLanded=landedOn,liftoff=false;landedOn=null;
      if(me._toDustT<=0&&me._toProg>.05){me._toDustT=.12;addBurst(bp.x+nx0*bd.r,bp.y+ny0*bd.r,bp.vx-nx0*30,bp.vy-ny0*30,Math.round(4+me._toProg*8),['#d8c9a8','#b8a888','#ffffff'],45+me._toProg*55,.5,2.6,true)}}}
    else{me._toCharge=Math.max(0,(me._toCharge||0)-(_g+8)*dt);me._toProg=Math.min(1,me._toCharge/_vReq)}}
   let softNow=radial>0&&radial<20&&tang<28;
-  if(wasLanded===bd&&!liftoff&&!thrustOut&&rel>=28){ // sufficient collision impulse: detach ONCE with clear feedback, no silent detach
+  if(wasLanded===bd&&!liftoff&&!thrustOut&&(rel>=28||me._detachBd===bd)){ // fix186 impact-calculated detach (dv>=15) or residual rel>=28: detach ONCE with clear feedback, no silent detach
+   me._detachBd=null;me.vx+=nx0*12;me.vy+=ny0*12; /* outward break-free kick so detach is real, not instant re-land */
    me._knockBd=bd;me._knockUntil=simTime+2.5;me._knockRecover=true;addShake(8,.45);
    impactFx({weapon:'collision',entity:'earth',dmg:40,x:me.x,y:me.y,nx:nx0,ny:ny0,vx:bp.vx,vy:bp.vy,anchor:me});
    msg('Knocked off '+bd.name+'!',2);continue}
