@@ -1,4 +1,8 @@
-const BUILD='2026-12-28-beta2-fix194';
+const BUILD='2026-12-28-beta2-fix195';
+const ARENA_PRIORITY_UNTIL=Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 08:00 HKT */
+const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
+function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
+function siriusMaintenanceBody(){return{service:'sirius',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER,instance:SIRIUS_INSTANCE,maintenance:true,closed:true,phase:'maintenance',error:'sirius_maintenance',message:'Sirius is temporarily closed. Solar is open. Sirius reopens 2026-12-29 08:00 HKT.',reopenAt:ARENA_PRIORITY_UNTIL,reopenAtHKT:'2026-12-29 08:00 HKT',t0:0,dur:3600,timeLeft:0,counts:{humans:[0,0],bots:[0,0],totals:[0,0],totalHumans:0},players:[],bots:[],events:[]}}
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -448,7 +452,7 @@ export class Room{
   this.dirty=new Set();this.dirtyBots=false;this.lastFlush=0;this.lastRollup=0;
   this.alarmAt=0;this.persistedRoom='';
   this.stats={polls:0,wsMsgs:0,seqGaps:0,evOk:0,evDrop:0,dbWrites:0,authFail:0,ages:[]};
-  this.rate=new Map();this.sql=null;this.room='?';this.sir=null;this.sirLast=0;this.arenaT0=0;this.arenaCycle=0;this._sirBusy=false;
+  this.rate=new Map();this.sql=null;this._sqlRef=null;this.room='?';this._servedRoom='';this._arenaRoomClass=false;this.sir=null;this.sirLast=0;this.arenaT0=0;this.arenaCycle=0;this._sirBusy=false;
   try{
    if(state.setWebSocketAutoResponse&&typeof WebSocketRequestResponsePair!=='undefined')
     state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));
@@ -473,6 +477,8 @@ export class Room{
     this.loadSql();
    }
   }catch(e){this.sql=null;this.log('sql_init_fail',{reason:String(e&&e.message||e).slice(0,160)})}
+  this._sqlRef=this.sql;
+  if(this.room===ARENA_INSTANCE||this.room===SIRIUS_INSTANCE)this._servedRoom=this.room;
  }
  log(ev,fields={}){
   try{console.log(JSON.stringify({ev,room:this.room,build:BUILD,...fields}))}catch(e){}
@@ -515,6 +521,25 @@ export class Room{
    this.persistedRoom=this.room;this.stats.dbWrites++;
   }catch(e){this.log('sql_room_fail',{reason:String(e&&e.message||e).slice(0,160)})}
  }
+ ensureServedRoom(targetRoom,now){
+  now=now||Date.now();
+  if(this._servedRoom===targetRoom){this.room=targetRoom;
+   if(!this._arenaRoomClass&&targetRoom===ARENA_INSTANCE&&arenaPriority(now)){if(this.sql)this._sqlRef=this.sql;this.sql=null}
+   if(!this._arenaRoomClass&&targetRoom===SIRIUS_INSTANCE&&!arenaPriority(now)&&!this.sql&&this._sqlRef)this.sql=this._sqlRef;
+   return false}
+  let from=this._servedRoom||this.room;
+  for(let ws of this.wsSockets()){try{ws.send(JSON.stringify({build:BUILD,maintenance:targetRoom===ARENA_INSTANCE,closed:targetRoom===ARENA_INSTANCE,error:'mode_switch',message:targetRoom===ARENA_INSTANCE?'Sirius is temporarily closed. Solar is open. Sirius reopens 2026-12-29 08:00 HKT.':'Sirius has reopened.',reopenAt:ARENA_PRIORITY_UNTIL,players:[],bots:[],events:[]}))}catch(e){}try{ws.close(4002,'mode switch')}catch(e){}}
+  this.players.clear();this.respawns.clear();this.closedSessions.clear();this.rate.clear();
+  this.events=[];this.eventKeys=new Set();this.chats=[];this.projectiles=[];this.shotEvents=[];this.shotSeq=0;
+  this.bots=freshBots();this.botsT=now;this.dirty.clear();this.dirtyBots=false;this.lastFlush=now;this.lastRollup=now;
+  this.sir=null;this.sirLast=0;this.sirTags=new Map();this._phaseBroadcast=null;this._sirPersistAt=0;this._sirBusy=false;
+  this.arenaT0=targetRoom===ARENA_INSTANCE?now:0;this.arenaCycle=0;this.arenaSettleUntil=targetRoom===ARENA_INSTANCE?0:undefined;
+  this.room=targetRoom;this._servedRoom=targetRoom;this._sockCache=null;
+  if(!this._arenaRoomClass&&targetRoom===ARENA_INSTANCE&&arenaPriority(now)){if(this.sql)this._sqlRef=this.sql;this.sql=null}
+  if(!this._arenaRoomClass&&targetRoom===SIRIUS_INSTANCE&&!arenaPriority(now)&&!this.sql&&this._sqlRef)this.sql=this._sqlRef;
+  this.log('mode_hard_reset',{from,to:targetRoom,bots:this.bots.length,arenaPriority:arenaPriority(now)});
+  return true}
+ canonicalRoom(now){return this._arenaRoomClass?null:(arenaPriority(now)?ARENA_INSTANCE:SIRIUS_INSTANCE)}
  recordClosed(key,expires){
   this.closedSessions.set(key,expires);
   if(this.sql){try{
@@ -568,10 +593,11 @@ export class Room{
    let candidates=[];
    if(this.dirty.size||this.dirtyBots)candidates.push(now+30000); // checkpoint flush fix194
    let hasActive=this.active(now).length>0||this.wsSockets().length>0;
-   if(this.isSir()&&this.sir)candidates.push(this.sir.ending?this.sir.ending.endAt:this.sir.t0+SIR_DUR*1000);
+   if(!this._arenaRoomClass&&arenaPriority(now))candidates.push(ARENA_PRIORITY_UNTIL);
+   if(this.isSir()&&this.sir&&!arenaPriority(now))candidates.push(this.sir.ending?this.sir.ending.endAt:this.sir.t0+SIR_DUR*1000);
    if(this.isArena()&&this.arenaT0)candidates.push(this.arenaT0+21600000);
    if(hasActive)candidates.push(Math.max(now+1000,(this.lastRollup||now)+ROLLUP_MS));
-   if((this.isSir()&&this.sir&&!this.sir.ending)||(this.isArena()&&hasActive))candidates.push(now+1000); /* fix175 bot sim ticks on Worker alarm 1s, independent of client sync cadence/hidden tab: bots were ~half-to-1/8 speed vs wall-clock match timer, no A2/A3 by 8-15min */
+   if((this.isSir()&&this.sir&&!this.sir.ending&&!arenaPriority(now))||(this.isArena()&&hasActive))candidates.push(now+1000); /* fix175 bot sim ticks on Worker alarm 1s, independent of client sync cadence/hidden tab: bots were ~half-to-1/8 speed vs wall-clock match timer, no A2/A3 by 8-15min */
    let tomb=[...this.players.values()].flatMap(v=>[Math.max(v.t,v.leftAt||0)+(v.leftAt?RESTORE_MS:IDLE_MS),v.idleSince?v.idleSince+IDLE_MS:0]).filter(t=>t>now).sort((a,b)=>a-b)[0];
    if(tomb)candidates.push(tomb);
    for(let exp of this.closedSessions.values())candidates.push(exp);
@@ -591,7 +617,8 @@ export class Room{
  }
  async alarm(){
   this.alarmAt=0;
-  let now=Date.now();this.cleanup(now);this.advanceBots(now);if(this.isSir())this.sirAdvance(now);if(this.isArena())this.arenaEnsure(now);this.flushSql(false); /* fix194 alarm 1s must not force SQL writes */
+  let now=Date.now();let _canon=this.canonicalRoom(now);if(_canon)this.ensureServedRoom(_canon,now);
+  this.cleanup(now);this.advanceBots(now);if(this.isSir()&&!arenaPriority(now))this.sirAdvance(now);if(this.isArena())this.arenaEnsure(now);this.flushSql(false); /* fix194 alarm 1s must not force SQL writes */
   this.maybeRollup(now); // rollup at most every 60s, alarm or not
   if(this.wsSockets().length)this.broadcastPresence('alarm'); /* fix175 no snapshot build when nobody connected */
   await this.scheduleAlarm(now);
@@ -1638,7 +1665,10 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX133':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  let _now0=Date.now();
+  if(parts[0]==='sirius'&&arenaPriority(_now0))return Response.json(siriusMaintenanceBody(),{status:503,headers:cors});
+  let _targetRoom=parts[0]==='arena'?ARENA_INSTANCE:parts[0]==='sirius'?SIRIUS_INSTANCE:decodeURIComponent(parts[parts.length-1]||'?').toUpperCase();
+  if(_targetRoom===ARENA_INSTANCE||_targetRoom===SIRIUS_INSTANCE)this.ensureServedRoom(_targetRoom,_now0);else{this.room=_targetRoom;this._servedRoom=_targetRoom}
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1693,7 +1723,13 @@ export class Room{
  async webSocketMessage(ws,message){
   let now=Date.now();
   let _att0=null;try{_att0=ws.deserializeAttachment()}catch(e){}
-  if(_att0&&_att0.room){this.room=_att0.room;this.persistRoom()}
+  let _canon=this.canonicalRoom(now);
+  if(_canon&&_att0&&_att0.room&&_att0.room!==_canon){
+   try{ws.send(JSON.stringify(_canon===ARENA_INSTANCE?siriusMaintenanceBody():{build:BUILD,error:'mode_switch',message:'Sirius has reopened.',players:[],bots:[],events:[]}))}catch(e){}
+   try{ws.close(4002,'mode switch')}catch(e){}
+   this.ensureServedRoom(_canon,now);await this.scheduleAlarm(now);return}
+  if(_canon)this.ensureServedRoom(_canon,now);
+  else if(_att0&&_att0.room){this.room=_att0.room;this._servedRoom=_att0.room;this.persistRoom()}
   this.cleanup(now);
   let text=typeof message==='string'?message:new TextDecoder().decode(message);
   if(text==='ping'){try{ws.send('pong')}catch(e){}return}
@@ -1707,7 +1743,7 @@ export class Room{
    return;
   }
   if(!p||typeof p!=='object'||Array.isArray(p))return;
-  if(!p.join&&p.type!=='hello'&&!p.leave&&p.type!=='leave'&&p.type!=='terminate'){this.advanceBots(now);if(this.isSir())this.sirAdvance(now)} /* fix144 join/hello defers bot catch-up to next sync: rejoin snapshot not queued behind simulation */
+  if(!p.join&&p.type!=='hello'&&!p.leave&&p.type!=='leave'&&p.type!=='terminate'){this.advanceBots(now);if(this.isSir()&&!arenaPriority(now))this.sirAdvance(now)} /* fix144 join/hello defers bot catch-up to next sync: rejoin snapshot not queued behind simulation */
   else this._skipSirAdvanceOnce=true;
   this.maybeRollup(now);
   this.stats.wsMsgs++;
@@ -1715,7 +1751,7 @@ export class Room{
   if(p.type==='leave')p.leave=true;
   if(p.type==='terminate'){p.leave=true;p.terminate=true}
   let att=null;try{att=ws.deserializeAttachment()}catch(e){}
-  if(att&&att.room){this.room=att.room;this.persistRoom()}
+  if(att&&att.room&&!this.canonicalRoom(now)){this.room=att.room;this._servedRoom=att.room;this.persistRoom()}
   if((!att||att.pending)&&!p.join&&!p.leave){
    try{ws.send(JSON.stringify({error:'hello_required',authFail:true,resetIdentity:true}))}catch(e){}
    return;
@@ -1738,7 +1774,10 @@ export class Room{
  async webSocketClose(ws,code,reason,wasClean){
   let now=Date.now();
   let att=null;try{att=ws.deserializeAttachment()}catch(e){}
-  if(att&&att.room)this.room=att.room;
+  let _canon=this.canonicalRoom(now);
+  if(_canon&&att&&att.room&&att.room!==_canon){this.log('ws_close_wrong_mode',{room:att.room,canonical:_canon});return}
+  if(_canon)this.ensureServedRoom(_canon,now);
+  else if(att&&att.room){this.room=att.room;this._servedRoom=att.room}
   this.log('ws_close',{id:att&&att.id||'',code,activeN:this.active(now).length,
    wsOpen:this.wsSockets().length});
   if(att&&att.id){
@@ -1767,10 +1806,19 @@ export class Room{
   this.log('ws_error',{id:att&&att.id||'',reason:String(error&&error.message||error).slice(0,120)});
  }
 }
-export class ArenaRoom extends Room{} /* fix193 fresh SQLite namespace for Arena/generic rooms; Sirius stays on existing Room object */
-export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX133':
+export class ArenaRoom extends Room{constructor(state){super(state);this._arenaRoomClass=true}} /* fix193 fresh SQLite namespace for Arena/generic rooms; Sirius stays on existing Room object */
+export default{async fetch(req,env){const u=new URL(req.url);let now=Date.now();
+const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','cache-control':'no-store','access-control-allow-headers':'content-type'};
+if(req.method==='OPTIONS'&&(u.pathname.startsWith('/sirius')||u.pathname.startsWith('/arena')||u.pathname.startsWith('/room/')))return new Response(null,{headers:cors});
+let isSirius=u.pathname==='/sirius'||u.pathname.startsWith('/sirius/');
+let isArena=u.pathname==='/arena'||u.pathname.startsWith('/arena/');
+if(isSirius&&arenaPriority(now))return Response.json(siriusMaintenanceBody(),{status:503,headers:cors});
+let name=isSirius?SIRIUS_INSTANCE:isArena?ARENA_INSTANCE:
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
-if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
+if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER,arenaPriority:arenaPriority(now),siriusReopenAt:arenaPriority(now)?ARENA_PRIORITY_UNTIL:null},
  {headers:{'access-control-allow-origin':'*'}});
-let ns=name.startsWith('SIRIUS-')?env.ROOMS:(env.ARENA_ROOMS||env.ROOMS);let stub=ns.get(ns.idFromName(name.toUpperCase()));return stub.fetch(req)}} /* fix193 Sirius preserved on Room; Arena/generic on ArenaRoom */
+let ns,objectName=name;
+if(isArena&&arenaPriority(now)){ns=env.ROOMS;objectName=SIRIUS_INSTANCE}
+else if(name.startsWith('SIRIUS-'))ns=env.ROOMS;
+else ns=env.ARENA_ROOMS||env.ROOMS;
+let stub=ns.get(ns.idFromName(objectName.toUpperCase()));return stub.fetch(req)}} /* fix195 before quota refresh Arena borrows existing Sirius Room object memory-only; Sirius maintenance at router; automatic normal routing at cutoff */
