@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix151';
+const BUILD='2026-12-28-beta2-fix152';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -795,7 +795,7 @@ export class Room{
     let want=botNavSlew(b,botNavWant(b,eff,null,'truce'),h);
     if(want){b.spool=Math.min(1,(b.spool||0)+.55*h);if(b._spoolCapUntilMt&&this.isSir()&&this.sir&&(now-this.sir.t0)/1000<b._spoolCapUntilMt)b.spool=Math.min(b.spool,.4);let wl=Math.hypot(want[0],want[1])||1,power=want[2]||1,od=(b.stance==='sun-escape'&&batteryCountOf(b.slots)&&(b.batteryCharge||0)>0)?1.5:1,ta=thrustAccel(b.x,b.y,countId(b.slots,17),b.mass,this.isSir())*.8*power*od*b.spool;moveX=want[0]/wl*ta;moveY=want[1]/wl*ta;if(od>1)b.batteryCharge=Math.max(0,b.batteryCharge-500*countId(b.slots,17)*b.spool*h);b.gas=Math.max(0,b.gas-h*1.1*b.spool*power*od)}
     else b.spool=Math.max(0,(b.spool||0)-.9*h)}
-   if(this.isSir()&&b.stance!=='fight'&&b.stance!=='flee'&&countId(b.slots,17)&&b.gas>0){ // fix137 objective steering requires a real Thruster + gas like the player (was 45% free thrust with none: turbine-only bots landed/took off)
+   if(this.isSir()&&b.stance!=='flee'&&countId(b.slots,17)&&b.gas>0){ /* fix152 objective steering overrides battle farm: planet bots actually travel A2/A3 */ // fix137 objective steering requires a real Thruster + gas like the player (was 45% free thrust with none: turbine-only bots landed/took off)
     let tg=this.sirBotTarget(b,now);
     if(tg){let dx=tg.x-b.x,dy=tg.y-b.y,dd=Math.hypot(dx,dy)||1;
      let dvx=(tg.vx||0)+dx/dd*Math.min(135,dd*.035)-b.vx,dvy=(tg.vy||0)+dy/dd*Math.min(135,dd*.035)-b.vy;
@@ -1086,7 +1086,7 @@ export class Room{
   let planets=live.filter(b=>b.owner!==team).sort((a,b)=>{
    let va=st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(a.name))?.phase||1;
    let vc=st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(b.name))?.phase||1;
-   return ((va<3?0:10)+(mt>1800&&sirBodyIdx(a.name)===2?-2:sirBodyIdx(a.name)))-((vc<3?0:10)+(mt>1800&&sirBodyIdx(b.name)===2?-2:sirBodyIdx(b.name)))});
+   return ((a.sys===team?0:100)+(va<3?0:10)+sirBodyIdx(a.name))-((b.sys===team?0:100)+(vc<3?0:10)+sirBodyIdx(b.name))});
   let stage=this.sirStage(team,mt);
   if(stage>=3&&anchors.length)return{kind:'anchor',star:enemy,anchorKind:(mt>=SIR_CLOSE_T?anchors[anchors.length-1]:anchors[0]).kind,name:(mt>=SIR_CLOSE_T?anchors[anchors.length-1]:anchors[0]).name+' Anchor'}; /* fix147 no anchor rush before stage3 objective */
   if(planets.length)return{kind:'planet',sys:planets[0].sys,name:planets[0].name};
@@ -1112,10 +1112,13 @@ export class Room{
     else if(ownThreat.length)target={...sirAnchorAt(ownThreat[0],mt),ring:700};
     else{let guard=live.filter(x=>x.sys===team&&x.owner===team).sort((a,c)=>(st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(a.name))?.phase||1)-(st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(c.name))?.phase||1))[0];
      if(guard){let bp=sirBodyAt(guard.sys,sirBodyIdx(guard.name),mt);target={...bp,ring:bp.r+500}}}}
-   else if(job==='planet'){ /* capture nearest, own-system first; enemy-owned = stall their charging */
+   else if(job==='planet'){ /* fix152 split own A2/A3: roles0-1 -> planet2, roles2-3 -> planet3, then nearest not-owned */
+    let wantIdx=role<2?1:2;
     let list=live.filter(x=>x.owner!==team);
     list.sort((a,c)=>{let pa=sirBodyAt(a.sys,sirBodyIdx(a.name),mt),pc=sirBodyAt(c.sys,sirBodyIdx(c.name),mt);
-     return ((a.sys===team?0:10000)+Math.hypot(pa.x-b.x,pa.y-b.y))-((c.sys===team?0:10000)+Math.hypot(pc.x-b.x,pc.y-b.y))});
+     let ka=(a.sys===team&&sirBodyIdx(a.name)===wantIdx?0:a.sys===team?10000:20000)+Math.hypot(pa.x-b.x,pa.y-b.y);
+     let kc=(c.sys===team&&sirBodyIdx(c.name)===wantIdx?0:c.sys===team?10000:20000)+Math.hypot(pc.x-b.x,pc.y-b.y);
+     return ka-kc});
     if(list[0]){let bp=sirBodyAt(list[0].sys,sirBodyIdx(list[0].name),mt);target={...bp,ring:bp.r+420}}
     else if(ownPlanetThreat.length){let bp=sirBodyAt(ownPlanetThreat[0].sys,sirBodyIdx(ownPlanetThreat[0].name),mt);target={...bp,ring:bp.r+500}}}
    else{ /* anchor job: grouped shared target, never solo early (stage-gated) */
