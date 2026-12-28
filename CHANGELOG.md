@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix216
+- Fullscreen button fixed: it sat inside the pointer-events-none HUD layer and never re-enabled pointer events, so taps passed straight through it in every browser (confirmed dead in Chrome and Samsung Internet). Same sweep fixed the rotate hint Play anyway button, chat input, terminate popup and Sirius ending click-to-skip. A synchronous throw on the fullscreen options object now also falls back to a plain request. Client only.
+
 ## 2026-12-29-beta2-fix215
 - Low performance mode (Settings toggle, default on for phones, remembered): render pixel ratio fixed at 1.0, fog sheet quarter resolution, shield dome flat fill without the 638-cell hex projection, Earth stroke 40 segments instead of 128, burst cap 50/6 instead of 140/14, one star layer, flat sun/star glow, laser outer glow off, trajectory recompute at most every 200ms with fewer stroke chunks, static emergency vignette. FPS readout shows while it is on. Gameplay, physics, fog information and Lance telegraphs unchanged. Client only.
 - Collector beam is zoom-limited: full width at zoom 0.12 and closer, thinning to 32 percent at whole-map zoom (centre strand 6.5px to about 2.1px, dashes 20px to about 6.4px, glow dots shrink with it). It was screen-constant, so zoomed out the beam stayed thick while the planet shrank. Low performance mode draws one strand and no glow particles.
