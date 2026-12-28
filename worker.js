@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix182';
+const BUILD='2026-12-28-beta2-fix183';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -582,7 +582,7 @@ export class Room{
  socketIds(){let now=Date.now();if(this._sockCache&&now-this._sockCache.at<100)return this._sockCache.ids;let ids=new Set();for(let ws of this.wsSockets()){try{let a=ws.deserializeAttachment();if(a&&a.id)ids.add(a.id)}catch(e){}}this._sockCache={at:now,ids};return ids} /* fix144 100ms cache: active() called ~6x/message, each deserialized every socket */
  active(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>
   (v.leftAt?now-v.leftAt<=RESTORE_MS:(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS)))} // idle kept 20m continuous, then kicked
- nameActive(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>!v.leftAt&&(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS))} // idle kept 20m continuous, then kicked and name freed
+ nameActive(now){return[...this.players.values()].filter(v=>!v.leftAt&&now-v.t<=20000)} /* fix183 name reserved only by a player syncing in last 20s: terminated/idle/zombie session never locks name 20m */
  maybeRollup(now){
   if(!this.lastRollup){this.lastRollup=now;return}
   if(now-this.lastRollup<ROLLUP_MS)return;
@@ -1226,14 +1226,17 @@ export class Room{
      an.locked=an.kind===2&&mts<SIR_CLOSE_T&&st.anchors.some(a=>a.star===an.star&&a.kind<2&&!a.destroyed);
      if(this.sirCaptureStep(an,ap.x,ap.y,968,SIR_ANCHOR_DEF[an.kind][2]*[1,1.25,1.5][(an.phase||1)-1],h,an.name+' Anchor of '+SIR_NAMES[an.star],an.locked,presence(ap.x,ap.y,968,null),now,{anchor:true,star:an.star,kindIdx:an.kind},mts))changed=true;
      if(an.destroyed){an.tele=null;continue} /* destroyed: pulse/Lance stop permanently */
-     if(an.kind===0){if(an._nextPulseMt===undefined)an._nextPulseMt=mts<3?3:3+Math.ceil((mts-3)/6)*6; /* fix179 per-anchor schedule: P3 cooldown 9s, P1/P2 6s, no grid jump on phase-up */
-      if(mts>=an._nextPulseMt){an._pulseSeq=(an._pulseSeq||0)+1;let _per=(an.phase||1)>=3?9:6;an._nextPulseMt+=_per;if(an._nextPulseMt<=mts)an._nextPulseMt=mts+_per;
-       for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
-        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1){queueKick(b,dx/d*65,dy/d*65);if((an.phase||1)>=2)b._spoolCapUntilMt=mts+3}}
-       if((an.phase||1)>=3)an._wave2At=mts+1.2}
-      an.pulseT=Math.max(0,an._nextPulseMt-mts);
-      if(an._wave2At&&mts>=an._wave2At){an._wave2At=0;for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
-       let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<3072&&d>1)queueKick(b,dx/d*40,dy/d*40)}}}
+     {let _aeg=st.anchors.find(a=>a.star===an.star&&a.kind===0); /* fix183 Aegis alive: same pulse from all 3 anchors, kick never stacks (balance) */
+      if(_aeg&&!_aeg.destroyed){if(an.kind===0){if(an._nextPulseMt===undefined)an._nextPulseMt=mts<3?3:3+Math.ceil((mts-3)/6)*6;
+        if(mts>=an._nextPulseMt){an._pulseSeq=(an._pulseSeq||0)+1;an._fireMt=mts;let _per=(an.phase||1)>=3?9:6;an._nextPulseMt+=_per;if(an._nextPulseMt<=mts)an._nextPulseMt=mts+_per;
+         if((an.phase||1)>=3)an._wave2At=mts+1.2}
+        an.pulseT=Math.max(0,an._nextPulseMt-mts)}
+       an.pulseT=_aeg.pulseT;an._pulseSeq=_aeg._pulseSeq||0;
+       if(_aeg._fireMt===mts)for(let b of this.bots){if(b.team===an.star||b.hp<=0||b._pulseKickMt===mts)continue;
+        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1){b._pulseKickMt=mts;queueKick(b,dx/d*65,dy/d*65);if((_aeg.phase||1)>=2)b._spoolCapUntilMt=mts+3}}
+       if(_aeg._wave2At&&mts>=_aeg._wave2At){for(let b of this.bots){if(b.team===an.star||b.hp<=0||b._waveKickMt===_aeg._wave2At)continue;
+        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<3072&&d>1){b._waveKickMt=_aeg._wave2At;queueKick(b,dx/d*40,dy/d*40)}}
+        if(an.kind===2)_aeg._wave2At=0}}}
      if(an.kind===1){let teles=an.teles&&an.teles.length?an.teles:(an.tele?[an.tele]:[]);
       if(teles.length){for(let tg of teles)tg.t-=h;
        if(teles[0].t<=0){an.tele=null;an.teles=[];
@@ -1244,7 +1247,7 @@ export class Room{
           this.events.push(ev);this.eventKeys.add(ev.from+'\0'+ev.id)}}
          this.recordShot({shotId:'lance'+now+'-'+an.star+'-'+ti,src:'lance',star:an.star,phase:an.phase||1,ti,slot:-1, /* fix182 tip+team */ang:Math.atan2(tg.y-ap.y,tg.x-ap.x),head:0,x:ap.x,y:ap.y,vx:0,vy:0,dmg,life:0,ownerName:'Lance Anchor',ownerId:null,ownerVx:0,ownerVy:0,targetName:null,hx:tg.x,hy:tg.y,t:now})})}}
       else{an.lanceT-=h;
-       if(an.lanceT<=0){an.lanceT=5;let cand=all.filter(p=>p.team!==an.star&&Math.hypot(p.x-ap.x,p.y-ap.y)<1806)
+       if(an.lanceT<=0){an.lanceT=6;let cand=all.filter(p=>p.team!==an.star&&Math.hypot(p.x-ap.x,p.y-ap.y)<5600)
         .sort((a,b)=>Math.hypot(a.x-ap.x,a.y-ap.y)-Math.hypot(b.x-ap.x,b.y-ap.y));
         if(cand.length){let ph=an.phase||1;
          if(ph===1)an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:90}];
@@ -1279,19 +1282,17 @@ export class Room{
   if(!this.arenaT0){this.arenaT0=this.metaGet('arena_t0')||now;this.arenaCycle=this.metaGet('arena_cycle')||0;
    this.metaSet('arena_t0',this.arenaT0);this.metaSet('arena_cycle',this.arenaCycle)}
   let dur=21600000;
-  if(now>=this.arenaT0+dur){let cycles=Math.floor((now-this.arenaT0)/dur);
-   this.arenaT0+=cycles*dur;this.arenaCycle+=cycles;
+  if(this.arenaSettleUntil===undefined)this.arenaSettleUntil=this.metaGet('arena_settle')||0;
+  if(!this.arenaSettleUntil&&now>=this.arenaT0+dur){this.arenaSettleUntil=now+60000;this.metaSet('arena_settle',this.arenaSettleUntil);this.log('arena_settlement',{cycle:this.arenaCycle})} /* fix183 6h: 60s settlement, planets+sun explode client-side */
+  if(this.arenaSettleUntil&&now<this.arenaSettleUntil)return{t0:this.arenaT0,dur:21600,cycle:this.arenaCycle,now,phase:'settlement',settleLeft:(this.arenaSettleUntil-now)/1000,timeLeft:0};
+  if(this.arenaSettleUntil&&now>=this.arenaSettleUntil){ /* hard reset: everyone kicked to lobby, no soft carry */
+   this.arenaSettleUntil=0;this.metaSet('arena_settle',0);this.arenaT0=now;this.arenaCycle++;
    this.metaSet('arena_t0',this.arenaT0);this.metaSet('arena_cycle',this.arenaCycle);
-   this.bots=freshBots();this.botsT=now;this.projectiles=[];this.shotEvents=[];this.events=[];this.eventKeys=new Set();this.chats=[];
-   let placed=[],idx=0;
-   for(let v of [...this.players.values()].sort((a,b)=>(a.joinedAt||a.t)-(b.joinedAt||b.t))){
-    let sp=spawnFor(idx,placed,idx*1.7+this.arenaCycle);placed.push(sp);
-    Object.assign(v,{x:sp.x,y:sp.y,vx:sp.vx,vy:sp.vy,hp:1000,slots:[0,0,0,0,0],moonSlots:[],moonAng:null,moonPhase:null,moonHp:null,
-     min:130,gas:25,tech:[],upg:[],mass:15626,fuel:1800,discScore:0,discovered:[],specialRes:{},labUp:[],battleScore:0,sats:[],
-     research:0,researchLeft:0,upgFrom:0,upgLeft:0,team:idx%3,spawnIndex:idx,t:now,leftAt:0});
-    idx++;this.dirty.add(v.id)}
-   this.dirtyBots=true;this.flushSql(true);this.log('arena_refresh',{cycle:this.arenaCycle,players:idx})}
-  return{t0:this.arenaT0,dur:21600,cycle:this.arenaCycle,now,
+   for(let id of [...this.players.keys()])this.dirty.add(id);
+   this.players.clear();this.respawns.clear();this.bots=freshBots();this.botsT=now;this.projectiles=[];this.shotEvents=[];this.events=[];this.eventKeys=new Set();this.chats=[];
+   for(let ws of this.wsSockets()){try{ws.close(4002,'arena reset')}catch(e){}}
+   this.dirtyBots=true;this.flushSql(true);this.log('arena_hard_reset',{cycle:this.arenaCycle})}
+  return{t0:this.arenaT0,dur:21600,cycle:this.arenaCycle,now,phase:'playing',settleLeft:0,
    timeLeft:Math.max(0,21600-(now-this.arenaT0)/1000)}}
  snapshot(now,selfId=null,extra={},base=null){
   if(this.isSir()&&!this._skipSirAdvanceOnce)this.sirAdvance(now);this._skipSirAdvanceOnce=false;if(this.isArena())this.arenaEnsure(now);
@@ -1410,8 +1411,8 @@ export class Room{
   }
   // Leave: authenticated, session-bound, and closed sessions cannot resurrect.
   if(p.leave){
-   if(!existing||!token||!existing.tokenHash||
-      !constEq(await sha256Hex(token),existing.tokenHash)||existing.session!==session){
+   if(!existing||existing.session!==session||
+      (!p.terminate&&(!token||!existing.tokenHash||!constEq(await sha256Hex(token),existing.tokenHash)))){ /* fix183 terminate: session id alone kills own session, stale token cannot zombie-lock name */
     this.stats.authFail++;this.log('auth_fail',{id:suppliedId,reason:'leave'});
     return{status:403,body:{error:'auth_fail',authFail:true,reason:'leave',build:BUILD}};
    }
@@ -1598,7 +1599,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX176':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX183':parts[0]==='sirius'?'SIRIUS-20261228-FIX183':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1728,7 +1729,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX176':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX183':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX183':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});

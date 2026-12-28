@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix183
+- Whole hard reset: fresh Arena + Sirius instances, all old sessions/connections killed, everyone back to lobby. Name reserved only by a player syncing in the last 20s; terminate by session always clears it. Lobby timer/counts poll 2.5s and refresh on lobby entry. Energy bolt back to plain yellow.
+- Aegis alive: same pulse emitted by all 3 anchors (kick never stacks, balance), stops when Aegis falls. Lance range 1806 to 5600 (covers inner anchor field), cycle 5s to 6s. Enemies must drop Aegis/Lance before Crown.
+- Endings direct on shaded map, no box: losing Sirius explodes through the 60s settlement, then hard reset kicks to lobby. Arena 6h: 60s settlement review text, 8 planets explode one by one, sun last, then hard reset kicks everyone.
+
 ## 2026-12-28-beta2-fix182
 - Lance attack rework (design unchanged): anchor spins to aim during the 1.2s accumulation, energy gathers exactly on the orb (glow, charge arc, converging sparks, orb-to-tip stream), then laser bursts from the accurate tip (phase 1 grey tip, phase 2 diamond, phase 3 central spear + side blades), all in team colour tone (telegraph, blast disc, beam, ring; white core/countdown).
 - A3/B3 overlap: band fills/boundaries plus legacy and ghost A3 rings clipped to each star's half-plane, so no ring crosses the midline into the other system. Band discs themselves never overlapped (outer edge <= half separation, gap 2085 after closing).
