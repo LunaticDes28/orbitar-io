@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix142
+
+- Fix stale Sirius result banner: previous match winner/banner no longer carries into the fresh match state, saved stale banners clear on ensure, and the client only shows the banner during the ending window. Late joiners no longer see "Sirius A wins" with minutes still on the timer.
+
 ## 2026-12-28-beta2-fix141
 
 - Fix infinite auto-reload loop during deploy: lobby build-mismatch polls now auto-reload at most once per server build (same guard as snapshot path); if Pages/cache still serves the old build, show the update banner instead of looping.

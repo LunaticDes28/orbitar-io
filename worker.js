@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix141';
+const BUILD='2026-12-28-beta2-fix142';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -956,6 +956,7 @@ export class Room{
    if(elapsed-SIR_DUR>120){ /* nobody watched the ending: reset directly */
     this.sirResetMatch(now,winner,winner<0?'Draw \u2014 new match started.':SIR_NAMES[winner]+' wins \u2014 new match started.',now)}
    else this.sirBeginEnding(now,winner,'timeout')}
+  if(!this.sir.ending&&this.sir.banner){this.sir.banner='';this.sir.winner=-1} /* fix142 clear stale carried banner in saved state */
   for(let v of this.players.values())v._sirT0=this.sir.t0;
   return this.sir}
  sirBeginEnding(now,winner,reason){
@@ -969,7 +970,7 @@ export class Room{
   return st.ending}
  sirResetMatch(now,winner,why,newT0){
   let prevAnn=this.sir?this.sir.ann:[],prevSeq=this.sir?this.sir.annSeq:0;
-  this.sir=sirFreshState(newT0||now);this.sir.winner=winner;this.sir.banner=why;
+  this.sir=sirFreshState(newT0||now); /* fix142: do not carry previous winner/banner into fresh match (late joiners saw stale 'wins' banner mid-match) */
   this.sir.ann=prevAnn;this.sir.annSeq=prevSeq;this.sirLast=now;this.sirTags=new Map();
   let mt=0,placed=[];
   for(let v of this.players.values()){if(v.team!==0&&v.team!==1)v.team=placed.filter(q=>q.team===0).length<=placed.filter(q=>q.team===1).length?0:1;
