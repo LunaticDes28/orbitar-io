@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix197
+- Client/Pages only (Worker intentionally not deployed; remains fix196): Solar/Arena lobby now shows the same closed state as Sirius/Assault when its state endpoint is unavailable, with disabled one-line local reopen label, closed subtitle/preview/net text, and fixed Play button height. Availability is probed every 2.5s and Play re-enables automatically when the endpoint returns HTTP 200; older Worker build ids no longer trigger a client reload/banner.
+
 ## 2026-12-28-beta2-fix196
 - How to play: Sirius Assault tab replaced by Gamemode section with selectable Solar and Sirius options; Solar topics added, existing Sirius topics preserved, default option follows the lobby mode selected.
 - Lobby layout: Play button fixed 64px height in Solar/Sirius/closed states, closed label one line with reopen time shown in the player's local timezone (no timezone abbreviation), compact short-viewport lobby spacing so mode switching does not shift How to play/Records or require scroll at desktop size. Arena-priority routing and automatic Sirius reopen at the quota-refresh cutoff unchanged.
