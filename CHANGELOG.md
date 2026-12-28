@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix151
+
+- Earth stroke final: original segmented Earth stroke kept, team-colour rim ring added outside it (radius +2.4px screen, width 2.6px screen), uniform local/bot/remote, Arena/Solar and Sirius parity.
+
 ## 2026-12-28-beta2-fix150
 
 - Uniform thin team-colour Earth rim stroke all Earths local/bot/remote: segmented rim recoloured team colour (no dark-green over land / blue over ocean split), screen-capped 2.2px at every zoom/size, final outline same width.
