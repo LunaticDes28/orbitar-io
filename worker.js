@@ -1070,6 +1070,11 @@ export class Room{
   let st=this.sirEnsure(now),mt=st?Math.max(0,(now-st.t0)/1000):0;
   let others=[...this.active(now).filter(v=>v!==self),...this.bots.filter(b=>b!==self)];
   return{...sirSpawnAt(team,0,mt,others),forward:null}} /* fix133 spawn always home belt 4200-4800, furthest from Earths; no forward respawn */
+ sirStage(team,mt){let st=this.sir;let own=st.planets.filter(b=>b.sys===team&&!sirExplodedIdx(sirBodyIdx(b.name),mt));
+  let held=own.filter(b=>b.owner===team).length,ph=Math.max(...st.anchors.filter(a=>a.star===team).map(a=>a.phase||1));
+  if(ph>=3||mt>=SIR_CLOSE_T)return 3; /* fix147 phase3/late/closing: 0 planet/4 anchor/1 defence */
+  if(ph>=2||held>=2)return 2; /* own anchor phase2 or enough planets: 3/1/1 */
+  return 1} /* stage1 4/0/1; sandbox roles doubled 8/0/2,6/2/2,0/8/2 */
  sirObjective(team,mt){
   let st=this.sir,enemy=1-team;
   let live=st.planets.filter(b=>!sirExplodedIdx(sirBodyIdx(b.name),mt));
@@ -1082,9 +1087,9 @@ export class Room{
    let va=st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(a.name))?.phase||1;
    let vc=st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(b.name))?.phase||1;
    return ((va<3?0:10)+(mt>1800&&sirBodyIdx(a.name)===2?-2:sirBodyIdx(a.name)))-((vc<3?0:10)+(mt>1800&&sirBodyIdx(b.name)===2?-2:sirBodyIdx(b.name)))});
-  if(mt>=SIR_CLOSE_T&&anchors.length)return{kind:'anchor',star:enemy,anchorKind:anchors[anchors.length-1].kind,name:anchors[anchors.length-1].name+' Anchor'};
-  if(mt<600&&planets.length)return{kind:'planet',sys:planets[0].sys,name:planets[0].name};
-  if(anchors.length)return{kind:'anchor',star:enemy,anchorKind:anchors[0].kind,name:anchors[0].name+' Anchor'};
+  let stage=this.sirStage(team,mt);
+  if(stage>=3&&anchors.length)return{kind:'anchor',star:enemy,anchorKind:(mt>=SIR_CLOSE_T?anchors[anchors.length-1]:anchors[0]).kind,name:(mt>=SIR_CLOSE_T?anchors[anchors.length-1]:anchors[0]).name+' Anchor'}; /* fix147 no anchor rush before stage3 objective */
+  if(planets.length)return{kind:'planet',sys:planets[0].sys,name:planets[0].name};
   if(planets.length)return{kind:'planet',sys:planets[0].sys,name:planets[0].name};
   return null}
  sirBotTarget(b,now){
@@ -1096,20 +1101,23 @@ export class Room{
   let nearExploding=mt>=2580&&mt<SIR_CLOSE_T&&live.some(x=>sirBodyIdx(x.name)<2&&(()=>{let bp=sirBodyAt(x.sys,sirBodyIdx(x.name),mt);return Math.hypot(bp.x-b.x,bp.y-b.y)<bp.r+1200})());
   if(b.hp<300||b.fuel<240){let s=sirStarAt(team,mt);target={x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:4839}}
   else if(nearExploding){let a3=live.find(x=>x.sys===team&&sirBodyIdx(x.name)===2);target=a3?{...sirBodyAt(a3.sys,2,mt),ring:1000}:(()=>{let s=sirStarAt(team,mt);return{x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:4839}})()}
-  else if(role===3&&(ownThreat.length||ownPlanetThreat.length)){
-   /* defender: enter the ring to stall, fight there (battle AI handles fire) */
-   if(ownThreat.length){let an=ownThreat[0];target={...sirAnchorAt(an,mt),ring:700}}
-   else{let bp=sirBodyAt(ownPlanetThreat[0].sys,sirBodyIdx(ownPlanetThreat[0].name),mt);target={...bp,ring:bp.r+500}}}
-  else if(role===2){
-   /* vision capturer: nearest planet not ours (neutral or enemy), land-ward offset inside ring */
-   let list=live.filter(x=>x.owner!==team);
-   list.sort((a,c)=>{let pa=sirBodyAt(a.sys,sirBodyIdx(a.name),mt),pc=sirBodyAt(c.sys,sirBodyIdx(c.name),mt);
-    return Math.hypot(pa.x-b.x,pa.y-b.y)-Math.hypot(pc.x-b.x,pc.y-b.y)});
-   if(list[0]){let bp=sirBodyAt(list[0].sys,sirBodyIdx(list[0].name),mt);target={...bp,ring:bp.r+420}}}
-  if(!target){ /* roles 0,1,4 + idle defender/capturer: shared group objective */
-   let obj=st.objective[team]||this.sirObjective(team,mt);
-   if(obj&&obj.kind==='anchor'){let an=st.anchors.find(a=>a.star===obj.star&&a.kind===obj.anchorKind);if(an&&!an.destroyed)target={...sirAnchorAt(an,mt),ring:700}}
-   else if(obj){let bp=sirBodyAt(obj.sys,sirBodyIdx(obj.name),mt);target={...bp,ring:bp.r+420}}}
+  else{let stage=this.sirStage(team,mt);
+   let job=role===4?'defence':stage>=3?'anchor':(stage===2&&role===3)?'anchor':'planet'; /* fix147 allocation 4/0/1 -> 3/1/1 -> 0/4/1, sandbox doubled */
+   if(job==='defence'){ /* always guard charging planet first, then threatened anchor, else lowest-phase charging planet */
+    if(ownPlanetThreat.length){let bp=sirBodyAt(ownPlanetThreat[0].sys,sirBodyIdx(ownPlanetThreat[0].name),mt);target={...bp,ring:bp.r+500}}
+    else if(ownThreat.length)target={...sirAnchorAt(ownThreat[0],mt),ring:700};
+    else{let guard=live.filter(x=>x.sys===team&&x.owner===team).sort((a,c)=>(st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(a.name))?.phase||1)-(st.anchors.find(z=>z.star===team&&z.kind===sirBodyIdx(c.name))?.phase||1))[0];
+     if(guard){let bp=sirBodyAt(guard.sys,sirBodyIdx(guard.name),mt);target={...bp,ring:bp.r+500}}}}
+   else if(job==='planet'){ /* capture nearest, own-system first; enemy-owned = stall their charging */
+    let list=live.filter(x=>x.owner!==team);
+    list.sort((a,c)=>{let pa=sirBodyAt(a.sys,sirBodyIdx(a.name),mt),pc=sirBodyAt(c.sys,sirBodyIdx(c.name),mt);
+     return ((a.sys===team?0:10000)+Math.hypot(pa.x-b.x,pa.y-b.y))-((c.sys===team?0:10000)+Math.hypot(pc.x-b.x,pc.y-b.y))});
+    if(list[0]){let bp=sirBodyAt(list[0].sys,sirBodyIdx(list[0].name),mt);target={...bp,ring:bp.r+420}}
+    else if(ownPlanetThreat.length){let bp=sirBodyAt(ownPlanetThreat[0].sys,sirBodyIdx(ownPlanetThreat[0].name),mt);target={...bp,ring:bp.r+500}}}
+   else{ /* anchor job: grouped shared target, never solo early (stage-gated) */
+    let crownLocked=mt<SIR_CLOSE_T&&st.anchors.some(x=>x.star===enemy&&x.kind<2&&!x.destroyed);
+    let list=st.anchors.filter(a=>a.star===enemy&&!a.destroyed&&!(a.kind===2&&crownLocked));
+    if(list.length)target={...sirAnchorAt(mt>=SIR_CLOSE_T?list[list.length-1]:list[0],mt),ring:700}}}
   if(!target){let s=sirStarAt(enemy,mt);target={x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:4839}}
   let fa=(b.sirRank||0)*2.399963+team*1.3;
   target.x+=Math.cos(fa)*(target.ring||300)*0.55;target.y+=Math.sin(fa)*(target.ring||300)*0.55;

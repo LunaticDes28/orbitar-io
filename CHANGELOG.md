@@ -12,6 +12,7 @@ clients older than `minProto` are told to reload.
 ## 2026-12-28-beta2-fix147
 
 - Leaderboard anchor columns: phase pips moved clear below the rings (SVG viewBox 40x48, pips cy44.5); inner capture ring starts full own team colour with opponent arc growing over it from top by capture progress; outer charge arc unchanged; destroyed red/X and locked grey preserved.
+- Bot allocation by phase: initial (all anchors phase 1, <2 own planets held) 4 planet/0 anchor/1 defence; own anchor phase 2 or >=2 own planets held -> 3/1/1; own anchor phase 3 or 45:00 closing -> 0/4/1. Sandbox 10v10 doubled 8/0/2 -> 6/2/2 -> 0/8/2. Defence guards charging planet/anchor, planet bots capture/defend/stall enemy charging, anchor bots grouped.
 - Charging stalls while any enemy Earth is inside the charging planet ring (capturing or contested), client+Worker parity via presence counts in snapshot; banked charge kept, resumes when enemy leaves/dies. Planet dot charging pulse off while stalled, tooltip/help/docs updated. Instances/timers NOT reset (FIX145 kept).
 
 ## 2026-12-28-beta2-fix146

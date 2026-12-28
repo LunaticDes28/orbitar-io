@@ -432,7 +432,7 @@ function sirApplyServer(sv){if(!sv||mode!=='sirius')return;
   let _wasLocked=an.locked,_wasTele=an.tele,_wasDestroyed=an.destroyed,_wasPhase=an.phase||1;
   an.owner=q.owner;an.prog=q.prog;an.progTeam=q.progTeam;an.contested=q.contested;an.locked=q.locked;an.destroyed=!!q.destroyed;
   an.phase=q.phase||1;an.charge=q.charge||0;
-  if(hasNetSnap&&an.phase>_wasPhase){an._phaseAnimAt=performance.now();sfx('achieve',{own:an.star===SIR.myTeam?1:0,pri:2})} /* components grow out */
+  if(hasNetSnap&&an.phase>_wasPhase){an._phaseAnimAt=performance.now();sirPhaseBurstFx(an);sfx('achieve',{own:an.star===SIR.myTeam?1:0,pri:2})} /* components grow out */
   an.tele=q.tele?{x:q.tele.x,y:q.tele.y,t:q.tele.t}:null;an.teles=(q.teles||[]).map(z=>({x:z.x,y:z.y,t:z.t}));
   if(hasNetSnap){let ap=sirAnchorPos(an);
    if(_wasLocked&&!an.locked&&an.kind===2)sfx('crownUnlock',{own:1,pri:2});
@@ -499,6 +499,7 @@ function sirEndMatchLocal(){ /* fix144 scores+mass reset, full fresh planet ever
  sirHomePlace(me,SIR.myTeam);syncSlots(me);
  for(let b of bots){let _t=b.team,_r=b.role;fresh(b);b.team=_t;b.role=_r;sirHomePlace(b,b.team)}
  cam.x=me.x;cam.y=me.y;renderPanel();msg('New Sirius match — fresh planet',2,{dedupe:0})}
+function sirPhaseBurstFx(an){let ap=sirAnchorPos(an);effects.push({phase:true,x:ap.x,y:ap.y,vx:ap.vx,vy:ap.vy,t:0,life:1.1,col:an.locked?'#aab4be':SIR_COLS[an.star]})} /* fix147 sharp phase-up burst, unclipped whole-map both teams, Crown locked grey */
 function aegisPulseFx(ap,an,pushedMe){effects.push({ring:true,aegis:true,x:ap.x,y:ap.y,vx:ap.vx,vy:ap.vy,t:0,life:.7,size:731,col:SIR_COLS[an.star]}); /* fix137 aegis tag: dedicated unclipped pass, identical in/out of FOV (was FOV-clipped+culled, charge glow dim .32 + bright double-draw) */
  let dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);
  if(pushedMe&&d<2194&&d>1&&!dead)for(let i=0;i<10;i++){let a=Math.atan2(dy,dx)+(Math.random()-.5)*.7;
@@ -510,7 +511,7 @@ function sirChargeTick(dt,announce){let mt=sirMatchT();for(let bd of SOLAR_BODIE
  if(bd.contested||(bd.pres&&bd.pres[1-bd.owner]>0))continue; /* fix147 enemy capturing/contesting stalls charging, bank kept */
  let an=SIR.anchors.find(a=>a.star===bd.owner&&a.kind===sirBdIdx(bd));if(!an||an.destroyed)continue;
  an.charge=(an.charge||0)+dt;let np=sirPhaseOf(an.charge);
- if(np>(an.phase||1)){an.phase=np;an._phaseAnimAt=performance.now();if(announce){msg(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,2,{dedupe:0});sfx('achieve',{own:an.star===SIR.myTeam?1:0,pri:2})}}}} /* permanent phase, pause when planet not held or enemy in ring; enemy holder charges theirs */
+ if(np>(an.phase||1)){an.phase=np;an._phaseAnimAt=performance.now();sirPhaseBurstFx(an);if(announce){msg(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,2,{dedupe:0});sfx('achieve',{own:an.star===SIR.myTeam?1:0,pri:2})}}}} /* permanent phase, pause when planet not held or enemy in ring; enemy holder charges theirs */
 function sirClosingEvents(all,online){let mt=sirMatchT();
  if(mt>=2640&&mt<SIR_CLOSE_T&&!SIR._warn44){SIR._warn44=true;msg('⚠ A1/A2/B1/B2 unstable — explosion at 45:00, evacuate',1,{dedupe:0});sfx('warnSun',{own:1,pri:1})}
  if(mt>=SIR_CLOSE_T&&!SIR._close45){SIR._close45=true;msg('Sirius closing — Crown unlocked',1,{dedupe:0});sfx('crownUnlock',{own:1,pri:2});
@@ -574,6 +575,10 @@ function sirTick(dt){if(!SIR.active||!(mode==='sirius'||SIR.sandbox))return;let 
       else an.teles=[0,1,2].map(i=>{let p=all[i]||all[0],a=(i-1)*.5,dx=p.x-ap.x,dy=p.y-ap.y;
        return{x:ap.x+dx*Math.cos(a)-dy*Math.sin(a)*(all[i]?0:1),y:ap.y+dx*Math.sin(a)*(all[i]?0:1)+dy*Math.cos(a),t:1.2,dmg:45}});
       an.tele=an.teles[0];sfx('lanceTele',{x:ap.x,y:ap.y,pri:1})}}}}}}
+function sirStage(team,mt){let own=SOLAR_BODIES.filter(x=>x.sys===team&&!sirBdExploded(x,mt));
+ let held=own.filter(x=>x.owner===team).length,ph=Math.max(...SIR.anchors.filter(a=>a.star===team).map(a=>a.phase||1));
+ if(ph>=3||mt>=SIR_CLOSE_T)return 3;
+ if(ph>=2||held>=2)return 2;return 1} /* fix147 allocation stages parity Worker */
 function sirBotMove(b,dt){if(!counts(b,17)||b.gas<=0){b._thrustLvl=0;b.spool=Math.max(0,(b.spool||0)-.9*dt);return[0,0]}
  let mt=sirMatchT();let enemy=1-b.team;let target=null;let role=b.role||0;
  if(SIR.ending)return[0,0];
@@ -583,20 +588,20 @@ function sirBotMove(b,dt){if(!counts(b,17)||b.gas<=0){b._thrustLvl=0;b.spool=Mat
  let nearExploding=mt>=2580&&mt<SIR_CLOSE_T&&live.some(x=>sirBdIdx(x)<2&&Math.hypot(bodyPos(x,simTime).x-b.x,bodyPos(x,simTime).y-b.y)<x.r+1200);
  if(b.hp<300||b.fuel<240){let st=sirStarPos(b.team);target={x:st.x,y:st.y,vx:st.vx,vy:st.vy}}
  else if(nearExploding){let a3=live.find(x=>x.sys===b.team&&sirBdIdx(x)===2);target=a3?bodyPos(a3,simTime):sirStarPos(b.team)} /* evacuate A1/A2 from 43:00 */
- else if(role===0&&(ownThreat.length||ownPlanetThreat.length)){
-  target=ownThreat.length?sirAnchorPos(ownThreat[0]):bodyPos(ownPlanetThreat[0],simTime)}
- else if(role===1||role===2){ /* capturers: planet whose anchor still needs charge first, A3 late */
-  let list=live.filter(x=>x.owner!==b.team).sort((a,c2)=>{
-   let va=(SIR.anchors.find(z=>z.star===b.team&&z.kind===sirBdIdx(a))?.phase||1),vc=(SIR.anchors.find(z=>z.star===b.team&&z.kind===sirBdIdx(c2))?.phase||1);
-   let pa=(va<3?0:10)+(mt>1800&&sirBdIdx(a)===2?-2:sirBdIdx(a)),pc=(vc<3?0:10)+(mt>1800&&sirBdIdx(c2)===2?-2:sirBdIdx(c2));
-   return pa-pc});
-  target=list[0]?bodyPos(list[0],simTime):null}
- else{let list=SIR.anchors.filter(a=>a.star===enemy&&!a.destroyed&&!(a.kind===2&&sirCrownLocked(enemy,mt)));
-  let planets=live.filter(x=>x.owner!==b.team).sort((a,c2)=>sirBdIdx(a)-sirBdIdx(c2));
-  if(mt>=SIR_CLOSE_T&&list.length)target=sirAnchorPos(list[list.length-1]); /* closing: Crown push */
-  else if(mt>600&&list.length)target=sirAnchorPos(list[0]);
-  else if(planets.length)target=bodyPos(planets[0],simTime);
-  else if(list.length)target=sirAnchorPos(list[0])}
+ else{let stage=sirStage(b.team,mt);
+  let job=role===4?'defence':stage>=3?'anchor':(stage===2&&role===3)?'anchor':'planet'; /* fix147 4/0/1 -> 3/1/1 -> 0/4/1, sandbox doubled */
+  if(job==='defence'){
+   if(ownPlanetThreat.length)target=bodyPos(ownPlanetThreat[0],simTime);
+   else if(ownThreat.length)target=sirAnchorPos(ownThreat[0]);
+   else{let guard=live.filter(x=>x.sys===b.team&&x.owner===b.team).sort((a,c2)=>(SIR.anchors.find(z=>z.star===b.team&&z.kind===sirBdIdx(a))?.phase||1)-(SIR.anchors.find(z=>z.star===b.team&&z.kind===sirBdIdx(c2))?.phase||1))[0];
+    target=guard?bodyPos(guard,simTime):null}}
+  else if(job==='planet'){
+   let list=live.filter(x=>x.owner!==b.team).sort((a,c2)=>{
+    let pa=bodyPos(a,simTime),pc=bodyPos(c2,simTime);
+    return ((a.sys===b.team?0:10000)+Math.hypot(pa.x-b.x,pa.y-b.y))-((c2.sys===b.team?0:10000)+Math.hypot(pc.x-b.x,pc.y-b.y))});
+   target=list[0]?bodyPos(list[0],simTime):(ownPlanetThreat.length?bodyPos(ownPlanetThreat[0],simTime):null)}
+  else{let list=SIR.anchors.filter(a=>a.star===enemy&&!a.destroyed&&!(a.kind===2&&sirCrownLocked(enemy,mt)));
+   if(list.length)target=sirAnchorPos(mt>=SIR_CLOSE_T?list[list.length-1]:list[0])}}
  if(target){let fa=(bots.indexOf(b)%5)*2.399963+b.team*1.3;target={...target,x:target.x+Math.cos(fa)*420,y:target.y+Math.sin(fa)*420}}
  if(!target)return[0,0];let dx=target.x-b.x,dy=target.y-b.y;let d=Math.hypot(dx,dy)||1;let want=135;
  let dvx=(target.vx||0)+dx/d*Math.min(want,d*.035)-b.vx,dvy=(target.vy||0)+dy/d*Math.min(want,d*.035)-b.vy;
@@ -4442,7 +4447,7 @@ if(room){let _gt=performance.now()/1000; // fix78 visible ghosts: room bot drone
   for(let i=0;i<ns;i++){let a=(b.rot||0)-_gt*.15+i*6.283/Math.max(1,ns);drawSpr('sat',(b.rx??b.x)+Math.cos(a)*(slotRing(b)+46),(b.ry??b.y)+Math.sin(a)*(slotRing(b)+46),46,a+Math.PI/2)}}
  for(let p of remotes)for(let z of p.sats||[])if(seenByMe(z.x,z.y,40))drawSpr('sat',z.x,z.y,46,(z.capAng||0)+Math.PI/2)} // no signal dot on others' satellites (fog rule)
 ctx.save();clipVision(); /* fix117 explosion fog clip: particles/glow/rings/flash clipped to owner+satellite FOV union; centre cull alone let big sun-crash glow spill over fog */
-for(let e of effects){if(e.t<0||e.aegis)continue;let _ex=e.muzzle&&e.owner?e.owner.rx??e.owner.x:e.x,_ey=e.muzzle&&e.owner?e.owner.ry??e.owner.y:e.y;if(!e.force&&!seenByMe(_ex,_ey,120))continue; // fog cull effects (force=owner rocket explosion bypasses centre cull but still FOV-clipped fix117): own + satellite FOV only, no leak
+for(let e of effects){if(e.t<0||e.aegis||e.phase)continue;let _ex=e.muzzle&&e.owner?e.owner.rx??e.owner.x:e.x,_ey=e.muzzle&&e.owner?e.owner.ry??e.owner.y:e.y;if(!e.force&&!seenByMe(_ex,_ey,120))continue; // fog cull effects (force=owner rocket explosion bypasses centre cull but still FOV-clipped fix117): own + satellite FOV only, no leak
  let f=e.t/e.life,ex=e.anchor?(e.anchor.rx??e.anchor.x)+e.ox+(e.x-(e.anchor.x+e.ox)):e.x,ey=e.anchor?(e.anchor.ry??e.anchor.y)+e.oy+(e.y-(e.anchor.y+e.oy)):e.y; // ring+boom share impact centre (fix105)
  if(e.muzzle){let mm=e.owner?turretMuzzle(e.owner,e.slot,e.aim,true,false,e.lat):{x:ex,y:ey}; // mouth recomputed render frame: flash traces barrel opening
   let ux=Math.cos(e.aim),uy=Math.sin(e.aim),pxn=-uy,pyn=ux,L=e.size*(1.6-f),W2=e.size*.42*(1-f*.6);
@@ -4460,6 +4465,7 @@ for(let e of effects){if(e.t<0||e.aegis)continue;let _ex=e.muzzle&&e.owner?e.own
  else{ctx.beginPath();ctx.arc(ex,ey,Math.max(.8,e.size*(1-f*.6)),0,6.29);ctx.fillStyle=e.col;ctx.globalAlpha=1-f;ctx.fill();ctx.globalAlpha=1}}
 ctx.restore(); /* fix117 end FOV clip */
 for(let e of effects){if(!e.aegis||e.t<0)continue;let f=e.t/e.life;ctx.beginPath();ctx.arc(e.x,e.y,Math.max(e.size,(e.minPx||0)/cam.z)*(0.4+f*2.6),0,6.29);ctx.strokeStyle=e.col;ctx.globalAlpha=.75*(1-f);ctx.lineWidth=Math.max(1.5,4*(1-f))/cam.z;ctx.stroke();ctx.globalAlpha=1} /* fix137 Aegis pulse ring once, unclipped, exact in-FOV animation (radius 731*(0.4+f*2.6)->2194, alpha/width profile) in and out of FOV */
+for(let e of effects){if(!e.phase||e.t<0)continue;let f=e.t/e.life,rr=180+f*1150;ctx.save();ctx.globalAlpha=Math.max(0,1-f);ctx.strokeStyle=e.col;ctx.lineWidth=Math.max(2,7*(1-f))/cam.z;ctx.beginPath();ctx.arc(e.x,e.y,rr,0,6.29);ctx.stroke();ctx.lineWidth=Math.max(1.5,4*(1-f))/cam.z;for(let i=0;i<12;i++){let a=i/12*6.283+f*.6;ctx.beginPath();ctx.moveTo(e.x+Math.cos(a)*rr*.72,e.y+Math.sin(a)*rr*.72);ctx.lineTo(e.x+Math.cos(a)*(rr+260*(1-f)),e.y+Math.sin(a)*(rr+260*(1-f)));ctx.stroke()}if(f<.35){ctx.globalAlpha=.85*(1-f/.35);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(e.x,e.y,320*(1-f)+60,0,6.29);ctx.fill()}ctx.restore()} /* fix147 phase-up sharp burst unclipped: flash+ring+12 spikes, capped, whole map both teams */
 ctx.restore();
 // HUD monotonic timers anchored to end timestamps
 hudEls.hpBar.style.width=Math.max(0,me.hp/me.maxhp*100)+'%';hudEls.hpBar.style.background=me.hp<300?'#e5484d':me.hp<600?'#f5a623':'#35c759'; // hp bar per-frame continuous (damage/heal gradual, never 0.25s jumps)
