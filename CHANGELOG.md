@@ -12,6 +12,7 @@ clients older than `minProto` are told to reload.
 ## 2026-12-28-beta2-fix144
 
 - Other Earths' thruster flame: bots and remote humans now sync thrust direction + spool, flame drawn on any Earth with a Thruster, gas and spool, only on thruster slots facing opposite thrust, same sprite/size as your own.
+- New Sirius match resets scores and mass: every human and bot starts as a full fresh planet (spawn mass, 5 empty slots, cleared tech/research/satellites/scores), client adopts it wholesale and old-match syncs cannot overwrite it. Arena and Sirius instances reset on this deploy.
 - Ending delivery: server keeps lastEnding into the fresh match; a client that was in the old match but missed the ending window (lag/reconnect) replays the calculation overlay once on transition, late joiners never see a stale ending. Ending window 8s to 12s.
 - Assault lag: bot snapshot trimmed to fields the client reads with rounded floats (bots were ~85% of snapshot bytes), shots/chats/announcements caps trimmed, join/hello defers bot catch-up simulation to the next sync instead of freezing rejoin, presence broadcasts stringify the shared snapshot once, socket-id list cached 100ms, trajectory ephemeris buffers reused.
 

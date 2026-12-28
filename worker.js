@@ -984,6 +984,13 @@ export class Room{
   this.sirAnnounce(banner,now,{kind:'ending',winner,reason});
   this.sirPersist();this.log('sirius_ending',{winner,reason,totals});
   return st.ending}
+ freshPlanet(v){ /* fix144 new match = full fresh planet, scores+mass reset */
+  Object.assign(v,{hp:1000,slots:[0,0,0,0,0],moonSlots:[],moonAng:null,moonPhase:null,moonHp:null,
+   min:130,gas:25,mass:15626,fuel:1800,tech:[],upg:[],upgChoice:{},upgFrom:0,upgTo:0,upgLeft:0,
+   research:0,researchLeft:0,battleScore:0,discScore:0,disc:[],discovered:[],specialRes:{},labUp:[],
+   sats:[],satLife:[],mineDrones:[],fightDrones:[],landed:null,shieldOn:false,batteryCharge:0,
+   aimAng:null,aimPoint:null,targetName:null,thrX:0,thrY:0,spool:0,rocketCd:0,stance:'truce'});
+  v.score=scoreOf(v);return v}
  sirResetMatch(now,winner,why,newT0){
   let prevAnn=this.sir?this.sir.ann:[],prevSeq=this.sir?this.sir.annSeq:0;
   let prevEnding=this.sir&&this.sir.ending?this.sir.ending:null;
@@ -993,9 +1000,9 @@ export class Room{
   this.sir.ann=prevAnn;this.sir.annSeq=prevSeq;this.sirLast=now;this.sirTags=new Map();
   let mt=0,placed=[];
   for(let v of this.players.values()){if(v.team!==0&&v.team!==1)v.team=placed.filter(q=>q.team===0).length<=placed.filter(q=>q.team===1).length?0:1;
-   let sp=sirSpawnAt(v.team,0,mt,placed);Object.assign(v,sp);v.hp=Math.max(v.hp||0,1000);v.fuel=1800;v.leftAt=0;v.landed=null;this.dirty.add(v.id);placed.push(v)}
+   let sp=sirSpawnAt(v.team,0,mt,placed);this.freshPlanet(v);Object.assign(v,sp);v.leftAt=0;v._resetT0=this.sir.t0;this.dirty.add(v.id);placed.push(v)}
   this.sirEnsureBots(now,true);
-  for(let b of this.bots){let sp=sirSpawnAt(b.team,0,mt,placed);Object.assign(b,sp);b.hp=1000;b.fuel=1800;placed.push(b)}
+  for(let b of this.bots){let sp=sirSpawnAt(b.team,0,mt,placed);let _role=b.role;this.freshPlanet(b);Object.assign(b,sp);b.role=_role;placed.push(b)}
   this.dirtyBots=true;this.sirPersist();this.flushSql(true,true);
   this.log('sirius_reset',{winner,why})}
  sirEnsureBots(now,forcePlace){
@@ -1356,6 +1363,10 @@ export class Room{
    return{status:403,body:{error:'auth_fail',authFail:true,reason:'unknown_nonjoin',resetIdentity:true,build:BUILD}};
   }
 
+  if(existing&&this.isSir()&&existing._resetT0&&this.sir&&existing._resetT0===this.sir.t0){
+   if((+p.sirT0||0)===this.sir.t0)existing._resetT0=0;
+   else if(!p.join){ /* fix144 old-match sync must not overwrite fresh planet: force adopt */
+    return{status:200,body:this.snapshot(now,existing.id,{spawn:null,restore:extrapolated(existing,now,this.room,this.sir.planets),resetMatch:true,replaced:false,stale:false,events:this.eventsFor(existing.id,now)})}}}
   if(existing&&p.join&&existing.closedSession&&session===existing.closedSession){
    this.log('stale',{id:existing.id,seq,reason:'closed_session_join'});
    return{status:200,body:this.snapshot(now,existing.id,{spawn:null,restore:null,replaced:true,
@@ -1504,7 +1515,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX136':parts[0]==='sirius'?'SIRIUS-20261228-FIX136':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX144':parts[0]==='sirius'?'SIRIUS-20261228-FIX144':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1631,7 +1642,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX136':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX136':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX144':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX144':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});

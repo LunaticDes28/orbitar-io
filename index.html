@@ -364,7 +364,7 @@ function sirBeginEndingLocal(winner,reason){
  SIR.ending=end;SIR.endingUntil=performance.now()+8000;sirShowEnding(end)}
 function sirApplyServer(sv){if(!sv||mode!=='sirius')return;
  {let _prevT0=SIR._serverT0,_le=sv.lastEnding,_leKey=_le?((_le.endAt||'')+':'+_le.winner+':'+_le.reason):'';
-  if(sv.t0&&_prevT0&&Math.abs(sv.t0-_prevT0)>1500){ /* fix144 match transition */
+  if(sv.t0&&_prevT0&&Math.abs(sv.t0-_prevT0)>1500){SIR._resetPending=true; /* fix144 match transition: adopt fresh planet */
    if(_le&&!(SIR._endingSeen&&SIR._endingSeen.has(_leKey))){SIR._endingReplay=true;sirShowEnding(_le)} /* was in old match, missed window: replay once */
    else{sirHideEnding();SIR.ending=null;SIR.endingKey=''}
   }else if(_le&&!_prevT0){(SIR._endingSeen=SIR._endingSeen||new Set()).add(_leKey)} /* late joiner: never stale ending */
@@ -432,11 +432,16 @@ function sirCaptureTick(obj,x,y,ring,capTime,dt,label,locked,bd,bp){
  if(obj.prog>=1){let prev=obj.owner;obj.owner=team;obj.prog=0;obj.progTeam=-1;obj.announced=0;
   msg(label+' vision band '+(prev>=0?'taken':'captured')+' by '+SIR_NAMES[team],2,{dedupe:0});
   sfx('achieve',{own:1,pri:1})}}
-function sirEndMatchLocal(){
+function sirEndMatchLocal(){ /* fix144 scores+mass reset, full fresh planet everyone */
  sirHideEnding();SIR.t0=Date.now();SIR.sim0=simTime;SIR.match0=0;sirInitState();
- sirHomePlace(me,SIR.myTeam);me.hp=me.maxhp;me.fuel=1800;
- for(let b of bots){sirHomePlace(b,b.team);b.hp=1000;b.fuel=1800}
- cam.x=me.x;cam.y=me.y;msg('New Sirius match',2,{dedupe:0})}
+ let fresh=p=>{p.hp=1000;p.maxhp=1000;p.slots=[0,0,0,0,0];p.moonSlots=[];p.min=130;p.gas=25;p.mass=15626;p.fuel=1800;
+  p.tech=new Set();p.upgraded=new Set();p.upgChoice={};p.labUp=new Set();p.battleScore=0;p.discScore=0;p.disc=new Set();
+  p.shieldOn=false;p.batteryCharge=0;p.spool=0;p.thrX=0;p.thrY=0;p.aimAng=null;p.aimPoint=null;p.score=scoreOf(p)};
+ fresh(me);discovered=new Set();specialRes={};discScore=0;battleScore=0;researchId=0;upgradeFrom=0;upgradeTo=0;landedOn=null;myMoon=null;
+ satellites=satellites.filter(z=>z.owner!==me);fuelEndAt=performance.now()+1800*1000;
+ sirHomePlace(me,SIR.myTeam);syncSlots(me);
+ for(let b of bots){let _t=b.team,_r=b.role;fresh(b);b.team=_t;b.role=_r;sirHomePlace(b,b.team)}
+ cam.x=me.x;cam.y=me.y;renderPanel();msg('New Sirius match — fresh planet',2,{dedupe:0})}
 function aegisPulseFx(ap,an,pushedMe){effects.push({ring:true,aegis:true,x:ap.x,y:ap.y,vx:ap.vx,vy:ap.vy,t:0,life:.7,size:731,col:SIR_COLS[an.star]}); /* fix137 aegis tag: dedicated unclipped pass, identical in/out of FOV (was FOV-clipped+culled, charge glow dim .32 + bright double-draw) */
  let dx=me.x-ap.x,dy=me.y-ap.y,d=Math.hypot(dx,dy);
  if(pushedMe&&d<2194&&d>1&&!dead)for(let i=0;i<10;i++){let a=Math.atan2(dy,dx)+(Math.random()-.5)*.7;
@@ -2772,7 +2777,7 @@ function buildPayload(seq){
   slots:me.slots,rocketCd:rocketCd,rocketCdTotal:rocketCdTotal,moonSlots:me.moonSlots||[],moonAng:myMoon?wrapAng(simTime*MOON_OMEGA+myMoon.phase):null,moonPhase:myMoon?myMoon.phase:null,moonHp:myMoon?Math.round(myMoon.hp??750):null,min:me.min,gas:me.gas,shieldOn:!!me.shieldOn,discScore,discovered:[...discovered],specialRes,labUp:[...(me.labUp||[])],battleScore,tech:[...me.tech],upg:[...(me.upgraded||[])],sats:satellites.filter(q=>q.owner===me).map(q=>({x:q.x,y:q.y,vx:q.vx,vy:q.vy,hp:q.hp,cap:q.captured?1:0,capStable:q.capStable?1:0,capName:q.captured?q.captured.name:null,capAng:q.ang||0})),
   mass:me.mass||15626,landed:landedOn?landedOn.name:null,aimAng:Number.isFinite(me.aimAng)?me.aimAng:null,aimPoint:me.aimPoint||null,fuel:dead?dead.fuelLeft:Math.max(0,(fuelEndAt-performance.now())/1000),
   research:researchId,researchLeft:dead?0:(researchId?Math.max(0,(researchEndAt-performance.now())/1000):0),upgFrom:dead?0:upgradeFrom,upgTo:dead?0:upgradeTo,upgChoice:me.upgChoice||{},upgLeft:dead?0:(upgradeFrom?Math.max(0,(upgradeEndAt-performance.now())/1000):0),
-  respawnProg:{spent:respawnProg.spent|0,milestones:respawnProg.milestones|0,pendingMass:respawnProg.pendingMass||0,pendingPreMass:respawnProg.pendingPreMass||0,pendingDeathSlots:respawnProg.pendingDeathSlots||5,pendingTech:respawnFixedTech(respawnProg.pendingDeathSlots||5)},chats:pendingChats.splice(0,5),events:pendingEvents.slice(0,20),shots:pendingShots.slice(0,40),respawn:needRespawnSpawn,idle:document.visibilityState==='hidden',thrX:Math.round(thrust.x*100)/100,thrY:Math.round(thrust.y*100)/100,spool:Math.round((me.spool||0)*100)/100}} /* fix144 thrust state so others see my flame */
+  respawnProg:{spent:respawnProg.spent|0,milestones:respawnProg.milestones|0,pendingMass:respawnProg.pendingMass||0,pendingPreMass:respawnProg.pendingPreMass||0,pendingDeathSlots:respawnProg.pendingDeathSlots||5,pendingTech:respawnFixedTech(respawnProg.pendingDeathSlots||5)},chats:pendingChats.splice(0,5),events:pendingEvents.slice(0,20),shots:pendingShots.slice(0,40),respawn:needRespawnSpawn,idle:document.visibilityState==='hidden',thrX:Math.round(thrust.x*100)/100,thrY:Math.round(thrust.y*100)/100,spool:Math.round((me.spool||0)*100)/100,sirT0:room==='SIRIUS'?(SIR._serverT0||0):0}} /* fix144 thrust state so others see my flame */
 let pendingUpdateBuild='';
 function reloadForUpdate(build){let u=new URL(location.href);u.searchParams.set('v',build||Date.now());location.replace(u.toString())} // cache-bust: plain location.reload() can serve the stale cached HTML in Safari, so the banner looked dead
 function maybeReloadForUpdate(build){/* fix143: at most one auto-reload per server build; if Pages/cache still serves the old build, banner instead of infinite reload loop */let key='planetarAutoReload:'+(build||''),tried=false,v='';try{tried=!!sessionStorage.getItem(key)}catch(e){}try{v=new URL(location.href).searchParams.get('v')||''}catch(e){}if(tried||v===build){showUpdateBanner(build);return false}try{sessionStorage.setItem(key,'1')}catch(e){}reloadForUpdate(build);return true}
@@ -2876,6 +2881,11 @@ async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
   // identity registry, or the next join requests the suffixed name itself.
   me.name=j.you.name;identityHeartbeat(true);if(renameMsg)msg(renameMsg,3)}
  else if(renameMsg)msg(renameMsg,3);
+ if((j.resetMatch||SIR._resetPending)&&j.you&&room==='SIRIUS'){SIR._resetPending=false;let q=j.you; /* fix144 adopt fresh planet wholesale, old mass/buildings/score gone */
+  me.x=me.px=me.rx=q.x;me.y=me.py=me.ry=q.y;me.vx=q.vx;me.vy=q.vy;cam.x=me.x;cam.y=me.y;
+  me.hp=1000;me.slots=[0,0,0,0,0];me.moonSlots=[];myMoon=null;me.min=130;me.gas=25;me.mass=15626;me.tech=new Set();me.upgraded=new Set();me.upgChoice={};me.labUp=new Set();me.shieldOn=false;me.batteryCharge=0;me.spool=0;me.score=q.score;
+  discovered=new Set();specialRes={};discScore=0;battleScore=0;researchId=0;researchEndAt=0;upgradeFrom=0;upgradeTo=0;landedOn=null;dead=null;
+  satellites=satellites.filter(z=>z.owner!==me);fuelEndAt=performance.now()+1800*1000;lastFuelShown=Infinity;bots=[];spawnApplied=true;needRespawnSpawn=false;syncSlots(me);renderPanel();msg('New Sirius match — fresh planet',2,{dedupe:0})}
  if(j.restore&&!spawnApplied){let q=j.restore;
   me.x=me.px=me.rx=q.x;me.y=me.py=me.ry=q.y;me.vx=q.vx;me.vy=q.vy;cam.x=me.x;cam.y=me.y;
   me.hp=q.hp;me.slots=q.slots;me.moonSlots=Array.isArray(q.moonSlots)?q.moonSlots:[];if(me.moonSlots.length&&!myMoon){myMoon=MOONS.find(m=>!m.owner)||MOONS[0];myMoon.owner=me;if(Number.isFinite(q.moonPhase))myMoon.phase=q.moonPhase;else if(Number.isFinite(q.moonAng))myMoon.phase=q.moonAng-simTime*MOON_OMEGA;me.moonPhase=myMoon.phase;if(q.moonHp!=null)myMoon.hp=q.moonHp}me.score=q.score;if(q.labUp)me.labUp=new Set(q.labUp); // fix78 labUp/moonHp survive restore
