@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix172
+
+- Sun explosion false trigger fixed: snapshot bot/remote callers fired sunCrashFx unconditionally every snapshot (3s throttle each) with no crash; now only actual star-surface death, plus guard inside sunCrashFx. Team rim wider zoomed in: clamp(.16 Earth screen radius, 1.4, 3px) was 2px cap.
+
 ## 2026-12-28-beta2-fix171
 
 - Earth stroke/team rim guaranteed parity bot/remote/local: drawn right after disc and again final pass, so a building-overlay draw exception on trimmed bot snapshot objects can never skip stroke/rim (teammate bot Kepler missing both). Team field audited: publicBot/publicPlayer carry team, grey fallback otherwise.
