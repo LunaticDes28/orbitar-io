@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix202
+- Lance charged beam damage raised again, past fix201: phase 1 350, phase 2 350+175 piercing, phase 3 shards 200 each. Aegis force field covers all three anchors, so Lance is the punishment for staying inside; a direct hit is now 28-35 percent of a 1000-1250 HP bar before shield/heat-lab reduction. Telegraph, radius, cycle and range unchanged. Client and Worker parity; Worker deploy still held until quota refresh.
+
 ## 2026-12-28-beta2-fix201
 - Lance charged beam damage raised: phase 1 90 to 250, phase 2 90+33 to 250+125 piercing, phase 3 shards 45 to 140 each. At 1000-1250 full HP the old beam was only 7-9 percent per hit; now a direct hit is about a fifth to a quarter of the bar (shield and heat lab still reduce it). Telegraph, radius, cycle and range unchanged. Client and Worker parity; Worker deploy still held until quota refresh, so public Assault keeps old damage until then.
 

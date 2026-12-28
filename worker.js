@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix201';
+const BUILD='2026-12-28-beta2-fix202';
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -1313,7 +1313,7 @@ export class Room{
      if(an.kind===1){let teles=an.teles&&an.teles.length?an.teles:(an.tele?[an.tele]:[]);
       if(teles.length){for(let tg of teles)tg.t-=h;
        if(teles[0].t<=0){an.tele=null;an.teles=[];
-        teles.forEach((tg,ti)=>{let dmg=tg.dmg||250; /* fix201 Lance parity */
+        teles.forEach((tg,ti)=>{let dmg=tg.dmg||350; /* fix202 Lance parity */
          for(let b of this.bots){if(b.team!==an.star&&b.hp>0&&Math.hypot(b.x-tg.x,b.y-tg.y)<548)b.hp=Math.max(0,b.hp-dmg)}
          for(let v of humans){if(v.team!==an.star&&Math.hypot(v.x-tg.x,v.y-tg.y)<548){
           let ev={id:'lance'+now+'-'+an.star+'-'+ti+'-'+v.id,shotId:null,type:'damage',target:v.id,dmg,src:'laser',hx:v.x,hy:v.y,dvx:0,dvy:0,from:'bot:Lance Anchor',t:now};
@@ -1323,11 +1323,11 @@ export class Room{
        if(an.lanceT<=0){an.lanceT=6;let cand=all.filter(p=>p.team!==an.star&&Math.hypot(p.x-ap.x,p.y-ap.y)<5600)
         .sort((a,b)=>Math.hypot(a.x-ap.x,a.y-ap.y)-Math.hypot(b.x-ap.x,b.y-ap.y));
         if(cand.length){let ph=an.phase||1;
-         if(ph===1)an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:250}];
+         if(ph===1)an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:350}];
          else if(ph===2){let dx=cand[0].x-ap.x,dy=cand[0].y-ap.y,d=Math.hypot(dx,dy)||1;
-          an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:250} /* fix201 Lance P2 250+125 */,{x:cand[0].x+dx/d*700,y:cand[0].y+dy/d*700,t:1.2,dmg:125}]}
+          an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:350} /* fix202 Lance P2 350+175 */,{x:cand[0].x+dx/d*700,y:cand[0].y+dy/d*700,t:1.2,dmg:175}]}
          else an.teles=[0,1,2].map(i=>{let p=cand[i]||cand[0],a=(i-1)*.5,dx=p.x-ap.x,dy=p.y-ap.y;
-          return{x:ap.x+dx*Math.cos(a)-dy*Math.sin(a)*(cand[i]?0:1),y:ap.y+dx*Math.sin(a)*(cand[i]?0:1)+dy*Math.cos(a),t:1.2,dmg:140}});
+          return{x:ap.x+dx*Math.cos(a)-dy*Math.sin(a)*(cand[i]?0:1),y:ap.y+dx*Math.sin(a)*(cand[i]?0:1)+dy*Math.cos(a),t:1.2,dmg:200}});
          an.tele=an.teles[0]}}}}}
    }
    for(let star=0;star<2;star++){let crown=st.anchors.find(a=>a.star===star&&a.kind===2);
