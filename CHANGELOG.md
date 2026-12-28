@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix143
+
+- Idle players are kept for 20 minutes of continuous idle, then properly kicked: server tracks idle-since, hidden-tab syncs no longer reset the idle clock forever, kicked planet/session/socket are closed and the name freed. Client stops hidden syncs after 20m and joins fresh after an overnight tab instead of restoring a zombie session.
+- Reconnection lag: smaller bot catch-up slice per message, Sirius capture advance capped at 1s, and snapshot extrapolation step cap lowered so wake/rejoin snapshots do not freeze the room.
+
 ## 2026-12-28-beta2-fix142
 
 - Fix stale Sirius result banner: previous match winner/banner no longer carries into the fresh match state, saved stale banners clear on ensure, and the client only shows the banner during the ending window. Late joiners no longer see "Sirius A wins" with minutes still on the timer.

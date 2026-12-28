@@ -1,8 +1,8 @@
-const BUILD='2026-12-28-beta2-fix142';
+const BUILD='2026-12-28-beta2-fix143';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
-const SLOT_MASS=[15625,22799,32812,46136,63244,84610,110706,142005,178981,222106,271854],ACTIVE_MS=15000,RESTORE_MS=120000,IDLE_MS=300000,BELT_R=11000,BELT_W=1600;
+const SLOT_MASS=[15625,22799,32812,46136,63244,84610,110706,142005,178981,222106,271854],ACTIVE_MS=15000,RESTORE_MS=120000,IDLE_MS=1200000 /* fix143 idle players kept 20m, then properly kicked */,BELT_R=11000,BELT_W=1600;
 const MOMENTUM_INERTIA=4/3; // parity client escape-favored: gravity/I=0.75x accumulation, thruster full raw, thrust/(g/I)=1.333x old
 function gravG(r){r=Math.max(1,r);return 470/Math.pow(r,.7)+50.6*Math.exp(-Math.max(0,r-575)/170)}
 const SOLAR_BODIES=[{name:'Mercury',disc:500,orbit:2800,r:260,density:1.4,phase:.7},{name:'Venus',disc:700,orbit:4000,r:340,density:1.1,phase:2.4},{name:'Mars',disc:1200,orbit:9000,r:300,density:.9,phase:4.1},{name:'Jupiter',disc:2500,orbit:15000,r:900,density:.35,phase:1.2},{name:'Saturn',disc:4000,orbit:22000,r:800,density:.3,phase:5.3},{name:'Uranus',disc:6500,orbit:30000,r:620,density:.45,phase:3.0},{name:'Neptune',disc:10000,orbit:40000,r:600,density:.5,phase:.2}];
@@ -73,13 +73,13 @@ function energyEffOf(slots,x,y,hp,moonSlots){const cap=energyCapOf(slots,x,y,hp,
 function publicPlayer(v){
  return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:v.x,y:v.y,vx:v.vx,vy:v.vy,
   hp:v.hp,slots:v.slots,moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
-  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,landed:v.landed||null,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,rocketCd:v.rocketCd||0,rocketCdTotal:v.rocketCdTotal||4,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
+  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,landed:v.landed||null,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,rocketCd:v.rocketCd||0,rocketCdTotal:v.rocketCdTotal||4,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,idleSince:v.idleSince||0,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
 }
 function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('SIRIUS');let _mt0=_sir&&v._sirT0?Math.max(0,(now-v._sirT0)/1000):0;
  let age=Math.min(IDLE_MS/1000,Math.max(0,(now-v.t)/1000));
  let pub=publicPlayer(v);
  if(age<.05){pub.age=age;return pub}
- let x=v.x,y=v.y,vx=v.vx,vy=v.vy,steps=Math.min(7200,Math.ceil(age/.25)),h=age/steps;
+ let x=v.x,y=v.y,vx=v.vx,vy=v.vy,steps=Math.min(600,Math.ceil(age/.25)) /* fix143 cap extrapolation steps: wake/rejoin snapshot must not freeze DO */,h=age/steps;
  let hp=v.hp||0,dead=hp<=0,aliveAge=0,sunHit=SUN_R+radiusOf(v);
  if(dead){pub.age=0;pub.hp=0;return pub} // DEAD: frozen position/economy/fuel/research/upgrade, leaderboard hp<=0 excluded client
  for(let i=0;i<steps;i++){let px0=x,py0=y;
@@ -510,7 +510,7 @@ export class Room{
    if(this.isSir()&&this.sir)candidates.push(this.sir.ending?this.sir.ending.endAt:this.sir.t0+SIR_DUR*1000);
    if(this.isArena()&&this.arenaT0)candidates.push(this.arenaT0+21600000);
    if(hasActive)candidates.push(Math.max(now+1000,(this.lastRollup||now)+ROLLUP_MS));
-   let tomb=[...this.players.values()].map(v=>Math.max(v.t,v.leftAt||0)+(v.leftAt?RESTORE_MS:IDLE_MS)).filter(t=>t>now).sort((a,b)=>a-b)[0];
+   let tomb=[...this.players.values()].flatMap(v=>[Math.max(v.t,v.leftAt||0)+(v.leftAt?RESTORE_MS:IDLE_MS),v.idleSince?v.idleSince+IDLE_MS:0]).filter(t=>t>now).sort((a,b)=>a-b)[0];
    if(tomb)candidates.push(tomb);
    for(let exp of this.closedSessions.values())candidates.push(exp);
    if(!candidates.length){
@@ -537,6 +537,11 @@ export class Room{
  cleanup(now){
   let sockIds=this.socketIds();
   for(let[k,v]of this.players){
+   if(v.idle&&!v.idleSince)v.idleSince=v.t||now;
+   if(v.idleSince&&now-v.idleSince>IDLE_MS){ /* fix143 continuous idle 20m: properly kick, hidden-tab syncs do not reset the clock */
+    this.players.delete(k);this.respawns.delete(k);this.dirty.add(k);
+    if(v.session){this.recordClosed(k+'\0'+v.session,now+RESTORE_MS);this.recordClosed('\0'+v.session,now+RESTORE_MS);this.closeSocketsFor(k,v.session,4001)}
+    this.log('idle_kick',{id:k,idleMs:now-v.idleSince,activeN:this.active(now).length});continue}
    let limit=v.leftAt?RESTORE_MS:(v.idle||sockIds.has(k)?IDLE_MS:RESTORE_MS);
    if(now-Math.max(v.t,v.leftAt||0)>limit){ // restore window from leave time, not last sync
     this.players.delete(k);this.dirty.add(k);this.log('expire',{id:k,idle:!!v.idle,activeN:this.active(now).length})}}
@@ -548,8 +553,8 @@ export class Room{
  }
  socketIds(){let ids=new Set();for(let ws of this.wsSockets()){try{let a=ws.deserializeAttachment();if(a&&a.id)ids.add(a.id)}catch(e){}}return ids}
  active(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>
-  (v.leftAt?now-v.leftAt<=RESTORE_MS:(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS)))} // idle grace holds after socket close
- nameActive(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>!v.leftAt&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS))} // left tombstone keeps planet 2m but reserves no name // disconnected planet stays in arena+leaderboard 2m, reconnect restores; background/idle tab stays, 5m without update disconnects it
+  (v.leftAt?now-v.leftAt<=RESTORE_MS:(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS)))} // idle kept 20m continuous, then kicked
+ nameActive(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>!v.leftAt&&(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS))} // idle kept 20m continuous, then kicked and name freed
  maybeRollup(now){
   if(!this.lastRollup){this.lastRollup=now;return}
   if(now-this.lastRollup<ROLLUP_MS)return;
@@ -660,9 +665,9 @@ export class Room{
      advances by the simulated dt, so backlog spreads over later syncs
      (catching up at ~2x while syncs arrive every 0.25s) instead of one
      freeze. Normal play dt<=0.5 is unchanged. */
-  let dt=Math.min(.5,dtRaw);
-  this.botsT+=dt*1000;if(dtRaw<=.5)this.botsT=now;
-  let steps=Math.min(15,Math.ceil(dt*30)),h=dt/steps; // h<=1/30: coarse .25s sub-steps let bot centre cross human, normal flipped, pass-through
+  let dt=Math.min(.35,dtRaw); /* fix143 smaller catch-up slice per message: rejoin must not freeze */
+  this.botsT+=dt*1000;if(dtRaw<=.35)this.botsT=now;
+  let steps=Math.min(11,Math.ceil(dt*30)),h=dt/steps; // h<=1/30: coarse .25s sub-steps let bot centre cross human, normal flipped, pass-through
   // Humans extrapolated to now, bots simulated botsT->now: rewind human copy
   // by dt so both advance same interval, collision compares same-time positions.
   let humans=[...this.players.values()].filter(v=>!v.leftAt&&v.hp>0).map(v=>{let e=extrapolated(v,now,this.room,this.sir&&this.sir.planets);e.x-=(e.vx||0)*dt;e.y-=(e.vy||0)*dt;return e});
@@ -956,7 +961,7 @@ export class Room{
    if(elapsed-SIR_DUR>120){ /* nobody watched the ending: reset directly */
     this.sirResetMatch(now,winner,winner<0?'Draw \u2014 new match started.':SIR_NAMES[winner]+' wins \u2014 new match started.',now)}
    else this.sirBeginEnding(now,winner,'timeout')}
-  if(!this.sir.ending&&this.sir.banner){this.sir.banner='';this.sir.winner=-1} /* fix142 clear stale carried banner in saved state */
+  if(!this.sir.ending&&this.sir.banner){this.sir.banner='';this.sir.winner=-1} /* fix143 clear stale carried banner in saved state */
   for(let v of this.players.values())v._sirT0=this.sir.t0;
   return this.sir}
  sirBeginEnding(now,winner,reason){
@@ -970,7 +975,7 @@ export class Room{
   return st.ending}
  sirResetMatch(now,winner,why,newT0){
   let prevAnn=this.sir?this.sir.ann:[],prevSeq=this.sir?this.sir.annSeq:0;
-  this.sir=sirFreshState(newT0||now); /* fix142: do not carry previous winner/banner into fresh match (late joiners saw stale 'wins' banner mid-match) */
+  this.sir=sirFreshState(newT0||now); /* fix143: do not carry previous winner/banner into fresh match (late joiners saw stale 'wins' banner mid-match) */
   this.sir.ann=prevAnn;this.sir.annSeq=prevSeq;this.sirLast=now;this.sirTags=new Map();
   let mt=0,placed=[];
   for(let v of this.players.values()){if(v.team!==0&&v.team!==1)v.team=placed.filter(q=>q.team===0).length<=placed.filter(q=>q.team===1).length?0:1;
@@ -1110,7 +1115,7 @@ export class Room{
    if(st.ending)return st; /* capture frozen during ending animation */
    this.sirEnsureBots(now,false);
    if(!this.sirLast)this.sirLast=now;
-   let dt=Math.min(5,Math.max(0,(now-this.sirLast)/1000));this.sirLast=now; /* bounded catch-up, parity bot cap */
+   let dt=Math.min(1,Math.max(0,(now-this.sirLast)/1000));this.sirLast=now; /* fix143 bounded catch-up 1s: rejoin snapshot must not freeze */
    let mt=Math.max(0,(now-st.t0)/1000);
    st.objective=[this.sirObjective(0,mt),this.sirObjective(1,mt)];
    if(dt<=0)return st;
@@ -1350,7 +1355,7 @@ export class Room{
   let activeNow=this.active(now);
   let existingActive=existing&&activeNow.includes(existing);
   if((isNew||(p.join&&!existingActive))&&activeNow.length>=MAX_REAL){
-   // Keep 30m idle display normally; evict oldest idle only when room full.
+   // Keep idle players 20m; evict oldest idle only when room full.
    let idleVictim=activeNow.filter(v=>v.idle&&now-v.t>ACTIVE_MS).sort((a,b)=>a.t-b.t)[0];
    if(idleVictim){idleVictim.leftAt=now;idleVictim.idle=false;this.dirty.add(idleVictim.id);
     this.log('idle_evict_full',{id:idleVictim.id,ageMs:now-idleVictim.t,activeN:activeNow.length});
@@ -1421,7 +1426,7 @@ export class Room{
    else existing.name=this.uniqueName(existing.name,id,now);
    if(existing.name!==oldRestoreName){renamedFrom=oldRestoreName;
     this.log('rename',{id,seq,cause:p.nameDirty?'dirty_collision':'restore_collision'})}
-   existing.t=now;existing.session=session;existing.seq=seq;existing.idle=!!p.idle;
+   existing.t=now;existing.session=session;existing.seq=seq;existing.idle=!!p.idle;existing.idleSince=p.idle?(existing.idleSince||now):0;
    existing.leftAt=0;existing.closedSession='';
    restore={...extrapolated(existing,now,this.room,this.sir&&this.sir.planets),index:idx,name:existing.name};
    this.log('restore',{id,seq,sessTag:sessTag(session),activeN:this.active(now).length});
@@ -1445,7 +1450,7 @@ export class Room{
    if(p.respawn){st.fuel=1800;st.upgChoice={};st.upg=[];st.upgFrom=0;st.upgTo=0;st.upgLeft=0}
    if(existing.respawnProg&&st.respawnProg){st.respawnProg.spent=Math.max(existing.respawnProg.spent||0,st.respawnProg.spent||0);st.respawnProg.milestones=(existing.respawnProg.milestones||0)|(st.respawnProg.milestones||0)} // anti-farming: spent/milestones monotonic server-side
    let _prevHp=existing.hp;
-   Object.assign(existing,st,{id,t:now,session,seq,spawnIndex:idx,leftAt:0,closedSession:''});
+   let _idleSince=p.idle?(existing.idleSince||now):0;Object.assign(existing,st,{id,t:now,session,seq,spawnIndex:idx,leftAt:0,closedSession:'',idleSince:_idleSince});
    if(this.isSir()&&!isNew&&!p.respawn&&_prevHp>0&&existing.hp<=0){this.sirEnsure(now);
     this.sirCreditKill(id,existing.name,existing.team,scoreOf(existing),now,existing.fuel<=0?'fuel':'direct')} // human death: split paid server-side, client adopts battleScore from snapshot
    existing.name=this.uniqueName(p.name||existing.name,id,now);
