@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix169';
+const BUILD='2026-12-28-beta2-fix170';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -999,7 +999,7 @@ export class Room{
  sirBeginEnding(now,winner,reason){
   let st=this.sir;if(!st||st.ending)return st&&st.ending;
   let{totals,perAnchor}=sirTotalsOf(st);
-  let banner=winner<0?'Draw '+Math.round(totals[0])+'\u2013'+Math.round(totals[1]):SIR_NAMES[winner]+' wins '+Math.round(totals[0])+'\u2013'+Math.round(totals[1]);
+  let banner=winner<0?'Draw '+totals[0].toFixed(1)+'\u2013'+totals[1].toFixed(1):SIR_NAMES[winner]+' wins '+totals[0].toFixed(1)+'\u2013'+totals[1].toFixed(1);
   st.ending={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now+60000,banner,prevT0:st.t0,planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam}))}; /* fix144 60s grand ending */
   st.winner=winner;st.banner=banner;
   this.sirAnnounce(banner,now,{kind:'ending',winner,reason});
