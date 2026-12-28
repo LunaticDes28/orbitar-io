@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix198';
+const BUILD='2026-12-28-beta2-fix199';
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -373,7 +373,7 @@ function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
  return names.map((nm,i)=>{let sp=spawnFor(i,placed,i*2.1+1.3);let b=freshBot(nm,sp.angle,sp.radius,i%3);placed.push(b);return b})}
 
 // fix98 Sirius authoritative match (Worker): ephemeris parity client fix96.
-const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=36000,SIR_STAR_R=1677,SIR_FAR=36000; /* fix145 sep/boundary36000 closing to20500 fix167 */ /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
+const SIR_DUR=3600,SIR_ROT=1500,SIR_SCALE=50000/15500,SIR_SEP=40000,SIR_STAR_R=1677,SIR_FAR=40000; /* fix145 sep/boundary36000 closing to20500 fix167 */ /* fix128 Sirius Assault match 60 minutes; fix127 boundary 50000 like Arena, fixed separation, rotation kept */
 const SIR_BODY_DEF=[['Mercury',7033,452,75],['Venus',11383,581,90],['Mars',15825,516,120]]; /* fix145 A1-A3/B1-B3 */
 const SIR_ANCHOR_DEF=[['Aegis',3871,300],['Lance',3226,420],['Crown',2581,600]]; /* fix133 progression inward: Aegis outer, Lance middle, Crown inner; base seconds at 1x */
 const SIR_BANDS=[[4950,9115],[9115,13651],[13651,18000]]; /* fix145 affine widths4165/4536/4349 parity client */
@@ -381,7 +381,7 @@ const SIR_ANCHOR_W=[100,200,300]; /* fix133 timeout tiebreak weights outer-to-in
 const SIR_SPAWN_R=[4200,4800];
 const SIR_CLOSE_T=2700,SIR_CLOSE_END=2880;
 function sirCloseU(mt){let u=Math.max(0,Math.min(1,((mt||0)-SIR_CLOSE_T)/180));return u*u*(3-2*u)}
-function sirSepAt2(mt){return 36000+(20500-36000) /* fix167 less closing parity client: sep20500, A3/B3 band gap2086 */*sirCloseU(mt)}
+function sirSepAt2(mt){return 40000+(20500-40000) /* fix167 less closing parity client: sep20500, A3/B3 band gap2086 */*sirCloseU(mt)}
 function sirFarAt(mt){return sirSepAt2(mt)}
 function sirOrbitR(idx,mt){return idx===2?15825+(7033-15825)*sirCloseU(mt):SIR_BODY_DEF[idx][1]}
 function sirBand(idx,mt){if(idx!==2)return SIR_BANDS[idx];let r=sirOrbitR(2,mt);return[r-4349/2,r+4349/2]}
@@ -1265,7 +1265,7 @@ export class Room{
       if(d<bp.r+radiusOf(b)+260){let nx=(b.x-bp.x)/(d||1),ny=(b.y-bp.y)/(d||1);queueKick(b,nx*90,ny*90);b.hp=Math.max(0,b.hp-150)}}}
     changed=true}
    /* charging: planet owner charges own corresponding anchor, permanent phase, pause when lost or enemy in ring */
-   for(let bd of st.planets){let i=sirBodyIdx(bd.name);if(bd.owner<0||sirExplodedIdx(i,mt))continue;
+   for(let bd of st.planets){let i=sirBodyIdx(bd.name);if(bd.owner<0||(bd.name[0]==='B'?1:0)!==bd.owner||sirExplodedIdx(i,mt))continue; /* fix199 enemy planet charges nobody, parity client */
     if(bd.contested||(bd.pres&&bd.pres[1-bd.owner]>0)||(bd.prog>0&&bd.progTeam!==bd.owner))continue; /* fix156 charge only fully owned + no enemy capture progress/contest; partial capture never charges */
     let an=st.anchors.find(a=>a.star===bd.owner&&a.kind===i);if(!an||an.destroyed)continue;
     an.charge=(an.charge||0)+dt;let np=sirPhaseOf(an.charge);

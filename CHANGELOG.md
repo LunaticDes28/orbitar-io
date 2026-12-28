@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix199
+- Assault charging: conquering an enemy planet no longer charges your own anchor. Only your own planet charges your own anchor (A1 Aegis, A2 Lance, A3 Crown); holding the enemy planet only denies their charging. Client and Worker parity.
+- Assault geometry: star separation 36000 to 40000, so A3/B3 orbit circles have a 8350 gap (was 4350) and their band outer edges a 4000 gap (was tangent at the barycentre, reading as overlap). Closing still ends at separation 20500 from 45:00.
+
 ## 2026-12-28-beta2-fix198
 - Client/Pages only (Worker parity code patched locally, intentionally not deployed; live Worker remains fix196 until quota refresh): Assault trajectory now always includes every non-exploded A1-A3/B1-B3 planet in gravity and first-impact prediction regardless of fog, so a line aimed at B3 terminates on B3 instead of passing through it toward the star; landing light no longer needs discovery for known Sirius planets; emergency periapsis uses swept planet intercept.
 - Shield dome: every hex cell drawn at every zoom with fine bright-yellow lines (was sparse coarse pale pattern zoomed out), batched for performance.
