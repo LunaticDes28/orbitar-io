@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix198
+- Client/Pages only (Worker parity code patched locally, intentionally not deployed; live Worker remains fix196 until quota refresh): Assault trajectory now always includes every non-exploded A1-A3/B1-B3 planet in gravity and first-impact prediction regardless of fog, so a line aimed at B3 terminates on B3 instead of passing through it toward the star; landing light no longer needs discovery for known Sirius planets; emergency periapsis uses swept planet intercept.
+- Shield dome: every hex cell drawn at every zoom with fine bright-yellow lines (was sparse coarse pale pattern zoomed out), batched for performance.
+- Assault bots: orbital-transfer steering far from target (preserve prograde orbital speed, capped radial approach), velocity-matching only near the capture ring. Old steering braked orbital speed toward planet speed and bots fell into their star instead of capturing A2/A3; harness 0/16 planet bots reached their ring in 900s before, 16/16 after (median 275s, no star crashes). Same thruster, gas and spool limits.
+
 ## 2026-12-28-beta2-fix197
 - Client/Pages only (Worker intentionally not deployed; remains fix196): Solar/Arena lobby now shows the same closed state as Sirius/Assault when its state endpoint is unavailable, with disabled one-line local reopen label, closed subtitle/preview/net text, and fixed Play button height. Availability is probed every 2.5s and Play re-enables automatically when the endpoint returns HTTP 200; older Worker build ids no longer trigger a client reload/banner.
 

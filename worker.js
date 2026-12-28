@@ -1,5 +1,5 @@
-const BUILD='2026-12-28-beta2-fix196';
-const ARENA_PRIORITY_UNTIL=Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC */
+const BUILD='2026-12-28-beta2-fix198';
+const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
 function siriusMaintenanceBody(){return{service:'sirius',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER,instance:SIRIUS_INSTANCE,maintenance:true,closed:true,phase:'maintenance',error:'sirius_maintenance',message:'Sirius is temporarily closed. Solar is open.',reopenAt:ARENA_PRIORITY_UNTIL,t0:0,dur:3600,timeLeft:0,counts:{humans:[0,0],bots:[0,0],totals:[0,0],totalHumans:0},players:[],bots:[],events:[]}}
@@ -861,7 +861,14 @@ export class Room{
    if(this.isSir()&&b.stance!=='flee'&&countId(b.slots,17)&&b.gas>0){ /* fix152 objective steering overrides battle farm: planet bots actually travel A2/A3 */ // fix137 objective steering requires a real Thruster + gas like the player (was 45% free thrust with none: turbine-only bots landed/took off)
     let tg=this.sirBotTarget(b,now);
     if(tg){let dx=tg.x-b.x,dy=tg.y-b.y,dd=Math.hypot(dx,dy)||1;
-     let dvx=(tg.vx||0)+dx/dd*Math.min(135,dd*.035)-b.vx,dvy=(tg.vy||0)+dy/dd*Math.min(135,dd*.035)-b.vy;
+     let _mx=(tg.vx||0)+dx/dd*Math.min(135,dd*.035),_my=(tg.vy||0)+dy/dd*Math.min(135,dd*.035); /* velocity-match desired near target */
+     let _ref=0,_bd2=1e18;for(let _t2=0;_t2<2;_t2++){let _s2=sirStarAt(_t2,_mt),_dd2=Math.hypot(tg.x-_s2.x,tg.y-_s2.y);if(_dd2<_bd2){_bd2=_dd2;_ref=_t2}}
+     let _st=sirStarAt(_ref,_mt),_ex=b.x-_st.x,_ey=b.y-_st.y,_r=Math.hypot(_ex,_ey)||1,_urx=_ex/_r,_ury=_ey/_r,_utx=-_ury,_uty=_urx;
+     let _rt=Math.hypot(tg.x-_st.x,tg.y-_st.y)||1,_dr=_rt-_r,_vt=(b.vx-_st.vx)*_utx+(b.vy-_st.vy)*_uty;
+     let _vrD=Math.max(-75,Math.min(75,_dr*.02)),_vtD=sirCirc(_r)*(_dr>1200?1.08:_dr<-1200?.94:1);if(_vt>_vtD&&_dr>0)_vtD=_vt; /* never brake prograde while climbing */
+     let _ox=_st.vx+_urx*_vrD+_utx*_vtD+dx/dd*55,_oy=_st.vy+_ury*_vrD+_uty*_vtD+dy/dd*55;
+     let _w=Math.max(0,Math.min(1,(dd-1400)/2600)); /* fix198 orbital transfer far, velocity-match near, parity client sirBotMove: old pure velocity-match braked tangential orbital speed and bots fell into their star; same thruster/gas/spool, no free thrust. Worker deploy held until quota refresh */
+     let dvx=_mx*(1-_w)+_ox*_w-b.vx,dvy=_my*(1-_w)+_oy*_w-b.vy;
      let dl=Math.hypot(dvx,dvy)||1;b.spool=Math.min(1,(b.spool||0)+.55*h);if(b._spoolCapUntilMt&&_mt<b._spoolCapUntilMt)b.spool=Math.min(b.spool,.4);
      let ta=thrustAccel(_sd,0,countId(b.slots,17),b.mass,true)*.8*b.spool;
      let m=Math.min(ta,dl*1.4);moveX=dvx/dl*m;moveY=dvy/dl*m;
@@ -1806,6 +1813,7 @@ export class Room{
   this.log('ws_error',{id:att&&att.id||'',reason:String(error&&error.message||error).slice(0,120)});
  }
 }
+export{BUILD,PROTO_VER,MIN_PROTO_VER,ARENA_INSTANCE,SIRIUS_INSTANCE}; /* Oracle Node adapter imports the same logic/constants, no forked rules */
 export class ArenaRoom extends Room{constructor(state){super(state);this._arenaRoomClass=true}} /* fix193 fresh SQLite namespace for Arena/generic rooms; Sirius stays on existing Room object */
 export default{async fetch(req,env){const u=new URL(req.url);let now=Date.now();
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','cache-control':'no-store','access-control-allow-headers':'content-type'};
