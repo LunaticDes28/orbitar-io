@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix185
+- Collector continuous voice softer: gain 0.035 to 0.013, pitch 185±35Hz to 132±10Hz slow wobble, harmonic 0.4 to 0.16 through a 520Hz lowpass, reverb send halved. Background only.
+- Bot bumper: landed Earth is anchored (bot takes full separation/impulse/friction, landed velocity untouched); Worker human-fixed collision now gives the bot full separation instead of leaving it overlapping snapshot after snapshot; bots steer away inside contact+110 instead of thrusting into a near/landed Earth.
+- Refresh landed: restore/wake adopt the landed planet and snap to its surface with the synced surface normal; Worker extrapolation rides the planet surface instead of gravity-only sun-fall. No reset.
+- Invisible hit / blue aura / earth flicker: bot laser beams survive snapshot cadence (age drop 0.4s to 1.2s, beam life 0.14s to 0.34s, endpoint tracks target), damage fallback draws the attacker beam; damage flash no longer restarts on repeated laser ticks, softer alpha, same stroke/rim redraw; laser melt aura smaller/softer.
+
 ## 2026-12-28-beta2-fix184
 - Affordability live: build/research/upgrade cost colours, the Upgrade button and Engineering Engineer buttons/pips now recompute in place on the HUD tick as minerals/gas/special resources change, instead of staying at their panel-open state (red "insufficient" persisting after gaining enough). Upgrade click also rechecks live resources. Already-paid research no longer shows red.
 

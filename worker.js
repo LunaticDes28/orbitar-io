@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix184';
+const BUILD='2026-12-28-beta2-fix185';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -73,7 +73,7 @@ function energyEffOf(slots,x,y,hp,moonSlots){const cap=energyCapOf(slots,x,y,hp,
 function publicPlayer(v){
  return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:Math.round(v.x||0),y:Math.round(v.y||0),vx:Math.round((v.vx||0)*100)/100,vy:Math.round((v.vy||0)*100)/100,thrX:Math.round((v.thrX||0)*100)/100,thrY:Math.round((v.thrY||0)*100)/100,spool:v.spool||0,rot:v.rot||0,
   hp:v.hp,slots:v.slots,moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
-  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,landed:v.landed||null,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,rocketCd:v.rocketCd||0,rocketCdTotal:v.rocketCdTotal||4,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,idleSince:v.idleSince||0,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
+  fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,landed:v.landed||null,landedNx:v.landedNx??null,landedNy:v.landedNy??null,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,rocketCd:v.rocketCd||0,rocketCdTotal:v.rocketCdTotal||4,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,idleSince:v.idleSince||0,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
 }
 const _r1=v=>Math.round((+v||0)*10)/10,_r2=v=>Math.round((+v||0)*100)/100,_r0=v=>Math.round(+v||0);
 function publicBot(b,teamMode){ /* fix144 trimmed bot snapshot: only fields client reads, floats rounded (was full {...b} ~1.18KB/bot, 85% of snapshot) */
@@ -89,7 +89,9 @@ function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('S
  let age=Math.min(IDLE_MS/1000,Math.max(0,(now-v.t)/1000));
  let pub=publicPlayer(v);
  if(age<.05){pub.age=age;return pub}
- let x=v.x,y=v.y,vx=v.vx,vy=v.vy,steps=Math.min(600,Math.ceil(age/.25)) /* fix143 cap extrapolation steps: wake/rejoin snapshot must not freeze DO */,h=age/steps;
+ let x=v.x,y=v.y,vx=v.vx,vy=v.vy;
+ if(!_sir&&v.landed){let bd=SOLAR_BODIES.find(b=>b.name===v.landed);if(bd){let bp0=bodyPosOf(bd,v.t/1000),bp1=bodyPosOf(bd,now/1000),nx=v.landedNx,ny=v.landedNy;if(!Number.isFinite(nx)||!Number.isFinite(ny)||Math.hypot(nx,ny)<.1){let d=Math.hypot(v.x-bp0.x,v.y-bp0.y)||1;nx=(v.x-bp0.x)/d;ny=(v.y-bp0.y)/d}let nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;let per=240*Math.pow(bd.orbit/850,1.5),aa=bd.phase+6.283185307*((now/1000)/per);let out={...pub,x:bp1.x+nx*(bd.r+radiusOf(v)),y:bp1.y+ny*(bd.r+radiusOf(v)),vx:-Math.sin(aa)*6.283185307*bd.orbit/per,vy:Math.cos(aa)*6.283185307*bd.orbit/per,age,landedNx:nx,landedNy:ny};out.score=scoreOf(out);return out}} /* fix185 landed extrapolation rides planet surface, never gravity-only sun-fall on refresh/idle */
+ let steps=Math.min(600,Math.ceil(age/.25)) /* fix143 cap extrapolation steps: wake/rejoin snapshot must not freeze DO */,h=age/steps;
  let hp=v.hp||0,dead=hp<=0,aliveAge=0,sunHit=SUN_R+radiusOf(v);
  if(dead){pub.age=0;pub.hp=0;return pub} // DEAD: frozen position/economy/fuel/research/upgrade, leaderboard hp<=0 excluded client
  for(let i=0;i<steps;i++){let px0=x,py0=y;
@@ -135,7 +137,7 @@ function stateFromPayload(p){
  return{x:clamp(p.x,-42000,42000,0),y:clamp(p.y,-42000,42000,0), // beyond far-damage 6000 so an ejected player can still thrust back, not clamped at the boundary
   vx:clamp(p.vx,-300,300,0),vy:clamp(p.vy,-300,300,0),hp:clamp(p.hp,0,1000+25*Math.max(0,Math.min(15,slots.length)-5),1000),rocketCd:clamp(p.rocketCd,0,80,0),rocketCdTotal:clamp(p.rocketCdTotal,1,80,4),
   min:clamp(p.min,0,1e6,130),gas:clamp(p.gas,0,1e6,25),shieldOn:!!p.shieldOn,discScore:clamp(p.discScore,0,25400,0),discovered:Array.isArray(p.discovered)?[...new Set(p.discovered.filter(x=>['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(x)))]:[],labUp:Array.isArray(p.labUp)?[...new Set(p.labUp.filter(x=>['heat','acid','iron','he3','ring','exotic','deep'].includes(x)))]:[],specialRes:(p.specialRes&&typeof p.specialRes==='object')?Object.fromEntries(Object.entries(p.specialRes).slice(0,12).map(([k,v])=>[String(k).slice(0,32),clamp(v,0,1e6,0)])):{},battleScore:clamp(p.battleScore,0,1e6,0),sats:Array.isArray(p.sats)?p.sats.slice(0,25).map(z=>({x:clamp(z.x,-42000,42000,0),y:clamp(z.y,-42000,42000,0),vx:clamp(z.vx,-400,400,0),vy:clamp(z.vy,-400,400,0),hp:clamp(z.hp,0,60,60),capName:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(z.capName)?z.capName:null,capStable:z.capStable?1:0,capAng:clamp(z.capAng,-7,7,0)})):[],tech:cleanTech(p.tech),
-  mass:clamp(p.mass,15625,271854,15626),landed:typeof p.landed==='string'?p.landed.slice(0,8):null,aimAng:p.aimAng==null?null:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
+  mass:clamp(p.mass,15625,271854,15626),landed:typeof p.landed==='string'?p.landed.slice(0,8):null,landedNx:p.landedNx==null?null:clamp(p.landedNx,-1,1,0),landedNy:p.landedNy==null?null:clamp(p.landedNy,-1,1,0), /* fix185 */aimAng:p.aimAng==null?null:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
   research:clamp(p.research,0,20,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:p.moonAng==null?null:clamp(p.moonAng,-3.2,3.2,0),moonPhase:p.moonPhase==null?null:clamp(p.moonPhase,-7,7,0),moonHp:p.moonHp==null?null:clamp(p.moonHp,0,750,750),upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,thrX:clamp(p.thrX,-1.5,1.5,0),thrY:clamp(p.thrY,-1.5,1.5,0),spool:clamp(p.spool,0,1,0),upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14].includes(x)))]:[],
   slots:slots.slice(0,MAX_TOTAL_SLOTS),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
 }
@@ -218,7 +220,7 @@ function collidePair(a,b,h,fixedA,positionalOnly){
  else{let rvx0=b.vx-a.vx,rvy0=b.vy-a.vy,rl=Math.hypot(rvx0,rvy0);
   if(rl>0.001){nx=-rvx0/rl;ny=-rvy0/rl}else{nx=1;ny=0}dd=0}
  let invA=1/Math.sqrt(planetMassOf(a)),invB=1/Math.sqrt(planetMassOf(b)),invSum=invA+invB; // compressed sqrt collision mass max 3:1 parity client; impulse uses real shares even fixedA (was bot dv=(1+e)*impact regardless of mass)
- let posInvA=invA,posSum=posInvA+invB; /* fix159 positional inverse-mass parity, fixedA no full drag */
+ let posInvA=fixedA?0:invA,posSum=posInvA+invB; /* fix185 human authoritative fixed: bot takes full separation (partial left bot overlapping snapshot after snapshot, client pushed human = bumper); bot-bot inverse-mass unchanged */
  let corr=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(h||1/30)))/posSum; // deep separation rate-capped ~780px/s, no teleport
  a.x-=nx*corr*posInvA;a.y-=ny*corr*posInvA;b.x+=nx*corr*invB;b.y+=ny*corr*invB;
  let rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny,impact=vn<0?-vn:0,jn=0;
@@ -226,6 +228,7 @@ function collidePair(a,b,h,fixedA,positionalOnly){
   jn=-(1+e)*vn/invSum; /* fix159 impulse shared inverse mass parity */ // fixed human: bot alone must cancel+bounce (shared invSum left bot still closing vx=-11.7 at impact30)
   let dvCap=Math.max(16,impact*.75),dvMax=Math.max(jn*invA,jn*invB);if(dvMax>dvCap)jn*=dvCap/dvMax; // cap still cancels closing velocity, parity client
   let dax=-jn*invA*nx,day=-jn*invA*ny,dbx=jn*invB*nx,dby=jn*invB*ny;
+  if(fixedA){let _dv=-(1+e)*vn,_cap2=Math.max(16,impact*1.25);if(Math.abs(_dv)>_cap2)_dv=Math.sign(_dv)*_cap2;dax=0;day=0;dbx=_dv*nx;dby=_dv*ny} /* fix185 bot alone cancels closing vs fixed human */
   for(let[q,dx2,dy2]of[[a,dax,day],[b,dbx,dby]]){let r=Math.hypot(q.x,q.y)||1;if(r<1350){let ux=q.x/r,uy=q.y/r,c=dx2*ux+dy2*uy;
     if(c<0){let f=Math.max(.15,Math.min(1,(r-680)/670));dx2-=ux*c*(1-f);dy2-=uy*c*(1-f)}}{q.vx+=dx2;q.vy+=dy2}} // instant bounce, sunward softened, human fixedA untouched
   a.bumpCd=b.bumpCd=.18}
@@ -236,7 +239,7 @@ function collidePair(a,b,h,fixedA,positionalOnly){
    let load=jn+(1/invSum)*6*Math.max(0,h||0);
    let jt=Math.max(-0.15*load,Math.min(0.15*load,-vt*0.12/invSum));
    let jtMax=Math.max(Math.abs(jt)*invA,Math.abs(jt)*invB);if(jtMax>6)jt*=6/jtMax;
-   a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv;b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}} // instant friction parity client
+   if(!fixedA){a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv}b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}} // instant friction parity client; fix185 fixed human no friction drag
  return impact}
 const COLLECTOR_RANGE=3400; // range starts at Mercury orbit (2800) after map scale-up; inner gains unchanged from old curve, buff is outer range only
 function collectorGain(d){if(!Number.isFinite(d)||d>=COLLECTOR_RANGE)return 0;
@@ -806,6 +809,7 @@ export class Room{
      let m=Math.min(ta,dl*1.4);moveX=dvx/dl*m;moveY=dvy/dl*m;
      b.gas=Math.max(0,b.gas-h*1.1*b.spool)}}
    {let _mm=Math.hypot(moveX,moveY);if(_mm>0&&countId(b.slots,17)&&b.gas>0){b.thrX=moveX/_mm;b.thrY=moveY/_mm}else if((b.spool||0)<=.02||!countId(b.slots,17)||b.gas<=0){b.thrX=0;b.thrY=0}} /* fix148 thr dir persists while spooling down, flame does not flicker off between steering ticks */ /* fix144 bot thrust dir for flame; spool already tracked */
+   {let _sepX=0,_sepY=0;for(let q of[...humans,...this.bots.filter(z=>z!==b)]){if(!q||q.hp<=0)continue;let dx=b.x-q.x,dy=b.y-q.y,dd=Math.hypot(dx,dy),rr=radiusOf(b)+radiusOf(q)+110;if(dd>0.01&&dd<rr){let w=(1-dd/rr);_sepX+=dx/dd*w;_sepY+=dy/dd*w}}let _sl=Math.hypot(_sepX,_sepY);if(_sl>0.01&&countId(b.slots,17)&&b.gas>0){let _ta=thrustAccel(this.isSir()?_sd:Math.hypot(b.x,b.y),0,countId(b.slots,17),b.mass,this.isSir())*.9;b.spool=Math.min(1,(b.spool||0)+.55*h);moveX=moveX*.25+_sepX/_sl*_ta*Math.min(1,_sl*1.6);moveY=moveY*.25+_sepY/_sl*_ta*Math.min(1,_sl*1.6);b.thrX=moveX/(Math.hypot(moveX,moveY)||1);b.thrY=moveY/(Math.hypot(moveX,moveY)||1)}} /* fix185 bot separation steering: never bumper-push a landed/near Earth, thrust away inside rr+110 */
    let px0=b.x,py0=b.y;
    if(this.isSir()){let[gx,gy]=sirAccel(b.x,b.y,_mt,MOMENTUM_INERTIA);b.vx+=(gx+moveX)*h;b.vy+=(gy+moveY)*h}
    else{let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000,[...this.players.values()]);
