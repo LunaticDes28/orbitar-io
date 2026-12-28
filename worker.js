@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix155';
+const BUILD='2026-12-28-beta2-fix156';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1191,7 +1191,7 @@ export class Room{
     changed=true}
    /* charging: planet owner charges own corresponding anchor, permanent phase, pause when lost or enemy in ring */
    for(let bd of st.planets){let i=sirBodyIdx(bd.name);if(bd.owner<0||sirExplodedIdx(i,mt))continue;
-    if(bd.contested||(bd.pres&&bd.pres[1-bd.owner]>0))continue; /* fix147 enemy capturing/contesting stalls charging, bank kept, resume owner alone */
+    if(bd.contested||(bd.pres&&bd.pres[1-bd.owner]>0)||(bd.prog>0&&bd.progTeam!==bd.owner))continue; /* fix156 charge only fully owned + no enemy capture progress/contest; partial capture never charges */
     let an=st.anchors.find(a=>a.star===bd.owner&&a.kind===i);if(!an||an.destroyed)continue;
     an.charge=(an.charge||0)+dt;let np=sirPhaseOf(an.charge);
     if(np>(an.phase||1)){an.phase=np;this.sirAnnounce(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,now,{kind:'phase',star:an.star,kindIdx:an.kind,phase:np});changed=true}}

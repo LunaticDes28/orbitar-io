@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix156
+
+- Charging only when planet fully owned and no enemy capture progress/contest: enemy capture progress >0 stalls charging even if ring momentarily empty, until owner rewinds it to zero. Neutral/partial-capture planets never charge. (Live audit: B Lance charge came from fully B-owned A2, B2 neutral charged nothing.)
+
 ## 2026-12-28-beta2-fix155
 
 - Team rim directly adjacent outside original darkened stroke outer edge, no gap/offset double ring, full original stroke visible; rim thinner capped width min(2px screen, max(1px, 12% Earth screen radius)), full team colour not darkened.
