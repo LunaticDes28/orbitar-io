@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix141
+
+- Fix infinite auto-reload loop during deploy: lobby build-mismatch polls now auto-reload at most once per server build (same guard as snapshot path); if Pages/cache still serves the old build, show the update banner instead of looping.
+
 ## 2026-12-28-beta2-fix140
 
 - Docs/achievements review: in-game Help gains a Sirius Assault tab
