@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix192
+- Kill resource drops: gas mass/240 (was mass/300), minerals mass/80 unchanged. Single client death-drop path (Worker has no shard drops).
+
 ## 2026-12-28-beta2-fix191
 - Kill/assist score pool increased: round(300 + victim score x 0.15), replacing x0.08. Effort-share split unchanged (shares sum to pool, remainder to killer). Client + Worker parity.
 
