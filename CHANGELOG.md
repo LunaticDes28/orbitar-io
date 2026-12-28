@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix204
+- Lance phase 3 main shard now deals the full 350, side shards 200 each. Phase 3 spread was priced 200x3 total, which made a lone main target take less than phase 1; the primary target never takes less for the anchor phasing up.
+
 ## 2026-12-28-beta2-fix203
 - Lance firing and telegraph SFX are now audible whole-map. They existed but were fog-gated at the anchor position, so zoomed out watching the whole-map beam you heard nothing; anchor shadow events are public information, so the sound now bypasses the fog gate with an audible distance floor.
 

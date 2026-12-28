@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix203';
+const BUILD='2026-12-28-beta2-fix204';
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -1327,7 +1327,7 @@ export class Room{
          else if(ph===2){let dx=cand[0].x-ap.x,dy=cand[0].y-ap.y,d=Math.hypot(dx,dy)||1;
           an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:350} /* fix202 Lance P2 350+175 */,{x:cand[0].x+dx/d*700,y:cand[0].y+dy/d*700,t:1.2,dmg:175}]}
          else an.teles=[0,1,2].map(i=>{let p=cand[i]||cand[0],a=(i-1)*.5,dx=p.x-ap.x,dy=p.y-ap.y;
-          return{x:ap.x+dx*Math.cos(a)-dy*Math.sin(a)*(cand[i]?0:1),y:ap.y+dx*Math.sin(a)*(cand[i]?0:1)+dy*Math.cos(a),t:1.2,dmg:200}});
+          return{x:ap.x+dx*Math.cos(a)-dy*Math.sin(a)*(cand[i]?0:1),y:ap.y+dx*Math.sin(a)*(cand[i]?0:1)+dy*Math.cos(a),t:1.2,dmg:i===0?350:200}}); /* fix204 P3 main shard 350 */
          an.tele=an.teles[0]}}}}}
    }
    for(let star=0;star<2;star++){let crown=st.anchors.find(a=>a.star===star&&a.kind===2);
