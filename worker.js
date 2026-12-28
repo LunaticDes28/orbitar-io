@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix158';
+const BUILD='2026-12-28-beta2-fix159';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -218,12 +218,12 @@ function collidePair(a,b,h,fixedA,positionalOnly){
  else{let rvx0=b.vx-a.vx,rvy0=b.vy-a.vy,rl=Math.hypot(rvx0,rvy0);
   if(rl>0.001){nx=-rvx0/rl;ny=-rvy0/rl}else{nx=1;ny=0}dd=0}
  let invA=1/Math.sqrt(planetMassOf(a)),invB=1/Math.sqrt(planetMassOf(b)),invSum=invA+invB; // compressed sqrt collision mass max 3:1 parity client; impulse uses real shares even fixedA (was bot dv=(1+e)*impact regardless of mass)
- let posInvA=invA,posSum=posInvA+invB; /* fix158 positional inverse-mass parity, fixedA no full drag */
+ let posInvA=invA,posSum=posInvA+invB; /* fix159 positional inverse-mass parity, fixedA no full drag */
  let corr=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(h||1/30)))/posSum; // deep separation rate-capped ~780px/s, no teleport
  a.x-=nx*corr*posInvA;a.y-=ny*corr*posInvA;b.x+=nx*corr*invB;b.y+=ny*corr*invB;
  let rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny,impact=vn<0?-vn:0,jn=0;
  if(vn<0&&!(a.bumpCd>0)&&!(b.bumpCd>0)){let e=vn<-8?.22:vn<-2?.08:0; // softened restitution parity client
-  jn=-(1+e)*vn/invSum; /* fix158 impulse shared inverse mass parity */ // fixed human: bot alone must cancel+bounce (shared invSum left bot still closing vx=-11.7 at impact30)
+  jn=-(1+e)*vn/invSum; /* fix159 impulse shared inverse mass parity */ // fixed human: bot alone must cancel+bounce (shared invSum left bot still closing vx=-11.7 at impact30)
   let dvCap=Math.max(16,impact*.75),dvMax=Math.max(jn*invA,jn*invB);if(dvMax>dvCap)jn*=dvCap/dvMax; // cap still cancels closing velocity, parity client
   let dax=-jn*invA*nx,day=-jn*invA*ny,dbx=jn*invB*nx,dby=jn*invB*ny;
   for(let[q,dx2,dy2]of[[a,dax,day],[b,dbx,dby]]){let r=Math.hypot(q.x,q.y)||1;if(r<1350){let ux=q.x/r,uy=q.y/r,c=dx2*ux+dy2*uy;
@@ -1595,7 +1595,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX158':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX159':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1725,7 +1725,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX158':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX159':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});
