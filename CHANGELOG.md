@@ -9,8 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix189
+- Sirius recovery: Assault state/connect restored on the existing SIRIUS-20261228-FIX145 Durable Object (new DO names return 1101 on this script; Arena stays ARENA-20261228-FIX183). No new instance names.
+- Shield zoom-out: hex detail now draws down to 13px screen radius (sparse subset), fill/rim/hex alpha and rim width boost as the shield shrinks on screen — no longer faint/invisible zoomed out.
+- Laser FOV: non-Lance beams gated by actual FOV (own+satellite+owned band) and clipped to it; other-laser loop sound FOV-gated. Lance whole-map shadow unchanged.
+- Rockets never damage teammates: client hit-search + both splash loops and Worker hit-search + splash skip same-team Earths (owner self-damage kept).
+- Satellites avoid surveying a planet a sibling satellite already captured, and avoid capturing the owner's landed planet.
+- Assist score redistributed by actual effort share of the kill pool (Solar/Arena/local; Sirius already did) — fixed +100 removed, shares sum to pool. Asteroid/crash last hit credits any player contribution >=10 in the 15s tag window (was >=25), cause shown as asteroid finish.
+- Sampler slower with feel: landed 0.08/s/sampler (was 0.2 = ~13/min), first piece of a resource ~2.2x longer, near-orbit trickle 0.02/s; every whole piece shows "Sampled <res> n/5" + ring animation + collect sound, sampling ring pulse/sparks while running.
+- Bots land and sample: bots research Sample Analysis (20) and build Sampler (33), velocity-matched landing approach with approach speed capped by surface distance, wider landing-capture assist (client impact<30/tang<42; Worker gains planet contact capture impact<34/tang<48 — Worker bots previously had no planet collision and bumped/passed through), landed sampling at player rate, takeoff at 5 pieces/110s/low hp. Client + Worker parity; Sirius objective bots untouched.
+- Sound: rocket boom/death voices never evicted by kill chime, kill chime delayed 160ms so explosion is heard first; laser loop gain 0.032->0.020, collector 0.013->0.022.
+- Sandbox start: player starting Defense Turret replaced by Laser Turret (both Solar and Sirius sandbox setups).
+
 ## 2026-12-28-beta2-fix188
-- Thruster state clean on death/respawn/restart/match reset: thrust vector, spool, emergency/capacity-depleted flags and the pad arrow/power text (stale 150%) reset via one central resetThrusterState() on every path (reset, mode switch, death, sandbox Sirius respawn, Arena cycle adopt, Sirius match-reset adopt, respawn spawn adopt, server-reset kick). Capacity zeroed on fresh/respawn paths. Both games restarted (fresh timers, 0 humans at verify; FIX183 instances kept because new Durable Object creation returns 1101 on this script — existing objects work, new names do not).
+- Thruster state clean on death/respawn/restart/match reset: thrust vector, spool, emergency/capacity-depleted flags and the pad arrow/power text (stale 150%) reset via one central resetThrusterState() on every path (reset, mode switch, death, sandbox Sirius respawn, Arena cycle adopt, Sirius match-reset adopt, respawn spawn adopt, server-reset kick). Capacity zeroed on fresh/respawn paths. Both games restarted (fresh timers, 0 humans at verify; Sirius recovered on existing FIX145 DO / Arena FIX183 because new Durable Object creation returns 1101 on this script — existing objects work, new names do not).
 
 ## 2026-12-28-beta2-fix187
 - Bot respawn clean (score/moon buildings/upgrades no longer retained), damaged bot hp climbs gradually instead of instant full on takeoff, turret/buildings vector-drawn (no atlas blank), Earth cull on render position (no disappear frames).

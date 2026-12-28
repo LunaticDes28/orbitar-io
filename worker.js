@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix188';
+const BUILD='2026-12-28-beta2-fix189';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -266,8 +266,8 @@ function planetStrength(p){let tur=countId(p.slots,10)+countId(p.slots,11)*2+cou
 function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l2));return Math.hypot(x1+t*dx,y1+t*dy)<SUN_R+20}
 
 // ===== Bot minimum competence parity client: gun+thruster+collect+upgrade+tech
-const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[17,1],[10,1],[4,2], /* fix139 Turbine/Extractor/Lab/Turbine/Mass Converter(5th)/Gas Condenser(6th)/Thruster(7th): Thruster in first 5 deadlocked slot growth */[18,1],[14,1],[20,1],[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
-const BOT_TECH_SEQ=[1,2,10,3,16,19,5,4,6,7,11,8,9,13,14,12,15,17]; /* fix137 Thrusters tech third parity client */ // rockets right after lasers, mining/fighter before shields/geo/gravity
+const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[17,1],[10,1],[4,2], /* fix139 Turbine/Extractor/Lab/Turbine/Mass Converter(5th)/Gas Condenser(6th)/Thruster(7th): Thruster in first 5 deadlocked slot growth */[18,1],[14,1],[20,1],[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[33,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
+const BOT_TECH_SEQ=[1,2,10,3,16,19,5,4,6,7,11,8,9,13,14,12,15,20,17]; /* fix137 Thrusters tech third parity client */ // rockets right after lasers, mining/fighter before shields/geo/gravity
 function botCountTier(b,id){let n=countId(b.slots,id),t=id;while(UPGRADE[t]){t=UPGRADE[t];n+=countId(b.slots,t)}return n}
 function botUpgradeWant(b){b.upg=b.upg||[];if(b.upgFrom)return 0;
  for(let from of[7,10,2,8,5,14]){if(countId(b.slots,from)&&!b.upg.includes(from))return from}return 0}
@@ -329,6 +329,10 @@ function botNavWant(b,eff,battleWant,stance){
   b.stance='collect'}
  else if(b.collect===2){targetR=3400;b.stance='collect-return'}
  else if(battleWant){if(r<1400){let inw=-(battleWant[0]*ux+battleWant[1]*uy);if(inw>0){battleWant=[battleWant[0]+ux*inw,battleWant[1]+uy*inw];if(Math.hypot(battleWant[0],battleWant[1])<.25)targetR=1500;else return battleWant}else return battleWant}else return battleWant}
+ else if(countId(b.slots,33)&&b.tech.includes(20)&&!(b._sampleCd>Date.now())){b.specialRes=b.specialRes||{};let _cands=SOLAR_BODIES.filter(bd=>bd.orbit<=16000&&(b.specialRes[bd.res]||0)<5).sort((a,c)=>Math.abs(a.orbit-r)-Math.abs(c.orbit-r));let bd=_cands[0];
+  if(bd){let bp=bodyPosOf(bd,Date.now()/1000),per=240*Math.pow(bd.orbit/850,1.5),aa=bd.phase+6.283185307*((Date.now()/1000)/per),bvx=-Math.sin(aa)*6.283185307*bd.orbit/per,bvy=Math.cos(aa)*6.283185307*bd.orbit/per;let dx=bp.x-b.x,dy=bp.y-b.y,dd=Math.hypot(dx,dy)||1;b.stance='sample-'+bd.name;
+   if(dd<2800){let nx=-dx/dd,ny=-dy/dd,sx=bp.x+nx*(bd.r+radiusOf(b)),sy=bp.y+ny*(bd.r+radiusOf(b));let ap=Math.min(46,Math.max(7,(dd-bd.r-radiusOf(b))*.05));let dvx=bvx+(sx-b.x)/Math.max(dd,1)*ap-b.vx,dvy=bvy+(sy-b.y)/Math.max(dd,1)*ap-b.vy;let dl=Math.hypot(dvx,dvy);if(dl>3)return[dvx/dl,dvy/dl,Math.min(1,dl/34)];return null} /* fix189 worker bot landing approach velocity-matched */
+   targetR=bd.orbit}else targetR=r>2350?1750:r<1080?1450:r}
  else{ // expedition parity client: role-staggered gas-farm/explore, was dive r1750 never belt/planets
   let _role=(b.name.charCodeAt(0)+b.name.length)%3;
   if(b.expedition&&(frac<.35||b.hp<350||b.gas<15))b.expedition=null;
@@ -359,7 +363,7 @@ function freshBot(name,a,r,team=-1){
  let x=Math.cos(a)*r,y=Math.sin(a)*r;
  return{bot:true,name,x,y,vx:-Math.sin(a)*circVel(r),vy:Math.cos(a)*circVel(r),
   hp:1000,team,slots:Array(5).fill(0),min:110+((name.charCodeAt(0)*37)%90),gas:18+((name.charCodeAt(1)*29)%35),researchCd:(name.charCodeAt(0)*7)%61,
-  tech:[],upg:[],mass:15626,batteryCharge:0,rot:Math.random()*6,fuel:1800,score:580,battleScore:0,discScore:0,disc:[],moonSlots:[],moonAng:null,labUp:[],upgChoice:{},upgFrom:0,upgTo:0,upgLeft:0,research:0,researchLeft:0,shieldOn:false,landed:null,aimAng:null,aimPoint:null,targetName:null,satLife:[],mineDrones:[],fightDrones:[],spool:0,thrX:0,thrY:0,stance:'truce',fireCd:0,burst:0}; /* fix187 complete fresh fields: respawn Object.assign retained discScore/moon buildings/upgrades absent here */
+  tech:[],upg:[],mass:15626,batteryCharge:0,rot:Math.random()*6,fuel:1800,score:580,battleScore:0,discScore:0,disc:[],specialRes:{},moonSlots:[],moonAng:null,labUp:[],upgChoice:{},upgFrom:0,upgTo:0,upgLeft:0,research:0,researchLeft:0,shieldOn:false,landed:null,aimAng:null,aimPoint:null,targetName:null,satLife:[],mineDrones:[],fightDrones:[],spool:0,thrX:0,thrY:0,stance:'truce',fireCd:0,burst:0}; /* fix187 complete fresh fields: respawn Object.assign retained discScore/moon buildings/upgrades absent here */
 }
 function freshBots(){let names=pickBotDefs().map(d=>d[0]),placed=[];
  return names.map((nm,i)=>{let sp=spawnFor(i,placed,i*2.1+1.3);let b=freshBot(nm,sp.angle,sp.radius,i%3);placed.push(b);return b})}
@@ -669,7 +673,7 @@ export class Room{
      if(q._shockSlowed===an.star+':'+ph.cycle)continue;let ap=sirAnchorAt(an,mt),ringR=2194+(3072-2194)*Math.min(1,age/1.2);
      if(Math.abs(Math.hypot(q.x-ap.x,q.y-ap.y)-ringR)<180){q.vx*=.5;q.vy*=.5;q._shockSlowed=an.star+':'+ph.cycle}}} /* Aegis P3 shockwall projectile slow50% */
    let best=null,bestP=null;
-   for(let cand of[...humans,...this.bots]){if(!cand||cand.hp<=0)continue;
+   for(let cand of[...humans,...this.bots]){if(!cand||cand.hp<=0)continue;if(q.src==='rocket'&&cand.name!==q.ownerName&&(q.ownerTeam===0||q.ownerTeam===1||q.ownerTeam===2)&&cand.team===q.ownerTeam)continue; /* fix189 rocket never detonates on teammate */
     if(cand.name===q.ownerName&&q.src==='rocket'&&!q._clearedOwner)continue; // launch grace until cleared, parity client fix55
     if(cand.name===q.ownerName&&q.age<.18)continue;
     let R=radiusOf(cand)+((countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false)?6:0);
@@ -679,7 +683,7 @@ export class Room{
      let bx=q.px+(q.x-q.px)*t,by=q.py+(q.y-q.py)*t,nl=Math.hypot(bx-cx,by-cy)||1;
      best={t,hx:cx+(bx-cx)/nl*R,hy:cy+(by-cy)/nl*R};bestP=cand}}
    if(best&&bestP){
-    let targets=q.src==='rocket'?[...humans,...this.bots].filter(c=>c&&c.hp>0).map(c=>{let d=Math.max(0,Math.hypot(c.x-best.hx,c.y-best.hy)-radiusOf(c));return{c,d}}).filter(x=>x.d<=100):[{c:bestP,d:0}];
+    let targets=q.src==='rocket'?[...humans,...this.bots].filter(c=>c&&c.hp>0&&(c.name===q.ownerName||c.team!==q.ownerTeam)) /* fix189 splash no teammate damage */.map(c=>{let d=Math.max(0,Math.hypot(c.x-best.hx,c.y-best.hy)-radiusOf(c));return{c,d}}).filter(x=>x.d<=100):[{c:bestP,d:0}];
     for(let{c,d}of targets){let dmg=q.src==='rocket'?Math.round(q.dmg*(1-.75*d/100)):q.dmg;
      let mom=hitMomentumDv(c,q.vx-q.ownerVx,q.vy-q.ownerVy,dmg,q.cap);
      if(c.id){let ev={id:'bot'+now+'-'+q.shotId+'-'+c.id,shotId:q.shotId,type:'damage',target:c.id,dmg,src:q.src,hx:best.hx,hy:best.hy,dvx:mom.dvx,dvy:mom.dvy,from:'bot:'+q.ownerName,t:now};
@@ -825,6 +829,9 @@ export class Room{
      b.gas=Math.max(0,b.gas-h*1.1*b.spool)}}
    {let _mm=Math.hypot(moveX,moveY);if(_mm>0&&countId(b.slots,17)&&b.gas>0){b.thrX=moveX/_mm;b.thrY=moveY/_mm}else if((b.spool||0)<=.02||!countId(b.slots,17)||b.gas<=0){b.thrX=0;b.thrY=0}} /* fix148 thr dir persists while spooling down, flame does not flicker off between steering ticks */ /* fix144 bot thrust dir for flame; spool already tracked */
    {let _sepX=0,_sepY=0;for(let q of[...humans,...this.bots.filter(z=>z!==b)]){if(!q||q.hp<=0)continue;let dx=b.x-q.x,dy=b.y-q.y,dd=Math.hypot(dx,dy),rr=radiusOf(b)+radiusOf(q)+110;if(dd>0.01&&dd<rr){let w=(1-dd/rr);_sepX+=dx/dd*w;_sepY+=dy/dd*w}}let _sl=Math.hypot(_sepX,_sepY);if(_sl>0.01&&countId(b.slots,17)&&b.gas>0){let _ta=thrustAccel(this.isSir()?_sd:Math.hypot(b.x,b.y),0,countId(b.slots,17),b.mass,this.isSir())*.9;b.spool=Math.min(1,(b.spool||0)+.55*h);moveX=moveX*.25+_sepX/_sl*_ta*Math.min(1,_sl*1.6);moveY=moveY*.25+_sepY/_sl*_ta*Math.min(1,_sl*1.6);b.thrX=moveX/(Math.hypot(moveX,moveY)||1);b.thrY=moveY/(Math.hypot(moveX,moveY)||1)}} /* fix185 bot separation steering: never bumper-push a landed/near Earth, thrust away inside rr+110 */
+   if(b.landed&&!this.isSir()){let _bd=SOLAR_BODIES.find(z=>z.name===b.landed);if(_bd){let _bp=bodyPosOf(_bd,now/1000),_per=240*Math.pow(_bd.orbit/850,1.5),_aa=_bd.phase+6.283185307*((now/1000)/_per);b._landT=(b._landT||0)+h;b.x=_bp.x+(b._landNx||1)*(_bd.r+radiusOf(b));b.y=_bp.y+(b._landNy||0)*(_bd.r+radiusOf(b));b.vx=-Math.sin(_aa)*6.283185307*_bd.orbit/_per;b.vy=Math.cos(_aa)*6.283185307*_bd.orbit/_per;moveX=0;moveY=0;b.spool=0;b.thrX=0;b.thrY=0;b.specialRes=b.specialRes||{};let _have=b.specialRes[_bd.res]||0;b.specialRes[_bd.res]=_have+h*.08*countId(b.slots,33)*(_have<1?.45:1);
+     if(b.specialRes[_bd.res]>=5||b._landT>110||b.hp<320){b.landed=null;b._sampleCd=now+90000;b.vx+=(b._landNx||1)*48;b.vy+=(b._landNy||0)*48}}else b.landed=null} /* fix189 worker bot landed+sample, takeoff at 5 pieces/110s/low hp */
+   else if(!this.isSir()&&countId(b.slots,33)&&!(b._sampleCd>now)){for(let _bd of SOLAR_BODIES){let _bp=bodyPosOf(_bd,now/1000),_dx=b.x-_bp.x,_dy=b.y-_bp.y,_dd=Math.hypot(_dx,_dy)||1;if(_dd<_bd.r+radiusOf(b)+26){let _per=240*Math.pow(_bd.orbit/850,1.5),_aa=_bd.phase+6.283185307*((now/1000)/_per),_bvx=-Math.sin(_aa)*6.283185307*_bd.orbit/_per,_bvy=Math.cos(_aa)*6.283185307*_bd.orbit/_per;let _rvx=b.vx-_bvx,_rvy=b.vy-_bvy,_nx=_dx/_dd,_ny=_dy/_dd,_imp=-(_rvx*_nx+_rvy*_ny),_tang=Math.abs(_rvx*(-_ny)+_rvy*_nx);if(_imp<34&&_tang<48){b.landed=_bd.name;b._landNx=_nx;b._landNy=_ny;b._landT=0;b.vx=_bvx;b.vy=_bvy;moveX=0;moveY=0}break}}} /* fix189 capture assist: worker bots had no planet collision, bumped/passed through */
    let px0=b.x,py0=b.y;
    if(this.isSir()){let[gx,gy]=sirAccel(b.x,b.y,_mt,MOMENTUM_INERTIA);b.vx+=(gx+moveX)*h;b.vy+=(gy+moveY)*h}
    else{let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000,[...this.players.values()]);
@@ -982,7 +989,7 @@ export class Room{
   let m=this.sirTags&&this.sirTags.get(vKey);if(!m)return null;
   this.sirTags.delete(vKey); // once only: respawn starts a fresh ledger
   let list=[...m.values()].filter(e=>now-e.t<=15000).sort((x,y)=>y.amt-x.amt);
-  let minAmt=cause==='fuel'?150:25;
+  let minAmt=cause==='fuel'?150:10; /* fix189 asteroid last-hit credits contributing player */
   if(!list.length||list[0].amt<minAmt)return null;
   let killer=list[0],crew=list.filter(e=>e.team===killer.team&&e.amt>=25);
   let pool=Math.round(300+(vScore||1500)*.08),tot=crew.reduce((t,e)=>t+e.amt,0),paid=0;
@@ -1618,7 +1625,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX183':parts[0]==='sirius'?'SIRIUS-20261228-FIX183':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX183':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1748,7 +1755,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX183':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX183':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX183':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});
