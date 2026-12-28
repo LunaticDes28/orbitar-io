@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix157
+
+- Earth stroke/rim unified single drawPlanet path: body radius R, original stroke centred at R width 2.6px screen colour shade(body core) f=0.81 (land rgb(48,146,60), ocean rgb(89,157,187)); team rim centre R + w/2 + rimW/2, rimW capped min(2px, max(1px, 12% Earth screen radius)), full team colour not darkened, zero overlap/gap, parity local/bot/remote zoom in/out. Arena killed/fresh instance on deploy, Sirius kept.
+
 ## 2026-12-28-beta2-fix156
 
 - Charging only when planet fully owned and no enemy capture progress/contest: enemy capture progress >0 stalls charging even if ring momentarily empty, until owner rewinds it to zero. Neutral/partial-capture planets never charge. (Live audit: B Lance charge came from fully B-owned A2, B2 neutral charged nothing.)
