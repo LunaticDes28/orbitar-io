@@ -1353,11 +1353,12 @@ function fireBullet(p,aim,opts={}){let idx=Number.isInteger(opts.slot)?opts.slot
  if(!opts.visualOnly){muzzleFlash(p,idx,aim,m.lat);sfx(b.weapon==='twin'?'twin':'kinetic',{x:b.x,y:b.y,own:p===me,pri:p===me?1:0})}
  return b}
 function muzzleFlash(owner,slot,aim,lat){effects.push({muzzle:true,owner,slot,aim,lat:lat||0,x:0,y:0,vx:0,vy:0,t:0,life:.1,size:16,col:'#ffd83d'})} // flash anchored to barrel mouth, traces opening as planet moves/spins
-function sunCrashFx(p){let r=Math.hypot(p.x,p.y)||1;let R=planetRadius(p);
- let cx=p.x/r*(SUN_R+R*.35),cy=p.y/r*(SUN_R+R*.35); // contact point on sun surface
+function sunCrashFx(p){let R=planetRadius(p);let cx,cy;
+ if(SIR.active){let s0=sirStarPos(0),s1=sirStarPos(1),d0=Math.hypot(p.x-s0.x,p.y-s0.y),d1=Math.hypot(p.x-s1.x,p.y-s1.y),st=d0<d1?s0:s1,dd=Math.max(1,Math.min(d0,d1));cx=st.x+(p.x-st.x)/dd*(SIR.starR+R*.35);cy=st.y+(p.y-st.y)/dd*(SIR.starR+R*.35)} /* fix145 Sirius: contact on nearest Sirius star surface, was barycentre-origin math drawing gold explosion inside wrong band */
+ else{let r=Math.hypot(p.x,p.y)||1;cx=p.x/r*(SUN_R+R*.35);cy=p.y/r*(SUN_R+R*.35)} // contact point on sun surface
  if(!seenByMe(cx,cy,350))return; // fog: own + satellite FOV only, no leak
  if(performance.now()-(p._sunFxAt||0)<3000)return;p._sunFxAt=performance.now();
- let ux=cx/(Math.hypot(cx,cy)||1),uy=cy/(Math.hypot(cx,cy)||1); // outward normal: plasma plume erupts away from sun
+ let _nc=SIR.active?(Math.hypot(cx-sirStarPos(0).x,cy-sirStarPos(0).y)<Math.hypot(cx-sirStarPos(1).x,cy-sirStarPos(1).y)?sirStarPos(0):sirStarPos(1)):{x:0,y:0};let ux=(cx-_nc.x)/(Math.hypot(cx-_nc.x,cy-_nc.y)||1),uy=(cy-_nc.y)/(Math.hypot(cx-_nc.x,cy-_nc.y)||1); // outward normal from crashed star
  let minPx=90/Math.max(.05,cam.z||1); // zoom-aware minimum screen size
  addBurst(cx,cy,ux*170+(p.vx||0)*.3,uy*170+(p.vy||0)*.3,220,['#fff3b0','#ffd83d','#ff8c42','#e5484d','#ffffff'],300,2.4,7); // flare eruption + debris plume
  effects.push({boom:true,x:cx,y:cy,vx:ux*40,vy:uy*40,t:0,fresh:1,life:1.2,size:Math.max(110,R*1.6,minPx),col:'#ffffff'}); // white-hot core
