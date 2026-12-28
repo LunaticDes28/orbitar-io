@@ -19,7 +19,7 @@ Related: [`../README.md`](../README.md) ·
 [`../CHANGELOG.md`](../CHANGELOG.md) ·
 [`BETA1_DESIGN.md`](BETA1_DESIGN.md)
 
-## 2.1 Sirius Assault rules (fix135, live)
+## 2.1 Sirius Assault rules (fix135 rules, live at fix140)
 
 - **Planets = vision territory.** A1 owned by Sirius A, B1 by Sirius B,
   A2-A4/B2-B4 neutral; all planets capturable including A1/B1. A captured
@@ -237,7 +237,7 @@ Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
 Landing on a discovered planet + Sampler collects its special resource;
 5 engineers a permanent Engineering upgrade (7 planets). In-game
 **How to play** (Basics/Buildings/Research/Combat/Exploration/Records)
-is the player-facing source (concise icon rows; Sample Analysis after Optics, Electrolysis after Fuel Collection in research order/tree); **Records** holds 21 local achievements (discovery/landing/Engineering, moon, satellite, Defense, drones, shield, Electrolyser, Collector refuel, score/survival tiers; Sandbox excluded). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
+is the player-facing source (concise icon rows; Sample Analysis after Optics, Electrolysis after Fuel Collection in research order/tree); **Records** holds 26 local achievements (discovery/landing/Engineering, moon, satellite, Defense, drones, shield, Electrolyser, Collector refuel, score/survival tiers, kills, Sirius planet capture/anchor destruction/match win; Sandbox excluded) plus a kills stat. In-game Help has a Sirius Assault tab (fix140). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
 - Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000mAs (vanilla 1500).

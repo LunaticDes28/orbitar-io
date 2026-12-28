@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix140
+
+- Docs/achievements review: in-game Help gains a Sirius Assault tab
+  (twin-star war and win conditions, planet capture/vision bands and
+  STALLED/rewind rules, Aegis/Lance/Crown permanent siege, fog,
+  home-belt respawn), Basics now names both modes, and the in-game
+  changelog spawn-belt wording no longer contradicts itself.
+- Achievements 21 -> 26: First Blood, Planet Breaker (10 kills,
+  new kills stat in Records), Band of Light (in ring at Sirius
+  planet capture), Anchorfall (in ring at anchor destruction),
+  Twin-Star Victor (win a Sirius match). Sandbox still excluded.
+- README mode table corrected (Solar 6h refresh, Sirius row,
+  Singleplayer/Room hidden, Sandbox user-only); DOCUMENTATION and
+  BETA1_DESIGN status reconciled to fix140.
+
 ## 2026-12-28-beta2-fix139
 
 - Sirius Assault leaderboard now shows top 5 per team only, same

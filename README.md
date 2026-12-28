@@ -17,7 +17,7 @@ rockets, satellites and drones — and do not fall into the sun.
   Planets are vision territory (A1/B1 start owned, all capturable; a captured
   planet reveals its whole orbit band 4950-9207/9207-13842/13842-18287/
   18287-25000 (band width proportional to radius+1000, widths 4257/4635/4445/6713, bands cover most of the map, separation 50000, orbit at band centre) and enemies in the band lose 30% energy production; spawn belt
-  4200-4800 sits inside band 1 and outside every band). Anchors are permanent
+  4200-4800 sits below band 1 (inner edge 4950), outside every band). Anchors are permanent
   siege inward: Aegis 3871, Lance 3226, Crown 2581 (locked until the other
   two are destroyed); Crown destroyed wins, otherwise weighted anchor
   progress (100/200/300) decides at 60 minutes. No team score, no forward
@@ -28,10 +28,10 @@ rockets, satellites and drones — and do not fall into the sun.
 
 | Mode | Status | Description |
 |---|---|---|
-| Play (Arena) | Live | Public arena, everyone together, server bots fill in. Full Mercury→Neptune system, no time limit. |
-| Singleplayer | Live | Solo against local bots in the same solar system. |
-| Room code | Live | Private room by code; share the link/code with friends. |
-| Sandbox | Live | Password-gated local test mode: full level, everything unlocked, invulnerable toggle. Records/achievements do not count in Sandbox. |
+| Solar Arena | Live | Public arena, everyone together, server bots fill in. Full Mercury→Neptune system, refreshes every 6 hours. |
+| Sirius Assault | Live | Shared online 60-minute twin-star team war (above); fixed 5v5 bots, humans extra on top. |
+| Singleplayer / Room code | Hidden | Lobby funnels to Solar + Sirius; code paths remain but are not offered. |
+| Sandbox | Live (user-only) | Local test mode: full level, everything unlocked, invulnerable toggle. Records/achievements do not count in Sandbox. |
 | Solar Conquest (2 teams, 2 solar systems) | Design only | Not playable yet. See Beta 1 design. |
 
 ## How to play
