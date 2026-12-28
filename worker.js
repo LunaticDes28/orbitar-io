@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix179';
+const BUILD='2026-12-28-beta2-fix180';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -255,8 +255,8 @@ function botUpgradeWant(b){b.upg=b.upg||[];if(b.upgFrom)return 0;
  for(let from of[7,10,2,8,5,14]){if(countId(b.slots,from)&&!b.upg.includes(from))return from}return 0}
 function botEconomyTick(b,h,eff){
  b.researchCd=Math.max(0,(b.researchCd||0)-h);
- if(countId(b.slots,1)&&b.researchCd<=0){
-  for(let tid of BOT_TECH_SEQ){
+ if(countId(b.slots,1)&&b.researchCd<=0&&(!b.tech.includes(10)||countId(b.slots,17))){
+  for(let tid of BOT_TECH_SEQ){ /* fix180 save minerals for Thruster build once tech10 known: other research starved it past star-crash */
    if(b.tech.includes(tid))continue;
    let t=TECH_COST[tid];if(!t||!t[2].every(x=>b.tech.includes(x)))continue;
    if(b.min>=t[0]+30&&b.gas>=t[1]){b.min-=t[0];b.gas-=t[1];b.tech.push(tid);b.researchCd=18}
@@ -283,7 +283,7 @@ function botEconomyTick(b,h,eff){
     let tt=7;while((b.upg||[]).includes(tt)&&UPGRADE[tt])tt=UPGRADE[tt];
     let bc=BLD_COST[tt];if(b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tt}
     return}
-   if(saving&&![4,5,7,10,14,17,18,20,30].includes(id))return;
+   if(saving&&![1,2,4,5,7,10,14,17,18,20,30].includes(id))return; /* fix180 core extractor/lab exempt: saving blocked them 240s, bots star-crashed before Thruster, stuck A1 band */
    let bc=BLD_COST[tier];
    if(b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tier}
    return}}}
@@ -731,7 +731,7 @@ export class Room{
    // Bot upgrades: same 4.5x/1.5x costs, reserve kept, 40s job converts all placed.
    b.upg=b.upg||[];
    if(b.upgFrom){b.upgLeft=(b.upgLeft||0)-h*Math.max(.15,eff);if(b.upgLeft<=0){let from=b.upgFrom;b.slots=b.slots.map(id=>id===from?UPGRADE[from]:id);if(!b.upg.includes(from))b.upg.push(from);b.upgFrom=0}}
-   else for(let from of[7,10,2,8,5,14]){if(!countId(b.slots,from)||b.upg.includes(from))continue;let c=UPGRADE_COST[from];if(b.min>=c[0]+120&&b.gas>=c[1]+20){b.min-=c[0];b.gas-=c[1];b.upgFrom=from;b.upgLeft=40;break}}
+   else if(countId(b.slots,17))for(let from of[7,10,2,8,5,14]){if(!countId(b.slots,from)||b.upg.includes(from))continue; /* fix180 no upgrade spend before Thruster */let c=UPGRADE_COST[from];if(b.min>=c[0]+120&&b.gas>=c[1]+20){b.min-=c[0];b.gas-=c[1];b.upgFrom=from;b.upgLeft=40;break}}
    b.fuel-=h*fuelDrainOf(b);if(countId(b.slots,18)&&b.tech.includes(16))b.fuel=Math.min(fuelCapOf(b),b.fuel+collectorFactorOf(b.slots,b.moonSlots)*eff*h*collectorGain(this.isSir()?_sd/SIR_SCALE:_sd));
    // Battle AI: fight/truce/flee by strength, health, range, energy, sun LOS.
    let tur=countId(b.slots,10)+countId(b.slots,11)*2+countId(b.slots,12)*2;
@@ -1074,7 +1074,7 @@ export class Room{
   return{...sirSpawnAt(team,0,mt,others),forward:null}} /* fix133 spawn always home belt 4200-4800, furthest from Earths; no forward respawn */
  sirStage(team,mt){let st=this.sir;let own=st.planets.filter(b=>b.sys===team&&!sirExplodedIdx(sirBodyIdx(b.name),mt));
   let held=own.filter(b=>b.owner===team).length,ph=Math.max(...st.anchors.filter(a=>a.star===team).map(a=>a.phase||1));
-  if(ph>=3||mt>=SIR_CLOSE_T)return 3; /* fix147 phase3/late/closing: 0 planet/4 anchor/1 defence */
+  if(mt>=SIR_CLOSE_T||(ph>=3&&held>=3))return 3; /* fix180 phase3+all own planets/closing: 0/4/1; Aegis P3 alone kept planet bots (was A2/A3 never captured, bots stuck A1) */
   if(ph>=2||held>=2)return 2; /* own anchor phase2 or enough planets: 3/1/1 */
   return 1} /* stage1 4/0/1; sandbox roles doubled 8/0/2,6/2/2,0/8/2 */
  sirObjective(team,mt){
