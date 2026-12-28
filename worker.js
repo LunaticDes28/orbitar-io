@@ -979,7 +979,7 @@ export class Room{
   let st=this.sir;if(!st||st.ending)return st&&st.ending;
   let{totals,perAnchor}=sirTotalsOf(st);
   let banner=winner<0?'Draw '+Math.round(totals[0])+'\u2013'+Math.round(totals[1]):SIR_NAMES[winner]+' wins '+Math.round(totals[0])+'\u2013'+Math.round(totals[1]);
-  st.ending={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now+12000,banner,prevT0:st.t0}; /* fix144 12s ending window */
+  st.ending={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now+60000,banner,prevT0:st.t0,planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam}))}; /* fix144 60s grand ending */
   st.winner=winner;st.banner=banner;
   this.sirAnnounce(banner,now,{kind:'ending',winner,reason});
   this.sirPersist();this.log('sirius_ending',{winner,reason,totals});
