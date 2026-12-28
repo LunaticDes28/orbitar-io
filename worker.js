@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix143';
+const BUILD='2026-12-28-beta2-fix144';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -71,10 +71,20 @@ function rocketSpikeReady(b){return batteryCountOf(b.slots)>0&&(b.batteryCharge|
 function energyEffOf(slots,x,y,hp,moonSlots){const cap=energyCapOf(slots,x,y,hp,moonSlots),use=energyUseOf(slots);
  return use<=0?1:Math.min(1,cap/use)}
 function publicPlayer(v){
- return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:v.x,y:v.y,vx:v.vx,vy:v.vy,
+ return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:Math.round(v.x||0),y:Math.round(v.y||0),vx:Math.round((v.vx||0)*100)/100,vy:Math.round((v.vy||0)*100)/100,thrX:Math.round((v.thrX||0)*100)/100,thrY:Math.round((v.thrY||0)*100)/100,spool:Math.round((v.spool||0)*100)/100,
   hp:v.hp,slots:v.slots,moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
   fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,landed:v.landed||null,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,rocketCd:v.rocketCd||0,rocketCdTotal:v.rocketCdTotal||4,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,idleSince:v.idleSince||0,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
 }
+const _r1=v=>Math.round((+v||0)*10)/10,_r2=v=>Math.round((+v||0)*100)/100,_r0=v=>Math.round(+v||0);
+function publicBot(b,teamMode){ /* fix144 trimmed bot snapshot: only fields client reads, floats rounded (was full {...b} ~1.18KB/bot, 85% of snapshot) */
+ return{bot:true,name:b.name,x:_r0(b.x),y:_r0(b.y),vx:_r2(b.vx),vy:_r2(b.vy),hp:_r0(b.hp),team:teamMode?b.team:-1,
+  slots:b.slots,moonSlots:b.moonSlots||[],moonAng:b.moonAng??null,moonPhase:b.moonPhase??null,moonHp:b.moonHp??null,
+  min:_r0(b.min),gas:_r1(b.gas),tech:b.tech||[],upg:b.upg||[],mass:_r0(b.mass),batteryCharge:_r0(b.batteryCharge),
+  rot:_r2(b.rot),fuel:_r0(b.fuel),score:scoreOf(b),battleScore:b.battleScore||0,discScore:b.discScore||0,
+  shieldOn:!!b.shieldOn,stance:b.stance||'truce',targetName:b.targetName||null,aimAng:b.aimAng==null?null:_r2(b.aimAng),
+  aimPoint:b.aimPoint?{x:_r0(b.aimPoint.x),y:_r0(b.aimPoint.y)}:null,landed:b.landed||null,rocketCd:_r2(b.rocketCd),
+  satLife:(b.satLife||[]).map(()=>1),mineDrones:(b.mineDrones||[]).length,fightDrones:(b.fightDrones||[]).length,
+  thrX:_r2(b.thrX),thrY:_r2(b.thrY),spool:_r2(b.spool)}}
 function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('SIRIUS');let _mt0=_sir&&v._sirT0?Math.max(0,(now-v._sirT0)/1000):0;
  let age=Math.min(IDLE_MS/1000,Math.max(0,(now-v.t)/1000));
  let pub=publicPlayer(v);
@@ -126,7 +136,7 @@ function stateFromPayload(p){
   vx:clamp(p.vx,-300,300,0),vy:clamp(p.vy,-300,300,0),hp:clamp(p.hp,0,1000+25*Math.max(0,Math.min(15,slots.length)-5),1000),rocketCd:clamp(p.rocketCd,0,80,0),rocketCdTotal:clamp(p.rocketCdTotal,1,80,4),
   min:clamp(p.min,0,1e6,130),gas:clamp(p.gas,0,1e6,25),shieldOn:!!p.shieldOn,discScore:clamp(p.discScore,0,25400,0),discovered:Array.isArray(p.discovered)?[...new Set(p.discovered.filter(x=>['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(x)))]:[],labUp:Array.isArray(p.labUp)?[...new Set(p.labUp.filter(x=>['heat','acid','iron','he3','ring','exotic','deep'].includes(x)))]:[],specialRes:(p.specialRes&&typeof p.specialRes==='object')?Object.fromEntries(Object.entries(p.specialRes).slice(0,12).map(([k,v])=>[String(k).slice(0,32),clamp(v,0,1e6,0)])):{},battleScore:clamp(p.battleScore,0,1e6,0),sats:Array.isArray(p.sats)?p.sats.slice(0,25).map(z=>({x:clamp(z.x,-42000,42000,0),y:clamp(z.y,-42000,42000,0),vx:clamp(z.vx,-400,400,0),vy:clamp(z.vy,-400,400,0),hp:clamp(z.hp,0,60,60),capName:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(z.capName)?z.capName:null,capStable:z.capStable?1:0,capAng:clamp(z.capAng,-7,7,0)})):[],tech:cleanTech(p.tech),
   mass:clamp(p.mass,15625,271854,15626),landed:typeof p.landed==='string'?p.landed.slice(0,8):null,aimAng:p.aimAng==null?null:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
-  research:clamp(p.research,0,20,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:p.moonAng==null?null:clamp(p.moonAng,-3.2,3.2,0),moonPhase:p.moonPhase==null?null:clamp(p.moonPhase,-7,7,0),moonHp:p.moonHp==null?null:clamp(p.moonHp,0,750,750),upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14].includes(x)))]:[],
+  research:clamp(p.research,0,20,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:p.moonAng==null?null:clamp(p.moonAng,-3.2,3.2,0),moonPhase:p.moonPhase==null?null:clamp(p.moonPhase,-7,7,0),moonHp:p.moonHp==null?null:clamp(p.moonHp,0,750,750),upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,thrX:clamp(p.thrX,-1.5,1.5,0),thrY:clamp(p.thrY,-1.5,1.5,0),spool:clamp(p.spool,0,1,0),upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14].includes(x)))]:[],
   slots:slots.slice(0,MAX_TOTAL_SLOTS),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
 }
 function b64url(bytes){let s='';for(let b of bytes)s+=String.fromCharCode(b);
@@ -366,7 +376,7 @@ function sirFreshState(t0){let planets=[];for(let sys=0;sys<2;sys++)for(let i=0;
   planets.push({sys,name:(sys?'B':'A')+(i+1),owner:i===0?sys:-1,prog:0,progTeam:-1,checkpoint:0,announced:0,contested:false}); /* fix133 only A1/B1 start owned, all capturable */
  let anchors=[];for(let star=0;star<2;star++)for(let k=0;k<3;k++)
   anchors.push({star,kind:k,name:SIR_ANCHOR_DEF[k][0],owner:star,prog:0,progTeam:-1,checkpoint:0,announced:0,contested:false,locked:k===2,destroyed:false,pulseT:3+k*2,lanceT:4,tele:null});
- return{t0,dur:SIR_DUR,planets,anchors,kills:[0,0],ann:[],annSeq:0,winner:-1,banner:'',objective:[null,null],ending:null,ver:133}}
+ return{t0,dur:SIR_DUR,planets,anchors,kills:[0,0],ann:[],annSeq:0,winner:-1,banner:'',objective:[null,null],ending:null,lastEnding:null,ver:133}}
 /* fix133 team score removed completely: planets are vision/force-field territory, anchors are permanent siege, timeout uses weighted anchor progress (sirTotalsOf) */
 const EVENT_RULES={
  bullet:{cap:15,slots:[10,11],range:820},mg:{cap:15,slots:[11],range:820},
@@ -551,7 +561,7 @@ export class Room{
   for(let[k,v]of this.rate)if(now-v.t>60000)this.rate.delete(k);
   for(let[k,exp]of this.closedSessions)if(now>exp)this.closedSessions.delete(k);
  }
- socketIds(){let ids=new Set();for(let ws of this.wsSockets()){try{let a=ws.deserializeAttachment();if(a&&a.id)ids.add(a.id)}catch(e){}}return ids}
+ socketIds(){let now=Date.now();if(this._sockCache&&now-this._sockCache.at<100)return this._sockCache.ids;let ids=new Set();for(let ws of this.wsSockets()){try{let a=ws.deserializeAttachment();if(a&&a.id)ids.add(a.id)}catch(e){}}this._sockCache={at:now,ids};return ids} /* fix144 100ms cache: active() called ~6x/message, each deserialized every socket */
  active(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>
   (v.leftAt?now-v.leftAt<=RESTORE_MS:(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS)))} // idle kept 20m continuous, then kicked
  nameActive(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>!v.leftAt&&(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS))} // idle kept 20m continuous, then kicked and name freed
@@ -772,6 +782,7 @@ export class Room{
      let ta=thrustAccel(_sd,0,countId(b.slots,17),b.mass,true)*.8*b.spool;
      let m=Math.min(ta,dl*1.4);moveX=dvx/dl*m;moveY=dvy/dl*m;
      b.gas=Math.max(0,b.gas-h*1.1*b.spool)}}
+   {let _mm=Math.hypot(moveX,moveY);if(_mm>0&&countId(b.slots,17)&&b.gas>0){b.thrX=moveX/_mm;b.thrY=moveY/_mm}else{b.thrX=0;b.thrY=0}} /* fix144 bot thrust dir for flame; spool already tracked */
    let px0=b.x,py0=b.y;
    if(this.isSir()){let[gx,gy]=sirAccel(b.x,b.y,_mt,MOMENTUM_INERTIA);b.vx+=(gx+moveX)*h;b.vy+=(gy+moveY)*h}
    else{let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000,[...this.players.values()]);
@@ -968,14 +979,17 @@ export class Room{
   let st=this.sir;if(!st||st.ending)return st&&st.ending;
   let{totals,perAnchor}=sirTotalsOf(st);
   let banner=winner<0?'Draw '+Math.round(totals[0])+'\u2013'+Math.round(totals[1]):SIR_NAMES[winner]+' wins '+Math.round(totals[0])+'\u2013'+Math.round(totals[1]);
-  st.ending={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now+8000,banner};
+  st.ending={winner,reason,totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now+12000,banner,prevT0:st.t0}; /* fix144 12s ending window */
   st.winner=winner;st.banner=banner;
   this.sirAnnounce(banner,now,{kind:'ending',winner,reason});
   this.sirPersist();this.log('sirius_ending',{winner,reason,totals});
   return st.ending}
  sirResetMatch(now,winner,why,newT0){
   let prevAnn=this.sir?this.sir.ann:[],prevSeq=this.sir?this.sir.annSeq:0;
+  let prevEnding=this.sir&&this.sir.ending?this.sir.ending:null;
+  if(!prevEnding&&this.sir){let{totals,perAnchor}=sirTotalsOf(this.sir);prevEnding={winner,reason:'timeout',totals,perAnchor,weights:SIR_ANCHOR_W,endAt:now,banner:why,prevT0:this.sir.t0}}
   this.sir=sirFreshState(newT0||now); /* fix143: do not carry previous winner/banner into fresh match (late joiners saw stale 'wins' banner mid-match) */
+  this.sir.lastEnding=prevEnding; /* fix144 clients in old match that missed ending window replay it once; late joiners ignore */
   this.sir.ann=prevAnn;this.sir.annSeq=prevSeq;this.sirLast=now;this.sirTags=new Map();
   let mt=0,placed=[];
   for(let v of this.players.values()){if(v.team!==0&&v.team!==1)v.team=placed.filter(q=>q.team===0).length<=placed.filter(q=>q.team===1).length?0:1;
@@ -1166,11 +1180,11 @@ export class Room{
   let elapsed=Math.max(0,(now-st.t0)/1000);
   let{totals,perAnchor}=sirTotalsOf(st);
   return{t0:st.t0,dur:SIR_DUR,now,elapsed,timeLeft:st.ending?0:Math.max(0,SIR_DUR-elapsed),
-   kills:st.kills,winner:st.winner,banner:st.banner,ending:st.ending||null,
+   kills:st.kills,winner:st.winner,banner:st.banner,ending:st.ending||null,lastEnding:st.lastEnding||null,
    totals,perAnchor,weights:SIR_ANCHOR_W,
-   objective:st.objective,ann:st.ann.slice(-12),
-   planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:b.prog,progTeam:b.progTeam,contested:!!b.contested})),
-   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:a.prog,progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,tele:a.tele?{x:a.tele.x,y:a.tele.y,t:a.tele.t}:null,pulseT:a.pulseT}))}}
+   objective:st.objective,ann:st.ann.slice(-6),
+   planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam,contested:!!b.contested})),
+   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:_r2(a.prog),progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,tele:a.tele?{x:_r0(a.tele.x),y:_r0(a.tele.y),t:_r2(a.tele.t)}:null,pulseT:a.pulseT}))}}
  arenaEnsure(now){
   if(!this.isArena())return null;
   if(!this.arenaT0){this.arenaT0=this.metaGet('arena_t0')||now;this.arenaCycle=this.metaGet('arena_cycle')||0;
@@ -1191,44 +1205,41 @@ export class Room{
   return{t0:this.arenaT0,dur:21600,cycle:this.arenaCycle,now,
    timeLeft:Math.max(0,21600-(now-this.arenaT0)/1000)}}
  snapshot(now,selfId=null,extra={},base=null){
-  if(this.isSir())this.sirAdvance(now);if(this.isArena())this.arenaEnsure(now);
+  if(this.isSir()&&!this._skipSirAdvanceOnce)this.sirAdvance(now);this._skipSirAdvanceOnce=false;if(this.isArena())this.arenaEnsure(now);
   let activeList=this.active(now);let players=base?base.players:activeList.map(v=>{let e=extrapolated(v,now,this.room,this.sir&&this.sir.planets);if(!this.isArena()&&!this.isSir())e.team=-1;return e}); /* fix133 base reuse: broadcast builds players/bots/shots once, not per socket */
   let self=selfId&&this.players.has(selfId)?extrapolated(this.players.get(selfId),now,this.room,this.sir&&this.sir.planets):null;
   let host=[...activeList].sort((a,b)=>(a.joinedAt||a.t)-(b.joinedAt||b.t)||a.id.localeCompare(b.id))[0];
   if(base)return{...base,you:self?{...self}:null,serverTime:now,...extra};
   return{build:BUILD,instance:this.room,cap:MAX_REAL,realCount:players.length,hostId:host?host.id:null,
-   you:self?{...self}:null,bots:this.bots.map(b=>({...b,team:(this.isArena()||this.isSir())?b.team:-1,score:scoreOf(b)})),sirius:this.isSir()?this.sirPublic(now):null,arena:this.isArena()?this.arenaEnsure(now):null,chats:(this.chats||[]).filter(c=>now-c.t<15000).slice(-20),
+   you:self?{...self}:null,bots:this.bots.map(b=>publicBot(b,this.isArena()||this.isSir())),sirius:this.isSir()?this.sirPublic(now):null,arena:this.isArena()?this.arenaEnsure(now):null,chats:(this.chats||[]).filter(c=>now-c.t<15000).slice(-12),
    // Shot queue (every enemy shot) + in-flight authoritative projectiles
    // fallback: client spawns each unseen shotId body exactly once.
-   shots:(this.shotEvents||[]).filter(q=>now-q.t<(q.src==='rocket'?16000:3000)).slice(-96),
+   shots:(this.shotEvents||[]).filter(q=>now-q.t<(q.src==='rocket'?16000:3000)).slice(-48), /* fix144 cap 48: deduped client-side, older shots stale anyway */
    projectiles:(this.projectiles||[]).map(q=>({shotId:q.shotId,src:q.src,ang:q.head,head:q.head,
-    x:q.x,y:q.y,vx:q.vx,vy:q.vy,dmg:q.dmg,life:Math.max(0,q.life),current:true,
+    x:_r0(q.x),y:_r0(q.y),vx:_r1(q.vx),vy:_r1(q.vy),dmg:q.dmg,life:_r2(Math.max(0,q.life)),current:true,
     ownerName:q.ownerName,ownerId:null,ownerVx:q.ownerVx,ownerVy:q.ownerVy,
     targetName:q.targetName,t:now})),
    players,serverTime:now,...extra};
  }
  eventsFor(id,now){return this.events.filter(e=>e.target===id&&now-e.t<EVENT_TTL_MS)}
- broadcastPresence(kind,exceptWs=null){
-  let now=Date.now();let base=this.snapshot(now,null,{}); /* once, reused per socket (fix133) */
+ broadcastWithBase(base,kind,exceptWs,targets=null){ /* fix144 stringify shared base once; per-socket only you/events appended (duplicate keys: last wins) */
+  let now=Date.now(),baseStr=JSON.stringify(base).slice(0,-1);
   for(let ws of this.wsSockets()){
    if(ws===exceptWs)continue;
    let att=null;try{att=ws.deserializeAttachment()}catch(e){}
-   if(!att||!att.id)continue;
-   try{ws.send(JSON.stringify(this.snapshot(now,att.id,
-    {spawn:null,restore:null,replaced:false,stale:false,presence:kind,
-     events:this.eventsFor(att.id,now)},base)))}catch(e){}
+   if(!att||!att.id||(targets&&!targets.has(att.id)))continue;
+   let self=this.players.has(att.id)?extrapolated(this.players.get(att.id),now,this.room,this.sir&&this.sir.planets):null;
+   try{ws.send(baseStr+',"you":'+JSON.stringify(self)+',"serverTime":'+now+',"spawn":null,"restore":null,"replaced":false,"stale":false,"presence":'+JSON.stringify(kind)+',"events":'+JSON.stringify(this.eventsFor(att.id,now))+'}')}catch(e){}
   }
+ }
+ broadcastPresence(kind,exceptWs=null){
+  let base=this.snapshot(Date.now(),null,{}); /* once, reused per socket (fix133) */
+  this.broadcastWithBase(base,kind,exceptWs);
  }
  broadcastDamage(accepted){
   if(!accepted||!accepted.length)return;
-  let now=Date.now(),targets=new Set(accepted.map(e=>e.target));let base=this.snapshot(now,null,{});
-  for(let ws of this.wsSockets()){
-   let att=null;try{att=ws.deserializeAttachment()}catch(e){}
-   if(!att||!targets.has(att.id))continue;
-   try{ws.send(JSON.stringify(this.snapshot(now,att.id,
-    {spawn:null,restore:null,replaced:false,stale:false,presence:'damage',
-     events:this.eventsFor(att.id,now)},base)))}catch(e){}
-  }
+  let targets=new Set(accepted.map(e=>e.target));let base=this.snapshot(Date.now(),null,{});
+  this.broadcastWithBase(base,'damage',null,targets);
  }
  closeSocketsFor(id,session,code=1000){
   for(let ws of this.wsSockets()){
@@ -1511,8 +1522,8 @@ export class Room{
   if(parts[0]==='arena'&&parts[1]==='state'){
    let now2=Date.now(); /* read-only lobby poll, see sirius/state fix133 */
    return Response.json({service:'arena',build:BUILD,instance:this.room,...this.arenaEnsure(now2)},{headers:cors})}
-  let now=Date.now();this.cleanup(now);this.advanceBots(now);this.maybeRollup(now);
-  if((req.headers.get('Upgrade')||'').toLowerCase()==='websocket'){
+  let now=Date.now();this.cleanup(now);
+  if((req.headers.get('Upgrade')||'').toLowerCase()==='websocket'){this.advanceBots(now);this.maybeRollup(now);
    // WebSocket Hibernation: DO accepts and may hibernate between messages;
    // attachment survives hibernation, no timers keep it awake.
    let pair=new WebSocketPair();
@@ -1522,7 +1533,7 @@ export class Room{
    await this.scheduleAlarm(now);
    return new Response(null,{status:101,webSocket:pair[0]});
   }
-  if(req.method!=='POST'){
+  if(req.method!=='POST'){this.advanceBots(now);this.maybeRollup(now);
    this.flushSql(false);await this.scheduleAlarm(now);
    return Response.json(this.snapshot(now,null,{spawn:null,restore:null,replaced:false,stale:false,events:[]}),{headers:cors});
   }
@@ -1536,6 +1547,8 @@ export class Room{
    return Response.json({error:'bad_json'},{status:400,headers:cors})}
   if(!p||typeof p!=='object'||Array.isArray(p))
    return Response.json({error:'bad_body'},{status:400,headers:cors});
+  if(!p.join&&!p.leave){this.advanceBots(now)}else this._skipSirAdvanceOnce=true; /* fix144 join defers catch-up */
+  this.maybeRollup(now);
   let res=await this.handlePayload(p,now);
   if(res.presence)this.broadcastPresence(res.presence);
   if(res.accepted)this.broadcastDamage(res.accepted);
@@ -1545,7 +1558,7 @@ export class Room{
   let now=Date.now();
   let _att0=null;try{_att0=ws.deserializeAttachment()}catch(e){}
   if(_att0&&_att0.room){this.room=_att0.room;this.persistRoom()}
-  this.cleanup(now);this.advanceBots(now);if(this.isSir())this.sirAdvance(now);this.maybeRollup(now);
+  this.cleanup(now);
   let text=typeof message==='string'?message:new TextDecoder().decode(message);
   if(text==='ping'){try{ws.send('pong')}catch(e){}return}
   if(new TextEncoder().encode(text).length>MAX_BODY){
@@ -1558,6 +1571,9 @@ export class Room{
    return;
   }
   if(!p||typeof p!=='object'||Array.isArray(p))return;
+  if(!p.join&&p.type!=='hello'&&!p.leave&&p.type!=='leave'&&p.type!=='terminate'){this.advanceBots(now);if(this.isSir())this.sirAdvance(now)} /* fix144 join/hello defers bot catch-up to next sync: rejoin snapshot not queued behind simulation */
+  else this._skipSirAdvanceOnce=true;
+  this.maybeRollup(now);
   this.stats.wsMsgs++;
   if(p.type==='hello')p.join=true;
   if(p.type==='leave')p.leave=true;
