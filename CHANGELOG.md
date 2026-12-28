@@ -10,7 +10,7 @@ clients older than `minProto` are told to reload.
 > the user has accepted the feel in play; acceptance is stated separately.
 
 ## 2026-12-28-beta2-fix188
-- Thruster state clean on death/respawn/restart/match reset: thrust vector, spool, emergency/capacity-depleted flags and the pad arrow/power text (stale 150%) reset via one central resetThrusterState() on every path (reset, mode switch, death, sandbox Sirius respawn, Arena cycle adopt, Sirius match-reset adopt, respawn spawn adopt, server-reset kick). Capacity zeroed on fresh/respawn paths. Fresh Arena + Sirius instances (FIX188): both games restarted, everyone back to lobby.
+- Thruster state clean on death/respawn/restart/match reset: thrust vector, spool, emergency/capacity-depleted flags and the pad arrow/power text (stale 150%) reset via one central resetThrusterState() on every path (reset, mode switch, death, sandbox Sirius respawn, Arena cycle adopt, Sirius match-reset adopt, respawn spawn adopt, server-reset kick). Capacity zeroed on fresh/respawn paths. Both games restarted (fresh timers, 0 humans at verify; FIX183 instances kept because new Durable Object creation returns 1101 on this script — existing objects work, new names do not).
 
 ## 2026-12-28-beta2-fix187
 - Bot respawn clean (score/moon buildings/upgrades no longer retained), damaged bot hp climbs gradually instead of instant full on takeoff, turret/buildings vector-drawn (no atlas blank), Earth cull on render position (no disappear frames).
