@@ -590,6 +590,10 @@ function sirBotMove(b,dt){if(!counts(b,17)||b.gas<=0){b._thrustLvl=0;b.spool=Mat
  else if(nearExploding){let a3=live.find(x=>x.sys===b.team&&sirBdIdx(x)===2);target=a3?bodyPos(a3,simTime):sirStarPos(b.team)} /* evacuate A1/A2 from 43:00 */
  else{let stage=sirStage(b.team,mt);
   let job=role===4?'defence':stage>=3?'anchor':(stage===2&&role===3)?'anchor':'planet'; /* fix147 4/0/1 -> 3/1/1 -> 0/4/1, sandbox doubled */
+  {let need=SIR.anchors.some(a=>a.star===b.team&&!a.destroyed&&((a.kind===2&&a.prog>0)||a.prog>=.5))?3:(ownThreat.length||ownPlanetThreat.length)?2:1; /* dynamic defence FOV-legal only */
+   let teamBots=bots.filter(x=>x.team===b.team),sets=Math.max(1,Math.round(teamBots.length/5)),extra=(need-1)*sets;
+   if(extra>0&&job!=='defence'){let cand=[];for(let r of[0,1,2,3])for(let q=0;q<sets;q++)cand.push([r,q]);
+    let mySet=teamBots.indexOf(b)>=5?1:0;if(cand.slice(0,extra).some(([r,q])=>r===role&&q===mySet))job='defence'}}
   if(job==='defence'){
    if(ownPlanetThreat.length)target=bodyPos(ownPlanetThreat[0],simTime);
    else if(ownThreat.length)target=sirAnchorPos(ownThreat[0]);

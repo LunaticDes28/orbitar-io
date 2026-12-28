@@ -1103,6 +1103,10 @@ export class Room{
   else if(nearExploding){let a3=live.find(x=>x.sys===team&&sirBodyIdx(x.name)===2);target=a3?{...sirBodyAt(a3.sys,2,mt),ring:1000}:(()=>{let s=sirStarAt(team,mt);return{x:s.x,y:s.y,vx:s.vx,vy:s.vy,ring:4839}})()}
   else{let stage=this.sirStage(team,mt);
    let job=role===4?'defence':stage>=3?'anchor':(stage===2&&role===3)?'anchor':'planet'; /* fix147 allocation 4/0/1 -> 3/1/1 -> 0/4/1, sandbox doubled */
+   {let need=st.anchors.some(a=>a.star===team&&!a.destroyed&&((a.kind===2&&a.prog>0)||a.prog>=.5))?3:(ownThreat.length||ownPlanetThreat.length)?2:1; /* fix147 dynamic defence, FOV-legal signals only: anchor shadow prog, own-band planet capture */
+    let sets=Math.max(1,Math.round(this.bots.filter(x=>x.team===team).length/5)),extra=(need-1)*sets;
+    if(extra>0&&job!=='defence'){let cand=[];for(let r of[0,1,2,3])for(let q=0;q<sets;q++)cand.push([r,q]);
+     let mySet=(b.sirRank||0)>=5?1:0;if(cand.slice(0,extra).some(([r,q])=>r===role&&q===mySet))job='defence'}}
    if(job==='defence'){ /* always guard charging planet first, then threatened anchor, else lowest-phase charging planet */
     if(ownPlanetThreat.length){let bp=sirBodyAt(ownPlanetThreat[0].sys,sirBodyIdx(ownPlanetThreat[0].name),mt);target={...bp,ring:bp.r+500}}
     else if(ownThreat.length)target={...sirAnchorAt(ownThreat[0],mt),ring:700};
