@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix146
+
+- Arena lobby player counts, same format as Sirius: total players · humans + bots (active humans, idle <=20m), from /arena/state counts. Instances kept at FIX145 so the fresh fix145 Arena/Sirius matches are not reset again.
+
 ## 2026-12-28-beta2-fix145
 
 - Sirius pace rework: 3 planets per star (A1-A3/B1-B3, A4/B4 removed), separation/boundary 36000, bands 4950-9115/9115-13651/13651-18000 (widths 4165/4536/4349 ∝ radius+1000), orbits 7033/11383/15825, capture 75/90/120s. Anchors/spawn unchanged.

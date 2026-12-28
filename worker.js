@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix145';
+const BUILD='2026-12-28-beta2-fix146';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1596,7 +1596,8 @@ export class Room{
    return Response.json({service:'sirius',build:BUILD,reset:!!canReset,...this.sirPublic(now2)},{headers:cors})}
   if(parts[0]==='arena'&&parts[1]==='state'){
    let now2=Date.now(); /* read-only lobby poll, see sirius/state fix133 */
-   return Response.json({service:'arena',build:BUILD,instance:this.room,...this.arenaEnsure(now2)},{headers:cors})}
+   let _hum=this.active(now2).length,_bots=this.bots?this.bots.length:0; /* fix146 Arena lobby counts, active humans idle<=20m */
+   return Response.json({service:'arena',build:BUILD,instance:this.room,...this.arenaEnsure(now2),counts:{total:_hum+_bots,humans:_hum,bots:_bots}},{headers:cors})}
   let now=Date.now();this.cleanup(now);
   if((req.headers.get('Upgrade')||'').toLowerCase()==='websocket'){this.advanceBots(now);this.maybeRollup(now);
    // WebSocket Hibernation: DO accepts and may hibernate between messages;
