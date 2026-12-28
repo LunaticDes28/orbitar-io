@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix153
+
+- Original Earth stroke darkened shade rule (~0.65 of body: land #276f30, ocean #487a96) redrawn over buildings inside the full team-colour rim ring outside it, parity local/bot/remote all modes.
+
 ## 2026-12-28-beta2-fix152
 
 - Bot planet objective: planet bots split own planet 2 (roles 0-1) and planet 3 (roles 2-3) actively travel/capture A2/A3 and B2/B3; Sirius objective steering overrides battle farming (flee/hp still escape); objective display own-system planet first.
