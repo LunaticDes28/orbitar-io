@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix175';
+const BUILD='2026-12-28-beta2-fix176';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1596,7 +1596,7 @@ export class Room{
   let url=new URL(req.url);
   let parts=url.pathname.split('/').filter(Boolean);
   if(parts[parts.length-1]==='ws')parts.pop();
-  this.room=parts[0]==='arena'?'ARENA-20261228-FIX159':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
+  this.room=parts[0]==='arena'?'ARENA-20261228-FIX176':parts[0]==='sirius'?'SIRIUS-20261228-FIX145':decodeURIComponent(parts[parts.length-1]||'?').toUpperCase(); /* fix133 fresh instances: both mode timers reset on deploy, old tabs stay on old DO until refresh */
   this.persistRoom();
   if(parts[0]==='sirius'&&parts[1]==='state'){
    /* fix133 freeze fix: lobby state poll is READ-ONLY. Before, every
@@ -1726,7 +1726,7 @@ export class Room{
  }
 }
 export default{async fetch(req,env){const u=new URL(req.url);
-let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX159':
+let name=(u.pathname==='/sirius'||u.pathname.startsWith('/sirius/'))?'SIRIUS-20261228-FIX145':(u.pathname==='/arena'||u.pathname.startsWith('/arena/'))?'ARENA-20261228-FIX176':
  (u.pathname.match(/^\/room\/([A-Za-z0-9_-]{1,16})(\/ws)?$/)||[])[1];
 if(!name)return Response.json({service:'planetar api',build:BUILD,proto:PROTO_VER,minProto:MIN_PROTO_VER},
  {headers:{'access-control-allow-origin':'*'}});

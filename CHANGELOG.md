@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix176
+- Lance phase 2/3 components redesigned (grey fins with team inlay and layered tip diamond, then central spear and side blades). Team rim is a filled ring, no zoom flicker arcs. Cross-mode snapshots after terminate/switch are dropped and the Assault ending overlay clears on mode switch. Arena reset to a fresh instance.
+
 ## 2026-12-28-beta2-fix175
 - Sirius/Arena bots tick on the server every second, independent of tab sync/hidden state, so bot pace matches the match timer.
 
