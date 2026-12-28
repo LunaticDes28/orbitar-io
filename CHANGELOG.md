@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix206
+- Lance hits now animate on the Earth itself: long warm damage flash, surface impact burst toward the anchor, and a team-coloured ring. Sandbox invulnerability previously returned before any flash, so a beam hit showed nothing at all; invulnerable hits now flash too. Online Lance damage events get the same long flash and ring.
+
 ## 2026-12-28-beta2-fix205
 - Phone play: landscape-first layout. Phone browsers get a rotate hint in portrait (play-anyway allowed), a fullscreen button, and Play requests fullscreen plus landscape lock where the browser allows it. Everything rescales for short landscape screens (resources, system name, menu/build cards, bars, chat, thruster pad, lobby, settings/changelog), the leaderboard starts collapsed on phones and toggles by tapping its header, and two-finger pinch zooms the camera. Viewport no longer pinch-zooms the page itself.
 
