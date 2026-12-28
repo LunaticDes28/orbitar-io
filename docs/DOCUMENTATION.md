@@ -33,7 +33,8 @@ Related: [`../README.md`](../README.md) ·
 - **Charging:** holding A1/A2/A3 charges your own Aegis/Lance/Crown. Phase 2
   at 180s cumulative held, phase 3 at 480s. NO phase down: losing the planet
   pauses charging, banked charge kept 100%, enemy holder charges their own
-  matching anchor. Destruction time x1/1.25/1.5 by phase. Mechanisms:
+  matching anchor. Charging also stalls while any enemy Earth is inside the
+  planet ring (capturing or contested) and resumes when they leave/die. Destruction time x1/1.25/1.5 by phase. Mechanisms:
   Aegis P1 pulse push 2194/6s, P2 + thruster-spool suppression cap 40% 3s,
   P3 double-wave shockwall (wave2 +1.2s r3072, enemy projectiles crossing
   lose 50% speed); Lance P1 single 90, P2 twin piercing 65+33, P3 split

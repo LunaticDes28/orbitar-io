@@ -21,7 +21,7 @@ rockets, satellites and drones — and do not fall into the sun.
   36000) and enemies in the band lose 30% energy production; spawn belt
   4200-4800 sits below band 1 (inner edge 4950), outside every band). Holding
   a planet charges your own anchor (A1→Aegis, A2→Lance, A3→Crown; phase 2 at
-  180s held, phase 3 at 480s, no phase down, destruction time ×1/1.25/1.5).
+  180s held, phase 3 at 480s, no phase down, charging stalls while an enemy Earth is in the planet ring, destruction time ×1/1.25/1.5).
   Anchors are permanent siege inward: Aegis 3871, Lance 3226, Crown 2581
   (locked/dormant until the other two are destroyed or 45:00 closing);
   Crown destroyed wins, otherwise weighted anchor progress (100/200/300)

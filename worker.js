@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix146';
+const BUILD='2026-12-28-beta2-fix147';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -1119,7 +1119,7 @@ export class Room{
      Both teams present = complete stall. Planets reversible + signed
      neutral progress + empty decay. Anchors enemy-only, never rewind. */
   let inRing=[pres[0].length>0,pres[1].length>0];
-  obj.contested=inRing[0]&&inRing[1];
+  obj.contested=inRing[0]&&inRing[1];obj.pres=[pres[0].length,pres[1].length]; /* fix147 presence counts for charge stall */
   if(obj.destroyed)return false;
   if(locked){obj.prog=0;obj.progTeam=-1;return false} /* Crown invulnerable until Aegis+Lance destroyed */
   let announce=atk=>{for(let th of[0.25,0.5,0.75,0.9]){let lvl=th===0.9?4:Math.round(th*4);
@@ -1174,8 +1174,9 @@ export class Room{
      for(let b of this.bots){if(b.hp<=0)continue;let d=Math.hypot(b.x-bp.x,b.y-bp.y);
       if(d<bp.r+radiusOf(b)+260){let nx=(b.x-bp.x)/(d||1),ny=(b.y-bp.y)/(d||1);queueKick(b,nx*90,ny*90);b.hp=Math.max(0,b.hp-150)}}}
     changed=true}
-   /* charging: planet owner charges own corresponding anchor, permanent phase, pause only */
+   /* charging: planet owner charges own corresponding anchor, permanent phase, pause when lost or enemy in ring */
    for(let bd of st.planets){let i=sirBodyIdx(bd.name);if(bd.owner<0||sirExplodedIdx(i,mt))continue;
+    if(bd.contested||(bd.pres&&bd.pres[1-bd.owner]>0))continue; /* fix147 enemy capturing/contesting stalls charging, bank kept, resume owner alone */
     let an=st.anchors.find(a=>a.star===bd.owner&&a.kind===i);if(!an||an.destroyed)continue;
     an.charge=(an.charge||0)+dt;let np=sirPhaseOf(an.charge);
     if(np>(an.phase||1)){an.phase=np;this.sirAnnounce(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,now,{kind:'phase',star:an.star,kindIdx:an.kind,phase:np});changed=true}}
@@ -1253,7 +1254,7 @@ export class Room{
    kills:st.kills,winner:st.winner,banner:st.banner,ending:st.ending||null,lastEnding:st.lastEnding||null,
    totals,perAnchor,weights:SIR_ANCHOR_W,
    objective:st.objective,ann:st.ann.slice(-6),
-   planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam,contested:!!b.contested,exploded:sirExplodedIdx(sirBodyIdx(b.name),elapsed)})),
+   planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:_r2(b.prog),progTeam:b.progTeam,contested:!!b.contested,pres:b.pres||[0,0],exploded:sirExplodedIdx(sirBodyIdx(b.name),elapsed)})),
    anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:_r2(a.prog),progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,phase:a.phase||1,charge:_r0(a.charge||0),tele:a.tele?{x:_r0(a.tele.x),y:_r0(a.tele.y),t:_r2(a.tele.t)}:null,teles:(a.teles||[]).map(z=>({x:_r0(z.x),y:_r0(z.y),t:_r2(z.t)})),pulseT:a.pulseT}))}}
  arenaEnsure(now){
   if(!this.isArena())return null;
