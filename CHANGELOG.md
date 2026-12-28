@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix217
+- Phone slow-motion fixed: low performance mode now catches simulation up to real time within a 26ms physics budget (was 1 step per frame when physics looked expensive, about 0.13x speed: 2 game-seconds per 15 real seconds). Physics cost meter now measures per step, not per frame. Bot brains decide at 15Hz staggered in low perf with cached thrust between decisions. FPS readout now shows sim rate (target 1.00x).
+- Thruster panel: "Power 100% · capacity depleted" now fits the phone panel fully with no layout or size change (info line font only). Client only.
+
 ## 2026-12-29-beta2-fix216
 - Fullscreen button fixed: it sat inside the pointer-events-none HUD layer and never re-enabled pointer events, so taps passed straight through it in every browser (confirmed dead in Chrome and Samsung Internet). Same sweep fixed the rotate hint Play anyway button, chat input, terminate popup and Sirius ending click-to-skip. A synchronous throw on the fullscreen options object now also falls back to a plain request. Client only.
 
