@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix173
+
+- Sun explosion guard tightened to actual touch (surface distance < Earth radius + 40); near-miss/death elsewhere never draws sun explosion. Refresh old tabs: pre-fix172 clients explode every snapshot.
+
 ## 2026-12-28-beta2-fix172
 
 - Sun explosion false trigger fixed: snapshot bot/remote callers fired sunCrashFx unconditionally every snapshot (3s throttle each) with no crash; now only actual star-surface death, plus guard inside sunCrashFx. Team rim wider zoomed in: clamp(.16 Earth screen radius, 1.4, 3px) was 2px cap.
