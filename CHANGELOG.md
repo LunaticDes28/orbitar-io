@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix184
+- Affordability live: build/research/upgrade cost colours, the Upgrade button and Engineering Engineer buttons/pips now recompute in place on the HUD tick as minerals/gas/special resources change, instead of staying at their panel-open state (red "insufficient" persisting after gaining enough). Upgrade click also rechecks live resources. Already-paid research no longer shows red.
+
 ## 2026-12-28-beta2-fix183
 - Whole hard reset: fresh Arena + Sirius instances, all old sessions/connections killed, everyone back to lobby. Name reserved only by a player syncing in the last 20s; terminate by session always clears it. Lobby timer/counts poll 2.5s and refresh on lobby entry. Energy bolt back to plain yellow.
 - Aegis alive: same pulse emitted by all 3 anchors (kick never stacks, balance), stops when Aegis falls. Lance range 1806 to 5600 (covers inner anchor field), cycle 5s to 6s. Enemies must drop Aegis/Lance before Crown.
