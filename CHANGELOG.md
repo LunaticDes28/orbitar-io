@@ -11,7 +11,7 @@ clients older than `minProto` are told to reload.
 
 ## 2026-12-28-beta2-fix168
 
-- Leaderboard anchor icons simplified: outermost phase/charge ring removed; capture progress is a partial-alpha shaded wedge inside the capture ring under the icon (like planet dot), phase pips kept. Worker build id parity fix168.
+- Leaderboard anchor icons simplified: outermost ring grey visual only, no phase/charge colour; capture progress is a partial-alpha shaded wedge inside the capture ring under the icon (like planet dot), phase pips kept. Worker build id parity fix168.
 
 ## 2026-12-28-beta2-fix167
 

@@ -349,7 +349,8 @@ function sirAnchorIcon(kind,col,size,prog,destroyed,locked,contested,progCol,pha
  let _wedge=_pf<=0?'':_pf>=1?'<circle cx="20" cy="20" r="'+r+'" fill="'+(destroyed?'#e5484d':(progCol||col))+'" fill-opacity=".38"/>'
   :'<path d="M20 20 L20 '+(20-r)+' A'+r+' '+r+' 0 '+(_pf>.5?1:0)+' 1 '+(20+r*Math.cos(_wa)).toFixed(1)+' '+(20+r*Math.sin(_wa)).toFixed(1)+' Z" fill="'+(progCol||col)+'" fill-opacity=".38"/>'; /* fix168 capture shaded wedge inside ring, partial alpha under icon like planet conic dot */
  return '<svg width="'+size+'" height="'+(size*1.2)+'" viewBox="0 0 40 48" class="'+(contested?'sirContested':'')+'" style="vertical-align:middle;flex:none">'
-  +'<circle cx="20" cy="20" r="'+r+'" fill="rgba(10,14,20,.55)" stroke="'+(destroyed?'#e5484d':locked?'#59636f':(ownCol||col))+'" stroke-width="3"/>' /* fix149 Crown locked capture ring grey only; fix168 outermost phase/charge ring removed */
+  +'<circle cx="20" cy="20" r="18.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.6"/>' /* fix168 outer ring grey visual only, no phase/charge colour */
+  +'<circle cx="20" cy="20" r="'+r+'" fill="rgba(10,14,20,.55)" stroke="'+(destroyed?'#e5484d':locked?'#59636f':(ownCol||col))+'" stroke-width="3"/>' /* fix149 Crown locked capture ring grey only */
   +_wedge
   +(phase?[0,1,2].map(i=>'<circle cx="'+(14+i*6)+'" cy="44.5" r="2" fill="'+(i<phase?(ownCol||col):'rgba(255,255,255,.25)')+'" /* phase pips keep, coloured even Crown locked *//>').join(''):'')
   +shape+(destroyed?'<path d="M11 11 L29 29 M29 11 L11 29" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round"/>':'')+'</svg>'}
