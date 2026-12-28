@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix178';
+const BUILD='2026-12-28-beta2-fix179';
 const PROTO_VER=9,MIN_PROTO_VER=9; // proto5: gravity g=558/r^0.7+7exp(-(r-575)/420), upgrade costs, bot battle AI; old clients 426 reloadRequired, arena never killed
 const MAX_REAL=999,SUN_R=1400,MAX_SLOTS=15,MAX_TOTAL_SLOTS=18,FAR_R=50000,FAR_RAMP=1500,FAR_DPS=100;
 function farDps(d){let t=Math.max(0,Math.min(1,(d-FAR_R)/FAR_RAMP));return FAR_DPS*t*t*(3-2*t)} // parity client: smoothstep 0@50000 -> 50@50750 -> 100@51500+
@@ -262,6 +262,7 @@ function botEconomyTick(b,h,eff){
    if(b.min>=t[0]+30&&b.gas>=t[1]){b.min-=t[0];b.gas-=t[1];b.tech.push(tid);b.researchCd=18}
    break}}
  let empty=b.slots.indexOf(0),reserve=builtCount(b.slots)<5?10:40;
+ if(empty>=0&&(b.fuel??1800)<600&&!countId(b.slots,18)&&b.tech.includes(16)){let bc=BLD_COST[18];if(bc&&b.min>=bc[0]&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=18;return}} /* fix179 bot fuel-death reset safeguard: emergency Collector before 30min fuel expiry (audit: resets were death/fuel, no accidental reset path) */
  let upFrom=botUpgradeWant(b),saving=upFrom&&b.min>UPGRADE_COST[upFrom][0]*.55&&(b.gas>=UPGRADE_COST[upFrom][1]*.5||countId(b.slots,4)>0);
  b.saveT=saving?(b.saveT||0)+h:0;if(b.saveT>240){saving=false;b.saveT=0}
  if(empty>=0){
@@ -364,7 +365,7 @@ let _sirA3Int=null;function sirA3Integral(mt){if(!_sirA3Int){_sirA3Int=[0];for(l
  if(mt<=SIR_CLOSE_T)return 0;if(mt>=SIR_CLOSE_END)return _sirA3Int[180]+sirOmega(7033)*(mt-SIR_CLOSE_END);
  let x=mt-SIR_CLOSE_T,i=Math.floor(x),f=x-i;return _sirA3Int[i]+(_sirA3Int[i+1]-_sirA3Int[i])*f}
 function sirPhaseOf(charge){return charge>=480?3:charge>=180?2:1}
-function sirNovaActive(mt){return ((mt%45)+45)%45<6}
+function sirNovaActive(mt){return ((mt%30)+30)%30<6} /* fix179 Crown P3 nova every30s */
 function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/Math.log(271854/15626);return 1+2*Math.max(0,Math.min(1,f))} /* 1x spawn mass -> 3x max mass, log scale */
 function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)} /* diminishing teammates, cap 4x */
 function sirTotalsOf(st){let tot=[0,0],per=[[],[]];for(let team=0;team<2;team++)for(let k=0;k<3;k++){let an=st.anchors.find(a=>a.star===1-team&&a.kind===k);let pr=an?(an.destroyed?1:Math.max(0,Math.min(1,an.prog||0))):0;per[team].push(pr);tot[team]+=SIR_ANCHOR_W[k]*pr}return{totals:tot,perAnchor:per}} /* weighted anchor progress on ENEMY anchors */
@@ -1203,9 +1204,9 @@ export class Room{
     for(let b of this.bots){if(b.hp<=0)continue;let d=Math.hypot(b.x-ap.x,b.y-ap.y);if(d>rad)continue;
      if(b.team===an.star){b.batteryCharge=Math.min(5000,(b.batteryCharge||0)+(ph>=2?80:40)*dt);if(ph>=2)b.hp=Math.min(1000,b.hp+5*dt)}
      else if(ph>=2)b.batteryCharge=Math.max(0,(b.batteryCharge||0)-60*dt)}
-    if(ph>=3){let cyc=Math.floor(mt/45);if(an._novaCycle===undefined)an._novaCycle=cyc;
+    if(ph>=3){let cyc=Math.floor(mt/30);if(an._novaCycle===undefined)an._novaCycle=cyc;
      if(cyc>an._novaCycle){an._novaCycle=cyc;for(let b of this.bots){if(b.hp<=0||b.team===an.star)continue;
-       let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<2600&&d>1)queueKick(b,dx/d*50,dy/d*50)}}}}
+       let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<2600&&d>1)queueKick(b,dx/d*80,dy/d*80)}}}}
    let humans=this.active(now).filter(v=>!v.leftAt&&v.hp>0).map(v=>extrapolated(v,now,'SIRIUS',st.planets));
    let all=[...humans,...this.bots.filter(b=>b.hp>0)];
    let steps=Math.max(1,Math.ceil(dt)),h=dt/steps;
@@ -1225,11 +1226,12 @@ export class Room{
      an.locked=an.kind===2&&mts<SIR_CLOSE_T&&st.anchors.some(a=>a.star===an.star&&a.kind<2&&!a.destroyed);
      if(this.sirCaptureStep(an,ap.x,ap.y,968,SIR_ANCHOR_DEF[an.kind][2]*[1,1.25,1.5][(an.phase||1)-1],h,an.name+' Anchor of '+SIR_NAMES[an.star],an.locked,presence(ap.x,ap.y,968,null),now,{anchor:true,star:an.star,kindIdx:an.kind},mts))changed=true;
      if(an.destroyed){an.tele=null;continue} /* destroyed: pulse/Lance stop permanently */
-     if(an.kind===0){let _ph=mts<3?{t:3-mts,cycle:-1}:{t:6-((mts-3)%6),cycle:Math.floor((mts-3)/6)};an.pulseT=_ph.t; /* fix137 deterministic pulse phase from match time parity client */
-      if(an._pulseCycle===undefined)an._pulseCycle=_ph.cycle;
-      if(_ph.cycle>an._pulseCycle){an._pulseCycle=_ph.cycle;for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
-       let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1){queueKick(b,dx/d*65,dy/d*65);if((an.phase||1)>=2)b._spoolCapUntilMt=mts+3}}
+     if(an.kind===0){if(an._nextPulseMt===undefined)an._nextPulseMt=mts<3?3:3+Math.ceil((mts-3)/6)*6; /* fix179 per-anchor schedule: P3 cooldown 9s, P1/P2 6s, no grid jump on phase-up */
+      if(mts>=an._nextPulseMt){an._pulseSeq=(an._pulseSeq||0)+1;let _per=(an.phase||1)>=3?9:6;an._nextPulseMt+=_per;if(an._nextPulseMt<=mts)an._nextPulseMt=mts+_per;
+       for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
+        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<2194&&d>1){queueKick(b,dx/d*65,dy/d*65);if((an.phase||1)>=2)b._spoolCapUntilMt=mts+3}}
        if((an.phase||1)>=3)an._wave2At=mts+1.2}
+      an.pulseT=Math.max(0,an._nextPulseMt-mts);
       if(an._wave2At&&mts>=an._wave2At){an._wave2At=0;for(let b of this.bots){if(b.team===an.star||b.hp<=0)continue;
        let dx=b.x-ap.x,dy=b.y-ap.y,d=Math.hypot(dx,dy);if(d<3072&&d>1)queueKick(b,dx/d*40,dy/d*40)}}}
      if(an.kind===1){let teles=an.teles&&an.teles.length?an.teles:(an.tele?[an.tele]:[]);
@@ -1247,7 +1249,7 @@ export class Room{
         if(cand.length){let ph=an.phase||1;
          if(ph===1)an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:90}];
          else if(ph===2){let dx=cand[0].x-ap.x,dy=cand[0].y-ap.y,d=Math.hypot(dx,dy)||1;
-          an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:65},{x:cand[0].x+dx/d*700,y:cand[0].y+dy/d*700,t:1.2,dmg:33}]}
+          an.teles=[{x:cand[0].x,y:cand[0].y,t:1.2,dmg:90} /* fix179 Lance P2 90+33 */,{x:cand[0].x+dx/d*700,y:cand[0].y+dy/d*700,t:1.2,dmg:33}]}
          else an.teles=[0,1,2].map(i=>{let p=cand[i]||cand[0],a=(i-1)*.5,dx=p.x-ap.x,dy=p.y-ap.y;
           return{x:ap.x+dx*Math.cos(a)-dy*Math.sin(a)*(cand[i]?0:1),y:ap.y+dx*Math.sin(a)*(cand[i]?0:1)+dy*Math.cos(a),t:1.2,dmg:45}});
          an.tele=an.teles[0]}}}}}
@@ -1271,7 +1273,7 @@ export class Room{
    totals,perAnchor,weights:SIR_ANCHOR_W,
    objective:st.objective,ann:st.ann.slice(-6),
    planets:st.planets.map(b=>({sys:b.sys,name:b.name,owner:b.owner,prog:Math.round((b.prog||0)*10000)/10000,progTeam:b.progTeam,contested:!!b.contested,pres:b.pres||[0,0],exploded:sirExplodedIdx(sirBodyIdx(b.name),elapsed)})),
-   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:Math.round((a.prog||0)*10000)/10000,progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,phase:a.phase||1,charge:_r0(a.charge||0),tele:a.tele?{x:_r0(a.tele.x),y:_r0(a.tele.y),t:_r2(a.tele.t)}:null,teles:(a.teles||[]).map(z=>({x:_r0(z.x),y:_r0(z.y),t:_r2(z.t)})),pulseT:a.pulseT}))}}
+   anchors:st.anchors.map(a=>({star:a.star,kind:a.kind,name:a.name,owner:a.owner,prog:Math.round((a.prog||0)*10000)/10000,progTeam:a.progTeam,contested:!!a.contested,locked:!!a.locked,destroyed:!!a.destroyed,phase:a.phase||1,charge:_r0(a.charge||0),tele:a.tele?{x:_r0(a.tele.x),y:_r0(a.tele.y),t:_r2(a.tele.t)}:null,teles:(a.teles||[]).map(z=>({x:_r0(z.x),y:_r0(z.y),t:_r2(z.t)})),pulseT:a.pulseT,pulseSeq:a._pulseSeq||0}))}}
  arenaEnsure(now){
   if(!this.isArena())return null;
   if(!this.arenaT0){this.arenaT0=this.metaGet('arena_t0')||now;this.arenaCycle=this.metaGet('arena_cycle')||0;
