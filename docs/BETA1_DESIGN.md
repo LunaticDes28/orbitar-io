@@ -8,7 +8,7 @@ Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
 7033/11383/15825) with A1/B1 starting owned and all capturable; holding a
 planet charges your own anchor (A1→Aegis, A2→Lance, A3→Crown; phase 2 at
 180s held, phase 3 at 480s, no phase down, charging stalls while an enemy Earth is in the planet ring); at 45:00 A1/A2/B1/B2 explode
-and the stars close 36000→18414 by 48:00. Spawn belt 4200-4800; anchors =
+and the stars close 36000→20500 by 48:00. Spawn belt 4200-4800; anchors =
 permanent siege inward Aegis 3871 / Lance 3226 / Crown 2581, Crown
 locked/dormant until the other two are destroyed or 45:00,
 Crown destroyed wins, weighted 100/200/300 anchor-progress tiebreak at

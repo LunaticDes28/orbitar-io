@@ -46,7 +46,7 @@ Related: [`../README.md`](../README.md) ·
 - **Closing:** 44:00 warning; 45:00 A1/A2/B1/B2 explode (occupants ejected,
   150 damage, legacy dashed orbit rings remain), Crown forced unlock,
   Aegis/Lance phases freeze, A3 keeps charging. 45:00-48:00 smoothstep
-  separation 36000->18414, boundary follows, A3 orbit 15825->7033, band
+  separation 36000->20500, boundary follows, A3 orbit 15825->7033, band
   4858-9207 (width kept 4349), shared client/Worker ephemeris with angle
   integral; comet tails, contracting rings + ghost trails, legacy rings
   faint for the rest of the match.
