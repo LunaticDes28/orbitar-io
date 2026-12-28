@@ -19,49 +19,58 @@ Related: [`../README.md`](../README.md) ·
 [`../CHANGELOG.md`](../CHANGELOG.md) ·
 [`BETA1_DESIGN.md`](BETA1_DESIGN.md)
 
-## 2.1 Sirius Assault rules (fix135 rules, live at fix140)
+## 2.1 Sirius Assault rules (fix145 pace rework)
 
-- **Planets = vision territory.** A1 owned by Sirius A, B1 by Sirius B,
-  A2-A4/B2-B4 neutral; all planets capturable including A1/B1. A captured
-  planet gives the owner's whole team FOV over its whole orbit band
-  (planet 1: 4950-9207, 2: 9207-13842, 3: 13842-18287, 4: 18287-25000; band width proportional to radius+1000, radius 452/581/516/1290 = widths 4257/4635/4445/6713, orbits 7078/11524/16064/21643 at band centres 6546/10194/14067/20445, star separation 50000 so A/B band outer edges are tangent at the barycentre, disc and capture ring fully inside every band,
-  radial from that planet's star) in addition to own Earth + satellites.
-  Enemies inside the band get -30% energy production; no stacking, own
-  band cancels. Bands render as a faint owner-colour annulus with dashed
-  edges; planet disc takes the owner shade/ring (neutral grey/white).
+- **Planets = vision territory + anchor charging.** 3 planets per star
+  (A1-A3/B1-B3); A1 owned by Sirius A, B1 by Sirius B, A2/A3/B2/B3 neutral;
+  all capturable including A1/B1. A captured planet gives the owner's whole
+  team FOV over its whole orbit band (planet 1: 4950-9115, 2: 9115-13651,
+  3: 13651-18000; band width proportional to radius+1000, radius 452/581/516
+  = widths 4165/4536/4349, orbits 7033/11383/15825 at band centres, star
+  separation/boundary 36000, radial from that planet's star) in addition to
+  own Earth + satellites. Enemies inside the band get -30% energy
+  production; no stacking, own band cancels.
+- **Charging:** holding A1/A2/A3 charges your own Aegis/Lance/Crown. Phase 2
+  at 180s cumulative held, phase 3 at 480s. NO phase down: losing the planet
+  pauses charging, banked charge kept 100%, enemy holder charges their own
+  matching anchor. Destruction time x1/1.25/1.5 by phase. Mechanisms:
+  Aegis P1 pulse push 2194/6s, P2 + thruster-spool suppression cap 40% 3s,
+  P3 double-wave shockwall (wave2 +1.2s r3072, enemy projectiles crossing
+  lose 50% speed); Lance P1 single 90, P2 twin piercing 65+33, P3 split
+  volley 3x45; Crown energy P1 aura 1600 own battery +40/s, P2 2600 +80/s
+  + repair 5 HP/s + enemy drain 60/s, P3 nova 45s (6s capture shield
+  halving anchor progress + push). Crown lock overrides phase:
+  locked/invulnerable/dormant regardless of banked charge until Aegis+Lance
+  destroyed or 45:00 forced unlock; earned phase activates on unlock.
+- **Closing:** 44:00 warning; 45:00 A1/A2/B1/B2 explode (occupants ejected,
+  150 damage, legacy dashed orbit rings remain), Crown forced unlock,
+  Aegis/Lance phases freeze, A3 keeps charging. 45:00-48:00 smoothstep
+  separation 36000->18414, boundary follows, A3 orbit 15825->7033, band
+  4858-9207 (width kept 4349), shared client/Worker ephemeris with angle
+  integral; comet tails, contracting rings + ghost trails, legacy rings
+  faint for the rest of the match.
 - **Spawn** is always the home belt 4200-4800 (outside outer anchor 3871,
-  below band-1 inner radius 4950, well inside A1/B1 orbit 7078), at the belt
-  position furthest from existing Earths (enemies weighted double), with
-  correct orbital velocity. Join + respawn, humans + bots, online +
-  sandbox. No forward respawn, planet score or refuel.
-- **Capture:** Earths only in the ring (drones/satellites/moons neither
-  capture nor stall). Contribution 1x at spawn mass to 3x at max mass
-  (log scale), landed Earth x1.5, teammates diminishing
-  full/half/quarter..., total cap 4x. Both teams in ring = complete
-  stall. Planet base times at 1x: 75/90/120/180s. Planet progress is
-  reversible: owner alone rewinds at full rate, empty ring holds progress exactly (no natural decay anywhere; defenders must actively rewind),
-  neutral progress is signed (erase first, then build). 100% flips owner.
-- **Anchors = permanent siege:** Aegis outer 3871 (300s), Lance 3226
-  (420s), Crown inner 2581 (600s) at 1x. Cannot land on anchors; only
-  enemy Earths progress them; progress never rewinds/decays; owners
-  stall only by entering the ring. Crown grey/invulnerable (no progress)
-  until both Aegis and Lance of that star are destroyed. 100% destroys
-  the anchor for the match (pulse/Lance stop, wreck shown); Crown
+  below band-1 inner radius 4950), furthest from existing Earths. No
+  forward respawn, planet score or refuel.
+- **Capture:** Earths only in the ring. Contribution 1x-3x by mass, landed
+  x1.5, teammates diminishing, cap 4x. Both teams = complete stall. Planet
+  base times 75/90/120s. Owner alone rewinds, empty ring holds (no natural
+  decay), 100% flips owner.
+- **Anchors = permanent siege:** Aegis 3871 (300s), Lance 3226 (420s),
+  Crown 2581 (600s) at 1x phase 1. Progress never rewinds/decays; owners
+  stall only by entering the ring. 100% destroys for the match; Crown
   destroyed wins immediately.
-- **No team score.** Leaderboard team row: team name + 3 anchor icons
-  with progress rings (destroyed dark+X, Crown locked grey, contested
-  pulsing) + 4 planet dots. Header is Timer MM:SS only. Personal score
-  rows and individual kill rewards remain.
-- **Ending:** 60 minutes, no closing. Timeout = weighted anchor
-  progress (Aegis 100, Lance 200, Crown 300; max 600; destroyed = full;
-  exact tie = draw). Animated calculation overlay (~8s, click to skip),
-  then new match, players stay. Worker authoritative online; sandbox
-  local.
-- **Instances/timers:** fix135 deployed fresh instances
-  ARENA-20261228-FIX135 / SIRIUS-20261228-FIX135, resetting the Solar 6h
-  and Sirius 60-minute timers again (fix133 did the same). Old tabs need
-  refresh. Saved Sirius state is versioned (`ver:133`); pre-133 saves
-  never restore.
+- **No team score.** Leaderboard team row: 3 columns, anchor icon above its
+  charging planet dot; inner ring enemy capture, outer arc charge to next
+  phase, 3 phase pips, planet dot owner colour with capture conic +
+  charging pulse. Top 5 players per team + own row. Public fixed 5v5 bots
+  humans extra; Sandbox/local Assault 10v10 bots + human.
+- **Ending:** 60 minutes; timeout = weighted anchor progress
+  (100/200/300, max 600, exact tie draw). Grand 60s settlement overlay,
+  server settlement phase broadcast, then fresh match full reset.
+- **Instances/timers:** fix145 fresh ARENA-20261228-FIX145 /
+  SIRIUS-20261228-FIX145, both timers reset. Saved Sirius state `ver:145`;
+  older saves never restore.
 
 ## 1. Operating rules
 

@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-28-beta2-fix145
+
+- Sirius pace rework: 3 planets per star (A1-A3/B1-B3, A4/B4 removed), separation/boundary 36000, bands 4950-9115/9115-13651/13651-18000 (widths 4165/4536/4349 ∝ radius+1000), orbits 7033/11383/15825, capture 75/90/120s. Anchors/spawn unchanged.
+- Planet charging: holding A1/A2/A3 charges your own Aegis/Lance/Crown; phase 2 at 180s cumulative held, phase 3 at 480s; NO phase down (user-confirmed deviation from preview spec: losing the planet pauses charging, banked charge kept 100%, enemy holder charges their own matching anchor). Destruction time ×1/1.25/1.5 by phase. Phase-up grows new components out of the anchor body over ~1.5s with glow.
+- Mechanisms: Aegis P2 thruster-spool suppression (cap 40%, 3s), P3 double-wave shockwall (second wave +1.2s, radius 3072, enemy projectiles crossing lose 50% speed). Lance P2 twin piercing (65 + 33 beyond), P3 split volley 3 shards ×45. Crown energy: P1 aura 1600 own battery +40/s, P2 2600 +80/s + repair 5 HP/s + enemy drain 60/s, P3 nova every 45s (6s anchor-capture shield halving progress + outward push). Crown lock overrides phase: locked/invulnerable/dormant regardless of banked charge until Aegis+Lance destroyed or 45:00 forced unlock.
+- Closing: 44:00 warning, 45:00 A1/A2/B1/B2 explode (occupants ejected, 150 damage), Crown forced unlock, Aegis/Lance phases freeze, A3 keeps charging; 45:00-48:00 smoothstep separation 36000→18414, A3 orbit 15825→7033, band 4858-9207, shared client/Worker ephemeris (angle integral), comet tails, contracting rings with ghost trails, legacy dashed original rings remain.
+- Leaderboard columns: each anchor above its charging planet; inner ring enemy capture, outer arc charge to next phase, 3 phase pips, planet dot below with charging pulse; no numbers/words, tooltip explains.
+- Sandbox/local Assault 10v10 bots (20, human extra, 2 per role per team); public Assault unchanged fixed 5v5 bots + humans extra. Bots defend charging planets, evacuate A1/A2 before 45:00, fight A3/Crown after closing.
+- Help Sirius tab, README, DOCUMENTATION §2.1, BETA1_DESIGN aligned. Fresh ARENA/SIRIUS instances, both timers reset.
+
 ## 2026-12-28-beta2-fix144
 
 - Other Earths' thruster flame: bots and remote humans now sync thrust direction + spool, flame drawn on any Earth with a Thruster, gas and spool, only on thruster slots facing opposite thrust, same sprite/size as your own.
