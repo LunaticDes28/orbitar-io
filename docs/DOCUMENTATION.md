@@ -12,14 +12,14 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans extra on top, home-belt
-respawn, no team score (fix133 rules in §2.1). This file was last fully reconciled against code 2026-12-27; where it
-and `CHANGELOG.md`/code disagree, code + changelog win.
+respawn, no team score (fix133 rules in §2.1). This file was last fully reconciled against code 2026-12-29 (fix220);
+where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
 [`../CHANGELOG.md`](../CHANGELOG.md) ·
 [`BETA1_DESIGN.md`](BETA1_DESIGN.md)
 
-## 2.1 Sirius Assault rules (fix145 pace rework)
+## 2.1 Sirius Assault rules (fix145 pace rework, reconciled to fix219)
 
 - **Planets = vision territory + anchor charging.** 3 planets per star
   (A1-A3/B1-B3); A1 owned by Sirius A, B1 by Sirius B, A2/A3/B2/B3 neutral;
@@ -27,18 +27,21 @@ Related: [`../README.md`](../README.md) ·
   team FOV over its whole orbit band (planet 1: 4950-9115, 2: 9115-13651,
   3: 13651-18000; band width proportional to radius+1000, radius 452/581/516
   = widths 4165/4536/4349, orbits 7033/11383/15825 at band centres, star
-  separation/boundary 36000, radial from that planet's star) in addition to
+  separation 40000 (fix199), radial from that planet's star) in addition to
   own Earth + satellites. Enemies inside the band get -30% energy
   production; no stacking, own band cancels.
-- **Charging:** holding A1/A2/A3 charges your own Aegis/Lance/Crown. Phase 2
-  at 180s cumulative held, phase 3 at 480s. NO phase down: losing the planet
-  pauses charging, banked charge kept 100%, enemy holder charges their own
-  matching anchor. Charging also stalls while any enemy Earth is inside the
+- **Charging:** only your own planet charges your own anchor (A1→Aegis,
+  A2→Lance, A3→Crown; fix199 — holding the enemy planet charges nobody, it
+  only denies). Phase 2 at 180s cumulative held, phase 3 at 480s. NO phase
+  down: losing the planet pauses charging, banked charge kept 100%.
+  A Sampler landed on your own planet quickens phase charging +50% each,
+  cap x2 (fix214). Charging also stalls while any enemy Earth is inside the
   planet ring (capturing or contested) and resumes when they leave/die. Destruction time x1/1.25/1.5 by phase. Mechanisms:
   Aegis P1 pulse push 2194/6s, P2 + thruster-spool suppression cap 40% 3s,
   P3 double-wave shockwall (wave2 +1.2s r3072, enemy projectiles crossing
-  lose 50% speed); Lance P1 single 90, P2 twin piercing 65+33, P3 split
-  volley 3x45; Crown energy P1 aura 1600 own battery +40/s, P2 2600 +80/s
+  lose 50% speed); Lance P1 single 350, P2 piercing 350+175, P3 main shard
+  350 + side shards 200+200 (fix202/204; beam bypasses shields, fix211);
+  Crown energy P1 aura 1600 own battery +40/s, P2 2600 +80/s
   + repair 5 HP/s + enemy drain 60/s, P3 nova 45s (6s capture shield
   halving anchor progress + push). Crown lock overrides phase:
   locked/invulnerable/dormant regardless of banked charge until Aegis+Lance
@@ -46,15 +49,18 @@ Related: [`../README.md`](../README.md) ·
 - **Closing:** 44:00 warning; 45:00 A1/A2/B1/B2 explode (occupants ejected,
   150 damage, legacy dashed orbit rings remain), Crown forced unlock,
   Aegis/Lance phases freeze, A3 keeps charging. 45:00-48:00 smoothstep
-  separation 36000->20500, boundary follows, A3 orbit 15825->7033, band
+  separation 40000->20500, boundary follows, A3 orbit 15825->7033, band
   4858-9207 (width kept 4349), shared client/Worker ephemeris with angle
   integral; comet tails, contracting rings + ghost trails, legacy rings
   faint for the rest of the match.
 - **Spawn** is always the home belt 4200-4800 (outside outer anchor 3871,
-  below band-1 inner radius 4950), furthest from existing Earths. No
-  forward respawn, planet score or refuel.
+  below band-1 inner radius 4950). Safe-spawn picker: 300s periapsis at
+  least 2300 is a threshold, separation from other Earths decides among
+  safe spawns (fix219). No forward respawn, planet score or refuel.
 - **Capture:** Earths only in the ring. Contribution 1x-3x by mass, landed
-  x1.5, teammates diminishing, cap 4x. Both teams = complete stall. Planet
+  x1.5 (landed with Sampler 2.25x, fix213; Sirius Sampler surveys, no
+  samples/Engineering), teammates diminishing, cap 4x. Both teams =
+  complete stall. Planet
   base times 75/90/120s. Owner alone rewinds, empty ring holds (no natural
   decay), 100% flips owner.
 - **Anchors = permanent siege:** Aegis 3871 (300s), Lance 3226 (420s),
@@ -69,9 +75,13 @@ Related: [`../README.md`](../README.md) ·
 - **Ending:** 60 minutes; timeout = weighted anchor progress
   (100/200/300, max 600, exact tie draw). Grand 60s settlement overlay,
   server settlement phase broadcast, then fresh match full reset.
-- **Instances/timers:** fix145 fresh ARENA-20261228-FIX145 /
-  SIRIUS-20261228-FIX145, both timers reset. Saved Sirius state `ver:145`;
-  older saves never restore.
+- **Instances/timers:** Arena on ArenaRoom, Sirius on Room (fix189/193
+  instance names in CHANGELOG). Both mode timers only move while a human
+  is in the mode (fix219): empty Sirius pauses whole (empty >5m = fresh
+  match on join), empty Solar pauses its 6h cycle (empty >30m = fresh
+  cycle), settlement always finishes then waits paused at full time.
+  Quota discipline (fix218): no empty-room alarm, lobby state cached 5s,
+  lobby poll 6s and stops in hidden tabs, checkpoints 60s.
 
 ## 1. Operating rules
 
@@ -160,7 +170,7 @@ GitHub repo (single source)
 | Spawn planet radius | 50, grows with slots (15 Earth + 3 moon = 18 max) | OVERRIDE scale |
 | Far boundary | 50000; leaving-system damage ramps beyond it, max 100 DPS | OVERRIDE |
 | Fog/vision | World visible only inside union of own Earth + own satellite FOV (satellite 1200, stable captured 1800, drones contribute no vision and recognise targets only inside Earth body vision (satellite FOV does not guide them)); enemy satellites never shine through fog | OVERRIDE |
-| Trajectory | Gravity curve only, as if touching nothing except sun: passes through planets/moons/players/asteroids, no collision/bounce/landing markers or ghost; known-FOV bodies bend it, out-of-FOV do not; sun terminal red segment + circled red cross on sun surface r1400; horizon/far end fades, no marker; landed = no trajectory; landing light separate close-range indicator | OVERRIDE |
+| Trajectory | Gravity curve with first-impact cross only (grey): stops predicting at first body/star impact, no collision/bounce/ghost prediction; known Sirius planets always included regardless of fog (fix198); landed = no trajectory; landing light separate close-range indicator (green guarantees a gentle landing) | OVERRIDE |
 | Gravity | `g(r) = 470 / r^0.7 + 50.6·exp(-(r-575)/170)`, accumulation `g/I`, `I = 4/3` | OVERRIDE tuned; vanilla `mu=800` in ms units |
 | Entity mass | `radius² / 100 × density` | OVERRIDE, Beta 1 foundation |
 | Earth density / mass | 1.0; mass 25 at spawn → 225 at max | OVERRIDE |
@@ -193,7 +203,9 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   Mass 15 HP/s, Quantum 22 HP/s. No base heal. Heal never resurrects hp≤0.
 - Fuel capacity: **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
   Fuel drain scales with mass; Collector refuels near the star
-  (range 3400, break-even 1.0/s at Mercury orbit 2800, 1.9 at 2400, 3.0 at 2000, 12.5 cap at 1500, zero beyond 3400).
+  (range 3800, gain 1.5/s at Mercury orbit 2800 so break-even sits just
+  outside it, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800;
+  fix213 x1.5).
 - Research: 19 technologies (each unlocks exactly one building; effect only
   while that building is placed — no passive/stat-booster tier), upfront cost, no refund on cancel, paid research
   restarts free. Upgrades: 40s job, cost 4.5× minerals / 1.5× gas, converts
@@ -215,12 +227,12 @@ vanilla weapon damage was not isolated in decompilation.
 | Kinetic Turret | 15 | 0.20s | — |
 | Machine Gun | 12 | 0.12s | — |
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing |
-| Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 800mAs spike per launch, Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±130° from launcher slot normal then homing steering; 15s life, 50 HP (3 Defense hits) |
+| Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 700mAs spike per launch (fix212), Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±130° from launcher slot normal then homing steering; 15s life, 50 HP (3 Defense hits) |
 | Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1200 / stable 1800 |
 | Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > mining, never planets/satellites (only offense turrets destroy satellites); arc ±120° |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
 | Fighter Drone | 12 | 0.8s | Production 45m, 90s life, cap 3; the dedicated battle unit |
-| Energy Shield | Blocks 25% | Shield Generator building placed (Energy Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |
+| Energy Shield | Blocks 25%, except laser + Lance beams bypass it (fix211) | Shield Generator building placed (Energy Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |
 
 - Manual fire: every turret whose arc can aim at the cursor fires on its own
   cooldown. Barrel mouth and facing are calculated per slot; machine-gun twin
@@ -246,8 +258,15 @@ Shield Generator 28, drone factories 29/30, Defense Turret 31,
 Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
 Landing on a discovered planet + Sampler collects its special resource;
 5 engineers a permanent Engineering upgrade (7 planets). In-game
-**How to play** (Basics/Buildings/Research/Combat/Exploration/Records)
-is the player-facing source (concise icon rows; Sample Analysis after Optics, Electrolysis after Fuel Collection in research order/tree); **Records** holds 26 local achievements (discovery/landing/Engineering, moon, satellite, Defense, drones, shield, Electrolyser, Collector refuel, score/survival tiers, kills, Sirius planet capture/anchor destruction/match win; Sandbox excluded) plus a kills stat. In-game Help has a Sirius Assault tab (fix140). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
+**How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
+Gamemode with selectable Solar/Sirius, Records) is the player-facing
+source (concise icon rows; Sample Analysis after Optics, Electrolysis
+after Fuel Collection in research order/tree). **Records** holds 26 local
+achievements grouped Exploration/Growth/Combat and survival/Sirius
+Assault, with progress sublabels (kills, best score, longest survival,
+discoveries, Engineering, technologies, slots) and a kills stat;
+Sandbox excluded. Phone play: landscape layout, fullscreen button,
+low performance mode default on for phones (Settings toggle). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
 - Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000mAs (vanilla 1500).
@@ -304,7 +323,7 @@ diminishing returns versus VM measurement.
 - User play reports outrank builder claims. Screenshot/video evidence of a
   defect reopens the fix even if a harness passed.
 
-## 9. Known gaps (beta1)
+## 9. Known gaps (beta2)
 
 1. Bot laser asteroid pierce/block parity (worker asteroid simulation).
 2. Room-mode bot satellites/drones are abstract counts, not rendered bodies.

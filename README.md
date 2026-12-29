@@ -18,7 +18,7 @@ rockets, satellites and drones — and do not fall into the sun.
   all capturable; a captured planet reveals its whole orbit band
   4950-9115/9115-13651/13651-18000 (band width proportional to radius+1000,
   widths 4165/4536/4349, orbits 7033/11383/15825 at band centres, separation
-  36000) and enemies in the band lose 30% energy production; spawn belt
+  40000) and enemies in the band lose 30% energy production; spawn belt
   4200-4800 sits below band 1 (inner edge 4950), outside every band). Holding
   a planet charges your own anchor (A1→Aegis, A2→Lance, A3→Crown; phase 2 at
   180s held, phase 3 at 480s, no phase down, charging stalls while an enemy Earth is in the planet ring, destruction time ×1/1.25/1.5).
@@ -26,7 +26,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (locked/dormant until the other two are destroyed or 45:00 closing);
   Crown destroyed wins, otherwise weighted anchor progress (100/200/300)
   decides at 60 minutes. At 45:00 A1/A2/B1/B2 explode and the stars close
-  36000→20500 by 48:00, dragging A3/B3 to orbit 7033. No team score, no
+  40000→20500 by 48:00, dragging A3/B3 to orbit 7033. No team score, no
   forward respawn; public fixed 5v5 bots humans extra, Sandbox Assault
   10v10 bots + human, capture/ending server-run. Design history:
   [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
@@ -50,13 +50,13 @@ rockets, satellites and drones — and do not fall into the sun.
   to 150% unlocks only when falling into the sun and drains battery capacity.
 - **Fight:** hold/click to fire every turret whose arc can aim at the cursor.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
-- **Survive:** fuel always drains. A Collector refuels from around Mercury's orbit (2800) sunward,
-  break-even at Mercury orbit and stronger closer to the star, zero beyond 3400. Fuel capacity grows from
+- **Survive:** fuel always drains. A Collector refuels from just beyond Mercury's orbit sunward
+  (range 3800, break-even just outside Mercury orbit 2800, stronger closer to the star). Fuel capacity grows from
   **30 minutes at 5 slots to 60 minutes at 15 slots**.
 - **Grow:** Mass Converter / Quantum Mass Converter turn gas + energy into mass,
   slots and healing. There is no passive base heal.
 
-## Balance snapshot (beta1; CHANGELOG wins on conflict)
+## Balance snapshot (beta2; CHANGELOG wins on conflict)
 
 | System | Value |
 |---|---|
@@ -64,7 +64,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Kinetic Turret | 15 damage, 0.20s |
 | Machine Gun | 12 damage, 0.12s |
 | Laser Turret | 5 damage per 0.10s tick, 1 gas/s per laser while firing |
-| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 800mAs battery spike per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±130° from launcher, then homing steering), 15s life, 50 HP (3 Defense hits) |
+| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700mAs battery spike per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±130° from launcher, then homing steering), 15s life, 50 HP (3 Defense hits) |
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1200, stable captured orbit 1800; red dot navigating, blue dot stable (own satellites only) |
 | Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120°, range 320 + planet radius |
 | Moon | 6 roaming moons, 750 HP; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
@@ -72,10 +72,10 @@ rockets, satellites and drones — and do not fall into the sun.
 | Electrolyser | Electrolysis research → Electrolyser building: converts minerals to gas anywhere; Gas Condenser is faster inside the gas belt |
 | Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s; seeks only inside Earth body vision (satellites do not guide drones) |
 | Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit); targets only inside Earth body vision |
-| Energy Shield | Blocks 25% damage; upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
+| Energy Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
 | Converter heal | Mass 15 HP/s, Quantum 22 HP/s, gas + energy efficiency required |
 | Geothermal Plant | 180 energy at full HP → 0 at 20% HP and below |
-| Collector | Range starts at Mercury orbit 2800 (gain 1.0/s break-even), 1.9 at 2400, inner gains unchanged (3.0 at 2000, 12.5 cap at 1500), zero at 3400 |
+| Collector | Range 3800; gain 1.5/s at Mercury orbit 2800 (break-even just outside it), 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800 (fix213 x1.5) |
 | Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 mAs/s per thruster: 101%~0, 125%=125, 150%=500 |
 | Entity mass | `radius² / 100 × density`; spawn Earth mass 25, max Earth 225 |
 | Laser vs asteroids | Pierces mass ≤ 25, blocked by mass > 25 and by planets |
@@ -106,7 +106,7 @@ changes, then verified:
 
 ```sh
 # client: push to GitHub main, wait for Pages, then check build id
-curl -s https://orbitar-io.pages.dev/ | grep -o '2026-[0-9-]*-beta1-fix[0-9]*' | head -1
+curl -s https://orbitar-io.pages.dev/ | grep -o '2026-[0-9-]*-beta2-fix[0-9]*' | head -1
 curl -s https://planetar-api.tsaisteven1119.workers.dev/health
 ```
 
@@ -133,11 +133,14 @@ firing power were found, vanilla weapon damage was not isolated.
 
 ## Roadmap
 
-1. **Beta 1 Arena (live):** Mercury → Neptune, Earth-orbit spawns, moons,
-   landing/Engineering, achievements. Current work is playtest fixes
-   (trajectory/landing feel first) plus docs/achievements kept in step.
-2. **Beta 1 Solar Conquest:** two stars, two teams, capture opponent planets
-   and star, defenders force attackers into their star. Design only.
+1. **Beta 2 (live):** Solar Arena (Mercury → Neptune, moons,
+   landing/Engineering, achievements) plus Sirius Assault (60-minute
+   twin-star war). Current work is playtest fixes plus docs/achievements
+   kept in step. Both mode timers only move while a human is in the mode
+   (fix219); phones default to low performance mode with fullscreen play.
+2. **Solar Conquest:** two stars, two teams, capture opponent planets
+   and star, defenders force attackers into their star. Design only;
+   Sirius Assault shipped instead as the twin-star mode.
 3. **Later:** shared simulation core, stronger server authority, accounts/stats,
    more star systems, colonisation if it proves fun.
 
