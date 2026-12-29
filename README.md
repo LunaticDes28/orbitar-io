@@ -147,10 +147,10 @@ firing power were found, vanilla weapon damage was not isolated.
 See [`CHANGELOG.md`](CHANGELOG.md) for version history and
 [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md) for the Beta 1 plan.
 
-## Current scale (beta1)
+## Current scale (Solar Arena, beta2)
 Sun r1400; Mercury orbit 2800 r260; Venus 4000 r340; Earth spawn 5600–7200;
 Mars 9000 r300; gas belt 11000 (width 1600); Jupiter 15000 r900; Saturn
 22000 r800; Uranus 30000 r620; Neptune 40000 r600; boundary 50000
 (leaving-system damage ramps beyond it). Lobby **How to play** documents
 buildings/research/combat/exploration with icons; **Records** shows local
-play records and achievements (stored in this browser only).
+play records and 28 achievements in four groups with progress labels (stored in this browser only).

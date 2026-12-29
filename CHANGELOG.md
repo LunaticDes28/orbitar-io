@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix221
+- Achievements 26 to 28: Fully Charged (one of your Sirius anchors reaches phase 3) and Closing Stars (alive in Sirius Assault when the stars start closing at 45:00), both in the Sirius Assault group in Records. Client only, Worker unchanged at fix219.
+- Stale text fixed: in-game Beta 2 changelog trajectory line now says grey first-impact cross only (was green/red ghost disc), README current-scale heading beta1 to beta2, DOCUMENTATION proto/world headings and Records count caught up.
+
 ## 2026-12-29-beta2-fix220
 - Documentation and achievements reconciliation (client + docs, Worker unchanged at fix219): README, docs/DOCUMENTATION.md and docs/BETA1_DESIGN.md caught up to fix199-219 — Sirius separation 40000 and own-planet-only anchor charging, Lance 350/350+175/350+200+200 with shield bypass, Collector range 3800 and x1.5 gain, rocket launch 700mAs, Sirius Sampler capture/charge rules, safe-spawn threshold, paused empty-mode timers and quota discipline, phone low performance mode/fullscreen. Stale beta1 labels and the deploy grep fixed.
 - In-game help accuracy: goal text names both modes, Shield Generator help states laser/Lance beams bypass shields, Collector/Refuel help states the new break-even point, Sun Skimmer achievement text matches its trigger. Build-id meta tag was stale at fix217, now matches the client slug.

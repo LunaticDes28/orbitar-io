@@ -12,7 +12,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans extra on top, home-belt
-respawn, no team score (fix133 rules in §2.1). This file was last fully reconciled against code 2026-12-29 (fix220);
+respawn, no team score (fix133 rules in §2.1). This file was last fully reconciled against code 2026-12-29 (fix221);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -147,7 +147,7 @@ GitHub repo (single source)
   satellites/drones, projectile bodies for bot shots.
 - Validation: payload clamps, weapon slot/tech checks, damage caps, rate
   buckets (events 30/s, pair damage 600/s, received 900/s), shot relay dedup.
-- Protocol: `proto` / `minProto` in health and snapshots; Beta 1 is proto 9.
+- Protocol: `proto` / `minProto` in health and snapshots; current proto is 9.
 
 ### Known architecture limits
 
@@ -160,7 +160,7 @@ GitHub repo (single source)
 - Bot laser does not yet pierce/block on asteroids like the player laser.
   Worker asteroids are not simulated identically to client asteroids.
 
-## 3. World and physics (beta1)
+## 3. World and physics (Solar Arena)
 
 | Constant | Value | Provenance |
 |---|---|---|
@@ -261,10 +261,12 @@ Landing on a discovered planet + Sampler collects its special resource;
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
 Gamemode with selectable Solar/Sirius, Records) is the player-facing
 source (concise icon rows; Sample Analysis after Optics, Electrolysis
-after Fuel Collection in research order/tree). **Records** holds 26 local
+after Fuel Collection in research order/tree). **Records** holds 28 local
 achievements grouped Exploration/Growth/Combat and survival/Sirius
-Assault, with progress sublabels (kills, best score, longest survival,
-discoveries, Engineering, technologies, slots) and a kills stat;
+Assault (Sirius: planet capture, anchor destroyed, anchor phase 3,
+alive at the 45:00 closing, match win), with progress sublabels (kills,
+best score, longest survival, discoveries, Engineering, technologies,
+slots) and a kills stat;
 Sandbox excluded. Phone play: landscape layout, fullscreen button,
 low performance mode default on for phones (Settings toggle). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
