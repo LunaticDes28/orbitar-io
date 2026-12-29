@@ -1,4 +1,4 @@
-const BUILD='2026-12-29-beta2-fix225';
+const BUILD='2026-12-30-beta2-fix226';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -278,7 +278,7 @@ function planetStrength(p){let tur=countId(p.slots,10)+countId(p.slots,11)*2+cou
 function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l2));return Math.hypot(x1+t*dx,y1+t*dy)<SUN_R+20}
 
 // ===== Bot minimum competence parity client: gun+thruster+collect+upgrade+tech
-const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[17,1],[10,1],[4,2], /* fix139 Turbine/Extractor/Lab/Turbine/Mass Converter(5th)/Gas Condenser(6th)/Thruster(7th): Thruster in first 5 deadlocked slot growth */[18,1],[14,1],[20,1],[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[33,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
+const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[17,1],[10,1],[4,2], /* fix139 Turbine/Extractor/Lab/Turbine/Mass Converter(5th)/Gas Condenser(6th)/Thruster(7th): Thruster in first 5 deadlocked slot growth */[14,1],[18,1],[20,1] /* fix226 Battery before Collector/Rocket Launcher: capacity charges before collector deficit */,[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[33,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
 const BOT_TECH_SEQ=[1,2,10,3,16,19,5,4,6,7,11,8,9,13,14,12,15,20,17]; /* fix137 Thrusters tech third parity client */ // rockets right after lasers, mining/fighter before shields/geo/gravity
 function botCountTier(b,id){let n=countId(b.slots,id),t=id;while(UPGRADE[t]){t=UPGRADE[t];n+=countId(b.slots,t)}return n}
 function botUpgradeWant(b){b.upg=b.upg||[];if(b.upgFrom)return 0;
@@ -288,10 +288,13 @@ function botEconomyTick(b,h,eff){
  if(countId(b.slots,1)&&b.researchCd<=0&&(!b.tech.includes(10)||countId(b.slots,17))){
   for(let tid of BOT_TECH_SEQ){ /* fix180 save minerals for Thruster build once tech10 known: other research starved it past star-crash */
    if(b.tech.includes(tid))continue;
+   if(tid===10&&!countId(b.slots,4))break; /* fix226 Gas Condenser built before Thrusters research */
+   if(tid===11&&!batteryCountOf(b.slots))break; /* fix226 Battery built before Rockets research (700mAs spike) */
    let t=TECH_COST[tid];if(!t||!t[2].every(x=>b.tech.includes(x)))continue;
    if(b.min>=t[0]+30&&b.gas>=t[1]){b.min-=t[0];b.gas-=t[1];b.tech.push(tid);b.researchCd=18}
    break}}
  let empty=b.slots.indexOf(0),reserve=builtCount(b.slots)<5?10:40;
+ if(empty<0&&energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)<energyUseOf(b.slots)&&!b.upgFrom&&countId(b.slots,7)&&!(b.upg||[]).includes(7)){let c=UPGRADE_COST[7];if(b.min>=c[0]+reserve){b.min-=c[0];b.upgFrom=7;b.upgLeft=40}} /* fix226 slot-full deficit: upgrade turbine, else proceed (no deadlock) */
  if(empty>=0&&(b.fuel??1800)<600&&!countId(b.slots,18)&&b.tech.includes(16)){let bc=BLD_COST[18];if(bc&&b.min>=bc[0]&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=18;return}} /* fix179 bot fuel-death reset safeguard: emergency Collector before 30min fuel expiry (audit: resets were death/fuel, no accidental reset path) */
  let upFrom=botUpgradeWant(b),saving=upFrom&&b.min>UPGRADE_COST[upFrom][0]*.55&&(b.gas>=UPGRADE_COST[upFrom][1]*.5||countId(b.slots,4)>0);
  b.saveT=saving?(b.saveT||0)+h:0;if(b.saveT>240){saving=false;b.saveT=0}
@@ -303,8 +306,17 @@ function botEconomyTick(b,h,eff){
    let bc=BLD_COST[tier];
    if(bc&&b.min>=bc[0]+10&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tier}
    return}
+  {let capE=energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots),useE=energyUseOf(b.slots);
+   let nx=null;for(let [id,n] of BOT_WISH){if(botCountTier(b,id)>=n)continue;let wb=BLD_COST[id];if(wb&&wb[2]>0&&!b.tech.includes(wb[2])&&![4,5,17].includes(id))continue;nx=id;break}
+   let nxUse=nx?({1:30,2:30,4:40,5:50,10:10,12:20,13:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,32:50,33:40}[nx]||0):0;
+   /* fix226 compensate energy deficit before adding consumers: generation must cover use+next consumer (2 turbines=150, core use=150, Thruster+20 was eff.882/gas.926). Slot-full: upgrade turbine; cannot afford/upgrade: fall through, no deadlock. */
+   if(nx&&![7,14,16,21].includes(nx)&&capE<useE+nxUse){
+    if(botCountTier(b,7)<4){let tier=7;while((b.upg||[]).includes(tier)&&UPGRADE[tier])tier=UPGRADE[tier];let bc=BLD_COST[tier];if(bc&&b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tier}return}
+    if(!b.upgFrom&&countId(b.slots,7)&&!(b.upg||[]).includes(7)){let c=UPGRADE_COST[7];if(b.min>=c[0]+reserve){b.min-=c[0];b.upgFrom=7;b.upgLeft=40;return}}}}
   for(let [id,n] of BOT_WISH){
    if(botCountTier(b,id)>=n)continue;
+   if(id===17&&!countId(b.slots,4))return; /* fix226 condenser before thruster, hard guard */
+   if(id===20&&!batteryCountOf(b.slots))return; /* fix226 battery before rocket launcher, hard guard */
    let tier=id;while((b.upg||[]).includes(tier)&&UPGRADE[tier])tier=UPGRADE[tier];
    let wb=BLD_COST[tier];if(!wb)continue;
    if(wb[2]>0&&!b.tech.includes(wb[2])){if(id===4||id===5||id===17)return;continue} /* fix137 reserve Thruster slot parity client */
