@@ -1,3 +1,6 @@
 logs/
 metrics.json
 .wrangler/
+server/data/
+*.db-wal
+*.db-shm

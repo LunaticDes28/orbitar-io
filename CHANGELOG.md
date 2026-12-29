@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix225
+- Sirius bot early planet capture (client + Worker parity): objective steering already overrode nav movement, but nav still drained thruster gas first, so Worker bots burned 2.2 gas/s against 0.93/s income and ran dry about 57s after building their Thruster; A3/B3 bots never reached the capture ring. Nav thrust/drain is now skipped while Sirius objective steering runs (flee unchanged), and Worker objective drain is scaled by thrust fraction like the client. Harness: A2/B2 ring arrival 2/4 -> 4/4 (469-537s), A3/B3 0/4 -> 4/4 (593-713s).
+- Music scheduler freeze: after muting music or backgrounding the tab, the scheduler tried to schedule every missed bar in one tick on unmute/return (about 270 bars after 10 minutes, multi-second freeze). It now resyncs to the current time instead of catching up.
+
 ## 2026-12-29-beta2-fix224
 - Documentation and achievements catch-up to fix222/223 (client + docs, Worker unchanged at fix222): Help's Sound card is now Chat and settings, so Enter/Tab chat, automatic profanity masking, the Settings Chat On/Off toggle and the privacy policy link are discoverable in How to play (chat had no Help entry). Tycoon achievement shows live progress (best minerals held / 5,000) like the other countable achievements. In-game Beta 2 changelog date range and Gamemode wording corrected. README, docs/DOCUMENTATION.md and docs/BETA1_DESIGN.md now document chat safety/privacy and the client-only build rule (Pages carries the newest slug; the Worker may lag on client-only fixes and must match only when worker.js changes).
 
