@@ -1835,11 +1835,13 @@ let stub=ns.get(ns.idFromName(objectName.toUpperCase()));
    Worker edge so N tabs cost ~1 DO request per 5s per mode, not N per poll.
    Counts/timer may lag 5s in lobby only; join/sync paths never cached. */
 if(req.method==='GET'&&(u.pathname==='/arena/state'||u.pathname==='/sirius/state')){
- let cache=globalThis.__stateCache||(globalThis.__stateCache={});
- let hit=cache[u.pathname];
- if(hit&&now-hit.at<5000)return new Response(hit.body,{status:hit.status,headers:{...cors,'content-type':'application/json'}});
+ /* Cache API is shared per colo; a globalThis map missed across isolates. */
+ let key=new Request('https://cache.orbitar.internal'+u.pathname);
+ try{let hit=await caches.default.match(key);
+  if(hit)return new Response(await hit.text(),{status:200,headers:{...cors,'content-type':'application/json'}})}catch(e){}
  let res=await stub.fetch(req);
- if(res.status===200){let body=await res.text();cache[u.pathname]={at:now,status:200,body};
+ if(res.status===200){let body=await res.text();
+  try{await caches.default.put(key,new Response(body,{status:200,headers:{'content-type':'application/json','cache-control':'public, max-age=5'}}))}catch(e){}
   return new Response(body,{status:200,headers:{...cors,'content-type':'application/json'}})}
  return res}
 return stub.fetch(req)}} /* fix195 before quota refresh Arena borrows existing Sirius Room object memory-only; Sirius maintenance at router; automatic normal routing at cutoff */
