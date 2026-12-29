@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix218
+- Server quota burn fixed (both modes died 2026-12-28 evening on the free-tier daily caps: 124,836 Durable Object requests and 104,847 rows written against 100,000/day each; reopened 2026-12-29 about 09:55 JST when the reset took effect). Root cause: the empty Sirius room alarmed every 1 second around the clock, about 86,400 requests plus alarm writes a day before any player joined; every lobby tab also polled both mode states every 2.5 seconds. Now the Sirius bot alarm runs only while humans are present (empty bots/capture freeze, same as Solar; the match-end alarm still cycles matches), lobby state answers are cached 5 seconds at the edge, lobby polling is 6 seconds and stops in hidden tabs, and Sirius/bots checkpoints write every 60 seconds instead of 30. Client and Worker.
+
 ## 2026-12-29-beta2-fix217
 - Phone slow-motion fixed: low performance mode now catches simulation up to real time within a 26ms physics budget (was 1 step per frame when physics looked expensive, about 0.13x speed: 2 game-seconds per 15 real seconds). Physics cost meter now measures per step, not per frame. Bot brains decide at 15Hz staggered in low perf with cached thrust between decisions. FPS readout now shows sim rate (target 1.00x).
 - Thruster panel: "Power 100% · capacity depleted" now fits the phone panel fully with no layout or size change (info line font only). Client only.

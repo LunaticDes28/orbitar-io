@@ -1,4 +1,4 @@
-const BUILD='2026-12-28-beta2-fix214';
+const BUILD='2026-12-29-beta2-fix218';
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -567,7 +567,7 @@ export class Room{
       p.name,JSON.stringify(s),p.t,p.leftAt||null);
     this.stats.dbWrites++;
    }
-   if(this.dirtyBots&&!skipBots){ /* fix133 join/respawn/terminate flush skips the large bots blob; 5s alarm checkpoint still writes it */
+   if(this.dirtyBots&&!skipBots&&(force||now-(this._lastBotsFlush||0)>=60000)){this._lastBotsFlush=now; /* fix218 bots blob (multi-KB, 2 row units) at most 60s, was 30s; player rows keep 30s checkpoint */
     this.sql.exec(`INSERT INTO room_meta(key,val,updated_at) VALUES('bots',?,?)
       ON CONFLICT(key) DO UPDATE SET val=excluded.val,updated_at=excluded.updated_at`,
       JSON.stringify({bots:this.bots,botsT:this.botsT,build:BUILD}),now);
@@ -581,7 +581,7 @@ export class Room{
   try{
    // One transaction per checkpoint batch, never one write per player/event.
    if(this.sql.transactionSync)this.sql.transactionSync(write);else write();
-   this.dirty.clear();if(!skipBots)this.dirtyBots=false;this.lastFlush=now;
+   this.dirty.clear();if(!skipBots&&(force||now-(this._lastBotsFlush||0)<1000))this.dirtyBots=false;this.lastFlush=now; /* fix218 keep dirtyBots until blob actually written */
   }catch(e){this.sqlFail(e);this.log('sql_flush_fail',{reason:String(e&&e.message||e).slice(0,160)})}
  }
  wsSockets(){
@@ -597,7 +597,7 @@ export class Room{
    if(this.isSir()&&this.sir&&!arenaPriority(now))candidates.push(this.sir.ending?this.sir.ending.endAt:this.sir.t0+SIR_DUR*1000);
    if(this.isArena()&&this.arenaT0)candidates.push(this.arenaT0+21600000);
    if(hasActive)candidates.push(Math.max(now+1000,(this.lastRollup||now)+ROLLUP_MS));
-   if((this.isSir()&&this.sir&&!this.sir.ending&&!arenaPriority(now))||(this.isArena()&&hasActive))candidates.push(now+1000); /* fix175 bot sim ticks on Worker alarm 1s, independent of client sync cadence/hidden tab: bots were ~half-to-1/8 speed vs wall-clock match timer, no A2/A3 by 8-15min */
+   if(hasActive&&((this.isSir()&&this.sir&&!this.sir.ending&&!arenaPriority(now))||this.isArena()))candidates.push(now+1000); /* fix218 quota: empty Sirius room must not alarm 1s 24/7 = 86400 DO requests + setAlarm writes/day, 86% of free cap before any player; empty bots/capture freeze like Arena, match-end alarm still cycles the match */ /* fix175 bot sim ticks on Worker alarm 1s, independent of client sync cadence/hidden tab: bots were ~half-to-1/8 speed vs wall-clock match timer, no A2/A3 by 8-15min */
    let tomb=[...this.players.values()].flatMap(v=>[Math.max(v.t,v.leftAt||0)+(v.leftAt?RESTORE_MS:IDLE_MS),v.idleSince?v.idleSince+IDLE_MS:0]).filter(t=>t>now).sort((a,b)=>a-b)[0];
    if(tomb)candidates.push(tomb);
    for(let exp of this.closedSessions.values())candidates.push(exp);
@@ -1018,7 +1018,7 @@ export class Room{
  sqlFail(e){let m=String(e&&e.message||e);if(/rows read or written|free tier/i.test(m)){this.sql=null;this.log('sql_quota_off',{reason:m.slice(0,160)})}return m}
  metaGet(key){if(!this.sql)return null;try{for(let row of this.sql.exec("SELECT val FROM room_meta WHERE key=?",key)){try{return JSON.parse(row.val)}catch(e){}}}catch(e){this.sqlFail(e)}return null} /* fix194 quota error must degrade to memory-only, never 1101 arena/state */
  metaSet(key,val){if(!this.sql)return;try{this.sql.exec(`INSERT INTO room_meta(key,val,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET val=excluded.val,updated_at=excluded.updated_at`,key,JSON.stringify(val),Date.now());this.stats.dbWrites++}catch(e){this.sqlFail(e)}}
- sirPersist(force=false){if(!this.sir)return;let now=Date.now();if(!force&&now-(this._sirPersistAt||0)<30000)return;this._sirPersistAt=now;this.metaSet('sirius_state',this.sir)} /* fix194 was ~1 write/s = 86400/day, burned DO free rows-written quota */
+ sirPersist(force=false){if(!this.sir)return;let now=Date.now();if(!force&&now-(this._sirPersistAt||0)<60000)return; /* fix218 60s checkpoint */this._sirPersistAt=now;this.metaSet('sirius_state',this.sir)} /* fix194 was ~1 write/s = 86400/day, burned DO free rows-written quota */
  sirAnnounce(text,now,extra){let st=this.sir;st.ann.push({id:++st.annSeq,t:now,text,...(extra||{})});st.ann=st.ann.slice(-30);this.log('sirius_announce',{text})}
  // fix118 team kill: 15s hostile-contribution ledger per victim. On a
  // credited Sirius death the battle-score pool (300 + 8% of victim score,
@@ -1830,4 +1830,16 @@ let ns,objectName=name;
 if(isArena&&arenaPriority(now)){ns=env.ROOMS;objectName=SIRIUS_INSTANCE}
 else if(name.startsWith('SIRIUS-'))ns=env.ROOMS;
 else ns=env.ARENA_ROOMS||env.ROOMS;
-let stub=ns.get(ns.idFromName(objectName.toUpperCase()));return stub.fetch(req)}} /* fix195 before quota refresh Arena borrows existing Sirius Room object memory-only; Sirius maintenance at router; automatic normal routing at cutoff */
+let stub=ns.get(ns.idFromName(objectName.toUpperCase()));
+/* fix218 quota: lobby tabs poll both /state endpoints; cache each mode 5s at the
+   Worker edge so N tabs cost ~1 DO request per 5s per mode, not N per poll.
+   Counts/timer may lag 5s in lobby only; join/sync paths never cached. */
+if(req.method==='GET'&&(u.pathname==='/arena/state'||u.pathname==='/sirius/state')){
+ let cache=globalThis.__stateCache||(globalThis.__stateCache={});
+ let hit=cache[u.pathname];
+ if(hit&&now-hit.at<5000)return new Response(hit.body,{status:hit.status,headers:{...cors,'content-type':'application/json'}});
+ let res=await stub.fetch(req);
+ if(res.status===200){let body=await res.text();cache[u.pathname]={at:now,status:200,body};
+  return new Response(body,{status:200,headers:{...cors,'content-type':'application/json'}})}
+ return res}
+return stub.fetch(req)}} /* fix195 before quota refresh Arena borrows existing Sirius Room object memory-only; Sirius maintenance at router; automatic normal routing at cutoff */
