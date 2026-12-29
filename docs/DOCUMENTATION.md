@@ -6,13 +6,17 @@ Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
 **Current build:** beta2-fix series, protocol 9 (exact live slug: newest
-`CHANGELOG.md` entry; Pages + API `/health` must match).
+`CHANGELOG.md` entry, must match Pages; API `/health` may lag on
+client-only fixes and must match only when `worker.js` changes).
 **Status:** Beta 2 live. Solar Arena (Mercury→Neptune, moons,
 landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans extra on top, home-belt
-respawn, no team score (fix133 rules in §2.1). This file was last fully reconciled against code 2026-12-29 (fix221);
+respawn, no team score (fix133 rules in §2.1). Chat safety (profanity
+masked server+client, Settings Chat On/Off toggle) and `privacy.html`
+shipped in fix222; the fullscreen phone lobby fits without scrolling
+(fix223). This file was last fully reconciled against code 2026-12-29 (fix224);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -98,8 +102,10 @@ Related: [`../README.md`](../README.md) ·
    HP and fuel rules are identical for players and bots. Bot *behaviour*
    (aim lead, stance, navigation, sun-peaceful recoil gate) may differ.
 5. **Push and verify.** Every finished change is pushed, Worker deployed if
-   `worker.js` changed, and Pages + API build ids checked live before it is
-   reported as live. Blockers are reported immediately, never silently stalled.
+   `worker.js` changed, and Pages build id checked live (plus API `/health`
+   when the Worker changed; client-only fixes may leave it one slug behind)
+   before it is reported as live. Blockers are reported immediately, never
+   silently stalled.
 6. **Art:** m28 flat-polygon style. Symmetrical smooth buildings, flat fill,
    darker shade stroke (`shade(fill, .81)`), no near-black borders, no glossy
    sprites. Cards are square and icon-dominant; cost top-left, energy
@@ -267,8 +273,12 @@ Assault (Sirius: planet capture, anchor destroyed, anchor phase 3,
 alive at the 45:00 closing, match win), with progress sublabels (kills,
 best score, longest survival, discoveries, Engineering, technologies,
 slots) and a kills stat;
-Sandbox excluded. Phone play: landscape layout, fullscreen button,
-low performance mode default on for phones (Settings toggle). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
+Sandbox excluded. Chat: Enter opens, Tab team/all, profanity masked
+server+client (fix222), Settings Chat On/Off toggle + privacy policy
+link; Help's Chat and settings card documents it (fix224). Phone play:
+landscape layout, fullscreen button (fullscreen lobby auto-fits without
+scrolling, fix223), low performance mode default on for phones
+(Settings toggle). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
 - Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000mAs (vanilla 1500).
@@ -318,7 +328,9 @@ diminishing returns versus VM measurement.
 
 - Syntax-check client script and Worker module before push.
 - Push client to GitHub `main`; deploy Worker separately when changed.
-- Verify Pages build id and API `/health` build/proto/minProto match.
+- Verify Pages build id matches the newest slug; API `/health`
+  build/proto/minProto must match when `worker.js` changed (client-only
+  fixes may leave the Worker one slug behind, noted in CHANGELOG).
 - Comment-swallow defect class: an inline `//` comment once swallowed the
   rest of a line and silently killed collision/entity-mass code. Audits scan
   for code after `//` on the same line and verify call sites execute.

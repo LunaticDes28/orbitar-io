@@ -8,8 +8,9 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
-  newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages + API
-  `/health` before a release is called live.
+  newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
+  release is called live. Client-only fixes do not redeploy the Worker, so API
+  `/health` may report an older slug; it must match when `worker.js` changes.
 - **Status:** Beta 2 is live. Solar Arena: Mercury→Neptune solar system
   (Earth orbit is the spawn zone), moons, landing + Sampler/Engineering,
   Defense Turret fork, Electrolyser, achievements/records, 6-hour refresh.
@@ -55,6 +56,9 @@ rockets, satellites and drones — and do not fall into the sun.
   **30 minutes at 5 slots to 60 minutes at 15 slots**.
 - **Grow:** Mass Converter / Quantum Mass Converter turn gas + energy into mass,
   slots and healing. There is no passive base heal.
+- **Chat:** Enter opens chat, Tab switches team/all, Enter sends. Profanity in
+  chat and player names is masked automatically (never blocked); Settings has
+  a remembered Chat On/Off toggle and links the privacy policy (`privacy.html`).
 
 ## Balance snapshot (beta2; CHANGELOG wins on conflict)
 
@@ -110,7 +114,9 @@ curl -s https://orbitar-io.pages.dev/ | grep -o '2026-[0-9-]*-beta2-fix[0-9]*' |
 curl -s https://planetar-api.tsaisteven1119.workers.dev/health
 ```
 
-Both must report the same build before a release is called live. Syntax-check
+Pages must report the newest slug; `/health` must match it whenever
+`worker.js` changed (client-only fixes leave the Worker on its last slug).
+Syntax-check
 before every push:
 
 ```sh
@@ -137,7 +143,9 @@ firing power were found, vanilla weapon damage was not isolated.
    landing/Engineering, achievements) plus Sirius Assault (60-minute
    twin-star war). Current work is playtest fixes plus docs/achievements
    kept in step. Both mode timers only move while a human is in the mode
-   (fix219); phones default to low performance mode with fullscreen play.
+   (fix219); phones default to low performance mode with fullscreen play
+   (the fullscreen lobby fits without scrolling, fix223). Chat safety and
+   the privacy policy shipped in fix222.
 2. **Solar Conquest:** two stars, two teams, capture opponent planets
    and star, defenders force attackers into their star. Design only;
    Sirius Assault shipped instead as the twin-star mode.

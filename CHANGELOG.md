@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix224
+- Documentation and achievements catch-up to fix222/223 (client + docs, Worker unchanged at fix222): Help's Sound card is now Chat and settings, so Enter/Tab chat, automatic profanity masking, the Settings Chat On/Off toggle and the privacy policy link are discoverable in How to play (chat had no Help entry). Tycoon achievement shows live progress (best minerals held / 5,000) like the other countable achievements. In-game Beta 2 changelog date range and Gamemode wording corrected. README, docs/DOCUMENTATION.md and docs/BETA1_DESIGN.md now document chat safety/privacy and the client-only build rule (Pages carries the newest slug; the Worker may lag on client-only fixes and must match only when worker.js changes).
+
 ## 2026-12-29-beta2-fix223
 - Fullscreen phone lobby fits without scrolling (client only, Worker stays fix222). Root cause: the lobby sheet was capped at max-height:100vh with overflow-y:auto, so the dvh-sized stack (about 115dvh) became an internally scrolling box in fullscreen and the How to play / Records row sat below the fold; the auto-fit transform scaled that capped box and could never reveal the scrolled-out content. fitLobby now uncaps sheet height/overflow before measuring and scales the whole stack into the visual viewport. It also refits on fullscreenchange (previously missing) and visualViewport resize, with settle retries, so entering/exiting fullscreen recomputes against the real height.
 

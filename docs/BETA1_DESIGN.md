@@ -1,6 +1,6 @@
 # Beta 2 Design — Solar Arena + Sirius Assault (Beta 1 history inside)
 
-**Status (2026-12-29, fix220):** Beta 2 live as the beta2-fix series, protocol 9.
+**Status (2026-12-29, fix224):** Beta 2 live as the beta2-fix series, protocol 9.
 Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
 6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war;
 3 planets per star (A1-A3/B1-B3) = vision bands 4950-9115/9115-13651/
