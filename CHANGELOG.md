@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix222
+- Chat safety for portal submission (client + Worker): profanity in chat messages and player names is masked with stars on the server at ingest and again in the client on display/send, with leetspeak-lite normalisation (sh1t, f.u.c.k, fuuuck mask; Assault, class, Scunthorpe and planet names pass unchanged). Messages are never blocked; existing 120-char cap and rate limit unchanged.
+- Settings gains a Chat On/Off toggle (persisted in localStorage as orbitarChat, default on). Off hides the chat input, log and overhead bubbles, suppresses the chat blip, and Enter no longer opens chat. Takes effect immediately and survives reload.
+- New privacy.html policy page (effective 2026-12-29, no external requests), linked from Settings. Contact is via the platform game listing/developer contact; a direct contact email is still to be decided by the developer.
+- No gameplay, balance, physics or protocol change.
+
 ## 2026-12-29-beta2-fix221
 - Achievements 26 to 28: Fully Charged (one of your Sirius anchors reaches phase 3) and Closing Stars (alive in Sirius Assault when the stars start closing at 45:00), both in the Sirius Assault group in Records. Client only, Worker unchanged at fix219.
 - Stale text fixed: in-game Beta 2 changelog trajectory line now says grey first-impact cross only (was green/red ghost disc), README current-scale heading beta1 to beta2, DOCUMENTATION proto/world headings and Records count caught up.

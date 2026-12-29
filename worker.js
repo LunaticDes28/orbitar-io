@@ -1,4 +1,12 @@
-const BUILD='2026-12-29-beta2-fix219';
+const BUILD='2026-12-29-beta2-fix222';
+/* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
+const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
+const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
+const _PROF_OK=new Set(['asault','clas','clasic','asasin','bas','gras','pas','coktail','peacok','shitake','sexton','susex','esex','midlesex','dickens','scunthorpe','cumberland','cumulus','sexual','sexes']);
+function _profNorm(t){let m={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s'};let o='';for(let ch of String(t).toLowerCase()){ch=m[ch]||ch;if(ch>='a'&&ch<='z'&&o[o.length-1]!==ch)o+=ch}return o}
+function _profHit(tok){let n=_profNorm(tok);if(!n||_PROF_OK.has(n))return false;if(_PROF.has(n))return true;for(let wd of _PROF){if(n.startsWith(wd)&&['ing','ed','er','ers','es','s','y','in','a'].includes(n.slice(wd.length)))return true}for(let wd of _PROF_SUB){if(n.includes(wd))return true}return false}
+function maskProfanity(s){let out=String(s==null?'':s).replace(/[A-Za-z0-9@$]+/g,tok=>_profHit(tok)?'*'.repeat(Math.max(3,tok.length)):tok);out=out.replace(/\b(?:[A-Za-z][ ._-]){3,}[A-Za-z]\b/g,m=>_profHit(m.replace(/[^A-Za-z]/g,''))?m.replace(/[A-Za-z]/g,'*'):m);return out}
+
 const ARENA_PRIORITY_UNTIL=globalThis.__ORBITAR_ARENA_PRIORITY_UNTIL__??Date.UTC(2026,11,29,0,0,0); /* fix195 Arena priority until Cloudflare daily quota refresh 2026-12-29 00:00 UTC; Oracle Node adapter sets global 0 (no quota, both modes open) */
 const ARENA_INSTANCE='ARENA-20261228-FIX133',SIRIUS_INSTANCE='SIRIUS-20261228-FIX145';
 function arenaPriority(now){return (now||Date.now())<ARENA_PRIORITY_UNTIL}
@@ -136,7 +144,7 @@ function respawnFixedTech(deathSlots){deathSlots=deathSlots|0;return deathSlots>
 function respawnSlotsFor(d){d=Math.max(5,Math.min(MAX_SLOTS,d|0||5));return d>=15?9:5+Math.round((d-5)/3)} // death5-15 -> 5,5,6,6,6,7,7,7,8,8,9
 function respawnRetainedMass(pre,d){let rs=respawnSlotsFor(d),floor=SLOT_MASS[rs-5],cap=Math.max(floor,(SLOT_MASS[rs-4]??271854)-1);return Math.max(floor,Math.min(cap,(pre||0)*.45))} // vanilla mass retained, exactly formula slots
 function isDefaultName(n){return /^Commander(\s+\d+)?$/i.test(cleanName(n))}
-function cleanName(v){return String(v||'Commander').replace(/[<>&"'\\]/g,'').trim().slice(0,32)||'Commander'}
+function cleanName(v){return maskProfanity(String(v||'Commander').replace(/[<>&"'\\]/g,'').trim().slice(0,32))||'Commander'} /* fix222 names masked server-side */
 function stateFromPayload(p){
  const slots=cleanSlots(p.slots);
  return{x:clamp(p.x,-42000,42000,0),y:clamp(p.y,-42000,42000,0), // beyond far-damage 6000 so an ejected player can still thrust back, not clamped at the boundary
@@ -1691,7 +1699,7 @@ export class Room{
   if(!this.isArena()&&!this.isSir())existing.team=-1;
   if(this.isSir()){existing._sirT0=this.sir.t0;this.sirEnsureBots(now,false)}
   if(Array.isArray(p.chats)){this.chats=this.chats||[];
-   for(let c of p.chats.slice(0,5)){let text=String(c&&c.text||'').replace(/[<>&]/g,'').trim().slice(0,120);
+   for(let c of p.chats.slice(0,5)){let text=maskProfanity(String(c&&c.text||'').replace(/[<>&]/g,'').trim()).slice(0,120); /* fix222 chat masked server-side, never blocked */
     if(!text)continue;
     if(this.chats.filter(q=>q.from===id&&now-q.t<10000).length>=5)break;
     this.chats.push({id:String(c.id||now+Math.random()).slice(0,64),from:id,name:existing.name,team:existing.team,scope:c.scope==='team'?'team':'all',text,t:now})}
