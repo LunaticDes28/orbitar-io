@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix223
+- Fullscreen phone lobby fits without scrolling (client only, Worker stays fix222). Root cause: the lobby sheet was capped at max-height:100vh with overflow-y:auto, so the dvh-sized stack (about 115dvh) became an internally scrolling box in fullscreen and the How to play / Records row sat below the fold; the auto-fit transform scaled that capped box and could never reveal the scrolled-out content. fitLobby now uncaps sheet height/overflow before measuring and scales the whole stack into the visual viewport. It also refits on fullscreenchange (previously missing) and visualViewport resize, with settle retries, so entering/exiting fullscreen recomputes against the real height.
+
 ## 2026-12-29-beta2-fix222
 - Chat safety for portal submission (client + Worker): profanity in chat messages and player names is masked with stars on the server at ingest and again in the client on display/send, with leetspeak-lite normalisation (sh1t, f.u.c.k, fuuuck mask; Assault, class, Scunthorpe and planet names pass unchanged). Messages are never blocked; existing 120-char cap and rate limit unchanged.
 - Settings gains a Chat On/Off toggle (persisted in localStorage as orbitarChat, default on). Off hides the chat input, log and overhead bubbles, suppresses the chat blip, and Enter no longer opens chat. Takes effect immediately and survives reload.
