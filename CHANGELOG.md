@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-29-beta2-fix219
+- Both mode timers now only move while a human is in the mode. An empty Sirius Assault match pauses whole: clock, bots, capture and anchor charging freeze, the lobby shows Paused with the frozen time, and the first join resumes it. Empty over 5 minutes starts a fresh match instead of inheriting developed bots at a stale clock. An empty Solar arena pauses its 6-hour cycle the same way; empty over 30 minutes starts a fresh cycle. Settlement in both modes always finishes, then the next match/cycle waits paused at full time for its first player. Empty rooms also schedule no wake-up alarm at all.
+- Assault spawns are no longer packed together. The safe-spawn picker was maximizing orbit periapsis (up to 3800 points) while separation from other Earths was worth at most 108, so every Earth landed in the same safest arc. Safety is now a threshold (300-second periapsis at least 2300, 623 above the star surface) and separation decides among safe spawns. Match-reset test: closest same-team pair 2632 / 3215 units, minimum periapsis 2313. Client and Worker.
+
 ## 2026-12-29-beta2-fix218
 - Server quota burn fixed (both modes died 2026-12-28 evening on the free-tier daily caps: 124,836 Durable Object requests and 104,847 rows written against 100,000/day each; reopened 2026-12-29 about 09:55 JST when the reset took effect). Root cause: the empty Sirius room alarmed every 1 second around the clock, about 86,400 requests plus alarm writes a day before any player joined; every lobby tab also polled both mode states every 2.5 seconds. Now the Sirius bot alarm runs only while humans are present (empty bots/capture freeze, same as Solar; the match-end alarm still cycles matches), lobby state answers are cached 5 seconds at the edge, lobby polling is 6 seconds and stops in hidden tabs, and Sirius/bots checkpoints write every 60 seconds instead of 30. Client and Worker.
 
