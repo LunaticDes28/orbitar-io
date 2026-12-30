@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix262">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix263">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -515,7 +515,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-30-beta2-fix262';
+window.__BUILD_ID__='2026-12-30-beta2-fix263';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -3319,7 +3319,7 @@ const CHANGELOG_ERAS=[
    'Records gains eight vanilla-classic achievements with persistent counters and progress: destroy an asteroid with a Kinetic Turret, get hit by an asteroid, destroy 1,000 asteroids, crash into the sun, destroy a satellite, own 5 satellites at once, launch 100 satellites, and have a satellite crash into a planet. That makes 36 achievements in total; Sandbox still does not count.',
   'Drag-to-build: drag a building card from the Build panel onto a dashed slot on your planet or moon and release to build, with the exact cost on the ghost. Releasing anywhere else cancels, and clicking the card then a slot still works.',
   'Drag-to-destroy: drag a placed building onto the small dashed Destroy box above the fuel bar (the refund is shown inside it, and the building card snaps into it) to demolish it and recycle a quarter of its build cost. Releasing anywhere else keeps it, and a plain click just selects it.',
-  'New players get a short starting tutorial: build order, energy deficit and Battery capacity, and why gas comes before thrusters. Finish it to unlock Sirius Assault.',
+  'New players get an action-checked starting tutorial: each step has a checklist and Next stays locked until the required buildings, research or thrust action are actually done. Finish it to unlock Sirius Assault.',
   'Chat safety: profanity in chat and player names is masked on the server and in your browser, and Settings gains a Chat On/Off toggle (remembered) that hides the chat input, log and speech bubbles. A privacy policy page is linked from Settings.',
   'Sirius Assault pace rework: each star now has 3 planets (A1-A3/B1-B3) on a smaller map, and holding a planet charges your own anchor (A1 to Aegis, A2 to Lance, A3 to Crown). Three minutes held raises phase 2, eight minutes phase 3, and phases never go down: losing the planet only pauses charging while the enemy charges theirs. Anchors grow new components as they phase up and gain real mechanisms: Aegis chokes thrusters then adds a projectile-slowing shockwall, Lance pierces then splits into three shards, Crown becomes an energy anchor feeding and repairing friends, draining enemies and pulsing a protective nova, still locked until Aegis and Lance fall. At 45 minutes A1/A2/B1/B2 explode, the Crown force-unlocks, and the stars close in, dragging A3 and B3 together for the endgame. Sandbox Assault is now 10v10 bots; public Assault stays 5v5 bots with humans extra.',
   'Sirius Assault: a shared online twin-star war, 60 minutes, fixed 5v5 bots with humans joining as extra players on top. Planets are vision territory: A1/B1 start owned, every planet is capturable, and a captured planet reveals its whole orbit band to your team (bands 4950-9115/9115-13651/13651-18000 covering most of the map, band width linear in planet size (radius+1000), planet orbits exactly at band centres 7033/11383/15825, owner-colour boundary strokes) while enemies inside that band lose 30% energy production. The spawn belt (4200-4800) sits below band 1, outside every band, so losing A1 never exposes your spawn. Capture progress never decays on its own: an empty ring holds progress, so defenders must enter the ring to rewind it.',
@@ -3388,7 +3388,7 @@ function startMode(m,code){
  else setRoom(code||'')}
 
 /* fix94 gamemode box: animated Solar/Sirius preview, arrows, swipe, dots */
-function tutDone(){try{return localStorage.getItem('orbitarTutDone')==='1'}catch(e){return false}} /* fix259 Assault gate */
+function tutDone(){try{return localStorage.getItem('orbitarTutDoneV2')==='1'}catch(e){return false}} /* fix263 action-detected tutorial version: previous click-through unlock (orbitarTutDone) invalid, Sirius relocked for all until new tutorial finished; genuine finish indistinguishable, reset all */
 const MODES=[
  {title:'Solar — Arena',sub:'One star · 3 Teams · 6 hours',tag:'Grow your planet, fight together, rule the system',play:'Play',disabled:false},
  {title:'Sirius — Assault',sub:'Two stars · 2 Teams · 60 min',tag:'Planets give vision bands — destroy Aegis, Lance, Crown',play:'Play',disabled:false}];
@@ -5234,63 +5234,95 @@ let el=document.querySelector('.researchTimer');if(el)el.textContent='Researchin
  cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 })();
 requestAnimationFrame(step);
-</script><!-- fix261 starting tutorial: first-time only, no skip, must finish to unlock Sirius, ring on real HUD -->
+</script><!-- fix263 starting tutorial: action-detected, Next locked until checklist verified, no skip, versioned progress reset all, ring on real HUD -->
 <style>
 /* fix262 tutorial card top strip between resources and leaderboard: was bottom-left over the Build panel (categories/cards blocked on phone+desktop). Height capped above build panel top (39.75dvh) and planet slot ring; long step-4 body scrolls inside, Next always visible */
-#tutCard{position:fixed;left:50%;transform:translateX(-50%);top:48px;z-index:60;width:min(640px,calc(100vw - 24px));max-height:31.5dvh;background:rgba(16,22,32,.94);border:2px solid #3cb54a;border-radius:14px;padding:12px 16px 10px;color:#fff;font-family:Ubuntu,system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.55);pointer-events:auto}
+#tutCard{display:flex;flex-direction:column;position:fixed;left:50%;transform:translateX(-50%);top:48px;z-index:60;width:min(640px,calc(100vw - 24px));max-height:31.5dvh;background:rgba(16,22,32,.94);border:2px solid #3cb54a;border-radius:14px;padding:12px 16px 10px;color:#fff;font-family:Ubuntu,system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.55);pointer-events:auto}
 #tutCard[data-step="2"]{width:min(480px,calc(100vw - 24px))} /* fix262 narrower on Research step so research tabs (top-left of panel) stay clear */
 #tutCard h3{margin:0 0 6px;font-size:17px;color:#8fe388}
-#tutCard p{margin:0;font-size:14.5px;line-height:1.45;max-height:calc(31.5dvh - 96px);overflow-y:auto}
+#tutCard p{margin:0;font-size:14.5px;line-height:1.45;max-height:calc(31.5dvh - 150px);overflow-y:auto;flex:0 1 auto;min-height:0} /* fix263 body shrinks/scrolls, checklist+Next always visible */
+#tutCheck{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;flex:none}
+#tutCheck span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;border:1.5px solid #8a6d2f;color:#ffd98a;background:rgba(255,190,60,.08);white-space:nowrap}
+#tutCheck span.done{border-color:#3cb54a;color:#8fe388;background:rgba(60,181,74,.14)}
+#tutCheck span.doing{border-color:#2f9be8;color:#9fd4ff;background:rgba(47,155,232,.14)}
 #tutRow{display:flex;align-items:center;gap:10px;margin-top:12px}
 #tutDots{display:flex;gap:5px;flex:1}
 #tutDots i{width:8px;height:8px;border-radius:50%;background:#3a4656;display:block}
 #tutDots i.on{background:#3cb54a}
 #tutNext{background:#3cb54a;color:#fff;border:0;border-radius:9px;padding:9px 20px;font-weight:700;font-size:14px;cursor:pointer}
+#tutNext:disabled{background:#5a6572;color:#c8d0da;cursor:not-allowed;opacity:.75} /* fix263 Next locked grey until checklist verified */
 .tutRing{outline:3px solid #ffe45e!important;outline-offset:-7px;animation:tutPulse 1s infinite alternate} /* fix258 inset ring inside button border, never overlaps adjacent Research/Build phone */
 @keyframes tutPulse{from{outline-color:#ffe45e}to{outline-color:#ff9d2e}}
 @media (max-width:1100px){#tutCard{left:auto;right:228px;transform:none;width:min(470px,calc(100vw - 404px))}#tutCard[data-step="2"]{width:min(391px,calc(100vw - 524px))}}
-@media (pointer:coarse) and (max-height:560px){#tutCard{top:42px;max-height:calc(50dvh - 118px);padding:8px 84px 8px 12px;border-radius:10px}#tutCard h3{font-size:14px;margin-bottom:3px}#tutCard p{font-size:12px;line-height:1.32;max-height:calc(50dvh - 160px)}#tutRow{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;gap:6px;margin:0;width:68px}#tutDots{flex:none;gap:3px}#tutDots i{width:6px;height:6px}#tutNext{width:68px;padding:8px 0;font-size:13px}}
+@media (pointer:coarse) and (max-height:560px){#tutCard{top:42px;max-height:calc(50dvh - 118px);padding:6px 84px 6px 12px;border-radius:10px}#tutCard h3{font-size:14px;margin-bottom:2px}#tutCard p{font-size:12px;line-height:1.25;max-height:none}#tutCheck{flex-wrap:nowrap;overflow-x:auto;margin-top:4px;gap:4px;scrollbar-width:none}#tutCheck span{font-size:11px;padding:2px 6px}#tutRow{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;gap:6px;margin:0;width:68px}#tutDots{flex:none;gap:3px}#tutDots i{width:6px;height:6px}#tutNext{width:68px;padding:8px 0;font-size:13px}}
 </style>
-<div id=tutCard style="display:none"><h3 id=tutTitle></h3><p id=tutBody></p>
+<div id=tutCard style="display:none"><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
 <div id=tutRow><div id=tutDots></div><button id=tutNext>Next</button></div></div>
 <script>
 (function(){
 var STEPS=[
- {t:'You are a living planet',b:'Grow your planet, build on its surface, fight other planets, and finish with the highest score. This takes one minute.',ring:null},
- {t:'1 · Build your first buildings',b:'Tap <b>Build</b> and drag a building card onto a dashed slot. Start with a <b>Wind Turbine</b> (+75 energy/s), an <b>Extractor</b> (minerals) and a <b>Research Lab</b>.',ring:'buildBtn'},
- {t:'2 · Research new technology',b:'Tap <b>Research</b>. Your Lab unlocks new buildings. Research <b>Mass Conversion</b> and <b>Gas Condensation</b> early — gas first, thrusters later.',ring:'resBtn'},
- {t:'3 · Grow, and make gas',b:'Build a <b>Mass Converter</b> (gas + energy → mass, slots 5 → 15), then a <b>Gas Condenser</b>. You need gas income <b>before</b> a Thruster: flying burns gas every second.',ring:'buildBtn'},
- {t:'4 · Energy, deficit and capacity',b:'Watch the ⚡ rate. If use beats generation, the rate goes <b>red with a % fed</b>: expensive buildings eat first, so cheap buildings like your Extractor and Research Lab starve first and can stop. Compensate first — add or upgrade a <b>Wind Turbine</b> until generation covers use, <i>before</i> adding more consumers.<br><b>Capacity</b> is different: stored energy in a <b>Battery</b> (5000 mAs), filled only by surplus. It does <b>not</b> cover a deficit. A rocket launch spends <b>700 mAs</b>, thruster overdrive up to <b>500 mAs/s</b> per Thruster at 150%. Empty capacity = no rocket, no sustained overdrive. <b>Build a Battery before Rockets.</b>',ring:'energy'},
- {t:'5 · Move with thrusters',b:'Research <b>Thrusters</b>, build a Thruster, then tap <b>Thrusters</b> and drag to set thrust — release and it keeps thrusting; open the panel and drag back to the centre ring to stop. The dashed line is your path under gravity — small burns, let gravity work.',ring:'thrBtn'},
- {t:'6 · Fight and score',b:'Turrets and rockets fight for you — rockets need that charged Battery. Destroyed enemies drop shards; collect them. Bigger planet, more income, bigger target.',ring:null},
- {t:'Do not fall into the sun',b:'Your fuel always drains. Refuel with a Collector near the sun — profitable, but heat and hunters wait there. Good luck, Commander.',ring:null}
+ {t:'You are a living planet',b:'Grow your planet, build on its surface, fight other planets, and finish with the highest score. Tap <b>Build</b> to begin — Next unlocks only when each step is actually done.',ring:'buildBtn'},
+ {t:'1 · Build your first buildings',b:'Drag a building card onto a dashed slot. Build all three: <b>Wind Turbine</b> (+75 energy/s), <b>Extractor</b> (minerals) and <b>Research Lab</b>. No Lab, no Research step.',ring:'buildBtn'},
+ {t:'2 · Research new technology',b:'Tap <b>Research</b>. Research <b>Mass Conversion</b> and <b>Gas Condensation</b> — both must <b>finish</b>, starting is not done. Gas first, thrusters later.',ring:'resBtn'},
+ {t:'3 · Grow, and make gas',b:'Build a <b>Mass Converter</b> (gas + energy → mass, more slots), then a <b>Gas Condenser</b>. Gas income <b>before</b> a Thruster: flying burns gas every second.',ring:'buildBtn'},
+ {t:'4 · Energy, deficit and capacity',b:'If use beats generation, ⚡ goes <b>red with a % fed</b>: expensive buildings eat first, cheap ones starve. Add a <b>Wind Turbine</b> until net ≥ 0. <b>Capacity</b> is stored energy: research <b>Energy Storage</b> and build a <b>Battery</b> (5000 mAs) before Rockets — a launch spends 700 mAs, overdrive up to 500 mAs/s. A Battery does <b>not</b> cover a deficit.',ring:'energy'},
+ {t:'5 · Move with thrusters',b:'Research <b>Thrusters</b>, build a Thruster, tap <b>Thrusters</b> and drag to set thrust — release and it keeps thrusting. Then drag back to the centre ring to stop. Both are checked.',ring:'thrBtn'},
+ {t:'6 · Fight and score',b:'Research <b>Turrets</b>, then build a Kinetic Turret when a slot is free — rockets later need that charged Battery. Destroyed enemies drop shards; collect them.',ring:'resBtn'},
+ {t:'Do not fall into the sun',b:'Your fuel always drains. Research <b>Fuel Collection</b> so a Collector can refuel you near the sun — profitable, but heat and hunters wait there. Good luck, Commander.',ring:'resBtn'}
 ];
 var i=0,card=document.getElementById('tutCard'),started=false;
+var latch={build:false,thrustOn:false,thrustOff:false}; /* fix263 transient actions latched when observed on their step */
+function hasB(ids){try{return !!(typeof me!=='undefined'&&me&&me.slots&&ids.some(function(id){return counts(me,id)>0}))}catch(e){return false}}
+function hasT(id){try{return !!(typeof me!=='undefined'&&me&&me.tech&&me.tech.has(id))}catch(e){return false}}
+function researching(id){try{return typeof researchId!=='undefined'&&researchId===id}catch(e){return false}}
+function netOk(){try{return typeof me!=='undefined'&&!!me&&energyCap(me)-energyUse(me)>=-0.5}catch(e){return false}}
+/* fix263 required action per step, live state: demolishing unchecks, researching is not done */
+function checklist(){
+ if(i===0)return[['Open Build',latch.build]];
+ if(i===1)return[['Wind Turbine',hasB([7,8,9])],['Extractor',hasB([2,3])],['Research Lab',hasB([1])]];
+ if(i===2)return[['Research Lab',hasB([1])],['Mass Conversion',hasT(1),researching(1)],['Gas Condensation',hasT(2),researching(2)]];
+ if(i===3)return[['Mass Converter',hasB([5,6])],['Gas Condenser',hasB([4])]];
+ if(i===4)return[['Energy net ≥ 0',netOk()],['Energy Storage',hasT(5),researching(5)],['Battery',hasB([14,34])]];
+ if(i===5)return[['Lab',hasB([1])],['Thrusters',hasT(10),researching(10)],['Thruster',hasB([17])],['Thrust on',latch.thrustOn],['Thrust off',latch.thrustOff]];
+ if(i===6)return[['Research Lab',hasB([1])],['Turrets',hasT(3),researching(3)]];
+ return[['Research Lab',hasB([1])],['Fuel Collection',hasT(16),researching(16)]];
+}
+function complete(){return checklist().every(function(x){return x[1]})}
+var lastSig='';
+function update(){
+ if(card.style.display==='none')return;
+ try{
+  if(i===0&&typeof panelMode!=='undefined'&&panelMode==='build')latch.build=true;
+  if(i===5&&typeof thrust!=='undefined'){if(thrust.x||thrust.y)latch.thrustOn=true;else if(latch.thrustOn)latch.thrustOff=true}
+ }catch(e){}
+ var items=checklist(),doneAll=items.every(function(x){return x[1]});
+ var sig=i+'|'+items.map(function(x){return x[0]+(x[1]?':1':x[2]?':r':':0')}).join(',');
+ if(sig!==lastSig){lastSig=sig;
+  document.getElementById('tutCheck').innerHTML=items.map(function(x){
+   return '<span class="'+(x[1]?'done':x[2]?'doing':'')+'">'+(x[1]?'✓ ':x[2]?'◐ ':'○ ')+x[0]+(x[2]&&!x[1]?' …':'')+'</span>'}).join('');}
+ var nx=document.getElementById('tutNext');
+ nx.disabled=!doneAll; /* fix263 Next locked until required action verified, no skip, no auto-advance */
+ nx.title=doneAll?'':'Finish the checklist first';
+ nx.textContent=(i===STEPS.length-1?'Play':'Next')+(doneAll?'':' 🔒');
+}
 function show(n){i=Math.max(0,Math.min(STEPS.length-1,n));var s=STEPS[i];
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
  if(s.ring){var el=document.getElementById(s.ring);if(el)el.classList.add('tutRing')}
  document.getElementById('tutTitle').textContent=s.t;
  document.getElementById('tutBody').innerHTML=s.b;
  document.getElementById('tutDots').innerHTML=STEPS.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('');
- document.getElementById('tutNext').textContent=i===STEPS.length-1?'Play':'Next';
- card.dataset.step=i;card.style.display='block';started=true;} /* fix262 step attr for per-step card width */
-function done(){try{localStorage.setItem('orbitarTutDone','1')}catch(e){}
+ card.dataset.step=i;card.style.display='flex';started=true;lastSig='';update();} /* fix262 step attr; fix263 flex card, checklist state on show */
+function done(){try{localStorage.setItem('orbitarTutDoneV2','1');localStorage.removeItem('orbitarTutDone')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
- card.style.display='none';try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}} /* fix261 unlock Sirius immediately on finish; existing orbitarTutDone users unaffected */
-document.getElementById('tutNext').onclick=function(){i<STEPS.length-1?show(i+1):done()};
+ card.style.display='none';try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}} /* fix263 unlock Sirius only on action-detected finish */
+document.getElementById('tutNext').onclick=function(){update();if(!complete())return;i<STEPS.length-1?show(i+1):done()};
 window.__tutShow=show;window.__tutDone=done;
-/* advance on the real action too; Next always works as fallback */
-setInterval(function(){if(card.style.display!=='block'||typeof me==='undefined'||!me)return;
- try{
-  if(i===1&&me.slots&&me.slots.some(function(x){return x>0}))show(2);
-  else if(i===2&&me.tech&&me.tech.size>0)show(3);
-  else if(i===3&&typeof counts==='function'&&counts(me,5)&&counts(me,4))show(4);
-  else if(i===5&&typeof thrust!=='undefined'&&(thrust.x||thrust.y))show(6);
- }catch(e){}},700);
+window.__tutState=function(){return{step:i,items:checklist(),complete:complete(),nextDisabled:document.getElementById('tutNext').disabled}};
+setInterval(update,300); /* fix263 poll live state: checklist ticks/unchecks, Next unlocks only when verified */
 var m=location.hash.match(/tut=(\d)/);
 if(m){setTimeout(function(){var b=document.getElementById('soloBtn');if(b)b.click();
  setTimeout(function(){show(+m[1])},1200)},600)}
-else{var doneFlag=false;try{doneFlag=localStorage.getItem('orbitarTutDone')==='1'}catch(e){}
+else{var doneFlag=false;try{doneFlag=localStorage.getItem('orbitarTutDoneV2')==='1'}catch(e){}
  if(!doneFlag){var iv=setInterval(function(){
   var lob=document.getElementById('lobby');
   if(lob&&getComputedStyle(lob).display==='none'&&typeof mode!=='undefined'&&(mode==='arena'||mode==='solo'||mode==='sandbox')) /* fix259 tutorial entry is Arena, never Assault */{clearInterval(iv);setTimeout(function(){if(!started)show(0)},900)}

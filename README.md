@@ -59,7 +59,7 @@ rockets, satellites and drones — and do not fall into the sun.
   cancels). Clicking the card, then a slot, also works.
 - **Demolish:** drag a placed building onto the Destroy zone to recycle a
   quarter of its build cost; release elsewhere to keep it. New players get
-  an 8-step starting tutorial (must finish to unlock Sirius Assault) covering build order, energy
+  an 8-step action-checked starting tutorial (Next locked until each step's checklist is verified; must finish to unlock Sirius Assault) covering build order, energy
   deficit/capacity, and gas-before-thrusters.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.

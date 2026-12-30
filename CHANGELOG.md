@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix263
+
+- Tutorial action detection, all 8 steps: Next is locked (grey, disabled) until the step's required action is verified in live state, with a progress checklist on the card (pending / researching / done; demolishing unchecks). Step 1 requires Wind Turbine + Extractor + Research Lab built before the Research step; step 2 requires Mass Conversion + Gas Condensation finished (researching is not done); then Mass Converter + Gas Condenser, energy net >= 0 + Energy Storage + Battery, Thrusters researched + Thruster built + thrust set and reset to centre, Turrets researched, Fuel Collection researched. No skip, no auto-advance.
+- Tutorial progress version reset: previous click-through unlock is invalid (genuine finish indistinguishable, reset all). Sirius Assault is relocked for everyone until the new action-detected tutorial is finished (orbitarTutDoneV2).
+
 ## 2026-12-30-beta2-fix262
 
 - Tutorial card no longer blocks Build: moved from bottom-left (over the Build panel categories/cards on phone and desktop) to a top strip between resources and leaderboard, height-capped above the build panel and planet slot ring, compact Next column on phone, long step-4 body scrolls inside the card with Next always visible; Research step card narrower so research tabs stay clear. Harness (phone 915x412 + 740x360, desktop 1280x800, all 8 steps, build/research/thruster panels open): no category/card/menu/board/bars/tab centre blocked, no slot centre blocked.
