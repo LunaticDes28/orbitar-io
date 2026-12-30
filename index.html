@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix290">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix291">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -536,7 +536,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-31-beta2-fix290';
+window.__BUILD_ID__='2026-12-31-beta2-fix291';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -1717,7 +1717,7 @@ function slotLevel(mass){mass=Math.max(0,mass||0);let lvl=0;while(lvl<SLOT_MASS.
 function earthSlotCount(p){return (p.slots||[]).filter((v,i)=>!isMoonSlot(p,i)).length}function slotTarget(p){let moon=p&&Array.isArray(p.moonSlots)?Math.min(3,new Set(p.moonSlots.filter(i=>i>=0&&i<MAX_TOTAL_SLOTS)).size):0;return Math.min(MAX_TOTAL_SLOTS,slotLevel(p.mass).slots+moon)} // earth slots by mass (max15) PLUS moon 3 separate (max18 total); moon never takes earth slots
 function maxHpOf(p){return 1000+25*Math.max(0,Math.min(15,(p.slots||[]).length)-5)} // HP cap scales 1000@5slots -> 1250@15slots, +25/slot, player=bot
 function syncSlots(p){let t=slotTarget(p),_e0=p===me?earthSlotCount(p):0;while(p.slots.length<t)p.slots.push(0);if(p===me&&mode!=='menu'&&!dead&&me._slotInit&&earthSlotCount(p)>_e0)sfx('slotUp',{own:1,pri:1});if(p===me)me._slotInit=1
-while(p.slots.length>t&&!p.slots[p.slots.length-1])p.slots.pop();p.maxhp=maxHpOf(p)}
+while(p.slots.length>t&&!p.slots[p.slots.length-1]&&!isMoonSlot(p,p.slots.length-1))p.slots.pop(); /* fix291 slot cleanup never removes occupied or moon spot */p.maxhp=maxHpOf(p)}
 // Vanilla scale (decompile+VM live_804): spawn radius125, slots=trunc(r/25)=5,
 // slot distance r+35=1.28r, converter grows r 125->175 (7 slots) ->225 (9) ->350 cap.
 // Compressed map: R=10*(slots+progress to next): spawn50, 7 slots70, 9 slots90, max15 slots150.
@@ -2599,7 +2599,7 @@ function collidePlanets(a,b,dt,positionalOnly){ // DISC vs DISC only: buildings 
   }
  return true}
 function interp(o,a){let px=Number.isFinite(o.px)?o.px:o.x,py=Number.isFinite(o.py)?o.py:o.y;o.rx=Number.isFinite(o.x)?px+(o.x-px)*a:px;o.ry=Number.isFinite(o.y)?py+(o.y-py)*a:py}
-function buildDenial(id,slot){let b=BLDMAP[id];if(!b||slot<0||slot>=me.slots.length)return 'No slot there'; /* fix229 one validation source for click + drag-to-build, denial = no charge */
+function buildDenial(id,slot){if(room&&!spawnApplied)return 'Connecting — wait for your planet'; /* fix291 build before restore snapshot was overwritten by stale empty slots */let b=BLDMAP[id];if(!b||slot<0||slot>=me.slots.length)return 'No slot there'; /* fix229 one validation source for click + drag-to-build, denial = no charge */
  if(me.slots[slot])return 'Slot occupied';
  if(id===22&&isMoonSlot(me,slot))return 'Gravity Tractor: Earth only';
  if(b[6]===-1&&!(me.upgraded&&[...me.upgraded].some(k=>upgradeTarget(me,k)===id)))return 'Use Research, then Upgrades';
@@ -2612,7 +2612,7 @@ function buildDenial(id,slot){let b=BLDMAP[id];if(!b||slot<0||slot>=me.slots.len
 function buildNow(id,slot){let denial=buildDenial(id,slot);if(denial){sfx('denied',{own:1,pri:1});msg(denial,2,{dedupe:0});return false}
  let bc=buildCost(id);me.min-=bc[0];me.gas-=bc[1];me.slots[slot]=id;window.__tutBuilt={id:id,slot:slot,n:((window.__tutBuilt||{}).n||0)+1};syncSlots(me);selBuild=null;selSlot=null;sfx('build' /* fix272 tutorial build event latch */,{own:1,pri:1});renderPanel();return true}
 function demolishRefund(id,slot){let bc=buildCost(id),full=id===2&&window.__tutFullRefund===true&&!window.__tutFullRefundUsed; /* fix272 exact tutorial building slot only */return full?[bc[0],bc[1]]:[Math.floor(bc[0]/4),Math.floor(bc[1]/4)]} /* fix271 full refund guard exact: tutorial Extractor (id2) only, armed only on demolish step, once, expires on use/leaving step; Destroy box, tooltip/recycle and demolish() all read this one source, normally a quarter */
-function demolish(slot){let id=me.slots[slot];if(!id)return;if(window.__tutFullRefund===true&&id!==2){hideDragDestroy();if(typeof msg==='function')msg('[warn] Drag an Extractor onto Destroy — keep your Turbine',3,{dedupe:2000});return} /* fix289 demolish beat: wrong building (Turbine) cannot be demolished, tutorial cannot soft-lock */selOcc=null;hoverSlot=null;hideDragDestroy();document.getElementById('destroyBox').style.display='none';document.getElementById('slotTip').style.display='none';let rf=demolishRefund(id,slot),rm=rf[0],rg=rf[1],_full=id===2&&window.__tutFullRefund===true&&!window.__tutFullRefundUsed;if(_full){window.__tutFullRefundUsed=true;window.__tutFullRefund=false} /* fix271 consume the one tutorial full refund */me.min+=rm;me.gas+=rg;me.slots[slot]=0;window.__tutDemolished={id:id,slot:slot,min:rm,gas:rg,full:_full,n:((window.__tutDemolished||{}).n||0)+1}; /* fix271 tutorial detection hook: real demolish event, not state inference */syncSlots(me);selSlot=null;selBuild=null;sfx('demolish',{own:1,pri:1});renderPanel()}
+function demolish(slot){let id=me.slots[slot];if(!id)return;if(window.__tutActive&&window.__tutFullRefund!==true){hideDragDestroy();if(typeof msg==='function')msg('[warn] Keep your buildings during the tutorial',3,{dedupe:2000});return} /* fix291 tutorial demolish guard every beat, only demolish beat Extractor */if(window.__tutFullRefund===true&&id!==2){hideDragDestroy();if(typeof msg==='function')msg('[warn] Drag an Extractor onto Destroy — keep your Turbine',3,{dedupe:2000});return} /* fix289 demolish beat: wrong building (Turbine) cannot be demolished, tutorial cannot soft-lock */selOcc=null;hoverSlot=null;hideDragDestroy();document.getElementById('destroyBox').style.display='none';document.getElementById('slotTip').style.display='none';let rf=demolishRefund(id,slot),rm=rf[0],rg=rf[1],_full=id===2&&window.__tutFullRefund===true&&!window.__tutFullRefundUsed;if(_full){window.__tutFullRefundUsed=true;window.__tutFullRefund=false} /* fix271 consume the one tutorial full refund */me.min+=rm;me.gas+=rg;me.slots[slot]=0;window.__tutDemolished={id:id,slot:slot,min:rm,gas:rg,full:_full,n:((window.__tutDemolished||{}).n||0)+1}; /* fix271 tutorial detection hook: real demolish event, not state inference */syncSlots(me);selSlot=null;selBuild=null;sfx('demolish',{own:1,pri:1});renderPanel()}
 const TREE={17:[630,190],1:[0,120],2:[0,300],3:[210,10],10:[210,100],4:[210,190],16:[210,280],5:[210,460],6:[420,190],8:[420,370],15:[420,460],7:[630,10],11:[630,100],9:[630,280],12:[840,10],13:[840,190],14:[840,100],19:[210,370],20:[630,370]}; // vanilla research layout live_430: name/icon/costs only, no descriptions; late techs right column so everything visible
 const TECH_SPR={1:'b5',2:'b4',3:'b10',4:'b13',5:'b14',6:'b15',7:'b12',8:'b16',9:'b19',10:'b17',11:'b20',12:'techShield',13:'droneMine',14:'droneFight',15:'b21',16:'b18',17:'b22',19:'b32',20:'b33'};
 function name2(n){let w=n.split(' ');if(w.length<2)return n;let k=w.length===2?1:w.length-1;return w.slice(0,k).join(' ')+'<br>'+w.slice(k).join(' ')} // fix268 two-line titles, never three: every multi-word name splits at a word boundary so no line is squeezed/clipped on phone cards
@@ -3770,7 +3770,7 @@ async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
   let q=j.you;
   me.x=me.px=me.rx=q.x;me.y=me.py=me.ry=q.y;me.vx=q.vx;me.vy=q.vy;
   me.hp=q.hp;me.min=q.min;me.gas=q.gas;me.shieldOn=!!q.shieldOn;me.score=q.score;
-  if(q.slots){me.slots=q.slots;if(Array.isArray(q.moonSlots))me.moonSlots=q.moonSlots;if(me.moonSlots&&me.moonSlots.length&&!myMoon){myMoon=MOONS.find(m=>!m.owner)||MOONS[0];myMoon.owner=me;if(Number.isFinite(q.moonPhase))myMoon.phase=q.moonPhase;else if(Number.isFinite(q.moonAng))myMoon.phase=q.moonAng-simTime*MOON_OMEGA;me.moonPhase=myMoon.phase;if(q.moonHp!=null)myMoon.hp=q.moonHp}if(q.labUp)me.labUp=new Set(q.labUp);syncSlots(me)}
+  if(q.slots){let _localBuilt=(me.slots||[]).filter(Boolean).length,_qBuilt=q.slots.filter(Boolean).length;if(_localBuilt>_qBuilt){q={...q,slots:me.slots,min:me.min,gas:me.gas,mass:me.mass,tech:[...me.tech]}} /* fix291 wake stale snapshot never deletes locally built Turbine/Converter */me.slots=q.slots;if(Array.isArray(q.moonSlots))me.moonSlots=q.moonSlots;if(me.moonSlots&&me.moonSlots.length&&!myMoon){myMoon=MOONS.find(m=>!m.owner)||MOONS[0];myMoon.owner=me;if(Number.isFinite(q.moonPhase))myMoon.phase=q.moonPhase;else if(Number.isFinite(q.moonAng))myMoon.phase=q.moonAng-simTime*MOON_OMEGA;me.moonPhase=myMoon.phase;if(q.moonHp!=null)myMoon.hp=q.moonHp}if(q.labUp)me.labUp=new Set(q.labUp);syncSlots(me)}
   if(q.tech)me.tech=new Set(q.tech);me.mass=Math.max(15625,q.mass||15626);adoptRespawnProg(q);
   if(q.fuel!==undefined){fuelEndAt=performance.now()+q.fuel*1000;lastFuelShown=Infinity}
   researchId=q.research||0;
@@ -5470,14 +5470,14 @@ var idx=0,card=document.getElementById('tutCard'),started=false,enteredAt=0,entr
 function cur(){return STEPS[idx]}
 function isDemolish(){return cur().id==='4'}
 function syncState(){
- if(hasB([2,3]))L.extractor=true;
- if(countB(7)+countB(8)+countB(9)>=1)L.turbine=true;
- if(countB(2)+countB(3)>=2)L.extractor2=true;
- if(hasB([1]))L.lab=true;if(hasT(1))L.massRes=true;if(hasT(2))L.gasRes=true;
- if(hasB([5,6]))L.converter=true;if(hasB([4]))L.condenser=true;
- if(hasT(5))L.storageRes=true;if(hasB([14,34]))L.battery=true;
- if(hasT(10))L.thrRes=true;if(hasB([17]))L.thruster=true;
- if(countB(7)+countB(8)+countB(9)>=2)L.turbine2=true;
+ /* fix291 build latches follow presence, disappeared building unchecks Next */
+ L.extractor=hasB([2,3]);L.turbine=countB(7)+countB(8)+countB(9)>=1;
+ L.extractor2=countB(2)+countB(3)>=2||(L.demolish&&hasB([2,3]));
+ L.lab=hasB([1]);if(hasT(1))L.massRes=true;if(hasT(2))L.gasRes=true;
+ L.converter=hasB([5,6]);L.condenser=hasB([4]);
+ if(hasT(5))L.storageRes=true;L.battery=hasB([14,34]);
+ if(hasT(10))L.thrRes=true;L.thruster=hasB([17]);
+ L.turbine2=countB(7)+countB(8)+countB(9)>=2;
  if(cur().id==='0'&&inBuild())L.build=true;
  try{var _tl=Math.hypot(thrust.x,thrust.y);if((cur().id==='15b'||cur().id==='15c')&&_tl>.05)L.thrustOn=true;if(cur().id==='15c'&&L.thrustOn&&_tl<=.05)L.thrustOff=true}catch(e){}
  /* upgradeFrom is set only in doUpgrade confirm after paying (index.html renderPanel), never on card select; latch Turbine upgrade only */
@@ -5586,10 +5586,10 @@ function show(n){
  window.__tutFullRefund=(isDemolish()&&!window.__tutFullRefundUsed);
  if(isDemolish()){window.__tutEntryDemolishN=(window.__tutDemolished||{}).n||0;if(!window.__tutFullRefundUsed){L.demolish=false;L.fullRefund=false}}
  var tc=document.getElementById('tutCount');if(tc)tc.textContent=(idx+1)+' / '+STEPS.length;
- card.dataset.step=s.id;card.style.display='flex';document.body.classList.add('tutOpen');started=true;update();
+ window.__tutActive=true;card.dataset.step=s.id;card.style.display='flex';document.body.classList.add('tutOpen');started=true;update();
 }
 function done(){
- window.__tutFullRefund=false;
+ window.__tutActive=false;window.__tutFullRefund=false;
  try{if(typeof msg==='function')msg('Tutorial complete — Sirius Assault unlocked',4,{dedupe:0})}catch(e){}
  try{localStorage.setItem('orbitarTutDoneV3','1');localStorage.removeItem('orbitarTutDone');localStorage.removeItem('orbitarTutDoneV2')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
