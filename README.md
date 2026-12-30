@@ -7,8 +7,8 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** Pages serves fix235 and the Worker fix235 (checked
-  2026-12-30). Fix229-235 are live on Pages (drag-to-build, 36 achievements, death-drop
+- **Live vs local:** Pages serves fix236 and the Worker fix235 (checked
+  2026-12-30). Fix229-236 are live on Pages (drag-to-build, 36 achievements, death-drop
   fuel, persistent vanilla thruster, true vanilla Destroy box + phone panel
   fit, strict vanilla energy priority solver, lobby
   no longer simulates gameplay behind the main page, transparent Destroy

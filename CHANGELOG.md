@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix236
+- Drag ghost square card geometry (client only, Worker unchanged at fix235): the dragged building card (destroy and build) now uses the exact build-list card geometry — square aspect ratio, border, radius, sprite and name font all proportional to card size, phone build ghost matching the 13.5dvh phone build card, destroy ghost sized square to fit inside the Destroy frame with its dashed border visible. Category colour retained, ok/bad shown as outline only.
+
 ## 2026-12-30-beta2-fix235
 - Lobby no longer simulates gameplay (client + Worker terminate hardening): the physics step returns immediately in menu mode, so a roaming moon drifting through the menu planet's capture field can no longer toast "Need Gravity Manipulation tech" / "Build a Gravity Tractor" / moon limit/cooldown on the main page, and no collisions, discovery, sampling, damage or economy run behind the lobby. In-game behaviour unchanged. Destroy box is now the vanilla transparent dotted frame (near-see-through interior, thick dark-red dashes), the drag ghost (destroy and build) uses the normal building category colour (Extractor purple) with ok/bad shown as outline, and phone upgrade/build card border, radius, sprite and font scale proportionally with the shrunk cards. Worker: terminate is accepted with a valid token even after session rotation, so a sole human returning to the lobby pauses Sirius immediately instead of holding a zombie record to the 20-minute idle kick.
 

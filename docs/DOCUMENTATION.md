@@ -29,8 +29,9 @@ vanilla energy priority solver (expensive eat first, cheap starve to 0%,
 battery surplus-only) in fix234 client + Worker, and the lobby
 no-gameplay-simulation guard, transparent Destroy frame,
 category-colour drag ghost and proportional phone panel strokes in
-fix235 client + Worker terminate hardening — Pages live slug
-fix235, Worker fix235, checked 2026-12-30.
+fix235 client + Worker terminate hardening and square
+proportional drag-ghost card geometry in fix236 client — Pages live slug
+fix236, Worker fix235, checked 2026-12-30.
 This file was last fully reconciled against code 2026-12-30 (fix235);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
