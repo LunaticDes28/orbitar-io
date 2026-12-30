@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix258';
+const BUILD='2026-12-30-beta2-fix260';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -450,6 +450,8 @@ function sirStarAt(team,mt){let sep=sirSepAt(mt),a=6.283185307*mt/SIR_ROT+(team?
  let x=Math.cos(a)*sep/2,y=Math.sin(a)*sep/2,sep2=sirSepAt(mt+1),a2=6.283185307*(mt+1)/SIR_ROT+(team?0:Math.PI);
  return{x,y,vx:Math.cos(a2)*sep2/2-x,vy:Math.sin(a2)*sep2/2-y,sep,ang:a}}
 function sirStarDist(x,y,mt){let d=1e18;for(let t=0;t<2;t++){let s=sirStarAt(t,mt||0);d=Math.min(d,Math.hypot(x-s.x,y-s.y))}return d}
+function sirFreshV(v){return v&&(!v.slots||v.slots.every(x=>!x))&&(v.mass||15626)<=16000&&(!v.tech||v.tech.length===0)} /* fix260 */
+function sirEnemyBelt(x,y,team,mt){if(team!==0&&team!==1)return false;let o=sirStarAt(team,mt),e=sirStarAt(1-team,mt);return Math.hypot(x-o.x,y-o.y)>10000&&Math.hypot(x-e.x,y-e.y)<6000} /* fix260 fresh planet in enemy belt = spawn bug */
 function sirAccel(x,y,mt,inertia){let gx=0,gy=0;for(let t=0;t<2;t++){let s=sirStarAt(t,mt||0),dx=s.x-x,dy=s.y-y,d=Math.hypot(dx,dy)||1,k=SIR_SCALE*gravG(Math.max(d/SIR_SCALE,1500))/(d*(inertia||1));gx+=k*dx;gy+=k*dy}return[gx,gy]}
 function sirCirc(r){return Math.sqrt(SIR_SCALE*gravG(Math.max(r/SIR_SCALE,1500))*r/MOMENTUM_INERTIA)}
 function sirBodyAt(sys,i,mt){let d=SIR_BODY_DEF[i],base=SOLAR_BODIES[i],r=sirOrbitR(i,mt);
@@ -591,7 +593,7 @@ export class Room{
    for(let id of this.dirty){
     let p=this.players.get(id);
     if(!p){this.sql.exec('DELETE FROM players WHERE id=?',id);this.stats.dbWrites++;continue}
-    let s=publicPlayer(p);delete s.id;delete s.name;delete s.spawnIndex;delete s.score;
+    let s=publicPlayer(p);delete s.id;delete s.name;delete s.spawnIndex;delete s.score;s._resetT0=p._resetT0||0; /* fix260 reset flag survives DO eviction/deploy */
     this.sql.exec(`INSERT INTO players(id,token_hash,session,seq,spawn_idx,respawn_cnt,name,state_json,last_seen,left_at)
       VALUES(?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(id) DO UPDATE SET token_hash=excluded.token_hash,session=excluded.session,
@@ -1652,7 +1654,7 @@ export class Room{
    }
   }
   if(p.join&&this.isSir())this.sirResume(now);if(p.join&&this.isArena())this.arenaResume(now); /* fix219 first human starts the clock */
-  let spawn=null,restore=null,accepted=[],renamedFrom='';
+  let spawn=null,restore=null,accepted=[],renamedFrom='',forceReset=false; /* fix260 */
   if(isNew){
    id=randomId();
    while(this.players.has(id))id=randomId();
@@ -1670,6 +1672,7 @@ export class Room{
 
   if(this.isSir()&&existing&&existing._resetT0&&this.sir&&existing._resetT0===this.sir.t0)p.respawn=true; /* fix258 just reset-placed: fresh home spawn, no restore extrapolation from stale timestamp */
   let _ex0=!isNew?extrapolated(existing,now,this.room,this.sir&&this.sir.planets):null;
+  if(_ex0&&p.join&&this.isSir()&&sirFreshV(existing)&&sirEnemyBelt(_ex0.x,_ex0.y,existing.team,this.sirElapsed(now)))p.respawn=true; /* fix260 fresh restore in enemy base: fresh home spawn */
   if(_ex0&&p.join&&(_ex0.hp<=0||(this.isSir()?(sirStarDist(_ex0.x,_ex0.y,this.sirElapsed(now))<2258||Math.hypot(_ex0.x,_ex0.y)>sirFarAt(this.sirElapsed(now))):(sunTouch(_ex0)||Math.hypot(_ex0.x,_ex0.y)<2200))))p.respawn=true; // dead/sun-crashed cached state: fresh spawn, never restore crash
   if(!isNew&&p.join&&!p.respawn){
    // Commit extrapolated restore state before responding: no snap-back.
@@ -1704,6 +1707,7 @@ export class Room{
    if(!isNew&&!p.respawn&&existing.upgChoice&&[11,31].includes(existing.upgChoice[10]|0)){let _lock=existing.upgChoice[10]|0;st.upgChoice={10:_lock};if(!st.upg.includes(10))st.upg.push(10);st.slots=st.slots.map(id=>(id===11||id===31)?_lock:id);if(st.upgFrom===10&&st.upgTo!==_lock){st.upgFrom=0;st.upgTo=0;st.upgLeft=0}} // fork lock-in permanent: server ignores later switch attempts, converts other path to chosen
    if(p.respawn){st.fuel=1800;st.upgChoice={};st.upg=[];st.upgFrom=0;st.upgTo=0;st.upgLeft=0}
    if(existing.respawnProg&&st.respawnProg){st.respawnProg.spent=Math.max(existing.respawnProg.spent||0,st.respawnProg.spent||0);st.respawnProg.milestones=(existing.respawnProg.milestones||0)|(st.respawnProg.milestones||0)} // anti-farming: spent/milestones monotonic server-side
+   if(this.isSir()&&!isNew&&!p.join&&!p.respawn&&sirFreshV(existing)&&sirFreshV(st)&&sirEnemyBelt(st.x,st.y,existing.team,this.sirElapsed(now))&&!sirEnemyBelt(existing.x,existing.y,existing.team,this.sirElapsed(now))){st.x=existing.x;st.y=existing.y;st.vx=existing.vx;st.vy=existing.vy;forceReset=true} /* fix260 reject fresh teleport into enemy base, force client adopt home state */
    let _prevHp=existing.hp;
    let _idleSince=p.idle?(existing.idleSince||now):0;Object.assign(existing,st,{id,t:now,session,seq,spawnIndex:idx,leftAt:0,closedSession:'',idleSince:_idleSince});
    if(this.isSir()&&!isNew&&!p.respawn&&_prevHp>0&&existing.hp<=0){this.sirEnsure(now);
@@ -1735,7 +1739,7 @@ export class Room{
   this.dirty.add(id);
   this.flushSql(!!(isNew||p.join||p.respawn),true); /* fix133 prompt join/respawn: player row only, bots blob on checkpoint */
   await this.scheduleAlarm(now);
-  let out=this.snapshot(now,id,{spawn,restore,replaced:false,stale:false,
+  let out=this.snapshot(now,id,{spawn,restore,replaced:false,stale:false,...(forceReset?{resetMatch:true}:{}), /* fix260 */
    events:this.eventsFor(id,now),updateAvailable,wakeAge,proto:PROTO_VER,
    ...(renamedFrom?{renamedFrom}:{}),...(issuedToken?{authToken:issuedToken}:{})});
   if(out.you)this.stats.ages.push(out.you.age||0);

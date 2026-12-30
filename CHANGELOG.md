@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix260
+
+- Sirius spawn enemy-base hardening (fix258 insufficient): root paths were local reset() team0 placing Sirius B players in Sirius A before the server snapshot, plus unguarded restore/wake/no-spawn snapshot adoption. Public Sirius no longer local-places; fresh-planet enemy-belt positions are rejected/home-placed on client restore/wake/presence and Worker join (fresh home respawn) and sync (teleport rejected, force adopt home); developed planets in enemy territory restore normally. Reset flag persists across Durable Object eviction. Harness: Worker fresh B in A respawns distB 4716, sync teleport rejected, developed restore kept; client guard distOwn 4200.
+- Sirius Assault locked until the tutorial is finished or explicitly skipped: lobby Sirius preview/title/Play grey with reason, Solar Arena is the tutorial entry, explicit Skip tutorial link in locked lobby, startMode guard covers Play/Enter/deep-link/rejoin (sandbox exempt).
+
 ## 2026-12-30-beta2-fix258
 
 - Sirius spawn opponent-base fix: match reset re-placed players at home belt but kept stale last-sync timestamp, so join-restore extrapolated up to 20 minutes of gravity from the fresh spawn and could land in the enemy system. Reset now stamps placed players fresh, reset-placed joiners always take a fresh home spawn, extrapolation match clock is elapsed at last sync (not wall now), bot placement uses paused elapsed. Client spawn/reset adoption validates distance to own star (nearest-star check accepted enemy belt). Harness: existing Sirius B joiner ages 60-3600s all spawn distB 4800, new player own belt 4200.
