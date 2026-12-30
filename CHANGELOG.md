@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix266
+
+- Tutorial card phone clipping fixed, full surface audit (lobby, all 8 tutorial steps, HUD, build categories/cards, research tabs; phone 915x412 + desktop 1280x800, rendered size/clipping/overlap/icon numbers): phone card height cap was 88px, clipping the body on every step (scrollHeight/clientHeight 46/26, step 4 91/26), and the checklist was nowrap with hidden horizontal scroll, hiding Gas Condensation on step 2 (359/291) and Thrust off on step 5 (389/370). Checklist now wraps, phone card max-height is 100dvh-132px (card x217+ never overlaps categories/cards at x<100, bottom stays above the menu). Desktop step-2 card narrowed 480 to 430px, clearing the Engineering research tab (was 782px2 overlap). Lobby/HUD/cards/icons measured clean on both sizes, no oversized icons.
+
 ## 2026-12-30-beta2-fix265
 
 - Phone lobby huge chevron/lock icons fixed: a phone media rule `#lobby .sheet svg{width:120px;height:86px}` (descendant selector, meant for the logo) also sized the mode chevrons and the Locked button lock icon to 120x86 on phone landscape. Changed to child selector `#lobby .sheet>svg`, and `.oi` icons now carry a max-width/max-height 1.25em cap so a broad svg rule cannot blow them up again (Help resource icons 52px/44px font and 76px/64px font stay under the cap). Icon-size audit harness phone 915x412 + desktop 1280x800 across lobby locked, Records badges, tutorial/build/HUD/broadcast: before, phone chevrons+lock 120x86; after, phone chevron 13.8px, lock 18px, desktop chevron 21.1px, lock 21px, no oversized icon anywhere, 0 exceptions.
