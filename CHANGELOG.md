@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix250
+
+- Vanilla redraw: option card 8dvh / category 9.875dvh fixed stack, bottom-aligned text, plain cost/energy labels, sprite 73% of card; terrain one dominant ocean (largest sea ~73% median) plus 1-2 small patches, sea touches rim.
+- Slot frame floats like vanilla: centre R+21.1, dash 0.32 / gap 0.111 of frame, grey RGB 101 rounded caps, faint interior shade; building ring stays R+14.
+- Destroy drag ghost 9.5dvh covering the box, sprite 73%, border shade x0.81; leaderboard flat vanilla panel 21.75dvh, green header, grey body, flat rows, own row yellow.
+
 ## 2026-12-30-beta2-fix249
 
 - Vanilla formula set: slot ring fixed R+14 (vanilla R+35 x0.4 scale) so empty frame and building stay aligned at every planet size, Worker parity for slot geometry/ground sink/muzzle; turret muzzle comment-swallowed `lat` bug fixed.
