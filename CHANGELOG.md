@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix240
+- Main-page team-count labels (client only, Worker unchanged at fix235): Solar mode subtitle now reads "One star · 3 Teams · 6 hours" (Red/Blue/Green) and Sirius "Two stars · 2 Teams · 60 min", replacing the generic "Team arena"/"Team assault" wording. Timer and player counts on the mode cards unchanged, no layout change.
+
 ## 2026-12-30-beta2-fix239
 - Electrolyser resequenced + Gravity Tractor reference (client only, Worker unchanged at fix235): Resources build order now Extractor, Gas Condenser, Electrolyser, Mass Converter, Collector, Mining Drone Factory (display order only, no id/cost/rate/prereq change). Electrolyser tooltip states exact conversion (2 minerals/s into 1.5 gas/s, 50 energy/s, anywhere, Electrolysis research) and card label shows short rate. Gravity Tractor stays after Thruster in Tech (Gravity Manipulation requires Magnetism+Thrusters); tooltip now states captures 1 roaming moon (+3 slots), Earth slot only, disabled while landed, 60 energy/s, card label shows moon +3 slots. Build and research cards get a custom description popover (desktop hover/focus, phone long-press, drag cancels) with exact numbers for all 29 buildings and 19 research cards; resource words in the popover render as HUD icons (cyan mineral hexagon, green gas pentagon, yellow energy bolt, battery capacity) with numbers adjacent and plain text retained in the aria-label. Phone popover shrunk to 238px/11px. No balance change.
 
