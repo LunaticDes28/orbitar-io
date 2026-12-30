@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix237
+- Phone Destroy scale, build panel fit, HUD typography (client only, Worker unchanged at fix235): phone Destroy frame shrinks 88px (21% of 412px height) to 16.5dvh (68px, 16.5%), ghost 72px to 13.1dvh (54px, build-card size), refund and Destroy label proportional; invisible drop pad grows 18px to 28px so the thumb target stays 124px wide. Desktop Destroy unchanged (76px frame, 64px ghost at 1280x800). Phone build panel: category buttons and cards 11.5dvh, one unwrapped card row, cost/energy labels inside the open-row margin, panel anchored above the menu buttons, so Combat/Energy/Resources/Tech and all card labels are fully inside 915x412 and 800x360. HUD typography unified on Ubuntu 700: Star system/Solar (and Sirius A/B) were weight 400, Destroy/refund weight 800, chat bubble and tutorial card system-ui; all now Ubuntu 700 with the same outline treatment as the Commander nameplate and card names.
+
 ## 2026-12-30-beta2-fix236
 - Drag ghost square card geometry (client only, Worker unchanged at fix235): the dragged building card (destroy and build) now uses the exact build-list card geometry — square aspect ratio, border, radius, sprite and name font all proportional to card size, phone build ghost matching the 13.5dvh phone build card, destroy ghost sized square to fit inside the Destroy frame with its dashed border visible. Category colour retained, ok/bad shown as outline only.
 
