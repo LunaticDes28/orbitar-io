@@ -19,10 +19,13 @@ shipped in fix222; the fullscreen phone lobby fits without scrolling
 (fix223). Bot build-order guards (Gas Condenser before Thrusters, Battery
 before Rockets, deficit compensation) shipped in fix226 (Worker slug),
 the 8-step starting tutorial in fix227, and vanilla drag-to-destroy
-(demolish recycles a quarter of build cost) in fix228 — Pages live slug
-fix228, checked 2026-12-30. Local fix229-231 (drag-to-build, 36
-achievements, death-drop fuel split) are committed but gated, not live.
-This file was last fully reconciled against code 2026-12-30 (fix231 local);
+(demolish recycles a quarter of build cost) in fix228, drag-to-build in
+fix229, 36 achievements in fix230, death-drop fuel split in fix231, and
+the persistent vanilla thruster vector in fix232 (drag to set, release
+keeps thrusting with panel closed, drag back into the 18% centre ring or
+tap the centre to reset to zero; no stop pill/button) — Pages live slug
+fix232, Worker fix226, checked 2026-12-30.
+This file was last fully reconciled against code 2026-12-30 (fix232);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·

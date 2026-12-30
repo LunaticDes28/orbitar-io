@@ -7,10 +7,10 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** Pages serves fix228 and the Worker fix226 (checked
-  2026-12-30). Local fix229-231 (drag-to-build, 36 achievements, death-drop
-  fuel) are committed but gated, not live, until push approval; text below
-  marked with those fix numbers describes the local build.
+- **Live vs local:** Pages serves fix232 and the Worker fix226 (checked
+  2026-12-30). Fix229-232 (drag-to-build, 36 achievements, death-drop fuel,
+  persistent vanilla thruster) are live on Pages; the Worker stays at fix226
+  because those fixes are client-only.
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
@@ -57,8 +57,11 @@ rockets, satellites and drones — and do not fall into the sun.
   deficit/capacity, and gas-before-thrusters.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
-- **Move:** drag in the Thrusters panel. Thrust burns gas. Emergency overdrive
-  to 150% unlocks only when falling into the sun and drains battery capacity.
+- **Move:** drag in the Thrusters panel to set direction and power, then
+  release — thrust stays on with the panel closed, like the original, and
+  keeps burning gas. Open the panel and drag back into the centre ring (or
+  tap the centre) to reset thrust to zero. Emergency overdrive to 150%
+  unlocks only when falling into the sun and drains battery capacity.
 - **Fight:** hold/click to fire every turret whose arc can aim at the cursor.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
 - **Survive:** fuel always drains. A Collector refuels from just beyond Mercury's orbit sunward
