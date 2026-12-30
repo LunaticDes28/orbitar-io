@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix280
+
+- Fullscreen button clear of bottom-right tutorial card: phone landscape card overlapped fullscreen x860-905 y313-358; while tutorial is open (body.tutOpen) fullscreen moves above card (phone bottom134 y233-278 gap8, desktop/tablet bottom170), returning after tutorial. Full HUD audit found/fixed: step-4 card width391 overlapped fuel/health bars (now 262, gap37), portrait Destroy zone overlapped card (card bottom240, gap7). Every HUD element vs card overlap0 phone/portrait/desktop measured.
+- Duplicate connections killed: pagehide always sends leave beacon incl. bfcache-persisted (mobile browser close kept idle planet counted 20m); same-device return adopts newest dead identity (alive-locked never adopted) instead of spawning duplicate Commander; Worker heartbeat expiry: silent >30s becomes restore tombstone, socket/idle no longer counts, lobby humans=heartbeat-live (tombstones excluded). Worker redeployed fix280; Arena counts verified dropping.
+
 ## 2026-12-30-beta2-fix279
 
 - Tutorial card bottom-right compact above fuel/health, planet/slots/Build/Destroy clear; content scrolls internally (body/checklist/wait), Next fixed visible. Chat unlocks only after tutorial finished (Enter does not open chat input before orbitarTutDoneV2). Overlap audit phone/portrait/desktop.

@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix274';
+const BUILD='2026-12-30-beta2-fix280';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -667,6 +667,9 @@ export class Room{
     this.players.delete(k);this.respawns.delete(k);this.dirty.add(k);
     if(v.session){this.recordClosed(k+'\0'+v.session,now+RESTORE_MS);this.recordClosed('\0'+v.session,now+RESTORE_MS);this.closeSocketsFor(k,v.session,4001)}
     this.log('idle_kick',{id:k,idleMs:now-v.idleSince,activeN:this.active(now).length});continue}
+   if(!v.leftAt&&now-v.t>30000){ /* fix280 heartbeat expiry: closed browser/idle ghost silent >30s becomes restore tombstone, stops counting/visible; hidden tab syncs 3s so live idle unaffected */
+    v.leftAt=v.t+30000;v.closedSession=v.session;this.dirty.add(k);this.closeSocketsFor(k,v.session,4001);
+    this.log('heartbeat_expire',{id:k,silentMs:now-v.t,idle:!!v.idle});}
    let limit=v.leftAt?RESTORE_MS:(v.idle||sockIds.has(k)?IDLE_MS:RESTORE_MS);
    if(now-Math.max(v.t,v.leftAt||0)>limit){ // restore window from leave time, not last sync
     this.players.delete(k);this.dirty.add(k);this.log('expire',{id:k,idle:!!v.idle,activeN:this.active(now).length})}}
@@ -677,8 +680,8 @@ export class Room{
   for(let[k,exp]of this.closedSessions)if(now>exp)this.closedSessions.delete(k);
  }
  socketIds(){let now=Date.now();if(this._sockCache&&now-this._sockCache.at<100)return this._sockCache.ids;let ids=new Set();for(let ws of this.wsSockets()){try{let a=ws.deserializeAttachment();if(a&&a.id)ids.add(a.id)}catch(e){}}this._sockCache={at:now,ids};return ids} /* fix144 100ms cache: active() called ~6x/message, each deserialized every socket */
- active(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>
-  (v.leftAt?now-v.leftAt<=RESTORE_MS:(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS)))} // idle kept 20m continuous, then kicked
+ active(now){return[...this.players.values()].filter(v=>
+  (v.leftAt?now-v.leftAt<=RESTORE_MS:(!v.idleSince||now-v.idleSince<=IDLE_MS)&&now-v.t<=30000))} /* fix280 heartbeat: socket-open/idle no longer counts silent >30s; idle kept 20m only while syncing */
  nameActive(now){return[...this.players.values()].filter(v=>!v.leftAt&&now-v.t<=20000)} /* fix183 name reserved only by a player syncing in last 20s: terminated/idle/zombie session never locks name 20m */
  maybeRollup(now){
   if(!this.lastRollup){this.lastRollup=now;return}
@@ -1084,7 +1087,7 @@ export class Room{
   let text=vName+' down'; /* fix133 no team score */
   this.sirAnnounce(text,now,{kind:'teamkill',victim:vName,team:killer.team,cause:cause||'direct',shares:shares.map(s=>({name:s.name,share:s.share,team:s.team}))});
   this.sirPersist();return shares}
- humanCount(now){let sockIds=this.socketIds();return[...this.players.values()].filter(v=>!v.leftAt&&(!v.idleSince||now-v.idleSince<=IDLE_MS)&&(now-v.t<=ACTIVE_MS||(sockIds.has(v.id)||v.idle)&&now-v.t<=IDLE_MS)).length} /* fix219 a human in the mode: connected/idle-kept, not left/restore */
+ humanCount(now){return[...this.players.values()].filter(v=>!v.leftAt&&(!v.idleSince||now-v.idleSince<=IDLE_MS)&&now-v.t<=30000).length} /* fix280 heartbeat expiry counts */
  sirElapsed(now){let st=this.sir;if(!st)return 0;return Math.max(0,((st.pausedAt||now)-st.t0)/1000)} /* fix219 match clock freezes while empty */
  sirResume(now){let st=this.sirEnsure(now);if(!st||st.ending)return st;this._sirUnpause(now);st=this.sir;st.lastHumanAt=now;return st}
  _sirUnpause(now){let st=this.sir;if(!st||st.ending)return st;
@@ -1777,7 +1780,7 @@ export class Room{
    return Response.json({service:'sirius',build:BUILD,reset:!!canReset,...this.sirPublic(now2)},{headers:cors})}
   if(parts[0]==='arena'&&parts[1]==='state'){
    let now2=Date.now(); /* read-only lobby poll, see sirius/state fix133 */
-   let _hum=this.active(now2).length,_bots=this.bots?this.bots.length:0; /* fix146 Arena lobby counts, active humans idle<=20m */
+   let _hum=this.humanCount(now2),_bots=this.bots?this.bots.length:0; /* fix280 lobby humans = heartbeat-live, tombstones/idle ghosts excluded (active() included restore tombstones) */
    return Response.json({service:'arena',build:BUILD,instance:this.room,...this.arenaEnsure(now2),counts:{total:_hum+_bots,humans:_hum,bots:_bots}},{headers:cors})}
   let now=Date.now();this.cleanup(now);
   if((req.headers.get('Upgrade')||'').toLowerCase()==='websocket'){this.advanceBots(now);this.maybeRollup(now);

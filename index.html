@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix279">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix280">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -533,7 +533,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-30-beta2-fix279';
+window.__BUILD_ID__='2026-12-30-beta2-fix280';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -1506,10 +1506,12 @@ async function claimIdentity(roomKey){
    if(e)pick={id:e.id,token:e.token,name:NAME_DIRTY?inputName:baseName(e)};
   }
   if(!pick){
-   // No dead[0] hijack: a closed tab's identity is never adopted by a new
-   // tab. Only this tab's own sessionStorage identity restores (reload);
-   // every other tab is a fresh player with its exact requested name.
-   pick={id:'',token:'',name:inputName,pendingNew:true};
+   /* fix280 same-device return adopts newest dead identity (lock free, seen
+      within idle 20m): closed mobile browser + reopen spawned duplicate
+      Commander beside idle ghost. Alive-locked identities never adopted. */
+   let dead=entries.filter(v=>!alive.has(v.id)&&now-v.lastSeen<=1200000).sort((a,b)=>b.lastSeen-a.lastSeen)[0];
+   if(dead)pick={id:dead.id,token:dead.token,name:NAME_DIRTY?inputName:baseName(dead)};
+   else pick={id:'',token:'',name:inputName,pendingNew:true};
   }
   if(pick.id){
    // Acquire the alive lock INSIDE the allocation mutex, before writing the
@@ -1583,7 +1585,7 @@ function terminateConnection(forget=false){
  SESSION_ID='s'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
  if(forget)forgetClaimedIdentity();
  releaseIdentity();CLIENT_ID='';CLIENT_TOKEN=''}
-addEventListener('pagehide',e=>{identityHeartbeat(true);if(e.persisted){syncNet(true)}else{sendLeave(false,true);releaseIdentity()}}); // bfcache/idle tab stays present; real unload leaves
+addEventListener('pagehide',e=>{identityHeartbeat(true);sendLeave(false,true);if(!e.persisted)releaseIdentity()}); /* fix280 pagehide always leave-beacon incl bfcache persisted: mobile browser close kept idle planet counted 20m, refresh spawned duplicate Commander; pageshow reconnect restores tombstone identity */
 addEventListener('pageshow',e=>{if(!e.persisted||!room||netHalted)return;
  netState='idle-reset';hasNetSnap=false;lastBoardHtml='';bots=[];remotes=[];serverJoinTime=0;
  prevSession=SESSION_ID;
@@ -5353,6 +5355,10 @@ requestAnimationFrame(step);
 #tutCheck{display:flex}
 @media (max-height:560px) and (max-width:1100px){#tutCard{right:8px;bottom:8px;width:262px;max-height:118px;padding:6px 72px 6px 10px}#tutScroll{max-height:106px}#tutCheck{display:flex}}
 @media (orientation:portrait) and (max-width:700px){#tutCard{left:auto;right:12px;top:auto;bottom:190px;width:calc(100vw - 24px);max-height:132px}#tutScroll{max-height:116px}#tutCheck{display:flex}}
+/* fix280 fullscreen button clear of bottom-right tutorial card: phone landscape card x645-907 y286-404 (915x412) overlapped fsBtn x860-905 y313-358; while tutorial open fsBtn sits above card bottom134 (y233-278, gap8), card/bars/Destroy/chat geometry unchanged. Portrait card bottom190 vs fsBtn bottom52 h46 gap92; desktop fsBtn hidden (phone only). */
+body.tutOpen.phone.inGame #fsBtn{bottom:170px} /* desktop/tablet phone-class: card h<=150 bottom12, fs above it */
+@media (max-height:560px) and (max-width:1100px){body.tutOpen.phone.inGame #fsBtn{bottom:134px}#tutCard[data-step]{width:262px} /* fix280 step4 data-step width391 overlapped fuel/health bars x516-608; 262 => x645 bars right608 gap37 */ }
+@media (orientation:portrait) and (max-width:700px){body.tutOpen.phone.inGame #fsBtn{bottom:52px}#tutCard{bottom:240px} /* fix280 portrait Destroy y682-786 overlapped card y643-725; card bottom240 => y593-675 gap7, bars y754 clear */}
 
 </style>
 <div id=tutCard style="display:none"><div id=tutScroll><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
@@ -5421,7 +5427,7 @@ function applyRing(){var t=null;try{t=ringTarget()}catch(e){}
 function update(){
  if(card.style.display==='none')return;
  try{
-  if(typeof mode!=='undefined'&&mode==='sandbox'){card.style.display='none';window.__tutFullRefund=false;return} /* fix272 sandbox exempt, never auto-completes */
+  if(typeof mode!=='undefined'&&mode==='sandbox'){card.style.display='none';document.body.classList.remove('tutOpen');window.__tutFullRefund=false;return} /* fix272 sandbox exempt, never auto-completes */
   var lob=document.getElementById('lobby');
   if((typeof dead!=='undefined'&&dead)||(lob&&getComputedStyle(lob).display!=='none'))window.__tutFullRefund=false; /* fix272 full refund expires on death/menu */
   /* fix275 detect fulfilled earlier: state presence is proof prior spend/wait happened */
@@ -5471,12 +5477,12 @@ function show(n){i=Math.max(0,Math.min(STEPS.length-1,n));var s=STEPS[i];window.
  document.getElementById('tutTitle').textContent=s.t;
  document.getElementById('tutBody').innerHTML=s.b.replace('[en]',OI.en).replace('[arr]',OI.arr);
  document.getElementById('tutDots').innerHTML=STEPS.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('');
- card.dataset.step=i;card.style.display='flex';started=true;lastSig='';update();}
+ card.dataset.step=i;card.style.display='flex';document.body.classList.add('tutOpen');started=true;lastSig='';update();}
 function done(){window.__tutFullRefund=false;
  try{if(typeof msg==='function')msg('Tutorial complete — Sirius Assault unlocked',4,{dedupe:0})}catch(e){} /* fix272 planet kept, earned progression */
  try{localStorage.setItem('orbitarTutDoneV2','1');localStorage.removeItem('orbitarTutDone')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
- card.style.display='none';try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}}
+ card.style.display='none';document.body.classList.remove('tutOpen');try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}}
 document.getElementById('tutNext').onclick=function(){update();if(!complete())return;i<STEPS.length-1?show(i+1):done()};
 window.__tutShow=show;window.__tutDone=done;
 window.__tutState=function(){return{step:i,items:checklist(),complete:complete(),nextDisabled:document.getElementById('tutNext').disabled}};
