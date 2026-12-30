@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix254
+
+- Leaderboard own row reverted to pre-fix250 original: translucent gold background rgba(255,216,61,.28), 2px gold outline, weight 900, team-colour name; solid yellow pill and black text removed, team left bar retained.
+
 ## 2026-12-30-beta2-fix253
 
 - Original leaderboard restored (client only, Worker fix249): translucent dark panel, pill rows, translucent header, replacing the flat vanilla-grey board. Team left bar fixed (fix250 `border:none!important` had killed the inline team border): Sirius blue/gold, Solar red/blue/green, own row yellow with dark text plus team bar, names nowrap ellipsis, phone panel fit landscape and portrait.
