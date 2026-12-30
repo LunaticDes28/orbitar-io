@@ -23,9 +23,10 @@ the 8-step starting tutorial in fix227, and vanilla drag-to-destroy
 fix229, 36 achievements in fix230, death-drop fuel split in fix231, and
 the persistent vanilla thruster vector in fix232 (drag to set, release
 keeps thrusting with panel closed, drag back into the 18% centre ring or
-tap the centre to reset to zero; no stop pill/button) — Pages live slug
-fix232, Worker fix226, checked 2026-12-30.
-This file was last fully reconciled against code 2026-12-30 (fix232);
+tap the centre to reset to zero; no stop pill/button), and the true
+vanilla square Destroy box + phone panel fit in fix233 — Pages live slug
+fix233, Worker fix226, checked 2026-12-30.
+This file was last fully reconciled against code 2026-12-30 (fix233);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
