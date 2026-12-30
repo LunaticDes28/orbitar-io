@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix269
+
+- Tutorial step 1 wording: removed the "No Lab, no Research step" sentence (user decision); the step still requires Wind Turbine, Extractor and Research Lab on the checklist before Next unlocks. Tutorial text audit of all 8 steps: no other slogans found; step 5 checklist label normalised from "Lab" to "Research Lab" to match the other steps.
+
 ## 2026-12-30-beta2-fix268
 
 - Build card name clipping fixed with one general formula, no per-name hacks: every multi-word building name splits into two lines at a word boundary, and fitCardNames sets font = min(base, innerWidth / widestLineWidthPerPx) with the widest line measured on canvas at 100px in the actual font/weight (build cards, drag ghost, upgrade and help cards, phone + desktop; refits after Ubuntu loads). The fix256 scaleX(.68) squeeze is gone (Extractor looked distorted; Satellite/Rocket/Geothermal/Shield names overflowed the phone card by 4-6px per side and Observatory overflowed desktop by 5.3px). Phone build cards enlarged 8dvh to 12dvh so the formula keeps longest names readable (phone fonts 6.21-8.5px, desktop 7.8-12px). Harness phone 915x412 + desktop 1280x800, all 4 categories (22 cards) + drag ghost for all 29 buildings: card overflow 0, scroll overflow 0, transform none everywhere, min text-to-card-edge gap phone 3.2px / desktop 5px, 0 exceptions.
