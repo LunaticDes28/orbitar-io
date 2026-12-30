@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix279
+
+- Tutorial card bottom-right compact above fuel/health, planet/slots/Build/Destroy clear; content scrolls internally (body/checklist/wait), Next fixed visible. Chat unlocks only after tutorial finished (Enter does not open chat input before orbitarTutDoneV2). Overlap audit phone/portrait/desktop.
+
 ## 2026-12-30-beta2-fix278
 
 - Tutorial card text wraps, never truncates: all 14 step bodies shortened (max 44 chars), phone/portrait body two lines, no ellipsis clipping by Next. Demolish gate: one demolish of any Extractor during the step refunds full 50 once and unlocks Next regardless of Extractor count 1-5 (was exact armed slot only, 3-Extractor players had to remove wrong ones first); Next enabled only when demolish+full-refund latch truly complete. Audit counts1-5, syntax both scripts.

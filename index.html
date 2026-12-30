@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix278">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix279">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -533,7 +533,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-30-beta2-fix278';
+window.__BUILD_ID__='2026-12-30-beta2-fix279';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -3618,7 +3618,7 @@ try{let savedName=sessionStorage.getItem('planetarTabName');if(savedName)documen
 let chatScope='all';
 addEventListener('keydown',e=>{
  let inp=document.getElementById('chatInput');
- if(e.key==='Enter'&&document.activeElement!==inp&&mode!=='menu'){if(!CHAT_ON)return;inp.style.display='block';inp.focus();e.preventDefault();return} /* fix222 Enter must not open hidden chat */
+ if(e.key==='Enter'&&document.activeElement!==inp&&mode!=='menu'){if(!CHAT_ON)return;try{if(localStorage.getItem('orbitarTutDoneV2')!=='1')return}catch(_e){} /* fix279 chat unlocks only after tutorial finished */inp.style.display='block';inp.focus();e.preventDefault();return} /* fix222 Enter must not open hidden chat */
  if(document.activeElement===inp){
   if(e.key==='Tab'){chatScope=chatScope==='all'?'team':'all';inp.placeholder='Chat ('+chatScope+') — Enter send, Tab team/all';e.preventDefault()}
   else if(e.key==='Enter'){let text=maskProfanity(inp.value.trim()).slice(0,120); /* fix222 own chat masked before send */inp.value='';inp.style.display='none';inp.blur();
@@ -5346,9 +5346,17 @@ requestAnimationFrame(step);
 #tutCard p{white-space:normal;overflow:hidden;text-overflow:clip;max-height:32px}
 @media (max-height:560px) and (max-width:1100px){#tutCard{max-height:76px}#tutCard p{white-space:normal;max-height:28px;overflow:hidden;text-overflow:clip}}
 @media (orientation:portrait) and (max-width:700px){#tutCard{max-height:86px}#tutCard p{white-space:normal;max-height:28px;overflow:hidden;text-overflow:clip}}
+/* fix279 card bottom-right above fuel/health, internal scroll, Next fixed; chat locked until tutorial done */
+#tutCard{left:auto;right:12px;top:auto;bottom:12px;transform:none;width:min(340px,calc(100vw - 24px));max-height:150px;padding:8px 76px 8px 12px;overflow:hidden}
+#tutScroll{overflow-y:auto;max-height:134px;min-height:0;scrollbar-width:thin}
+#tutCard p{max-height:none;overflow:visible}
+#tutCheck{display:flex}
+@media (max-height:560px) and (max-width:1100px){#tutCard{right:8px;bottom:8px;width:262px;max-height:118px;padding:6px 72px 6px 10px}#tutScroll{max-height:106px}#tutCheck{display:flex}}
+@media (orientation:portrait) and (max-width:700px){#tutCard{left:auto;right:12px;top:auto;bottom:190px;width:calc(100vw - 24px);max-height:132px}#tutScroll{max-height:116px}#tutCheck{display:flex}}
+
 </style>
-<div id=tutCard style="display:none"><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
-<div id=tutWait style="margin-top:8px;font-size:12.5px;font-weight:700;color:#9fd4ff"></div><div id=tutRow><div id=tutDots></div><button id=tutNext>Next</button></div></div>
+<div id=tutCard style="display:none"><div id=tutScroll><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
+<div id=tutWait style="margin-top:8px;font-size:12.5px;font-weight:700;color:#9fd4ff"></div></div><div id=tutRow><div id=tutDots></div><button id=tutNext>Next</button></div></div>
 <script>
 (function(){
 var STEPS=[ /* fix277 split one action/fact per step, short card; sequence/resource gate/earlier-fulfilled preserved */
