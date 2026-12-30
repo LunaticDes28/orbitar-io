@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix283
+
+- Tutorial pointer redesign: highlight ring + short label/arrow at target (Build/category/card/research/upgrade), tiny bottom-right progress/Next only, no paragraph box. Battery/Thrusters/Fight fact steps removed; final action Upgrade Turbine (225, +100 energy, wait ETA, earlier fulfilled counts), then Play closes and unlocks Sirius + chat.
+
 ## 2026-12-30-beta2-fix282
 
 - Tutorial fact steps no longer say Tutorial complete: Battery/Thrusters labelled Later fact, not owned/complete; only final Play finishes, unlocks Sirius + chat.

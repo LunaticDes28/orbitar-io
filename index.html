@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix282">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-30-beta2-fix283">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -534,7 +534,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-30-beta2-fix282';
+window.__BUILD_ID__='2026-12-30-beta2-fix283';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -5360,9 +5360,15 @@ requestAnimationFrame(step);
 body.tutOpen.phone.inGame #fsBtn{bottom:170px} /* desktop/tablet phone-class: card h<=150 bottom12, fs above it */
 @media (max-height:560px) and (max-width:1100px){body.tutOpen.phone.inGame #fsBtn{bottom:134px}#tutCard[data-step]{width:262px} /* fix280 step4 data-step width391 overlapped fuel/health bars x516-608; 262 => x645 bars right608 gap37 */ }
 @media (orientation:portrait) and (max-width:700px){body.tutOpen.phone.inGame #fsBtn{bottom:52px}#tutCard{bottom:240px} /* fix280 portrait Destroy y682-786 overlapped card y643-725; card bottom240 => y593-675 gap7, bars y754 clear */}
+/* fix283 pointer tutorial: label at target, tiny progress/Next only, no paragraph box */
+#tutCard{width:auto;max-height:none;padding:6px 8px}#tutScroll{display:none}#tutRow{position:static;transform:none;flex-direction:row;width:auto;align-items:center;gap:8px}
+#tutPointer{position:fixed;z-index:61;max-width:230px;background:rgba(16,22,32,.95);border:2px solid #3cb54a;border-radius:10px;padding:6px 9px;color:#fff;font:700 12.5px Ubuntu,system-ui,sans-serif;line-height:1.3;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#tutPointer:after{content:'';position:absolute;left:50%;margin-left:-7px;border:7px solid transparent}
+#tutPointer.above:after{top:100%;border-top-color:#3cb54a}#tutPointer.below:after{bottom:100%;border-bottom-color:#3cb54a}
+@media (orientation:portrait) and (max-width:700px){#tutCard{bottom:190px;width:auto}}
 
 </style>
-<div id=tutCard style="display:none"><div id=tutScroll><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
+<div id=tutPointer style="display:none"></div><div id=tutCard style="display:none"><div id=tutScroll><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
 <div id=tutWait style="margin-top:8px;font-size:12.5px;font-weight:700;color:#9fd4ff"></div></div><div id=tutRow><div id=tutDots></div><button id=tutNext>Next</button></div></div>
 <script>
 (function(){
@@ -5378,12 +5384,10 @@ var STEPS=[ /* fix277 split one action/fact per step, short card; sequence/resou
  {t:'8 · Mass Converter',b:'Build <b>Mass Converter</b> (75). Grows slots.'},
  {t:'9 · Gas Condenser',b:'Build <b>Gas Condenser</b> (75) for gas income.'},
  {t:'10 · Power back up',b:'Build second <b>Turbine</b> (25).'},
- {t:'Later · Battery',b:'Later: Battery 5000 mAs before Rockets.'},
- {t:'Later · Thrusters',b:'Later: Thrusters burn gas. Centre stops.'},
- {t:'Fight and fuel',b:'Later: Turrets fight, fuel drains.'}
+ {t:'11 · Upgrade Turbine',b:'Research, Upgrades: <b>Turbine</b> (225). +100 energy.'}
 ];
 var i=0,card=document.getElementById('tutCard'),started=false;
-var latch={build:false,extractor:false,turbine:false,extractor2:false,demolish:false,fullRefund:false,lab:false,massRes:false,gasRes:false,converter:false,condenser:false,turbine2:false};
+var latch={build:false,extractor:false,turbine:false,extractor2:false,demolish:false,fullRefund:false,lab:false,massRes:false,gasRes:false,converter:false,condenser:false,turbine2:false,upgrade:false};
 var DEMOLISH_STEP=4; /* fix275 condition fulfilled earlier counts: existing building/research/energy state at step entry or any poll = done green, no wait; wait/ETA only for missing items that must accumulate/pay during step */
 function hasB(ids){try{return !!(typeof me!=='undefined'&&me&&me.slots&&ids.some(function(id){return counts(me,id)>0}))}catch(e){return false}}
 function countB(id){try{return counts(me,id)}catch(e){return 0}}
@@ -5402,7 +5406,7 @@ function checklist(){
  if(i===8)return[['Converter',latch.converter]];
  if(i===9)return[['Condenser',latch.condenser]];
  if(i===10)return[['Slot 6',typeof me!=='undefined'&&!!me&&me.slots.length>=6],['Turbine 2',latch.turbine2],['Net above 0',latch.turbine2&&netOk()]];
- if(i===11)return[['Later fact',true]];if(i===12)return[['Later fact',true]];return[['Play unlocks Sirius + chat',true]]; /* fix282 fact steps never claim complete/owned; only final Play finishes */
+ return[['Upgrade started',latch.upgrade]]; /* fix283 no fact steps; upgrade action closes tutorial */
 }
 function complete(){return checklist().every(function(x){return x[1]})}
 var lastSig='';
@@ -5421,6 +5425,7 @@ function ringTarget(){ /* fix277 ring follows current actionable target only; Bu
  if(i===8)return latch.converter?null:buildT('Resources',5);
  if(i===9)return latch.condenser?null:buildT('Resources',4);
  if(i===10)return latch.turbine2||(typeof me!=='undefined'&&me&&me.slots.length<6)?null:buildT('Energy',7);
+ if(i===11){if(latch.upgrade)return null;var du=document.getElementById('doUpgrade');if(du)return du;var tu=document.getElementById('tabUpg');if(tu&&typeof panelMode!=='undefined'&&panelMode==='research')return tu;return document.getElementById('resBtn')}
  return null;}
 function applyRing(){var t=null;try{t=ringTarget()}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){if(e!==t)e.classList.remove('tutRing')});
@@ -5428,7 +5433,7 @@ function applyRing(){var t=null;try{t=ringTarget()}catch(e){}
 function update(){
  if(card.style.display==='none')return;
  try{
-  if(typeof mode!=='undefined'&&mode==='sandbox'){card.style.display='none';document.body.classList.remove('tutOpen');window.__tutFullRefund=false;return} /* fix272 sandbox exempt, never auto-completes */
+  if(typeof mode!=='undefined'&&mode==='sandbox'){card.style.display='none';document.getElementById('tutPointer').style.display='none';document.body.classList.remove('tutOpen');window.__tutFullRefund=false;return} /* fix272 sandbox exempt, never auto-completes */
   var lob=document.getElementById('lobby');
   if((typeof dead!=='undefined'&&dead)||(lob&&getComputedStyle(lob).display!=='none'))window.__tutFullRefund=false; /* fix272 full refund expires on death/menu */
   /* fix275 detect fulfilled earlier: state presence is proof prior spend/wait happened */
@@ -5438,6 +5443,7 @@ function update(){
   if(hasB([1]))latch.lab=true;if(hasT(1))latch.massRes=true;if(hasT(2))latch.gasRes=true;
   if(hasB([5,6]))latch.converter=true;if(hasB([4]))latch.condenser=true;
   if(countB(7)+countB(8)+countB(9)>=2)latch.turbine2=true;
+  try{if((typeof upgradeFrom!=='undefined'&&upgradeFrom)||(me.upgraded&&me.upgraded.size>0)||hasB([8,9,3,6,34]))latch.upgrade=true}catch(e){} /* fix283 upgrade started/finished/earlier fulfilled */
   if(window.__tutFullRefundUsed){latch.demolish=true;latch.fullRefund=true}
   if(i===0&&typeof panelMode!=='undefined'&&panelMode==='build')latch.build=true;
   var b=window.__tutBuilt;
@@ -5459,13 +5465,19 @@ function update(){
  var w=document.getElementById('tutWait'); /* fix272 clear wait target/ETA, no dead locked confusion */
  try{var cost=0;if(i===1&&!latch.extractor)cost=50;else if(i===2&&!latch.turbine)cost=25;else if(i===3&&!latch.extractor2)cost=50;
   else if(i===5&&!latch.lab)cost=50;else if(i===6&&!latch.massRes&&!researching(1))cost=50;else if(i===7&&!latch.gasRes&&!researching(2))cost=75;
-  else if(i===8&&!latch.converter)cost=75;else if(i===9&&!latch.condenser)cost=75;else if(i===10&&!latch.turbine2)cost=25;
+  else if(i===8&&!latch.converter)cost=75;else if(i===9&&!latch.condenser)cost=75;else if(i===10&&!latch.turbine2)cost=25;else if(i===11&&!latch.upgrade)cost=225;
   var inc=1+mineralRateEff(me),short=Math.max(0,cost-Math.floor(me.min)),eta=short>0?Math.ceil(short/inc):0;
   var res=(researching(1)||researching(2))?' · researching, '+Math.max(0,Math.ceil((researchEndAt-performance.now())/1000))+'s left':'';
   var slot='';if(i===10&&me.slots.length<6){var need=Math.max(0,22799-me.mass),rate=converterMassEff(me);slot=' · slot 6 in '+(rate>0?Math.ceil(need/rate)+'s':'— (needs gas/energy)')}
   w.textContent=cost>0?('Need '+cost+' · have '+Math.floor(me.min)+' · +'+inc.toFixed(1)+'/s'+(short>0?' · short '+short+', ETA '+eta+'s':' · affordable')+res+slot):(res||slot?'Waiting'+res+slot:'');
  }catch(e){w.textContent=''}
- applyRing();
+ applyRing();try{var pt=document.getElementById('tutPointer'),tg=ringTarget(),r=tg?tg.getBoundingClientRect():null;
+  pt.innerHTML=STEPS[i].b+(w.textContent?' <span style="color:#9fd4ff">'+w.textContent+'</span>':'');
+  pt.style.display='block';var pw=pt.offsetWidth,ph=pt.offsetHeight;
+  var cx=r?r.left+r.width/2:innerWidth/2,ty=r?r.top:innerHeight/2;
+  var above=ty>ph+18;pt.className=above?'above':'below';
+  pt.style.left=Math.max(6,Math.min(innerWidth-pw-6,cx-pw/2))+'px';
+  pt.style.top=(above?ty-ph-14:(r?r.bottom+14:ty+14))+'px';}catch(e){}
  var nx=document.getElementById('tutNext');
  nx.disabled=!doneAll;
  nx.title=doneAll?'':'Finish the checklist first';
@@ -5483,7 +5495,7 @@ function done(){window.__tutFullRefund=false;
  try{if(typeof msg==='function')msg('Tutorial complete — Sirius Assault unlocked',4,{dedupe:0})}catch(e){} /* fix272 planet kept, earned progression */
  try{localStorage.setItem('orbitarTutDoneV2','1');localStorage.removeItem('orbitarTutDone')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
- card.style.display='none';document.body.classList.remove('tutOpen');try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}}
+ card.style.display='none';document.getElementById('tutPointer').style.display='none';document.body.classList.remove('tutOpen');try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}}
 document.getElementById('tutNext').onclick=function(){update();if(!complete())return;i<STEPS.length-1?show(i+1):done()};
 window.__tutShow=show;window.__tutDone=done;
 window.__tutState=function(){return{step:i,items:checklist(),complete:complete(),nextDisabled:document.getElementById('tutNext').disabled}};
