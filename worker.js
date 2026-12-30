@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix280';
+const BUILD='2026-12-30-beta2-fix284';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -82,18 +82,17 @@ function energyUseOf(slots){return countId(slots,1)*30+countId(slots,2)*30+count
 const ROCKET_SPIKE=700; /* fix212 rocket capacity consumption nerfed 800->700 */ // parity client: rocket launch consumes 700mAs battery spike charge, Battery required
 function rocketSpikeReady(b){return batteryCountOf(b.slots)>0&&(b.batteryCharge||0)>=ROCKET_SPIKE}
 const BLD_USE={1:30,2:30,3:90,4:40,5:50,6:100,10:10,11:20,12:20,13:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,31:30,32:50,33:40}; /* item6 parity client BLD power demand */
-function energyAllocOf(slots,moonSlots,gen){gen=Math.max(0,gen||0);let cons=[];(slots||[]).forEach((id,i)=>{let demand=BLD_USE[id]||0;if(demand>0)cons.push({slot:i,id,demand,pri:Math.min(20,Math.floor(((BLD_COST[id]||[0])[0])/25)),alloc:0})});
- let use=0;for(let c of cons)use+=c.demand;
- let rem=gen;for(let pri=20;pri>=0&&rem>0;pri--)for(let c of cons){if(c.pri!==pri)continue;c.alloc=Math.min(c.demand,rem);rem-=c.alloc;if(rem<=0)break} /* item6 iterative priority bands: expensive eat first, cheap starve */
- let allocSum=0,effBySlot={},byId={};for(let c of cons){allocSum+=c.alloc;effBySlot[c.slot]=c.alloc/c.demand;let e=byId[c.id]||(byId[c.id]={demand:0,alloc:0});e.demand+=c.demand;e.alloc+=c.alloc}
- let effById={};for(let id in byId)effById[id]=byId[id].alloc/byId[id].demand;
- return{gen,use,net:gen-use,alloc:allocSum,leftover:Math.max(0,rem),weighted:use>0?allocSum/use:1,cons,effBySlot,effById}}
+function energyAllocOf(slots,moonSlots,gen,charge,dt){gen=Math.max(0,gen||0);let _dt=dt>0?dt:1;let cons=[];(slots||[]).forEach((id,i)=>{let demand=BLD_USE[id]||0;if(demand>0)cons.push({slot:i,id,demand,alloc:0})});
+ let use=0;for(let c of cons)use+=c.demand;let deficit=Math.max(0,use-gen),discharge=Math.min(deficit,(charge||0)/_dt),eff=use>0?Math.min(1,(gen+discharge)/use):1; /* fix284 coupled pool parity client: capacity discharge fills deficit capped charge/dt, uniform eff, no priority bands */
+ let allocSum=0,effBySlot={},byId={};for(let c of cons){c.alloc=c.demand*eff;allocSum+=c.alloc;effBySlot[c.slot]=eff;let e=byId[c.id]||(byId[c.id]={demand:0,alloc:0});e.demand+=c.demand;e.alloc+=c.alloc}
+ let effById={};for(let id in byId)effById[id]=eff;
+ return{gen,use,net:gen-use,deficit,discharge,alloc:allocSum,leftover:Math.max(0,gen-use),weighted:eff,cons,effBySlot,effById}}
 function allocEffOf(a,ids){let d=0,al=0;for(let c of a.cons)if(ids.includes(c.id)){d+=c.demand;al+=c.alloc}return d>0?al/d:a.weighted}
 function mineralRateEffOf(slots,moonSlots,a){let t=0;(slots||[]).forEach((id,i)=>{let e=a.effBySlot[i]!==undefined?a.effBySlot[i]:1;if(id===2)t+=(isMoonIdx(moonSlots,i)?4.2:2.8)*e;else if(id===3)t+=(isMoonIdx(moonSlots,i)?11.25:7.5)*e});return t}
 function gasRateEffOf(slots,moonSlots,belt,a){let t=0;(slots||[]).forEach((id,i)=>{if(id===4)t+=(isMoonIdx(moonSlots,i)?(belt?1.26:0.63):(belt?2.1:1.05))*(a.effBySlot[i]!==undefined?a.effBySlot[i]:1)});return t}
 function collectorFactorEffOf(slots,moonSlots,a){let t=0;(slots||[]).forEach((id,i)=>{if(id===18)t+=(isMoonIdx(moonSlots,i)?1.5:1)*(a.effBySlot[i]!==undefined?a.effBySlot[i]:1)});return t}
 function converterMassEffOf(slots,a){let t=0;(slots||[]).forEach((id,i)=>{let e=a.effBySlot[i]!==undefined?a.effBySlot[i]:1;if(id===5)t+=250*e;else if(id===6)t+=370*e});return t}
-function energyEffOf(slots,x,y,hp,moonSlots){return energyAllocOf(slots,moonSlots,energyCapOf(slots,x,y,hp,moonSlots)).weighted} /* item6 weighted fed share; per-building outputs use energyAllocOf */
+function energyEffOf(slots,x,y,hp,moonSlots){return energyAllocOf(slots,moonSlots,energyCapOf(slots,x,y,hp,moonSlots),0).weighted} /* fix284 uniform efficiency, generation-only probe */
 function publicPlayer(v){
  return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:Math.round(v.x||0),y:Math.round(v.y||0),vx:Math.round((v.vx||0)*100)/100,vy:Math.round((v.vy||0)*100)/100,thrX:Math.round((v.thrX||0)*100)/100,thrY:Math.round((v.thrY||0)*100)/100,spool:v.spool||0,rot:v.rot||0,
   hp:v.hp,slots:v.slots,moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
@@ -127,7 +126,8 @@ function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('S
   else if(Math.hypot(x,y)<=sunHit||segCircleT(px0,py0,x,y,sunHit)!==null){hp=0;dead=true;break} // surface touching sun (<=SUN_R+radius) dies, swept, no pass-through
   if(!_sir){let fd=farDps(Math.hypot(x,y));if(fd>0){hp=Math.max(0,hp-fd*h);if(hp<=0){dead=true;break}}}}
  let out={...pub,x,y,vx,vy,age};
- let _ff=_sir?sirFieldFactor(sirPlanets,v.team,x,y,_mt0+age):1;let _gen=(_sir?energyCapOf(v.slots,sirStarDist(v.x,v.y,_mt0),0,v.hp,v.moonSlots)*_ff:energyCapOf(v.slots,v.x,v.y,v.hp,v.moonSlots));let _alloc=energyAllocOf(v.slots,v.moonSlots,_gen),eff=_alloc.weighted,ea=dead?aliveAge:age; // fix133 enemy band -30% energy production in extrapolation; economy only while alive
+ let _ff=_sir?sirFieldFactor(sirPlanets,v.team,x,y,_mt0+age):1;let _gen=(_sir?energyCapOf(v.slots,sirStarDist(v.x,v.y,_mt0),0,v.hp,v.moonSlots)*_ff:energyCapOf(v.slots,v.x,v.y,v.hp,v.moonSlots));let _alloc=energyAllocOf(v.slots,v.moonSlots,_gen,v.batteryCharge,Math.max(age,.001)),eff=_alloc.weighted,ea=dead?aliveAge:age; // fix133 enemy band -30% energy production in extrapolation; economy only while alive
+ out.batteryCharge=Math.max(0,Math.min(batteryCapOf(v.slots,v.moonSlots),(v.batteryCharge||0)+(_alloc.leftover-_alloc.discharge)*ea)); /* fix284 extrapolated capacity fill/refill */
  out.min=Math.max(0,(v.min||0)+(1+mineralRateEffOf(v.slots,v.moonSlots,_alloc))*ea-((countId(v.slots,28)&&v.shieldOn)?4*ea:0));
  out.shieldOn=!!(countId(v.slots,28)&&(v.shieldOn?out.min>0:out.min>=20)); // hysteresis off0/on20, extractor cannot flicker shield
  let belt=_sir?Math.abs(sirStarDist(x,y,_mt0+ea)-13950)<6000/2:Math.abs(Math.hypot(x,y)-BELT_R)<BELT_W/2;
@@ -809,8 +809,8 @@ export class Room{
    let _mt=this.isSir()&&this.sir?Math.max(0,(now-this.sir.t0)/1000):0,_sd=this.isSir()?sirStarDist(b.x,b.y,_mt):Math.hypot(b.x,b.y);
    let capE=(this.isSir()?energyCapOf(b.slots,_sd/SIR_SCALE,0,b.hp,b.moonSlots)*sirFieldFactor(this.sir&&this.sir.planets,b.team,b.x,b.y,_mt):energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)),useE=energyUseOf(b.slots),battMax=batteryCapOf(b.slots,b.moonSlots); /* fix133 band force field applies to server bots too */
    b.batteryCharge=Math.min(battMax,b.batteryCharge||0);
-   let _alloc=energyAllocOf(b.slots,b.moonSlots,capE),eff=_alloc.weighted;
-   if(_alloc.leftover>0)b.batteryCharge=Math.min(battMax,b.batteryCharge+_alloc.leftover*h); /* item6 battery buffers leftover only: surplus charges, deficit starves cheap, capacity reserved rocket/overdrive */
+   let _alloc=energyAllocOf(b.slots,b.moonSlots,capE,b.batteryCharge,h),eff=_alloc.weighted;
+   if(_alloc.leftover>0)b.batteryCharge=Math.min(battMax,b.batteryCharge+_alloc.leftover*h);else if(_alloc.discharge>0)b.batteryCharge=Math.max(0,b.batteryCharge-_alloc.discharge*h); /* fix284 uniform, capacity fills deficit */
    b.rot=(b.rot||0)+h*.122;
    b.min+=(1+mineralRateEffOf(b.slots,b.moonSlots,_alloc))*h;
    if(!countId(b.slots,28))b.shieldOn=false;else{if(b.shieldOn===undefined)b.shieldOn=b.min>0;if(!b.shieldOn&&b.min>=20)b.shieldOn=true;if(b.shieldOn){b.min=Math.max(0,b.min-4*h);if(b.min<=0)b.shieldOn=false}} // shield hysteresis off0/on20 parity

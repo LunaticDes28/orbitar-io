@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix284
+
+- Energy revert to pre-item-6 coupled pool: supply = generation + Battery capacity discharge (capped by charge/dt), uniform efficiency for every building, mineral/gas production scales by same efficiency, surplus refills capacity. No priority bands, no fed wording; HUD red % is generation/use under net rate. Rocket launch 700 mAs and thruster overdrive capacity drain kept. Client + Worker parity incl. extrapolated humans.
+- Tutorial Battery and Thruster action steps restored after Upgrade: Energy Storage research, Battery build (capacity fills deficit), Thrusters research, Thruster build + thrust set + centre stop, then Play unlocks Sirius + chat. Pointer label at target, wait ETA shown.
+
 ## 2026-12-30-beta2-fix283
 
 - Tutorial pointer redesign: highlight ring + short label/arrow at target (Build/category/card/research/upgrade), tiny bottom-right progress/Next only, no paragraph box. Battery/Thrusters/Fight fact steps removed; final action Upgrade Turbine (225, +100 energy, wait ETA, earlier fulfilled counts), then Play closes and unlocks Sirius + chat.
