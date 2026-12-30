@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix257
+
+- Mass (converter) bar moved inside the bars stack directly above Fuel, same width/height as Fuel (78% / 15px desktop, 2.9dvh phone), 5px gap on desktop and phone. Was a separate absolute element (bottom:92px, width 420) that floated 54px above Fuel on phone and read thickest; Fuel/HP positions unchanged.
+
 ## 2026-12-30-beta2-fix256
 
 - Phone build labels readability floors (name 9px, long 8px, cost/energy 8px, condensed nowrap) with card proportion unchanged 8dvh; fullscreen button shifted clear of the right Focus/sandbox/Terminate stack on phone. Mobile leaderboard: Arena top 5, Assault 2 per team always, own row replaces 2nd own-team row if outside; desktop unchanged.
