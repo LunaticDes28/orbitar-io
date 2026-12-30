@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix245
+- Explicit vanilla slot-frame scale conversion (client only): vanilla spawn radius 125 vs ours 50, factor 0.4 (2.5x); slot centre +35 -> +14, frame 70 -> 28, inner edge touches surface. No global world rescale; slotRing 1.28R already equals R+14 at spawn. Building location unchanged.
+
 ## 2026-12-30-beta2-fix244
 - Vanilla empty slot frame (client only, Worker unchanged at fix235): grey dashed square, 3 dashes per side, no fill, no shadow, no double outline, per VM live_28015_demolish_press / live_29729_build_menu_for_demolish. Decompile slot centre radius+35 with ~70 frame at vanilla R125 scales x0.4 to centre R+14 / frame 28 at our spawn R50; shipped centre R+15 at slot size 30 so inner edge touches surface. Built building sprite location unchanged, frame only.
 
