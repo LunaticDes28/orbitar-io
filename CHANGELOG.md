@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix264
+
+- Own SVG icon set everywhere, no emoji/glyph icons: one flat-polygon design (fill = current colour, shade stroke) for minerals (hexagon), gas (pentagon), energy (bolt), warning, done check, pending ring, researching half-disc (rotating), lock, team diamond, arrow and mode chevrons. Applied in the tutorial checklist/Next/body, HUD resources, build/research/upgrade card costs and energy, drag ghost and Destroy refund, broadcast messages, lobby Locked button, Records locked-achievement badges, Help resource icons and Sirius team rows. Source audit: no pictographic/dingbat characters remain in index.html (only em dash, middle dot and ellipsis typography). Harness phone 915x412 + desktop 1280x800: tutorial pending/done/researching/lock, HUD, lobby lock, Records badges render as SVG, DOM emoji audit empty, 0 exceptions.
+
 ## 2026-12-30-beta2-fix263
 
 - Tutorial action detection, all 8 steps: Next is locked (grey, disabled) until the step's required action is verified in live state, with a progress checklist on the card (pending / researching / done; demolishing unchecks). Step 1 requires Wind Turbine + Extractor + Research Lab built before the Research step; step 2 requires Mass Conversion + Gas Condensation finished (researching is not done); then Mass Converter + Gas Condenser, energy net >= 0 + Energy Storage + Battery, Thrusters researched + Thruster built + thrust set and reset to centre, Turrets researched, Fuel Collection researched. No skip, no auto-advance.
