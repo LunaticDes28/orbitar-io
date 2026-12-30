@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix249';
+const BUILD='2026-12-30-beta2-fix258';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -109,7 +109,7 @@ function publicBot(b,teamMode){ /* fix144 trimmed bot snapshot: only fields clie
   aimPoint:b.aimPoint?{x:_r0(b.aimPoint.x),y:_r0(b.aimPoint.y)}:null,landed:b.landed||null,rocketCd:_r2(b.rocketCd),
   satLife:(b.satLife||[]).map(()=>1),mineDrones:(b.mineDrones||[]).length,fightDrones:(b.fightDrones||[]).length,
   thrX:_r2(b.thrX),thrY:_r2(b.thrY),spool:_r2(b.spool)}}
-function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('SIRIUS');let _mt0=_sir&&v._sirT0?Math.max(0,(now-v._sirT0)/1000):0;
+function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('SIRIUS');let _mt0=_sir&&v._sirT0?Math.max(0,(v.t-v._sirT0)/1000):0; /* fix258 match elapsed at last sync, not now: wall-now double-counted age in star rotation during extrapolation */
  let age=Math.min(IDLE_MS/1000,Math.max(0,(now-v.t)/1000));
  let pub=publicPlayer(v);
  if(age<.05){pub.age=age;return pub}
@@ -1146,7 +1146,7 @@ export class Room{
   this.sir.ann=prevAnn;this.sir.annSeq=prevSeq;this.sirLast=now;this.sirTags=new Map();
   let mt=0,placed=[];
   for(let v of this.players.values()){if(v.team!==0&&v.team!==1)v.team=placed.filter(q=>q.team===0).length<=placed.filter(q=>q.team===1).length?0:1;
-   let sp=sirSpawnAt(v.team,0,mt,placed);this.freshPlanet(v);Object.assign(v,sp);v.leftAt=0;v._resetT0=this.sir.t0;this.dirty.add(v.id);placed.push(v)}
+   let sp=sirSpawnAt(v.team,0,mt,placed);this.freshPlanet(v);Object.assign(v,sp);v.leftAt=0;v.t=now; /* fix258 reset-placed planet is fresh now: stale t made join-restore extrapolate up to 20m of gravity from home spawn, flinging it across/enemy system */v._resetT0=this.sir.t0;this.dirty.add(v.id);placed.push(v)}
   this.sirEnsureBots(now,true);
   for(let b of this.bots){let sp=sirSpawnAt(b.team,0,mt,placed);let _role=b.role;this.freshPlanet(b);Object.assign(b,sp);b.role=_role;placed.push(b)}
   this._phaseBroadcast='playing';this.dirtyBots=true;this.sirPersist(true);this.flushSql(true,true);
@@ -1160,7 +1160,7 @@ export class Room{
      roster, reload) is topped up to 5 per team, placing only new bots.
      forcePlace is match-reset only. */
   let humans=this.active(now).filter(v=>!v.leftAt);
-  let mt=this.sir?Math.max(0,(now-this.sir.t0)/1000):0;
+  let mt=this.sir?this.sirElapsed(now):0; /* fix258 paused clock, not wall t0 */
   let usedNames=new Set([...humans.map(v=>v.name),...this.bots.map(b=>b.name)]);
   let botTeam=[0,0];
   for(let b of this.bots)if(b.team===0||b.team===1)botTeam[b.team]++;
@@ -1668,8 +1668,9 @@ export class Room{
   existing.spawnIndex=idx;
   let others=[...this.players.values()].filter(v=>v.id!==id);
 
+  if(this.isSir()&&existing&&existing._resetT0&&this.sir&&existing._resetT0===this.sir.t0)p.respawn=true; /* fix258 just reset-placed: fresh home spawn, no restore extrapolation from stale timestamp */
   let _ex0=!isNew?extrapolated(existing,now,this.room,this.sir&&this.sir.planets):null;
-  if(_ex0&&p.join&&(_ex0.hp<=0||(this.isSir()?(sirStarDist(_ex0.x,_ex0.y,Math.max(0,(now-this.sir.t0)/1000))<2258||Math.hypot(_ex0.x,_ex0.y)>sirFarAt(Math.max(0,(now-this.sir.t0)/1000))):(sunTouch(_ex0)||Math.hypot(_ex0.x,_ex0.y)<2200))))p.respawn=true; // dead/sun-crashed cached state: fresh spawn, never restore crash
+  if(_ex0&&p.join&&(_ex0.hp<=0||(this.isSir()?(sirStarDist(_ex0.x,_ex0.y,this.sirElapsed(now))<2258||Math.hypot(_ex0.x,_ex0.y)>sirFarAt(this.sirElapsed(now))):(sunTouch(_ex0)||Math.hypot(_ex0.x,_ex0.y)<2200))))p.respawn=true; // dead/sun-crashed cached state: fresh spawn, never restore crash
   if(!isNew&&p.join&&!p.respawn){
    // Commit extrapolated restore state before responding: no snap-back.
    let ex=_ex0;

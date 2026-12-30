@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix258
+
+- Sirius spawn opponent-base fix: match reset re-placed players at home belt but kept stale last-sync timestamp, so join-restore extrapolated up to 20 minutes of gravity from the fresh spawn and could land in the enemy system. Reset now stamps placed players fresh, reset-placed joiners always take a fresh home spawn, extrapolation match clock is elapsed at last sync (not wall now), bot placement uses paused elapsed. Client spawn/reset adoption validates distance to own star (nearest-star check accepted enemy belt). Harness: existing Sirius B joiner ages 60-3600s all spawn distB 4800, new player own belt 4200.
+- Tutorial greyed category/Research stroke is grey shade (rgb 96,101,107 / 84,84,84), not category colour; tutorial highlight ring inset inside button border (outline-offset -7px), no overlap with adjacent Research button on phone.
+
 ## 2026-12-30-beta2-fix257
 
 - Mass (converter) bar moved inside the bars stack directly above Fuel, same width/height as Fuel (78% / 15px desktop, 2.9dvh phone), 5px gap on desktop and phone. Was a separate absolute element (bottom:92px, width 420) that floated 54px above Fuel on phone and read thickest; Fuel/HP positions unchanged.
