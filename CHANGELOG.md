@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix238
+- Capacity battery icon proportion (client only, Worker unchanged at fix235): the top-HUD capacity battery was a fixed 15x29px, about 2.1x the 14px resource glyph height on phone (915x412) and 1.6x the 18px glyph on desktop. It now scales at 1.15em of the resource text (about 16px phone, 21px desktop), fill column and segment ticks unchanged and still readable, capacity text font unchanged, no HUD overlap with Star system. HP and Fuel bar labels now Ubuntu 700 like Star system/Solar/Destroy (were weight 400), bar heights proportional (phone fuel 2.9dvh/hp 3.6dvh, label 2.4dvh; desktop fuel 15px/hp 20px, label 13px), centred with no clipping.
+
 ## 2026-12-30-beta2-fix237
 - Phone Destroy scale, build panel fit, HUD typography (client only, Worker unchanged at fix235): phone Destroy frame shrinks 88px (21% of 412px height) to 16.5dvh (68px, 16.5%), ghost 72px to 13.1dvh (54px, build-card size), refund and Destroy label proportional; invisible drop pad grows 18px to 28px so the thumb target stays 124px wide. Desktop Destroy unchanged (76px frame, 64px ghost at 1280x800). Phone build panel: category buttons and cards 11.5dvh, one unwrapped card row, cost/energy labels inside the open-row margin, panel anchored above the menu buttons, so Combat/Energy/Resources/Tech and all card labels are fully inside 915x412 and 800x360. HUD typography unified on Ubuntu 700: Star system/Solar (and Sirius A/B) were weight 400, Destroy/refund weight 800, chat bubble and tutorial card system-ui; all now Ubuntu 700 with the same outline treatment as the Commander nameplate and card names.
 
