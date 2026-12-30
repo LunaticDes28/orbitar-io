@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix234';
+const BUILD='2026-12-30-beta2-fix235';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -1555,13 +1555,16 @@ export class Room{
   }
   // Leave: authenticated, session-bound, and closed sessions cannot resurrect.
   if(p.leave){
-   if(!existing||existing.session!==session||
-      (!p.terminate&&(!token||!existing.tokenHash||!constEq(await sha256Hex(token),existing.tokenHash)))){ /* fix183 terminate: session id alone kills own session, stale token cannot zombie-lock name */
+   let _tokenOk=!!(existing&&token&&existing.tokenHash&&constEq(await sha256Hex(token),existing.tokenHash));
+   if(!existing||(existing.session!==session&&!(p.terminate&&_tokenOk))||
+      (!p.terminate&&!_tokenOk)){ /* fix183 terminate: session id alone kills own session; fix235 terminate also accepted with valid token after SESSION_ID rotation (visibility/reconnect), else zombie record held to idle 20m */
     this.stats.authFail++;this.log('auth_fail',{id:suppliedId,reason:'leave'});
     return{status:403,body:{error:'auth_fail',authFail:true,reason:'leave',build:BUILD}};
    }
    this.recordClosed(existing.id+'\0'+session,now+RESTORE_MS);
+   if(existing.session&&existing.session!==session)this.recordClosed(existing.id+'\0'+existing.session,now+RESTORE_MS);
    this.closeSocketsFor(existing.id,session,1000); // session leave closes ALL its sockets
+   if(existing.session&&existing.session!==session)this.closeSocketsFor('',existing.session,1000);
    if(p.terminate){
     // Explicit termination (menu / mode switch): delete the record now so
     // name, spawn and leaderboard slot are freed immediately, not on expiry.

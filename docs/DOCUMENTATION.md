@@ -26,9 +26,12 @@ keeps thrusting with panel closed, drag back into the 18% centre ring or
 tap the centre to reset to zero; no stop pill/button), and the true
 vanilla square Destroy box + phone panel fit in fix233, and the strict
 vanilla energy priority solver (expensive eat first, cheap starve to 0%,
-battery surplus-only) in fix234 client + Worker — Pages live slug
-fix234, Worker fix234, checked 2026-12-30.
-This file was last fully reconciled against code 2026-12-30 (fix234);
+battery surplus-only) in fix234 client + Worker, and the lobby
+no-gameplay-simulation guard, transparent Destroy frame,
+category-colour drag ghost and proportional phone panel strokes in
+fix235 client + Worker terminate hardening — Pages live slug
+fix235, Worker fix235, checked 2026-12-30.
+This file was last fully reconciled against code 2026-12-30 (fix235);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·

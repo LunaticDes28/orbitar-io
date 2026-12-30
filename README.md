@@ -7,11 +7,13 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** Pages serves fix234 and the Worker fix234 (checked
-  2026-12-30). Fix229-234 are live on Pages (drag-to-build, 36 achievements, death-drop
+- **Live vs local:** Pages serves fix235 and the Worker fix235 (checked
+  2026-12-30). Fix229-235 are live on Pages (drag-to-build, 36 achievements, death-drop
   fuel, persistent vanilla thruster, true vanilla Destroy box + phone panel
-  fit, strict vanilla energy priority solver); fix234 also redeploys the
-  Worker for bot/research parity.
+  fit, strict vanilla energy priority solver, lobby
+  no longer simulates gameplay behind the main page, transparent Destroy
+  frame, category-colour drag ghost, proportional phone panel strokes);
+  fix234/235 also redeploy the Worker (energy parity, terminate hardening).
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
