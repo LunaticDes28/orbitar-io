@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix281
+
+- Energy efficiency percent restored under net rate HUD, no fed wording: deficit shows red net and red generation/use % underneath (e.g. -75/s, 50%), surplus hides percent (100%, space reserved, no HUD jump). Help/tutorial wording updated.
+
 ## 2026-12-30-beta2-fix280
 
 - Fullscreen button clear of bottom-right tutorial card: phone landscape card overlapped fullscreen x860-905 y313-358; while tutorial is open (body.tutOpen) fullscreen moves above card (phone bottom134 y233-278 gap8, desktop/tablet bottom170), returning after tutorial. Full HUD audit found/fixed: step-4 card width391 overlapped fuel/health bars (now 262, gap37), portrait Destroy zone overlapped card (card bottom240, gap7). Every HUD element vs card overlap0 phone/portrait/desktop measured.
