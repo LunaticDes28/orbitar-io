@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix241
+- Lobby name input font (client only, Worker unchanged at fix235): name input set to Ubuntu 700 with system-ui/sans fallback, centred (was serif when Ubuntu unloaded because the generic input font shorthand had no fallback). Main-page subtitles unchanged from fix240: "One star · 3 Teams · 6 hours" / "Two stars · 2 Teams · 60 min".
+
 ## 2026-12-30-beta2-fix240
 - Main-page team-count labels (client only, Worker unchanged at fix235): Solar mode subtitle now reads "One star · 3 Teams · 6 hours" (Red/Blue/Green) and Sirius "Two stars · 2 Teams · 60 min", replacing the generic "Team arena"/"Team assault" wording. Timer and player counts on the mode cards unchanged, no layout change.
 

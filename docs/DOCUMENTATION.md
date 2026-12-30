@@ -30,8 +30,8 @@ battery surplus-only) in fix234 client + Worker, and the lobby
 no-gameplay-simulation guard, transparent Destroy frame,
 category-colour drag ghost and proportional phone panel strokes in
 fix235 client + Worker terminate hardening and square
-proportional drag-ghost card geometry in fix236 and phone Destroy scale, build-panel fit and HUD typography in fix237 client and capacity battery icon proportion in fix238 client and Electrolyser resequenced after Gas Condenser in Resources build list with conversion reference in fix239 client and main-page 3 Teams (Solar) / 2 Teams (Sirius) labels in fix240 client — Pages live slug
-fix240, Worker fix235, checked 2026-12-30.
+proportional drag-ghost card geometry in fix236 and phone Destroy scale, build-panel fit and HUD typography in fix237 client and capacity battery icon proportion in fix238 client and Electrolyser resequenced after Gas Condenser in Resources build list with conversion reference in fix239 client and main-page 3 Teams (Solar) / 2 Teams (Sirius) labels in fix240 client and lobby name-input Ubuntu 700 fallback in fix241 client — Pages live slug
+fix241, Worker fix235, checked 2026-12-30.
 This file was last fully reconciled against code 2026-12-30 (fix235);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
