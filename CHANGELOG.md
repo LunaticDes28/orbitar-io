@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix248
+
+- Electrolyser build card shows cost and energy only like other cards; removed the "2 -> 1.5" conversion label from the card. Conversion rate remains in the description popover.
+
 ## 2026-12-30-beta2-fix247
 
 - Exact vanilla Destroy scale (client only): measured live_28015 1280x800 box bbox 72x73, label 58x13, refund icon 10x9 + number 10x7, dash 15 long / 5 thick, box bottom 113 above screen bottom, gap 36 to fuel bar. Implemented in dvh (box 9.0625dvh, label 2.25dvh, refund 1.375dvh, border .625dvh, bottom 14.125dvh) so phone/desktop proportion identical; invisible 124px thumb drop pad retained.
