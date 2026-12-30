@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix253
+
+- Original leaderboard restored (client only, Worker fix249): translucent dark panel, pill rows, translucent header, replacing the flat vanilla-grey board. Team left bar fixed (fix250 `border:none!important` had killed the inline team border): Sirius blue/gold, Solar red/blue/green, own row yellow with dark text plus team bar, names nowrap ellipsis, phone panel fit landscape and portrait.
+
+## 2026-12-30-beta2-fix252
+
+- Leaderboard phone names nowrap ellipsis (Commander no longer splits), wider phone panel, score fixed right, Sirius anchor icons right-aligned.
+
+## 2026-12-30-beta2-fix251
+
+- Leaderboard readable pass on the flat vanilla panel (own row yellow restored, white row text, centred green header) and broadcast messages Ubuntu 700 scaled with outline.
+
 ## 2026-12-30-beta2-fix250
 
 - Vanilla redraw: option card 8dvh / category 9.875dvh fixed stack, bottom-aligned text, plain cost/energy labels, sprite 73% of card; terrain one dominant ocean (largest sea ~73% median) plus 1-2 small patches, sea touches rim.
