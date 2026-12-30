@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix261
+
+- Skip tutorial option removed entirely: no Skip button on the tutorial card and no Skip link in the locked Sirius lobby. Sirius Assault unlocks only when the tutorial is finished; players who already finished (orbitarTutDone set) are unaffected.
+
 ## 2026-12-30-beta2-fix260
 
 - Sirius spawn enemy-base hardening (fix258 insufficient): root paths were local reset() team0 placing Sirius B players in Sirius A before the server snapshot, plus unguarded restore/wake/no-spawn snapshot adoption. Public Sirius no longer local-places; fresh-planet enemy-belt positions are rejected/home-placed on client restore/wake/presence and Worker join (fresh home respawn) and sync (teleport rejected, force adopt home); developed planets in enemy territory restore normally. Reset flag persists across Durable Object eviction. Harness: Worker fresh B in A respawns distB 4716, sync teleport rejected, developed restore kept; client guard distOwn 4200.
