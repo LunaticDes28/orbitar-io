@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix285
+
+- Tutorial rebuilt as 26 single-target beats (0, 1a-15c): observe beats for minerals/energy/gas/Mass/capacity, action beats for Extractor, Turbine, second Extractor, demolish full refund, Lab, Mass/Gas research, Converter, Condenser, spot-6 Turbine, Turbine upgrade, Energy Storage, Battery, Thrusters, Thruster, thrust set and centre stop. One ring target and one short label per beat, 1/26 counter, Done ring moves to Next/Play, no skip, earlier-fulfilled counts, mineral/gas/Mass wait ETAs (needs gas shown instead of a fake Mass ETA).
+- Terminology purge: player-facing text uses energy and capacity only (no power/deficit/efficiency/fed/flying/grow slots); costs carry mineral/gas/energy icons; building spots replace vague slot wording in tutorial and key help.
+- Energy HUD: percent hangs below the net rate out of flow (rate, minerals, gas, capacity share one row centre); amber percent while capacity covers a shortage at full building speed, red only when buildings actually slow, hidden in surplus. Tooltip rewritten in plain words.
+- Client/Worker parity: Thruster idle 20 plus firing extra 20 in both; landed Gravity Tractor skipped in both (Shield is a different building and stays charged); generation-only probe has no production caller.
+- Verified by harness: static terminology grep 0, Worker/client thruster and landed parity, amber/red/surplus scenes phone/desktop/portrait, all 26 beats rendered with ring centres clear, demolish refunds 50 once then 12, upgrade select/choose does not latch before paying 225, gas and Mass wait labels, deep links #tut=10 and #tut=15b, exceptions 0. Portrait pointer overlaps board/card on some beats (rotate-gated, scoped); physical finger drag and newborn comprehension untested.
+
 ## 2026-12-30-beta2-fix284
 
 - Energy revert to pre-item-6 coupled pool: supply = generation + Battery capacity discharge (capped by charge/dt), uniform efficiency for every building, mineral/gas production scales by same efficiency, surplus refills capacity. No priority bands, no fed wording; HUD red % is generation/use under net rate. Rocket launch 700 mAs and thruster overdrive capacity drain kept. Client + Worker parity incl. extrapolated humans.
