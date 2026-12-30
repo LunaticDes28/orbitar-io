@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix292
+
+- Tutorial Battery/Thruster beats no longer assume players know to wait for the next building spot: when all spots are full the label names spot count, next spot, wait ETA (or needs gas/energy), and the drag-to-Destroy option; demolish is allowed only while spot-blocked (quarter refund), ring moves to the Mass bar.
+
 ## 2026-12-31-beta2-fix291
 
 - Tutorial buildings no longer disappear: building is blocked until the server planet snapshot is applied (restore overwrote local builds with stale empty slots), wake snapshots with fewer buildings never delete local Turbine/Converter, demolish is refused on every tutorial beat except the Extractor demolish beat, build latches follow building presence, and slot cleanup never removes an occupied or moon spot.
