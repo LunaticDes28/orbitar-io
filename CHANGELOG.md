@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix267
+
+- Fed percentage removed from the energy HUD (user decision): the rate is plain net per second again, red in deficit, no "% fed" suffix; the HUD title lists starved buildings by name without percentages. Tutorial step 4, Help Energy and the in-game changelog no longer mention a fed percentage. The vanilla priority allocation itself is unchanged: expensive buildings still eat first, cheap buildings can still starve. Tutorial Next has no lock icon (grey disabled only) and checklist done state is a full green circle, no tick.
+
 ## 2026-12-30-beta2-fix266
 
 - Tutorial card phone clipping fixed, full surface audit (lobby, all 8 tutorial steps, HUD, build categories/cards, research tabs; phone 915x412 + desktop 1280x800, rendered size/clipping/overlap/icon numbers): phone card height cap was 88px, clipping the body on every step (scrollHeight/clientHeight 46/26, step 4 91/26), and the checklist was nowrap with hidden horizontal scroll, hiding Gas Condensation on step 2 (359/291) and Thrust off on step 5 (389/370). Checklist now wraps, phone card max-height is 100dvh-132px (card x217+ never overlaps categories/cards at x<100, bottom stays above the menu). Desktop step-2 card narrowed 480 to 430px, clearing the Engineering research tab (was 782px2 overlap). Lobby/HUD/cards/icons measured clean on both sizes, no oversized icons.
