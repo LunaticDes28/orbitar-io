@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix243
+- Empty slot frame outer render (client only, Worker unchanged at fix235): frame centre moved R+11 to R+18 so the dashed square inner edge sits outside the surface (frame half 15 at slot size 30), with white contrast stroke, dark shadow and outer dark outline readable over the Earth rim. Built building sprite world position unchanged (only empty-frame inward offset changed).
+
 ## 2026-12-30-beta2-fix242
 - Lobby player line (client only, Worker unchanged at fix235): both modes show just "<humans> human(s) + <bots> bots" (e.g. "1 human + 10 bots", "0 humans + 9 bots"); no total players, no 5v5 wording, no-count fallback blank.
 
