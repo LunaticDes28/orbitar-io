@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix288
+
+- One resource format everywhere: number + icon (+ /s) in tutorial, card popovers, and help popovers (was icon-before-number in popovers, plain words in help). Energy percent now plain: amber "42% made, buildings 100% speed", red "42% buildings speed".
+
 ## 2026-12-31-beta2-fix287
 
 - Build/research card cost icons restored (OI svg class collided with card .cost absolute positioning, icons displaced/clipped). Tutorial sequence unchanged (26 beats, Got it fact beats kept); beats already fulfilled before entry show brief Done and auto-advance, never an empty Got it. Tutorial pointer resource icons match HUD colours and arrow points at target centre.

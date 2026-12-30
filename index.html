@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix287">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix288">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -536,7 +536,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-31-beta2-fix287';
+window.__BUILD_ID__='2026-12-31-beta2-fix288';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -2679,10 +2679,11 @@ let _descTimer=0,_descEl=null;
 function descHide(){clearTimeout(_descTimer);_descEl=null;let d=document.getElementById('descPop');if(d)d.style.display='none'}
 const DESC_ICO={min:'<span class="cyan ric" aria-hidden="true">'+OI.min+'</span>',gas:'<span class="green ric" aria-hidden="true">'+OI.gas+'</span>',en:'<span class="yel ric" aria-hidden="true">'+OI.en+'</span>',cap:'<svg viewBox="-28 -56 56 110" aria-hidden="true"><rect x="-11" y="-52" width="22" height="12" fill="#7d8b96" stroke="#65707a" stroke-width="4"/><rect x="-24" y="-40" width="48" height="90" fill="#aebfca" stroke="#8d9ba3" stroke-width="4"/><rect x="-17" y="-33" width="34" height="76" fill="#eef3f7" stroke="#c1c5c8" stroke-width="4"/><rect x="-10" y="-11" width="20" height="36" fill="#3cb54a"/><path d="M-10 13.75H10M-10 2.5H10M-10 -8.75H10" stroke="rgba(30,90,45,.55)" stroke-width="1.4"/></svg>'}; /* fix239 same glyphs/colours as HUD resources */
 function descIconify(s){let h=String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/gas belt/gi,'\u0001');
- h=h.replace(/(\d[\d,]*(?:\.\d+)?)\s*mAs\b/g,DESC_ICO.cap+'$1')
- .replace(/(\d+(?:\.\d+)?)\s*minerals?\b/gi,DESC_ICO.min+'$1')
- .replace(/(\d+(?:\.\d+)?)\s*gas\b/gi,DESC_ICO.gas+'$1')
- .replace(/(\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?)\s*energy\b/gi,DESC_ICO.en+'$1')
+ /* fix288 one resource format everywhere: number + icon (+ /s), matching tutorial labels */
+ h=h.replace(/(\d[\d,]*(?:\.\d+)?)\s*mAs\b/g,'$1 '+DESC_ICO.cap)
+ .replace(/(\d+(?:\.\d+)?)\s*minerals?\b/gi,'$1 '+DESC_ICO.min)
+ .replace(/(\d+(?:\.\d+)?)\s*gas\b/gi,'$1 '+DESC_ICO.gas)
+ .replace(/(\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?)\s*energy\b/gi,'$1 '+DESC_ICO.en)
  .replace(/\bminerals?\b/gi,DESC_ICO.min+'minerals').replace(/\bgas\b/gi,DESC_ICO.gas+'gas')
  .replace(/\benergy\b/gi,DESC_ICO.en+'energy').replace(/\bcapacity\b/gi,DESC_ICO.cap+'capacity');
  return h.replace(/\u0001/g,'gas belt')}
@@ -3286,7 +3287,8 @@ function helpUpgHtml(id){let kids=UPGRADE_CHOICES[id]||(UPGRADE[id]?[UPGRADE[id]
  if(kids.length)h+='<p><b>'+(kids.length>1?'Choose one upgrade. Tap to read about each:':'Upgrade. Tap to read about it:')+'</b></p><div class=helpUpgRow>'+kids.map(cid=>{let c=BLDMAP[cid],uc=upgradeCost(id,cid);return '<button class=helpUpgBtn data-helpupg="'+cid+'"><canvas width=104 height=104 data-spr="b'+cid+'"></canvas><span>'+helpEsc(c[1])+'</span><span class=sub>Upgrade: '+uc[0]+' minerals'+(uc[1]?' and '+uc[1]+' gas':'')+'</span></button>'}).join('')+'</div>';
  if(mom)h+='<div class=helpUpgRow><button class=helpUpgBtn data-helpupg="'+mom+'"><canvas width=104 height=104 data-spr="b'+mom+'"></canvas><span>Upgraded from '+helpEsc(BLDMAP[mom][1])+'</span><span class=sub>Tap to go back to the parent building</span></button></div>';
  return h}
-function helpPopOpen(spr,title,bodyHtml,push){let pop=document.getElementById('helpPop'),card=document.getElementById('helpPopCard');
+function helpIconify(h){return String(h).replace(/(\d[\d,]*(?:\.\d+)?)\s*mAs\b/g,'$1 '+DESC_ICO.cap).replace(/(\d+(?:\.\d+)?)\s*minerals?\b/gi,'$1 '+DESC_ICO.min).replace(/(\d+(?:\.\d+)?)\s*gas\b/gi,'$1 '+DESC_ICO.gas).replace(/(\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?)\s*energy\b/gi,'$1 '+DESC_ICO.en)}
+function helpPopOpen(spr,title,bodyHtml,push){bodyHtml=helpIconify(bodyHtml);let pop=document.getElementById('helpPop'),card=document.getElementById('helpPopCard');
  if(push)helpPopStack.push({spr,title,bodyHtml});else helpPopStack=[{spr,title,bodyHtml}];
  let back=helpPopStack.length>1?'<button id=helpPopBack>Back to '+helpEsc(helpPopStack[helpPopStack.length-2].title)+'</button>':'';
  card.innerHTML=helpIconHtml(spr,true)+'<h3>'+helpEsc(title)+'</h3>'+bodyHtml+back+'<button id=helpPopClose>Close</button>';
