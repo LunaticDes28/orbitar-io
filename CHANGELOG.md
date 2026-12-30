@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix249
+
+- Vanilla formula set: slot ring fixed R+14 (vanilla R+35 x0.4 scale) so empty frame and building stay aligned at every planet size, Worker parity for slot geometry/ground sink/muzzle; turret muzzle comment-swallowed `lat` bug fixed.
+- Earth terrain seeded by planet name: spline seas, no coast stroke, soft gradient shade band 0.070R inside edge (shade x0.85), team rim retained.
+- Building bodies and UI borders shade x0.81, border widths scaled by screen height in dvh. Destroy box and slot frame exact scale unchanged.
+
 ## 2026-12-30-beta2-fix248
 
 - Electrolyser build card shows cost and energy only like other cards; removed the "2 -> 1.5" conversion label from the card. Conversion rate remains in the description popover.

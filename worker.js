@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix235';
+const BUILD='2026-12-30-beta2-fix249';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -190,7 +190,7 @@ function slotGeomOf(p,i){ // parity client slotGeom: planet ring, or moon surfac
  if(isMoonIdx(p.moonSlots,i)){let ma=p.moonAng||0,or=radiusOf(p)+180,mx=p.x+Math.cos(ma)*or,my=p.y+Math.sin(ma)*or,rank=p.moonSlots.indexOf(i),a=ma+rank*6.283185307179586/3;
   return{x:mx+Math.cos(a)*62,y:my+Math.sin(a)*62,angle:a,cx:mx,cy:my,ring:62,moon:true}}
  let idx=[];for(let k=0;k<(p.slots||[]).length;k++)if(!isMoonIdx(p.moonSlots,k))idx.push(k);
- let rank=Math.max(0,idx.indexOf(i)),nn=Math.max(1,idx.length),ring=radiusOf(p)*1.28,a=-Math.PI/2+rank*6.283185307179586/nn+(p.rot||0);
+ let rank=Math.max(0,idx.indexOf(i)),nn=Math.max(1,idx.length),ring=radiusOf(p)+14,a=-Math.PI/2+rank*6.283185307179586/nn+(p.rot||0);
  return{x:p.x+Math.cos(a)*ring,y:p.y+Math.sin(a)*ring,angle:a,cx:p.x,cy:p.y,ring,moon:false}}
 function slotAngleOf(p,i){return slotGeomOf(p,i).angle}
 function turretSlotInArc(p,aim,ids){for(let i=0;i<(p.slots||[]).length;i++){let id=p.slots[i];
@@ -202,11 +202,11 @@ function rocketLaunchHeadOf(p,i,aim){let n=slotAngleOf(p,i),g=slotGeomOf(p,i),m=
  let d=Math.hypot(m.x-g.cx,m.y-g.cy),clear=(g.moon?48:radiusOf(p))+22;
  let maxArc=d>clear?Math.min(ROCKET_ARC,Math.PI-Math.asin(Math.min(1,clear/d))):Math.PI/2; // parity client: launch line clears owner disc
  return n+Math.max(-maxArc,Math.min(maxArc,wrapAng(aim-n)))}
-function groundSinkOf(id,p,moon){let n=Math.max(1,(p.slots||[]).filter((v,i)=>!isMoonIdx(p.moonSlots,i)).length),ring=moon?62:radiusOf(p)*1.28,ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
+function groundSinkOf(id,p,moon){let n=Math.max(1,(p.slots||[]).filter((v,i)=>!isMoonIdx(p.moonSlots,i)).length),ring=moon?62:radiusOf(p)+14,ss=Math.max(18,Math.min(30,6.283*(radiusOf(p)+14)/n-5)),sc=(ss/38)*(76/128);
  let tang=({10:24,11:23,12:24,20:30}[id]||30)*sc,surfR=moon?48:radiusOf(p),baseY=(id>=10&&id<=12)?52:50;
  let want=Math.sqrt(Math.max(120,surfR*surfR-tang*tang))-1.5;
  return Math.max(0,Math.min(24,(ring-baseY*sc)-want))} // parity client groundSink turret ids
-function turretMuzzleOf(p,i,aim,advance){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
+function turretMuzzleOf(p,i,aim,advance){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*(radiusOf(p)+14)/n-5)),sc=(ss/38)*(76/128);
  let g=slotGeomOf(p,i),a=g.angle,ring=g.ring,id=p.slots[i];
  // CALCULATED barrel MOUTH parity client: kinetic (0,-52), machine twin
  // mouths (-14,-46)/(+14,-46) alternate per shot, laser blue-orb centre (0,-44) fix121,
@@ -216,7 +216,7 @@ function turretMuzzleOf(p,i,aim,advance){let n=Math.max(1,(p.slots||[]).filter((
  let bx=g.cx+Math.cos(a)*rad,by=g.cy+Math.sin(a)*rad,tip=(id===12?72:id===11?46:52)*sc,lat=0;
  if(id===11){p._barrelSide=Array.isArray(p._barrelSide)?p._barrelSide:[];lat=(p._barrelSide[i]?14:-14)*sc;if(advance)p._barrelSide[i]=p._barrelSide[i]?0:1}
  return{x:bx+Math.cos(aim)*tip-Math.sin(aim)*lat,y:by+Math.sin(aim)*tip+Math.cos(aim)*lat,lat}}
-function turretAimAngleOf(p,i,tx,ty){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*radiusOf(p)*1.28/n-5)),sc=(ss/38)*(76/128);
+function turretAimAngleOf(p,i,tx,ty){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*(radiusOf(p)+14)/n-5)),sc=(ss/38)*(76/128);
  let g=slotGeomOf(p,i),a=g.angle,rad=g.ring-groundSinkOf(p.slots[i],p,g.moon)-28*sc,bx=g.cx+Math.cos(a)*rad,by=g.cy+Math.sin(a)*rad,aim=Math.atan2(ty-by,tx-bx);
  for(let k=0;k<4;k++){let m=turretMuzzleOf(p,i,aim,false);aim=Math.atan2(ty-m.y,tx-m.x)}return aim} // barrel mouth -> target point, parity client
 function botWeaponInArc(b,aim){return ((countId(b.slots,10)||countId(b.slots,11))&&turretInArc(b,aim,[10,11]))||(countId(b.slots,12)&&turretInArc(b,aim,[12]))||(countId(b.slots,20)&&rocketSpikeReady(b))} // rocket: any aim direction, head clamped +-130deg // owned weapon exact arc, never another turret's arc
