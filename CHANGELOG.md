@@ -9,6 +9,11 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix286
+
+- Tutorial progress reset: completion key bumped to V3; Sirius Assault and chat relocked for everyone until the 26-beat tutorial is finished. Mining drones gather minerals only (ignore gas/fuel shards) and descriptions say so; Battery wording unified: saves surplus energy as capacity.
+- Tutorial pointer audit fixes: pointer anchors above the whole menu on thruster beats (menu overlap 1340/6279px2 to 0 phone/desktop), portrait pointer shifts clear of tutorial card and leaderboard, demolish beat ring on Destroy zone during drag verified, fresh-page 26-beat gate table (action beats locked before, all complete after), icon denominator 30/30 resource tokens. Worker energy parity (thruster firing, landed Tractor) deployed with this build.
+
 ## 2026-12-31-beta2-fix285
 
 - Tutorial rebuilt as 26 single-target beats (0, 1a-15c): observe beats for minerals/energy/gas/Mass/capacity, action beats for Extractor, Turbine, second Extractor, demolish full refund, Lab, Mass/Gas research, Converter, Condenser, spot-6 Turbine, Turbine upgrade, Energy Storage, Battery, Thrusters, Thruster, thrust set and centre stop. One ring target and one short label per beat, 1/26 counter, Done ring moves to Next/Play, no skip, earlier-fulfilled counts, mineral/gas/Mass wait ETAs (needs gas shown instead of a fake Mass ETA).
