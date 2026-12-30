@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix276
+
+- Tutorial popup minimised to a compact strip so Earth slots stay visible/usable: phone landscape card top30 height<=88 (bottom118, slot-ring top121 at zoom1.1 / 156 at join zoom0.55, overlap0), portrait top212 height<=130 (bottom342, slot top372, overlap0), desktop top44 height<=176 (bottom220, slot top350, overlap0). Checklist chips shortened, body scrolls inside strip. Refund stuck root fixed: state poll latched second-Extractor before build-event check, so exact full-refund slot was never armed and demolish always refunded quarter with Full refund latch stuck; build event now arms exact slot regardless, pre-existing second Extractor arms its slot, wrong-Extractor demolish does not latch, and pre-fix quarter-demolished state resets the step for rebuild. Screenshots phone/portrait/desktop step3 in audit packet; play verdict pending.
+
 ## 2026-12-30-beta2-fix275
 
 - Tutorial fulfilled-earlier detection: every checklist item whose building/research/energy condition already exists at step entry (or any poll) counts done green with no wait line and Next unlocks; wait target/ETA only for missing items that must accumulate/pay during the step. Removes fix272 earned-cost-during-step gate that falsely rejected an Extractor built in step 0/earlier (screenshot: turbines +90/s, income 6.6/s, checklist pending, wait 50/have 48). Already-paid researching items show no mineral wait. Demolish/full-refund still event-detected, exact slot once.
