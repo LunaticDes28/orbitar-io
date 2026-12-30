@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix293">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix294">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -5375,10 +5375,23 @@ body.tutOpen.phone.inGame #fsBtn{bottom:170px} /* desktop/tablet phone-class: ca
 #tutNext{font-size:16px;padding:10px 22px}
 @media (pointer:coarse) and (max-height:560px){#tutPointer{max-width:272px;padding:8px 11px;font-size:15.5px}#tutNext{width:72px;padding:9px 0;font-size:15px}}
 @media (orientation:portrait) and (max-width:700px){#tutPointer{max-width:min(300px,calc(100vw - 24px));padding:8px 11px;font-size:15.5px}}
+
+/* fix294 adaptive tutorial highlight: halo fits target shape/size, accent chosen by contrast vs target+surround, corner brackets scale with target, transparent interior blocks nothing; replaces fixed black/white inset box on every target */
+.tutRing{outline:none!important;box-shadow:none!important;animation:none!important}
+#tutHalo{position:fixed;z-index:60;pointer-events:none;border-style:solid;background:transparent;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease,border-radius .18s ease,border-color .18s ease;animation:tutHaloGlow 1.1s ease-in-out infinite alternate}
+#tutHalo i{position:absolute;display:block;border:0 solid var(--haloAccent,#35c759);transition:border-color .18s ease}
+#tutHalo i:nth-child(1){border-top-width:var(--haloStroke,3px);border-left-width:var(--haloStroke,3px);border-top-left-radius:inherit}
+#tutHalo i:nth-child(2){border-top-width:var(--haloStroke,3px);border-right-width:var(--haloStroke,3px);border-top-right-radius:inherit}
+#tutHalo i:nth-child(3){border-bottom-width:var(--haloStroke,3px);border-left-width:var(--haloStroke,3px);border-bottom-left-radius:inherit}
+#tutHalo i:nth-child(4){border-bottom-width:var(--haloStroke,3px);border-right-width:var(--haloStroke,3px);border-bottom-right-radius:inherit}
+@keyframes tutHaloGlow{from{box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 6px var(--haloGlow,rgba(53,199,89,.45))}to{box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 16px var(--haloGlow,rgba(53,199,89,.85))}}
+@media (prefers-reduced-motion:reduce){#tutHalo{animation:none;transition:none}}
+#tutPointer[data-side="left"]:after{left:100%;top:var(--arrowY,50%);margin:-7px 0 0 0;border-left-color:#3cb54a}
+#tutPointer[data-side="right"]:after{left:auto;right:100%;top:var(--arrowY,50%);margin:-7px 0 0 0;border-right-color:#3cb54a}
 #tutPointer .oi{width:1.05em;height:1.05em;vertical-align:-.15em;margin:0 2px;display:inline-block}#tutCount{font:800 12px/1 Ubuntu,system-ui,sans-serif;color:#d6e4f0;font-variant-numeric:tabular-nums;white-space:nowrap}#tutNext.readyPulse{box-shadow:0 0 0 3px #ffe45e,0 0 14px rgba(255,228,94,.65)}
 
 </style>
-<div id=tutPointer style="display:none"></div><div id=tutCard style="display:none"><div id=tutScroll><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
+<div id=tutHalo style="display:none"><i></i><i></i><i></i><i></i></div><div id=tutPointer style="display:none"></div><div id=tutCard style="display:none"><div id=tutScroll><h3 id=tutTitle></h3><p id=tutBody></p><div id=tutCheck></div>
 <div id=tutWait style="margin-top:8px;font-size:12.5px;font-weight:700;color:#9fd4ff"></div></div><div id=tutRow><div id=tutCount></div><button id=tutNext>Next</button></div></div>
 <script>
 (function(){ /* fix285 Gemini 26-beat tutorial: one target, one thought, energy+capacity only, icons with units, no skip, action-detected, observe beats 0.8s */
@@ -5535,42 +5548,100 @@ function waitHtml(s){
  }
  return fmt(parts.join(' · '));
 }
+
+/* fix294 adaptive halo: geometry from target rect+radius, accent by measured contrast */
+function _rgbOf(str){var m=/rgba?\(([^)]+)\)/.exec(str||'');if(!m)return null;var p=m[1].split(',').map(Number);if(p.length>3&&p[3]===0)return null;return[p[0],p[1],p[2]]}
+function _bgOf(el){var n=el;while(n&&n!==document.body){var c=_rgbOf(getComputedStyle(n).backgroundColor);if(c)return c;n=n.parentElement}return[16,20,28]}
+function _lum(c){var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2])}
+function _cr(a,b){var x=_lum(a),y=_lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
+var HALO_CANDS=[['#35c759',[53,199,89]],['#59d7f2',[89,215,242]],['#ffe45e',[255,228,94]],['#ff9f43',[255,159,67]],['#ff6b9d',[255,107,157]],['#ffffff',[255,255,255]],['#102a6b',[16,42,107]],['#111111',[17,17,17]],['#0b6e2f',[11,110,47]]];
+function adaptHalo(el){
+ var halo=document.getElementById('tutHalo');if(!halo)return;
+ if(!el){halo.style.display='none';window.__tutHaloInfo=null;return}
+ var r=el.getBoundingClientRect();
+ if(r.width<2||r.height<2||getComputedStyle(el).display==='none'){halo.style.display='none';window.__tutHaloInfo=null;return}
+ var cs=getComputedStyle(el),minD=Math.min(r.width,r.height);
+ var pad=Math.max(3,Math.min(8,minD*0.09));
+ var stroke=minD<26?2:(minD<70?3:4);
+ var rad=parseFloat(cs.borderTopLeftRadius)||0;
+ if(/%$/.test(cs.borderTopLeftRadius))rad=minD*parseFloat(cs.borderTopLeftRadius)/100;
+ rad=Math.min(rad+pad,(minD/2)+pad);
+ if(r.height<30&&r.width>r.height*3)rad=r.height/2+pad; /* wide bar/HUD pill */
+ var bg=_bgOf(el),sur=_bgOf(el.parentElement||el);
+ var best=HALO_CANDS[0],bestScore=-1,bestCr=0;
+ HALO_CANDS.forEach(function(c){var score=_cr(c[1],bg)*Math.min(1,_cr(c[1],sur)/2.5);if(score>bestScore){bestScore=score;best=c;bestCr=_cr(c[1],bg)}});
+ var x=r.left-pad,y=r.top-pad,w=r.width+pad*2,h=r.height+pad*2;
+ halo.style.display='block';halo.style.left=x+'px';halo.style.top=y+'px';halo.style.width=w+'px';halo.style.height=h+'px';
+ halo.style.borderWidth=stroke+'px';halo.style.borderColor=best[0];halo.style.borderRadius=rad+'px';
+ var _brk=_cr(best[1],sur)>=2.5?best[0]:'#ffffff';halo.style.setProperty('--haloAccent',_brk);halo.style.setProperty('--haloStroke',(stroke+1)+'px');
+ halo.style.setProperty('--haloGlow',_cr(best[1],sur)>=2.5?'rgba('+best[1].join(',')+',.8)':'rgba(255,255,255,.55)');
+ var L=Math.max(9,Math.min(24,minD*0.42));
+ var corners=halo.children,off=-(stroke+3);
+ [[off,off],[null,off],[off,null],[null,null]].forEach(function(p,i){
+  var c=corners[i];c.style.width=L+'px';c.style.height=L+'px';c.style.borderRadius=rad+'px';
+  c.style.left=p[0]===null?'auto':p[0]+'px';c.style.right=p[0]===null?off+'px':'auto';
+  c.style.top=p[1]===null?'auto':p[1]+'px';c.style.bottom=p[1]===null?off+'px':'auto';
+ });
+ window.__tutHaloInfo={target:el.id||el.getAttribute('data-b')||el.getAttribute('data-t')||el.getAttribute('data-cat')||el.className||el.tagName,
+  targetRect:{x:+r.left.toFixed(1),y:+r.top.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)},
+  haloRect:{x:+x.toFixed(1),y:+y.toFixed(1),w:+w.toFixed(1),h:+h.toFixed(1)},
+  pad:+pad.toFixed(1),stroke:stroke,radius:+rad.toFixed(1),bracket:+L.toFixed(1),
+  accent:best[0],bracketColour:_brk,targetBg:'rgb('+bg.join(',')+')',contrast:+bestCr.toFixed(2),score:+bestScore.toFixed(2)};
+}
 function placePointer(tg,html,anchorCard){
  var pt=document.getElementById('tutPointer');
  pt.innerHTML=html;pt.style.display='block';
  var pw=pt.offsetWidth,ph=pt.offsetHeight;
  var r=tg?tg.getBoundingClientRect():null;
  var cR=card.getBoundingClientRect();
- var cx,ty,above;
+ var avoid=[card,document.getElementById('board'),document.getElementById('menu'),document.getElementById('fsBtn'),document.getElementById('bars')]
+  .filter(function(el){return el&&el!==tg&&getComputedStyle(el).display!=='none'});
+ var ovArea=function(x,y,er){return Math.max(0,Math.min(x+pw,er.right)-Math.max(x,er.left))*Math.max(0,Math.min(y+ph,er.bottom)-Math.max(y,er.top))};
+ var cands=[];
  if(r&&r.width>1&&r.height>1){
-  cx=r.left+r.width/2;above=r.top>ph+18;ty=above?r.top-ph-14:r.bottom+14;
-  var _menu=document.getElementById('menu');
-  if(above&&_menu&&_menu.contains(tg)){var _mr=_menu.getBoundingClientRect();ty=Math.min(ty,_mr.top-ph-14)} /* audit fix285 pointer above whole menu: thruster beats overlapped menu container 1340px2 phone / 6279 desktop */
+  var cx=r.left+r.width/2,cy=r.top+r.height/2,gap=16;
+  cands.push({x:cx-pw/2,y:r.top-ph-gap,side:'above'});
+  cands.push({x:cx-pw/2,y:r.bottom+gap,side:'below'});
+  cands.push({x:r.left-pw-gap,y:cy-ph/2,side:'left'});
+  cands.push({x:r.right+gap,y:cy-ph/2,side:'right'});
+  var menu=document.getElementById('menu');
+  if(menu&&menu.contains(tg)){var mr=menu.getBoundingClientRect();cands.push({x:cx-pw/2,y:mr.top-ph-gap,side:'above'})}
+  cands.push({x:r.left,y:r.top-ph-gap,side:'above'});
+  cands.push({x:r.right-pw,y:r.bottom+gap,side:'below'});
+  [-0.75,-0.4,0.4,0.75].forEach(function(f){cands.push({x:cx-pw/2+f*pw,y:r.top-ph-gap,side:'above'});cands.push({x:cx-pw/2+f*pw,y:r.bottom+gap,side:'below'})});
+  [-0.6,0.6].forEach(function(f){cands.push({x:r.left-pw-gap,y:cy-ph/2+f*ph,side:'left'});cands.push({x:r.right+gap,y:cy-ph/2+f*ph,side:'right'})});
  }else if(anchorCard&&cR.width>1){
-  cx=Math.min(innerWidth-pw/2-68,cR.right-pw/2-60);above=true;ty=cR.top-ph-12; /* fix285 anchor pointer shifted left: demolish label overlapped fullscreen button */
+  cands.push({x:cR.right-pw-60,y:cR.top-ph-12,side:'above'});
+  cands.push({x:cR.left,y:cR.top-ph-12,side:'above'});
  }else{
-  cx=innerWidth-pw/2-12;above=true;ty=innerHeight-ph-96;
+  cands.push({x:innerWidth-pw-12,y:innerHeight-ph-96,side:'above'});
  }
- pt.className=above?'above':'below';
- var _left=Math.max(6,Math.min(innerWidth-pw-6,cx-pw/2));
- /* fix286 portrait pointer avoids tutorial card and leaderboard: shift above/below the blocking rect, landscape/desktop unaffected when no overlap */
- var _avoid=[card,document.getElementById('board'),document.getElementById('menu')].filter(function(el){return el&&el!==tg&&!(el.id==='menu'&&tg&&el.contains(tg))});
- var _hits=function(y){return _avoid.some(function(el){var er=el.getBoundingClientRect();return er.width>1&&_left<er.right&&_left+pw>er.left&&y<er.bottom&&y+ph>er.top})};
- for(var _k=0;_k<3&&_hits(ty);_k++){
-  var _cands=[];
-  _avoid.forEach(function(el){var er=el.getBoundingClientRect();_cands.push(er.top-ph-12);_cands.push(er.bottom+12)});
-  _cands=_cands.filter(function(y){return y>=6&&y+ph<=innerHeight-6}).sort(function(a,b){return Math.abs(a-ty)-Math.abs(b-ty)});
-  var _pick=_cands.find(function(y){return !_hits(y)});
-  ty=_pick!==undefined?_pick:(_cands[0]!==undefined?_cands[0]:ty);
+ [6,Math.max(6,(innerWidth-pw)/2),innerWidth-pw-6].forEach(function(gx){[70,150,260,380,500].forEach(function(gy){
+  if(gy+ph<innerHeight-6)cands.push({x:gx,y:gy,side:(r&&gy+ph<r.top)?'above':'below'});
+ })});
+ var best=null,bestScore=1e18;
+ cands.forEach(function(c){
+  var x=Math.max(6,Math.min(innerWidth-pw-6,c.x)),y=Math.max(6,Math.min(innerHeight-ph-6,c.y));
+  var score=Math.abs(x-c.x)+Math.abs(y-c.y)+(r?Math.hypot(x+pw/2-(r.left+r.width/2),y+ph/2-(r.top+r.height/2))*1.5:0);
+  avoid.forEach(function(el){var er=el.getBoundingClientRect();if(er.width>1)score+=ovArea(x,y,er)*4});
+  if(r)score+=ovArea(x,y,r)*8; /* never cover the target itself */
+  if(score<bestScore){bestScore=score;best={x:x,y:y,side:c.side}}
+ });
+ pt.dataset.side=best.side;
+ pt.className=(best.side==='below')?'below':'above';
+ if(r){
+  pt.style.setProperty('--arrowX',Math.max(14,Math.min(pw-14,(r.left+r.width/2)-best.x))+'px');
+  pt.style.setProperty('--arrowY',Math.max(14,Math.min(ph-14,(r.top+r.height/2)-best.y))+'px');
  }
- pt.style.setProperty('--arrowX',Math.max(14,Math.min(pw-14,cx-_left))+'px'); /* fix287 arrow x = target centre */
- pt.style.left=_left+'px';
- pt.style.top=Math.max(6,Math.min(innerHeight-ph-6,ty))+'px';
+ pt.style.left=best.x+'px';pt.style.top=best.y+'px';
+ window.__tutPointerInfo={x:+best.x.toFixed(1),y:+best.y.toFixed(1),w:pw,h:ph,side:best.side,score:Math.round(bestScore),
+  arrowDx:r?+(((r.left+r.width/2)-best.x)-parseFloat(pt.style.getPropertyValue('--arrowX'))).toFixed(1):null,
+  arrowDy:r?+(((r.top+r.height/2)-best.y)-parseFloat(pt.style.getPropertyValue('--arrowY'))).toFixed(1):null};
 }
 function update(){
  if(card.style.display==='none')return;
  try{
-  if(typeof mode!=='undefined'&&mode==='sandbox'){card.style.display='none';document.getElementById('tutPointer').style.display='none';document.body.classList.remove('tutOpen');window.__tutFullRefund=false;return}
+  if(typeof mode!=='undefined'&&mode==='sandbox'){card.style.display='none';document.getElementById('tutPointer').style.display='none';adaptHalo(null);document.body.classList.remove('tutOpen');window.__tutFullRefund=false;return}
   var lob=document.getElementById('lobby');
   if((typeof dead!=='undefined'&&dead)||(lob&&getComputedStyle(lob).display!=='none'))window.__tutFullRefund=false;
   syncState();
@@ -5583,6 +5654,7 @@ function update(){
  try{ringEl=(!s.obs&&doneAll)?nx:s.ring()}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){if(e!==ringEl)e.classList.remove('tutRing')});
  if(ringEl&&!ringEl.classList.contains('tutRing'))ringEl.classList.add('tutRing');
+ try{adaptHalo(ringEl)}catch(e){}
  try{
   var body=(!s.obs&&doneAll)
    ?(isLast?OI.full+' Done. Tap <b>Play</b> to unlock Sirius.':OI.full+' Done. Tap <b>Next</b>.') /* fix287 earlier-fulfilled: green circle done label, Next enabled, tap advances */
@@ -5605,7 +5677,7 @@ function done(){
  try{if(typeof msg==='function')msg('Tutorial complete — Sirius Assault unlocked',4,{dedupe:0})}catch(e){}
  try{localStorage.setItem('orbitarTutDoneV4','1');localStorage.removeItem('orbitarTutDone');localStorage.removeItem('orbitarTutDoneV2')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
- card.style.display='none';document.getElementById('tutPointer').style.display='none';document.body.classList.remove('tutOpen');
+ card.style.display='none';document.getElementById('tutPointer').style.display='none';adaptHalo(null);document.body.classList.remove('tutOpen');
  try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}
 }
 document.getElementById('tutNext').onclick=function(){update();if(!stepDone(cur()))return;idx<STEPS.length-1?show(idx+1):done()};
