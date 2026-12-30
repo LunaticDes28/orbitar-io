@@ -7,6 +7,10 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
+- **Live vs local:** Pages serves fix228 and the Worker fix226 (checked
+  2026-12-30). Local fix229-231 (drag-to-build, 36 achievements, death-drop
+  fuel) are committed but gated, not live, until push approval; text below
+  marked with those fix numbers describes the local build.
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
@@ -44,7 +48,13 @@ rockets, satellites and drones — and do not fall into the sun.
 
 ## How to play
 
-- **Build:** open Build, choose a category, drag a card onto a surface slot.
+- **Build:** open Build, choose a category, drag a card onto a dashed surface
+  slot and release to build (exact cost on the ghost; release elsewhere
+  cancels). Clicking the card, then a slot, also works.
+- **Demolish:** drag a placed building onto the Destroy zone to recycle a
+  quarter of its build cost; release elsewhere to keep it. New players get
+  an 8-step starting tutorial (skippable) covering build order, energy
+  deficit/capacity, and gas-before-thrusters.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
 - **Move:** drag in the Thrusters panel. Thrust burns gas. Emergency overdrive
@@ -53,7 +63,11 @@ rockets, satellites and drones — and do not fall into the sun.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
 - **Survive:** fuel always drains. A Collector refuels from just beyond Mercury's orbit sunward
   (range 3800, break-even just outside Mercury orbit 2800, stronger closer to the star). Fuel capacity grows from
-  **30 minutes at 5 slots to 60 minutes at 15 slots**.
+  **30 minutes at 5 slots to 60 minutes at 15 slots**. Destroyed planets
+  (fix231) split into up to 12 mineral / 8 gas / 4 orange fuel drops —
+  minerals mass/80, gas mass/240, fuel from the victim's remaining fuel
+  capped at 300s — collectable by flying over them, Magnet pull, or mining
+  drones, filling the tank only up to capacity.
 - **Grow:** Mass Converter / Quantum Mass Converter turn gas + energy into mass,
   slots and healing. There is no passive base heal.
 - **Chat:** Enter opens chat, Tab switches team/all, Enter sends. Profanity in
@@ -161,4 +175,4 @@ Mars 9000 r300; gas belt 11000 (width 1600); Jupiter 15000 r900; Saturn
 22000 r800; Uranus 30000 r620; Neptune 40000 r600; boundary 50000
 (leaving-system damage ramps beyond it). Lobby **How to play** documents
 buildings/research/combat/exploration with icons; **Records** shows local
-play records and 28 achievements in four groups with progress labels (stored in this browser only).
+play records and 36 achievements in five groups (Exploration / Growth / Combat and survival / Sirius Assault / Vanilla classics) with progress labels (stored in this browser only). The eight Vanilla classics carry persistent counters: asteroid destroyed with a Kinetic Turret, hit by an asteroid, 1,000 asteroids destroyed, crash into the sun, satellite destroyed, 5 satellites owned at once, 100 satellites launched, satellite crashed into a planet.

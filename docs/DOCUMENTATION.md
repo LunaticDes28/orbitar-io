@@ -16,7 +16,13 @@ permanent siege, server-run capture/ending, fixed 5v5 bots with humans extra on 
 respawn, no team score (fix133 rules in §2.1). Chat safety (profanity
 masked server+client, Settings Chat On/Off toggle) and `privacy.html`
 shipped in fix222; the fullscreen phone lobby fits without scrolling
-(fix223). This file was last fully reconciled against code 2026-12-29 (fix224);
+(fix223). Bot build-order guards (Gas Condenser before Thrusters, Battery
+before Rockets, deficit compensation) shipped in fix226 (Worker slug),
+the 8-step starting tutorial in fix227, and vanilla drag-to-destroy
+(demolish recycles a quarter of build cost) in fix228 — Pages live slug
+fix228, checked 2026-12-30. Local fix229-231 (drag-to-build, 36
+achievements, death-drop fuel split) are committed but gated, not live.
+This file was last fully reconciled against code 2026-12-30 (fix231 local);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -267,12 +273,21 @@ Landing on a discovered planet + Sampler collects its special resource;
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
 Gamemode with selectable Solar/Sirius, Records) is the player-facing
 source (concise icon rows; Sample Analysis after Optics, Electrolysis
-after Fuel Collection in research order/tree). **Records** holds 28 local
+after Fuel Collection in research order/tree). **Records** holds 36 local
 achievements grouped Exploration/Growth/Combat and survival/Sirius
-Assault (Sirius: planet capture, anchor destroyed, anchor phase 3,
-alive at the 45:00 closing, match win), with progress sublabels (kills,
-best score, longest survival, discoveries, Engineering, technologies,
-slots) and a kills stat;
+Assault/Vanilla classics (Sirius: planet capture, anchor destroyed,
+anchor phase 3, alive at the 45:00 closing, match win; Vanilla classics,
+fix230: destroy an asteroid with a Kinetic Turret, get hit by an
+asteroid, destroy 1,000 asteroids, crash into the sun, destroy a
+satellite, own 5 satellites at once, launch 100 satellites, satellite
+crashes into a planet), with progress sublabels (kills, best score,
+longest survival, discoveries, Engineering, technologies, slots, and
+every Vanilla-classics counter) plus kills/asteroids-destroyed/
+satellites-launched stats. Vanilla counters persist in localStorage
+(`planetarRecords.van`), count only player-caused/player events (bot
+events, visual-only projectile replays and rejoin satellite restore
+never count; own-5 is best simultaneous ownership), and need no Worker
+sync;
 Sandbox excluded. Chat: Enter opens, Tab team/all, profanity masked
 server+client (fix222), Settings Chat On/Off toggle + privacy policy
 link; Help's Chat and settings card documents it (fix224). Phone play:
@@ -299,7 +314,12 @@ provenance comments. Notable overrides:
   upgrade duration 40s, demolish refund structure.
 - Spawn mass 15626, converter 320/s, Quantum 416/s, slot mass thresholds.
 - Camera zoom clamp `[0.017, 0.7]`, drop totals `mass/80` minerals,
-  `mass/300` gas, fuel 30:00 at spawn, far damage 100/s.
+  `mass/300` gas (remake uses `mass/240`, fix192), death split up to
+  12 mineral / 8 gas / 4 fuel drops (fix231: integer amounts, remainder
+  spread +1, each kind sums exactly to its total; fuel total is the
+  victim's remaining fuel capped at 300s, pickup respects tank capacity;
+  shards are client-local, never Worker-synced), fuel 30:00 at spawn,
+  far damage 100/s.
 - Buildings have no individual health. Research icons match building designs.
 - VM build order and upgrade catalogue measured repeatedly
   (Wind→Super, Extractor→Ultra, Mass→Quantum, Kinetic→Machine).
