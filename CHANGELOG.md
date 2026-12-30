@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix278
+
+- Tutorial card text wraps, never truncates: all 14 step bodies shortened (max 44 chars), phone/portrait body two lines, no ellipsis clipping by Next. Demolish gate: one demolish of any Extractor during the step refunds full 50 once and unlocks Next regardless of Extractor count 1-5 (was exact armed slot only, 3-Extractor players had to remove wrong ones first); Next enabled only when demolish+full-refund latch truly complete. Audit counts1-5, syntax both scripts.
+
 ## 2026-12-30-beta2-fix277
 
 - Tutorial split one action/fact per step (14 short steps, no long paragraph), slim card bar so planet slots + Build panel + Destroy zone stay usable on real phone: phone landscape card height<=62 bottom92, portrait <=72, desktop <=84, checklist hidden on phone/portrait, wait line shortened. Highlight ring follows current actionable target only: Build ring clears once panel opens or step done, then category/card ring; demolish/finish steps no button ring. Sequence, resource gate and earlier-fulfilled detection preserved. Screenshots phone/portrait/desktop steps 0,1,2,4,6,8,10,13 headless-shell real geometry; play verdict pending.
