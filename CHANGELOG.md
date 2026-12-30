@@ -9,6 +9,9 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix244
+- Vanilla empty slot frame (client only, Worker unchanged at fix235): grey dashed square, 3 dashes per side, no fill, no shadow, no double outline, per VM live_28015_demolish_press / live_29729_build_menu_for_demolish. Decompile slot centre radius+35 with ~70 frame at vanilla R125 scales x0.4 to centre R+14 / frame 28 at our spawn R50; shipped centre R+15 at slot size 30 so inner edge touches surface. Built building sprite location unchanged, frame only.
+
 ## 2026-12-30-beta2-fix243
 - Empty slot frame outer render (client only, Worker unchanged at fix235): frame centre moved R+11 to R+18 so the dashed square inner edge sits outside the surface (frame half 15 at slot size 30), with white contrast stroke, dark shadow and outer dark outline readable over the Earth rim. Built building sprite world position unchanged (only empty-frame inward offset changed).
 
