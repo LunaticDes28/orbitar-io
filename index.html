@@ -5434,7 +5434,7 @@ function update(){
   if(i===DEMOLISH_STEP&&!window.__tutFullRefundUsed&&typeof me!=='undefined'&&me&&me.slots&&window.__tutFullRefundSlot!==undefined&&me.slots[window.__tutFullRefundSlot]!==2&&countB(2)+countB(3)<2){window.__tutFullRefundSlot=undefined;latch.extractor2=false;latch.demolish=false;latch.fullRefund=false;window.__tutDemolished=null} /* fix276 recovery: armed Extractor already demolished at quarter (pre-fix stuck state) -> reset step, rebuild second Extractor, full refund re-arms */
   if(i===DEMOLISH_STEP&&latch.extractor2&&window.__tutFullRefundSlot===undefined&&!window.__tutFullRefundUsed&&typeof me!=='undefined'&&me&&me.slots){for(var _k=me.slots.length-1;_k>=0;_k--)if(me.slots[_k]===2){window.__tutFullRefundSlot=_k;break}} /* fix276 pre-existing second Extractor: arm its slot for full refund, else demolish=quarter and full-refund latch stuck forever */
   window.__tutFullRefund=(i===DEMOLISH_STEP&&!latch.demolish&&!window.__tutFullRefundUsed&&!(typeof dead!=='undefined'&&dead));
-  if(i===DEMOLISH_STEP&&window.__tutDemolished&&window.__tutDemolished.id===2){latch.demolish=true;if(window.__tutDemolished.full&&window.__tutDemolished.min===50)latch.fullRefund=true} /* fix276 only exact armed slot demolish latches; wrong Extractor quarter refund does not fake progress */
+  if(i===DEMOLISH_STEP&&window.__tutDemolished&&window.__tutDemolished.id===2&&(window.__tutDemolished.n||0)>(window.__tutEntryDemolishN||0)){latch.demolish=true;if(window.__tutDemolished.full&&window.__tutDemolished.min===50)latch.fullRefund=true} /* fix276 only exact armed slot demolish latches; wrong Extractor quarter refund does not fake progress */
  }catch(e){}
  var items=checklist(),doneAll=items.every(function(x){return x[1]});
  var sig=i+'|'+items.map(function(x){return x[0]+(x[1]?':1':x[2]?':r':':0')}).join(',');
@@ -5458,7 +5458,7 @@ function update(){
 }
 function show(n){i=Math.max(0,Math.min(STEPS.length-1,n));var s=STEPS[i];window.__tutBuilt=null;window.__tutResearched=null; /* fix275 fulfilled earlier detected in update() state poll */
  window.__tutFullRefund=(i===DEMOLISH_STEP&&!window.__tutFullRefundUsed);
- if(i===DEMOLISH_STEP&&!window.__tutFullRefundUsed){window.__tutDemolished=null;latch.demolish=false;latch.fullRefund=false}
+ if(i===DEMOLISH_STEP){window.__tutEntryExtractors=countB(2)+countB(3);window.__tutEntrySlots=me&&me.slots?me.slots.slice():[];window.__tutEntryDemolishN=(window.__tutDemolished||{}).n||0;if(!window.__tutFullRefundUsed){latch.demolish=false;latch.fullRefund=false}} /* fix278 snapshot count/slots/event at demolish-step entry: prior build timing irrelevant, one demolish after entry unlocks */
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
  document.getElementById('tutTitle').textContent=s.t;
  document.getElementById('tutBody').innerHTML=s.b.replace('[en]',OI.en).replace('[arr]',OI.arr);
