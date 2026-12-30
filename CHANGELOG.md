@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix275
+
+- Tutorial fulfilled-earlier detection: every checklist item whose building/research/energy condition already exists at step entry (or any poll) counts done green with no wait line and Next unlocks; wait target/ETA only for missing items that must accumulate/pay during the step. Removes fix272 earned-cost-during-step gate that falsely rejected an Extractor built in step 0/earlier (screenshot: turbines +90/s, income 6.6/s, checklist pending, wait 50/have 48). Already-paid researching items show no mineral wait. Demolish/full-refund still event-detected, exact slot once.
+
+## 2026-12-30-beta2-fix274
+
+- Duplicate identity ghost fixed: Worker tombstones excluded from snapshot/count/host, same-session join adopts one record, tutorial card clears Copy link, menu labels centred readable.
+
 ## 2026-12-30-beta2-fix273
 
 - Descriptions visual stats: building popovers and Help building pages lead with the effect/critical fact in yellow, then own flat-polygon stat bars (output, cost, energy) scaled to the building category maximum with exact numeric values beside every bar, then detail, exact cost/energy and requirement. No emojis. Research popovers and Help research pages lead with "Unlocks X", then description, exact cost, research time and prerequisites. All 41 Help topics lead with a one-line critical fact before detail. Extractor rate corrected to +2.8 minerals/s (4.2 moon), Observatory vision 1600 (2200 moon) stated exactly. Tutorial step 3 wording now says build a second Extractor then demolish that new one. Audit: all 29 buildings, 19 research, 41 Help topics at phone 915x412, portrait 412x915, desktop 1280x800: popover overflow/clipping 0, help overflow 0, emoji 0, max popover height 232px; Twin Turret stat label overflow and crit/body span collision found and fixed in-round. Provisional: live claim pending play verdict.
