@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix282
+
+- Tutorial fact steps no longer say Tutorial complete: Battery/Thrusters labelled Later fact, not owned/complete; only final Play finishes, unlocks Sirius + chat.
+
 ## 2026-12-30-beta2-fix281
 
 - Energy efficiency percent restored under net rate HUD, no fed wording: deficit shows red net and red generation/use % underneath (e.g. -75/s, 50%), surplus hides percent (100%, space reserved, no HUD jump). Help/tutorial wording updated.
