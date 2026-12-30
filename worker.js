@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix260';
+const BUILD='2026-12-30-beta2-fix274';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -1442,7 +1442,7 @@ export class Room{
    elapsed,timeLeft:Math.max(0,21600-elapsed)}}
  snapshot(now,selfId=null,extra={},base=null){
   if(this.isSir()&&!this._skipSirAdvanceOnce)this.sirAdvance(now);this._skipSirAdvanceOnce=false;if(this.isArena())this.arenaEnsure(now);
-  let activeList=this.active(now);let players=base?base.players:activeList.map(v=>{let e=extrapolated(v,now,this.room,this.sir&&this.sir.planets);if(!this.isArena()&&!this.isSir())e.team=-1;return e}); /* fix133 base reuse: broadcast builds players/bots/shots once, not per socket */
+  let activeList=this.active(now).filter(v=>!v.leftAt);let players=base?base.players:activeList.map /* fix274 left/restore tombstone is not a visible planet or human count */(v=>{let e=extrapolated(v,now,this.room,this.sir&&this.sir.planets);if(!this.isArena()&&!this.isSir())e.team=-1;return e}); /* fix133 base reuse: broadcast builds players/bots/shots once, not per socket */
   let self=selfId&&this.players.has(selfId)?extrapolated(this.players.get(selfId),now,this.room,this.sir&&this.sir.planets):null;
   let host=[...activeList].sort((a,b)=>(a.joinedAt||a.t)-(b.joinedAt||b.t)||a.id.localeCompare(b.id))[0];
   if(base)return{...base,you:self?{...self}:null,serverTime:now,...extra};
@@ -1523,6 +1523,10 @@ export class Room{
     stale:true,events:[]})};
   }
   let existing=suppliedId?this.players.get(suppliedId):null;
+  let sessionAdopt=false;
+  if(p.join&&!existing){let dup=[...this.players.values()].find(v=>v.session===session||(prevSession&&v.session===prevSession));
+   if(dup){existing=dup;suppliedId=dup.id;sessionAdopt=true;this.log('session_dedupe',{id:dup.id,sessTag:sessTag(session),activeN:this.active(now).filter(v=>!v.leftAt).length})}} /* fix274 join retry WS+HTTP/reconnect same session adopts one record, never Commander1+2 */
+  if(existing){for(let v of [...this.players.values()])if(v.id!==existing.id&&v.session===session){this.players.delete(v.id);this.respawns.delete(v.id);this.dirty.add(v.id);this.log('session_duplicate_removed',{id:v.id,keep:existing.id})}}
   let wakeAge=existing?Math.max(0,(now-existing.t)/1000):0;
   // prevSession atomic terminate: reconnect hello carries the previous
   // session; close it (all its sockets) in the same request that restores,
@@ -1586,7 +1590,8 @@ export class Room{
 
   // Authenticate an existing identity. Unknown / legacy identities are never
   // trusted from a client-chosen id: join issues a fresh server id + token.
-  if(existing){
+  if(existing&&sessionAdopt){issuedToken=randomToken();existing.tokenHash=await sha256Hex(issuedToken)}
+  else if(existing){
    if(!token||!existing.tokenHash||!constEq(await sha256Hex(token),existing.tokenHash)){
     this.stats.authFail++;this.log('auth_fail',{id:suppliedId,reason:existing.tokenHash?'token':'legacy_no_token'});
     return{status:403,body:{error:'auth_fail',authFail:true,reason:existing&&existing.tokenHash?'token':'legacy_no_token',resetIdentity:true,build:BUILD}};
