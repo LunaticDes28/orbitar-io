@@ -9,13 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix290
+
+- Energy percent stays plain (amber capacity covers, red buildings slow); building-speed wording removed.
+
 ## 2026-12-31-beta2-fix289
 
 - Tutorial demolish beat guard: dragging the wrong building (e.g. Turbine) onto Destroy is refused with a warning, so the Extractor full-refund step cannot soft-lock.
 
 ## 2026-12-31-beta2-fix288
 
-- One resource format everywhere: number + icon (+ /s) in tutorial, card popovers, and help popovers (was icon-before-number in popovers, plain words in help). Energy percent now plain: amber "42% made, buildings 100% speed", red "42% buildings speed".
+- One resource format everywhere: number + icon (+ /s) in tutorial, card popovers, and help popovers (was icon-before-number in popovers, plain words in help). Energy percent plain amber/red.
 
 ## 2026-12-31-beta2-fix287
 
