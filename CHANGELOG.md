@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix270
+
+- Tutorial highlight ring contrast fixed: the ring was yellow (#ffe45e pulsing to orange) inset on the yellow Build button, so the Build highlight was effectively invisible on phone and desktop. Ring is now a black-and-white double ring (3px black outline inset 6px plus 3px white inset shadow, pulsing by swapping black/white), which contrasts every tutorial target: Build yellow, Research blue/grey, Thrusters red/grey and the dark energy readout. Inset geometry unchanged, so it never overlaps adjacent menu buttons. Same audit found step 4 had no ring at all: the HUD energy update assigned className every frame, wiping tutRing; it now preserves the ring class.
+
 ## 2026-12-30-beta2-fix269
 
 - Tutorial step 1 wording: removed the "No Lab, no Research step" sentence (user decision); the step still requires Wind Turbine, Extractor and Research Lab on the checklist before Next unlocks. Tutorial text audit of all 8 steps: no other slogans found; step 5 checklist label normalised from "Lab" to "Research Lab" to match the other steps.
