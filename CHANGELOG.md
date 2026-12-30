@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix265
+
+- Phone lobby huge chevron/lock icons fixed: a phone media rule `#lobby .sheet svg{width:120px;height:86px}` (descendant selector, meant for the logo) also sized the mode chevrons and the Locked button lock icon to 120x86 on phone landscape. Changed to child selector `#lobby .sheet>svg`, and `.oi` icons now carry a max-width/max-height 1.25em cap so a broad svg rule cannot blow them up again (Help resource icons 52px/44px font and 76px/64px font stay under the cap). Icon-size audit harness phone 915x412 + desktop 1280x800 across lobby locked, Records badges, tutorial/build/HUD/broadcast: before, phone chevrons+lock 120x86; after, phone chevron 13.8px, lock 18px, desktop chevron 21.1px, lock 21px, no oversized icon anywhere, 0 exceptions.
+
 ## 2026-12-30-beta2-fix264
 
 - Own SVG icon set everywhere, no emoji/glyph icons: one flat-polygon design (fill = current colour, shade stroke) for minerals (hexagon), gas (pentagon), energy (bolt), warning, done check, pending ring, researching half-disc (rotating), lock, team diamond, arrow and mode chevrons. Applied in the tutorial checklist/Next/body, HUD resources, build/research/upgrade card costs and energy, drag ghost and Destroy refund, broadcast messages, lobby Locked button, Records locked-achievement badges, Help resource icons and Sirius team rows. Source audit: no pictographic/dingbat characters remain in index.html (only em dash, middle dot and ellipsis typography). Harness phone 915x412 + desktop 1280x800: tutorial pending/done/researching/lock, HUD, lobby lock, Records badges render as SVG, DOM emoji audit empty, 0 exceptions.
