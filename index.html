@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix292">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix293">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -2612,7 +2612,7 @@ function buildDenial(id,slot){if(room&&!spawnApplied)return 'Connecting — wait
 function buildNow(id,slot){let denial=buildDenial(id,slot);if(denial){sfx('denied',{own:1,pri:1});msg(denial,2,{dedupe:0});return false}
  let bc=buildCost(id);me.min-=bc[0];me.gas-=bc[1];me.slots[slot]=id;window.__tutBuilt={id:id,slot:slot,n:((window.__tutBuilt||{}).n||0)+1};syncSlots(me);selBuild=null;selSlot=null;sfx('build' /* fix272 tutorial build event latch */,{own:1,pri:1});renderPanel();return true}
 function demolishRefund(id,slot){let bc=buildCost(id),full=id===2&&window.__tutFullRefund===true&&!window.__tutFullRefundUsed; /* fix272 exact tutorial building slot only */return full?[bc[0],bc[1]]:[Math.floor(bc[0]/4),Math.floor(bc[1]/4)]} /* fix271 full refund guard exact: tutorial Extractor (id2) only, armed only on demolish step, once, expires on use/leaving step; Destroy box, tooltip/recycle and demolish() all read this one source, normally a quarter */
-function demolish(slot){let id=me.slots[slot];if(!id)return;if(window.__tutActive&&window.__tutFullRefund!==true&&window.__tutSlotFree!==true){hideDragDestroy();if(typeof msg==='function')msg('[warn] Keep your buildings during the tutorial',3,{dedupe:2000});return} /* fix291 tutorial demolish guard every beat, only demolish beat Extractor */if(window.__tutFullRefund===true&&id!==2){hideDragDestroy();if(typeof msg==='function')msg('[warn] Drag an Extractor onto Destroy — keep your Turbine',3,{dedupe:2000});return} /* fix289 demolish beat: wrong building (Turbine) cannot be demolished, tutorial cannot soft-lock */selOcc=null;hoverSlot=null;hideDragDestroy();document.getElementById('destroyBox').style.display='none';document.getElementById('slotTip').style.display='none';let rf=demolishRefund(id,slot),rm=rf[0],rg=rf[1],_full=id===2&&window.__tutFullRefund===true&&!window.__tutFullRefundUsed;if(_full){window.__tutFullRefundUsed=true;window.__tutFullRefund=false} /* fix271 consume the one tutorial full refund */me.min+=rm;me.gas+=rg;me.slots[slot]=0;window.__tutDemolished={id:id,slot:slot,min:rm,gas:rg,full:_full,n:((window.__tutDemolished||{}).n||0)+1}; /* fix271 tutorial detection hook: real demolish event, not state inference */syncSlots(me);selSlot=null;selBuild=null;sfx('demolish',{own:1,pri:1});renderPanel()}
+function demolish(slot){let id=me.slots[slot];if(!id)return;if(window.__tutActive&&window.__tutFullRefund!==true&&window.__tutSlotFree!==true&&window.__tutDemoFree!==true){hideDragDestroy();if(typeof msg==='function')msg('[warn] Keep your buildings during the tutorial',3,{dedupe:2000});return} /* fix291 tutorial demolish guard every beat, only demolish beat Extractor */if(window.__tutDemoFree===true&&![7,8,9].includes(id)){hideDragDestroy();if(typeof msg==='function')msg('[warn] Drag a Turbine onto Destroy for the battery demo',3,{dedupe:2000});return} /* fix293 demo beat only Turbine demolish */if(window.__tutFullRefund===true&&id!==2){hideDragDestroy();if(typeof msg==='function')msg('[warn] Drag an Extractor onto Destroy — keep your Turbine',3,{dedupe:2000});return} /* fix289 demolish beat: wrong building (Turbine) cannot be demolished, tutorial cannot soft-lock */selOcc=null;hoverSlot=null;hideDragDestroy();document.getElementById('destroyBox').style.display='none';document.getElementById('slotTip').style.display='none';let rf=demolishRefund(id,slot),rm=rf[0],rg=rf[1],_full=id===2&&window.__tutFullRefund===true&&!window.__tutFullRefundUsed;if(_full){window.__tutFullRefundUsed=true;window.__tutFullRefund=false} /* fix271 consume the one tutorial full refund */me.min+=rm;me.gas+=rg;me.slots[slot]=0;window.__tutDemolished={id:id,slot:slot,min:rm,gas:rg,full:_full,n:((window.__tutDemolished||{}).n||0)+1}; /* fix271 tutorial detection hook: real demolish event, not state inference */syncSlots(me);selSlot=null;selBuild=null;sfx('demolish',{own:1,pri:1});renderPanel()}
 const TREE={17:[630,190],1:[0,120],2:[0,300],3:[210,10],10:[210,100],4:[210,190],16:[210,280],5:[210,460],6:[420,190],8:[420,370],15:[420,460],7:[630,10],11:[630,100],9:[630,280],12:[840,10],13:[840,190],14:[840,100],19:[210,370],20:[630,370]}; // vanilla research layout live_430: name/icon/costs only, no descriptions; late techs right column so everything visible
 const TECH_SPR={1:'b5',2:'b4',3:'b10',4:'b13',5:'b14',6:'b15',7:'b12',8:'b16',9:'b19',10:'b17',11:'b20',12:'techShield',13:'droneMine',14:'droneFight',15:'b21',16:'b18',17:'b22',19:'b32',20:'b33'};
 function name2(n){let w=n.split(' ');if(w.length<2)return n;let k=w.length===2?1:w.length-1;return w.slice(0,k).join(' ')+'<br>'+w.slice(k).join(' ')} // fix268 two-line titles, never three: every multi-word name splits at a word boundary so no line is squeezed/clipped on phone cards
@@ -3459,7 +3459,7 @@ function startMode(m,code){
  else setRoom(code||'')}
 
 /* fix94 gamemode box: animated Solar/Sirius preview, arrows, swipe, dots */
-function tutDone(){try{return localStorage.getItem('orbitarTutDoneV3')==='1'}catch(e){return false}} /* fix286 tutorial reset: completion key V3, previous V2/V1 unlocks invalid, Sirius and chat relocked for all until 26-beat tutorial finished */
+function tutDone(){try{return localStorage.getItem('orbitarTutDoneV4')==='1'}catch(e){return false}} /* fix286 tutorial reset: completion key V3, previous V2/V1 unlocks invalid, Sirius and chat relocked for all until 26-beat tutorial finished */
 const MODES=[
  {title:'Solar — Arena',sub:'One star · 3 Teams · 6 hours',tag:'Grow your planet, fight together, rule the system',play:'Play',disabled:false},
  {title:'Sirius — Assault',sub:'Two stars · 2 Teams · 60 min',tag:'Planets give vision bands — destroy Aegis, Lance, Crown',play:'Play',disabled:false}];
@@ -3624,7 +3624,7 @@ try{let savedName=sessionStorage.getItem('planetarTabName');if(savedName)documen
 let chatScope='all';
 addEventListener('keydown',e=>{
  let inp=document.getElementById('chatInput');
- if(e.key==='Enter'&&document.activeElement!==inp&&mode!=='menu'){if(!CHAT_ON)return;try{if(localStorage.getItem('orbitarTutDoneV3')!=='1')return}catch(_e){} /* fix279 chat unlocks only after tutorial finished */inp.style.display='block';inp.focus();e.preventDefault();return} /* fix222 Enter must not open hidden chat */
+ if(e.key==='Enter'&&document.activeElement!==inp&&mode!=='menu'){if(!CHAT_ON)return;try{if(localStorage.getItem('orbitarTutDoneV4')!=='1')return}catch(_e){} /* fix279 chat unlocks only after tutorial finished */inp.style.display='block';inp.focus();e.preventDefault();return} /* fix222 Enter must not open hidden chat */
  if(document.activeElement===inp){
   if(e.key==='Tab'){chatScope=chatScope==='all'?'team':'all';inp.placeholder='Chat ('+chatScope+') — Enter send, Tab team/all';e.preventDefault()}
   else if(e.key==='Enter'){let text=maskProfanity(inp.value.trim()).slice(0,120); /* fix222 own chat masked before send */inp.value='';inp.style.display='none';inp.blur();
@@ -5425,7 +5425,7 @@ function gasRateSafe(){
   return Math.max(0,gasRateEff(me,belt));
  }catch(e){return 0}
 }
-var L={build:false,extractor:false,turbine:false,extractor2:false,demolish:false,fullRefund:false,lab:false,massRes:false,gasRes:false,converter:false,condenser:false,turbine2:false,upgrade:false,storageRes:false,battery:false,thrRes:false,thruster:false,thrustOn:false,thrustOff:false};
+var L={build:false,extractor:false,turbine:false,extractor2:false,demolish:false,fullRefund:false,lab:false,massRes:false,gasRes:false,converter:false,condenser:false,turbine2:false,upgrade:false,storageRes:false,battery:false,thrRes:false,thruster:false,thrustOn:false,thrustOff:false,demoDemolish:false,demoDischarge:false,demoRebuild:false};
 var STEPS=[
  {id:'0',obs:0,done:function(){return L.build},ring:function(){return document.getElementById('buildBtn')},txt:function(){return 'Tap <b>Build</b>.'}},
  {id:'1a',obs:0,min:50,done:function(){return L.extractor},ring:function(){return buildTarget('Resources',2)},txt:function(){return navText('build','Resources','Drag <b>Extractor</b> (50 [min] minerals) to an empty spot.')}},
@@ -5462,7 +5462,11 @@ var STEPS=[
   }},
  {id:'12',obs:0,min:150,gas:75,techId:5,done:function(){return L.storageRes},ring:function(){return resTarget(5)},txt:function(){return researching(5)?'Researching <b>Energy Storage</b>…':navText('res',null,'Start <b>Energy Storage</b> (150 [min] 75 [gas]).')}},
  {id:'13a',obs:0,min:100,gas:50,slotWait:1,done:function(){return L.battery},ring:function(){return slotWaitInfo()?document.getElementById('converter'):buildTarget('Energy',14)},txt:function(){return slotWaitTxt('Battery')||navText('build','Energy','Build <b>Battery</b> (100 [min] 50 [gas]). Saves surplus energy as capacity.')}},
- {id:'13b',obs:1,ring:function(){var c=document.getElementById('capacity');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){return '<b>Capacity (mAs):</b> surplus energy saved for shortages and rockets.'}},
+ {id:'13b',obs:0,capWait:150,done:function(){return (me.batteryCharge||0)>=150},ring:function(){var c=document.getElementById('capacity');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){return '<b>Capacity (mAs):</b> surplus energy saved for shortages and rockets. Wait for 150 mAs.'}},
+ {id:'13c',obs:0,done:function(){return L.demoDemolish},ring:destroyTarget,txt:function(){return 'Try it: drag a <b>Turbine</b> onto <b>Destroy</b>. Energy will run short.'}},
+ {id:'13d',obs:0,done:function(){return L.demoDischarge},ring:function(){var c=document.getElementById('capacity');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){var a=allocNow();return a&&a.discharge>0?'<b>Capacity</b> is covering the short energy. Buildings keep running.':'Watch <b>capacity</b> cover the short energy.'}},
+ {id:'13e',obs:0,min:25,done:function(){return L.demoRebuild},ring:function(){return buildTarget('Energy',7)},txt:function(){return navText('build','Energy','Rebuild <b>Turbine</b> (25 [min]) in the empty spot.')}},
+ {id:'13f',obs:1,ring:function(){var c=document.getElementById('capacity');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){return 'Surplus energy refills <b>capacity</b>.'}},
  {id:'14',obs:0,min:125,gas:50,techId:10,done:function(){return L.thrRes},ring:function(){return resTarget(10)},txt:function(){return researching(10)?'Researching <b>Thrusters</b>…':navText('res',null,'Start <b>Thrusters</b> (125 [min] 50 [gas]).')}},
  {id:'15a',obs:0,min:250,slotWait:1,done:function(){return L.thruster},ring:function(){return slotWaitInfo()?document.getElementById('converter'):buildTarget('Tech',17)},txt:function(){return slotWaitTxt('Thruster')||navText('build','Tech','Build <b>Thruster</b> (250 [min]). Moves your planet.')}},
  {id:'15b',obs:0,done:function(){return L.thrustOn},ring:function(){var p=document.getElementById('thr');return (p&&getComputedStyle(p).display!=='none')?p:document.getElementById('thrBtn')},txt:function(){var p=document.getElementById('thr');return (p&&getComputedStyle(p).display!=='none')?'Drag out to move your planet.':'Open <b>Thrusters</b> to move your planet.'}},
@@ -5499,6 +5503,10 @@ function syncState(){
  if(r){if(r.id===1)L.massRes=true;if(r.id===2)L.gasRes=true;if(r.id===5)L.storageRes=true;if(r.id===10)L.thrRes=true}
  window.__tutFullRefund=(isDemolish()&&!L.demolish&&!window.__tutFullRefundUsed&&!(typeof dead!=='undefined'&&dead));
  window.__tutSlotFree=!!(cur().slotWait&&slotWaitInfo()&&!stepDone(cur())); /* fix292 demolish allowed only while a build beat is spot-blocked */
+ window.__tutDemoFree=cur().id==='13c'&&!L.demoDemolish; /* fix293 battery demo: demolish allowed only on demo beat */
+ if(cur().id==='13c'&&window.__tutDemolished&&[7,8,9].includes(window.__tutDemolished.id)&&(window.__tutDemolished.n||0)>(window.__tutEntryDemolishN||0))L.demoDemolish=true;
+ if(L.demoDemolish&&cur().id==='13d'){var _a=allocNow();if((_a&&_a.discharge>0)||((me.batteryCharge||0)<=0&&netNow()<0))L.demoDischarge=true}
+ if(L.demoDemolish&&countB(7)+countB(8)+countB(9)>=2&&cur().id==='13e')L.demoRebuild=true;
  if(isDemolish()&&window.__tutDemolished&&window.__tutDemolished.id===2&&(window.__tutDemolished.n||0)>(window.__tutEntryDemolishN||0)){
   L.demolish=true;if(window.__tutDemolished.full&&window.__tutDemolished.min===50)L.fullRefund=true;
  }
@@ -5519,6 +5527,7 @@ function waitHtml(s){
   var gHave=Math.floor(me.gas||0),gShort=Math.max(0,s.gas-gHave);
   if(gShort>0){var gr=gasRateSafe();parts.push(gHave+'/'+s.gas+' [gas] ('+(gr>0?Math.ceil(gShort/gr)+'s':'no gas/s')+')')}
  }
+ if(s.capWait){var _ch=Math.floor(me.batteryCharge||0);if(_ch<s.capWait){var _nr=netNow();parts.push(_ch+'/'+s.capWait+' mAs ('+(_nr>0?Math.ceil((s.capWait-_ch)/_nr)+'s':'needs surplus energy')+')')}}
  if(s.massWait&&me.slots.length<6){
   var need=Math.max(0,22799-(me.mass||0)),mr=converterMassEff(me);
   if((me.gas||0)<=0.01)parts.push('needs gas');
@@ -5587,14 +5596,14 @@ function show(n){
  enteredAt=performance.now();window.__tutBuilt=null;window.__tutResearched=null;try{syncState();entryDone=!cur().obs&&!!cur().done()}catch(e){entryDone=false} /* fix287 beat already fulfilled before entry: brief Done then auto-advance */
  var s=cur();
  window.__tutFullRefund=(isDemolish()&&!window.__tutFullRefundUsed);
- if(isDemolish()){window.__tutEntryDemolishN=(window.__tutDemolished||{}).n||0;if(!window.__tutFullRefundUsed){L.demolish=false;L.fullRefund=false}}
+ if(isDemolish()||cur().id==='13c'){window.__tutEntryDemolishN=(window.__tutDemolished||{}).n||0;if(!window.__tutFullRefundUsed){L.demolish=false;L.fullRefund=false}}
  var tc=document.getElementById('tutCount');if(tc)tc.textContent=(idx+1)+' / '+STEPS.length;
  window.__tutActive=true;card.dataset.step=s.id;card.style.display='flex';document.body.classList.add('tutOpen');started=true;update();
 }
 function done(){
  window.__tutActive=false;window.__tutFullRefund=false;
  try{if(typeof msg==='function')msg('Tutorial complete — Sirius Assault unlocked',4,{dedupe:0})}catch(e){}
- try{localStorage.setItem('orbitarTutDoneV3','1');localStorage.removeItem('orbitarTutDone');localStorage.removeItem('orbitarTutDoneV2')}catch(e){}
+ try{localStorage.setItem('orbitarTutDoneV4','1');localStorage.removeItem('orbitarTutDone');localStorage.removeItem('orbitarTutDoneV2')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
  card.style.display='none';document.getElementById('tutPointer').style.display='none';document.body.classList.remove('tutOpen');
  try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}
@@ -5609,7 +5618,7 @@ if(m){
  var target=byId>=0?byId:(+m[1]);
  setTimeout(function(){var b=document.getElementById('soloBtn');if(b)b.click();setTimeout(function(){show(target)},1200)},600);
 }else{
- var doneFlag=false;try{doneFlag=localStorage.getItem('orbitarTutDoneV3')==='1'}catch(e){}
+ var doneFlag=false;try{doneFlag=localStorage.getItem('orbitarTutDoneV4')==='1'}catch(e){}
  if(!doneFlag){var iv=setInterval(function(){
   var lob=document.getElementById('lobby');
   if(lob&&getComputedStyle(lob).display==='none'&&typeof mode!=='undefined'&&(mode==='arena'||mode==='solo')){clearInterval(iv);setTimeout(function(){if(!started)show(0)},900)}

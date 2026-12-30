@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix293
+
+- Battery demo in tutorial (30 beats, progress reset V4): capacity charges to 150 mAs, player drags a Turbine to Destroy, capacity discharge covering short energy is detected, Turbine is rebuilt in the freed spot, surplus refill is shown. Demolish allowed only on the demo beat.
+
 ## 2026-12-31-beta2-fix292
 
 - Tutorial Battery/Thruster beats no longer assume players know to wait for the next building spot: when all spots are full the label names spot count, next spot, wait ETA (or needs gas/energy), and the drag-to-Destroy option; demolish is allowed only while spot-blocked (quarter refund), ring moves to the Mass bar.
