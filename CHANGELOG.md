@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-30-beta2-fix246
+
+- Exact vanilla Destroy box: square corners (border-radius 0), transparent dark-red interior kept, dashed frame/label/refund unchanged, frame stroke on universal token clamp(2px, .55dvh, 3px).
+
 ## 2026-12-30-beta2-fix245
 - Explicit vanilla slot-frame scale conversion (client only): vanilla spawn radius 125 vs ours 50, factor 0.4 (2.5x); slot centre +35 -> +14, frame 70 -> 28, inner edge touches surface. No global world rescale; slotRing 1.28R already equals R+14 at spawn. Building location unchanged.
 
