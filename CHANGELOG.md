@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix332
+
+- Research progress bar time fixed: when power-short, the timer
+  counted down at the efficiency rate instead of real seconds,
+  so bar and time disagreed. Progress is now authoritative and
+  remaining time is remaining work divided by efficiency. The
+  timer ticks in real seconds and may rise if power drops.
+  Upgrade progress uses the same real-seconds remaining.
+  Client + Worker fix332 protocol 9.
+
 ## 2026-12-31-beta2-fix331
 
 - Turret tutorial split into two substeps (34 beats): zoom and
