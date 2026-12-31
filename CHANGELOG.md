@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix304
+
+- Tutorial beat 16b: whole research name "Entropy Reversal" is yellow like every research name in the tutorial pointer (was "Entropy" red inside the name, "Reversal" yellow); preceding concept phrase "reverse Entropy" stays red. Collector stat bar label is just "Range 3800" (was "Collector / range 3800"). README and docs/DOCUMENTATION.md refreshed to fix303/fix304 state (Entropy rises, Collector wording, order drops, 32-beat tutorial V5, thruster gas 1.5/s, tracking, coloured bar words) and pushed with this build. Client only; Worker remains fix301 protocol 9.
+
 ## 2026-12-31-beta2-fix303
 
 - Entropy, Mass and Health icons removed (fix302 icons rejected in preview). The words are coloured like their bars instead: Entropy red #ff6b6b, Mass purple (bar fill #9b59d0, text tint #c792ff for contrast on the dark track), Health green/orange/red tracking its bar state, on the bars, in tutorial beats, Help, descriptions and the Sun Skimmer achievement. Numbers stay white. Collector wording exact everywhere: "Gathers star energy near a star to reverse Entropy". Client only; Worker remains fix301 protocol 9.

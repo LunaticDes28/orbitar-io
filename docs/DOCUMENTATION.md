@@ -12,27 +12,31 @@ client-only fixes and must match only when `worker.js` changes).
 landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
-permanent siege, server-run capture/ending, fixed 5v5 bots with humans extra on top, home-belt
-respawn, no team score (fix133 rules in §2.1). Chat safety (profanity
-masked server+client, Settings Chat On/Off toggle) and `privacy.html`
-shipped in fix222; the fullscreen phone lobby fits without scrolling
-(fix223). Bot build-order guards (Gas Condenser before Thrusters, Battery
-before Rockets, deficit compensation) shipped in fix226 (Worker slug),
-the 8-step starting tutorial in fix227, and vanilla drag-to-destroy
-(demolish recycles a quarter of build cost) in fix228, drag-to-build in
-fix229, 36 achievements in fix230, death-drop fuel split in fix231, and
-the persistent vanilla thruster vector in fix232 (drag to set, release
-keeps thrusting with panel closed, drag back into the 18% centre ring or
-tap the centre to reset to zero; no stop pill/button), and the true
-vanilla square Destroy box + phone panel fit in fix233, and the strict
-vanilla energy priority solver (expensive eat first, cheap starve to 0%,
-battery surplus-only) in fix234 client + Worker, and the lobby
-no-gameplay-simulation guard, transparent Destroy frame,
-category-colour drag ghost and proportional phone panel strokes in
-fix235 client + Worker terminate hardening and square
-proportional drag-ghost card geometry in fix236 and phone Destroy scale, build-panel fit and HUD typography in fix237 client and capacity battery icon proportion in fix238 client and Electrolyser resequenced after Gas Condenser in Resources build list with conversion reference in fix239 client and main-page 3 Teams (Solar) / 2 Teams (Sirius) labels in fix240 client and lobby name-input Ubuntu 700 fallback in fix246 client — Pages live slug
-fix247, Worker fix235, checked 2026-12-30.
-This file was last fully reconciled against code 2026-12-30 (fix235);
+permanent siege, server-run capture/ending, fixed 5v5 bots with humans
+extra on top, home-belt respawn, no team score (fix133 rules in §2.1).
+Local CHANGELOG head fix304, Worker `/health` fix301 protocol 9, checked
+2026-12-31 15:54 JST (fix302-303 client-only; Worker slug lags
+legitimately; no build slug is visible in the lobby, so the Pages slug was
+not independently confirmed this round). Since fix230: 36 achievements,
+death-drop split (fix231), persistent vanilla thruster (fix232),
+chat safety + `privacy.html` (fix222), description stat bars for all
+29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
+single-target action beats in the real Solar economy (fix285-300: 32 beats,
+Battery capacity demo, adaptive contrast pointer, story dialogue, Entropy/
+Collector ending, progress reset V5; finishing unlocks Sirius Assault and
+chat; demolish full-refund once on the tutorial beat, quarter otherwise,
+demo Turbine refund 12 / rebuild 50), energy back to the coupled pool
+(fix284, reverting the fix234 priority solver: generation + Battery
+capacity discharge, uniform slowdown percent; while capacity fully covers
+a shortage the HUD rate reads 0/s with no percent, fix297), mining drones
+minerals-only (fix286), private player-session tracking (fix299, see
+`privacy.html`), Entropy rises (fix300: empty safe, full destroys the
+planet, Collector gathers star energy near a star to reverse Entropy,
+Fuel Collection research renamed Entropy Reversal, orange order drops
+lower Entropy, gas pays for buildings/research/upgrades/launches/thrust/
+laser/Mass), thruster gas 1.5/s at 100% and 2.25/s at 150% (fix301, bots
+0.9706/s), Entropy/Mass/Health words coloured like their bars with no
+icons (fix303). This file was last reconciled against code 2026-12-31 (fix304);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -223,8 +227,10 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   (VANILLA rates), consuming gas and energy.
 - HP cap: 1000 at 5 slots → 1250 at 15 slots. Heal only from converters:
   Mass 15 HP/s, Quantum 22 HP/s. No base heal. Heal never resurrects hp≤0.
-- Fuel capacity: **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
-  Fuel drain scales with mass; Collector refuels near the star
+- Entropy: rises with time, full destroys the planet (fix300); time to
+  full **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
+  Rise scales with mass; Collector gathers star energy near a star to
+  reverse Entropy
   (range 3800, gain 1.5/s at Mercury orbit 2800 so break-even sits just
   outside it, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800;
   fix213 x1.5).
@@ -325,9 +331,10 @@ provenance comments. Notable overrides:
 - Spawn mass 15626, converter 320/s, Quantum 416/s, slot mass thresholds.
 - Camera zoom clamp `[0.017, 0.7]`, drop totals `mass/80` minerals,
   `mass/300` gas (remake uses `mass/240`, fix192), death split up to
-  12 mineral / 8 gas / 4 fuel drops (fix231: integer amounts, remainder
-  spread +1, each kind sums exactly to its total; fuel total is the
-  victim's remaining fuel capped at 300s, pickup respects tank capacity;
+  12 mineral / 8 gas / 4 order drops (fix231: integer amounts, remainder
+  spread +1, each kind sums exactly to its total; order total is the
+  victim's remaining headroom capped at 300s and lowers Entropy, never
+  below empty (fix300);
   shards are client-local, never Worker-synced), fuel 30:00 at spawn,
   far damage 100/s.
 - Buildings have no individual health. Research icons match building designs.

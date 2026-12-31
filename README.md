@@ -7,16 +7,30 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** Worker health reports fix249, protocol 9 (checked
-  2026-12-30 15:55 JST); the newest CHANGELOG entry is fix250 and the local
-  tree carries fix251-252 leaderboard work not yet changelogged, so do not
-  read a Pages slug off this line — verify Pages against CHANGELOG.
-  Fix229-241 are live on Pages (drag-to-build, 36 achievements, death-drop
-  fuel, persistent vanilla thruster, true vanilla Destroy box + phone panel
-  fit, strict vanilla energy priority solver, lobby
-  no longer simulates gameplay behind the main page, transparent Destroy
-  frame, category-colour drag ghost, proportional phone panel strokes, smaller phone Destroy frame with same thumb drop area, build panel categories fully on phone page, HUD font weight unified, capacity battery icon text-height, Electrolyser conversion referenced in build list, main-page 3 Teams/2 Teams labels);
-  fix234/235 also redeploy the Worker (energy parity, terminate hardening).
+- **Live vs local:** local CHANGELOG head is `2026-12-31-beta2-fix304`;
+  Worker `/health` reports fix301, protocol 9 (checked 2026-12-31 15:54 JST;
+  fix302-303 are client-only, so the Worker slug legitimately lags; no build
+  slug is visible in the lobby, so verify Pages against CHANGELOG rather
+  than trusting this line). Recent work: 36 achievements
+  (fix230), death-drop split (fix231), persistent vanilla thruster
+  (fix232), descriptions with stat bars for all 29 buildings / 19 research
+  / 41 Help topics (fix273), and the tutorial rebuilt as single-target
+  action beats in the real Solar economy (fix285-300: 32 beats with a
+  Battery capacity demo, adaptive highlight pointer, story dialogue, and an
+  Entropy/Collector ending; finishing it unlocks Sirius Assault and chat).
+  Entropy rises (fix300): empty is safe, full destroys the planet; a
+  Collector gathers star energy near a star to reverse Entropy, research
+  Fuel Collection is now Entropy Reversal, and orange order drops lower
+  Entropy. Gas pays for buildings, research, upgrades, launches, thrust,
+  laser and Mass. Thruster gas is 1.5/s at 100% thrust, 2.25/s at 150%
+  overdrive (fix301; bots 0.9706/s). Entropy/Mass/Health words are coloured
+  like their bars, no icons (fix303). Energy is the coupled pool again (fix284,
+  reverting the fix234 priority solver): supply = generation + Battery
+  capacity discharge, every building slows by the same percent in shortage,
+  surplus refills capacity; while capacity fully covers a shortage the HUD
+  rate reads 0/s with no percent (fix297). Mining drones gather
+  minerals only (fix286). Player sessions are tracked privately for
+  operations (fix299; see `privacy.html`).
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
@@ -59,8 +73,11 @@ rockets, satellites and drones — and do not fall into the sun.
   cancels). Clicking the card, then a slot, also works.
 - **Demolish:** drag a placed building onto the Destroy zone to recycle a
   quarter of its build cost; release elsewhere to keep it. New players get
-  an 8-step action-checked starting tutorial (Next locked until each step's checklist is verified; must finish to unlock Sirius Assault) covering build order, energy
-  deficit/capacity, and gas-before-thrusters.
+  a single-target action-beat starting tutorial in the real Solar economy
+  (32 beats, one ring target and one short label per beat; demolish step
+  refunds in full once, normally a quarter; must finish to unlock Sirius
+  Assault and chat) covering build order, energy shortage/capacity,
+  gas-before-thrusters, and Entropy/Collector at the end.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
 - **Move:** drag in the Thrusters panel to set direction and power, then
@@ -70,16 +87,19 @@ rockets, satellites and drones — and do not fall into the sun.
   unlocks only when falling into the sun and drains battery capacity.
 - **Fight:** hold/click to fire every turret whose arc can aim at the cursor.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
-- **Survive:** fuel always drains. A Collector refuels from just beyond Mercury's orbit sunward
-  (range 3800, break-even just outside Mercury orbit 2800, stronger closer to the star). Fuel capacity grows from
-  **30 minutes at 5 slots to 60 minutes at 15 slots**. Destroyed planets
-  (fix231) split into up to 12 mineral / 8 gas / 4 orange fuel drops —
-  minerals mass/80, gas mass/240, fuel from the victim's remaining fuel
-  capped at 300s — collectable by flying over them, Magnet pull, or mining
-  drones, filling the tank only up to capacity.
+- **Survive:** Entropy always rises; full Entropy destroys your planet.
+  A Collector gathers star energy near a star to reverse Entropy
+  (range 3800, break-even just outside Mercury orbit 2800, stronger closer
+  to the star). Time to full Entropy grows from **30 minutes at 5 slots to
+  60 minutes at 15 slots**. Destroyed planets
+  (fix231) split into up to 12 mineral / 8 gas / 4 orange order drops —
+  minerals mass/80, gas mass/240, order from the victim's remaining
+  headroom capped at 300s — collectable by flying over them or Magnet pull
+  (mining drones take minerals only); order drops lower Entropy, never
+  below empty.
 - **Grow:** Mass Converter / Quantum Mass Converter turn gas + energy into mass,
   slots and healing. There is no passive base heal.
-- **Chat:** Enter opens chat, Tab switches team/all, Enter sends. Profanity in
+- **Chat:** unlocks after the tutorial; Enter opens chat, Tab switches team/all, Enter sends. Profanity in
   chat and player names is masked automatically (never blocked); Settings has
   a remembered Chat On/Off toggle and links the privacy policy (`privacy.html`).
 
