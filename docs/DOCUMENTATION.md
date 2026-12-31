@@ -24,19 +24,20 @@ chat safety + `privacy.html` (fix222), description stat bars for all
 single-target action beats in the real Solar economy (fix285-300: 32 beats,
 Battery charge demo, adaptive contrast pointer, story dialogue, Entropy/
 Collector ending, progress reset V5; finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
-demo Turbine refund 12 / rebuild 50), energy back to the coupled pool
+demo Turbine refund 12 / rebuild 50), power back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
-charge discharge, uniform slowdown percent; while charge fully covers
-a shortage the HUD keeps the red net deficit with yellow -0%
-under it, charge draining by that deficit, fix309/316; uncovered shortage
+charge discharge, uniform slowdown percent. Stored charge is released to
+compensate power shortage. Performance restored at 0% loss until stored
+charge is depleted; while it covers fully the HUD keeps the red net deficit
+with yellow -0% under it, fix309/316/318; uncovered shortage
 shows red negative performance-drop percent (-100% = all performance lost, fix314), mining drones
 minerals-only (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
-planet, Collector gathers star energy near a star to reverse Entropy,
+planet, Collector gathers star power near a star to reverse Entropy,
 Fuel Collection research renamed Entropy Reversal, orange order drops
 lower Entropy, gas pays for buildings/research/upgrades/launches/thrust/
 laser), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
-0.67942/s), Mass Converter energy only, no gas (fix310), Entropy/Mass/Health words coloured like their bars with no
+0.67942/s), Mass Converter power only, no gas (fix310), Entropy/Mass/Health words coloured like their bars with no
 icons (fix303). This file was last reconciled against code 2026-12-31 (fix304);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
@@ -53,7 +54,7 @@ Related: [`../README.md`](../README.md) ·
   3: 13651-18000; band width proportional to radius+1000, radius 452/581/516
   = widths 4165/4536/4349, orbits 7033/11383/15825 at band centres, star
   separation 40000 (fix199), radial from that planet's star) in addition to
-  own Earth + satellites. Enemies inside the band get -30% energy
+  own Earth + satellites. Enemies inside the band get -30% power
   production; no stacking, own band cancels.
 - **Charging:** only your own planet charges your own anchor (A1→Aegis,
   A2→Lance, A3→Crown; fix199 — holding the enemy planet charges nobody, it
@@ -66,7 +67,7 @@ Related: [`../README.md`](../README.md) ·
   P3 double-wave shockwall (wave2 +1.2s r3072, enemy projectiles crossing
   lose 50% speed); Lance P1 single 350, P2 piercing 350+175, P3 main shard
   350 + side shards 200+200 (fix202/204; beam bypasses shields, fix211);
-  Crown energy P1 aura 1600 own battery +40/s, P2 2600 +80/s
+  Crown power P1 aura 1600 own battery +40/s, P2 2600 +80/s
   + repair 5 HP/s + enemy drain 60/s, P3 nova 45s (6s capture shield
   halving anchor progress + push). Crown lock overrides phase:
   locked/invulnerable/dormant regardless of banked charge until Aegis+Lance
@@ -129,7 +130,7 @@ Related: [`../README.md`](../README.md) ·
    silently stalled.
 6. **Art:** m28 flat-polygon style. Symmetrical smooth buildings, flat fill,
    darker shade stroke (`shade(fill, .81)`), no near-black borders, no glossy
-   sprites. Cards are square and icon-dominant; cost top-left, energy
+   sprites. Cards are square and icon-dominant; cost top-left, power
    bottom-left, name at bottom. Card text size is not tuned unless it does
    not fit.
 
@@ -215,22 +216,22 @@ and laser blocking there. See `BETA1_DESIGN.md`.
 
 - Spawn: 5 empty slots, minerals/gas starting stock, fuel 30:00.
 - Passive minerals ≈1/s. Extractor +2.8/s, Ultra Extractor +7.5/s before
-  energy efficiency. Gas Condenser 1.05/s, 2.1/s inside the belt.
-- Energy: buildings generate/use per second; efficiency scales production,
-  research, upgrades, converter and Collector. Battery stores surplus
-  (5000mAs each, OVERRIDE; vanilla 1500) and covers deficit at full
-  efficiency until empty. Rocket spike and emergency overdrive draw stored
-  charge. Powered animations/HUD use visual hysteresis (off after 2s
-  empty-in-deficit, restore >100mAs or .5s surplus) so production
+  power efficiency. Gas Condenser 1.05/s, 2.1/s inside the belt.
+- Power: buildings generate/use per second; efficiency scales production,
+  research, upgrades, converter and Collector. Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). Stored charge is
+  released to compensate power shortage. Performance restored at 0% loss
+  until stored charge is depleted. Rocket spike and emergency overdrive draw
+  stored charge. Powered animations/HUD use visual hysteresis (off after 2s
+  empty-in-deficit, restore >100 or .5s surplus) so production
   oscillating around use does not flicker; gameplay efficiency is exact.
 - Mass: vanilla scale. Spawn mass 15626, slot thresholds `(25×slots)²`,
   max 140625 at 15 slots. Mass Converter 320 mass/s, Quantum 416/s
-  (VANILLA rates), consuming gas and energy.
+  (VANILLA rates), consuming gas and power.
 - HP cap: 1000 at 5 slots → 1250 at 15 slots. Heal only from converters:
   Mass 15 HP/s, Quantum 22 HP/s. No base heal. Heal never resurrects hp≤0.
 - Entropy: rises with time, full destroys the planet (fix300); time to
   full **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
-  Rise scales with mass; Collector gathers star energy near a star to
+  Rise scales with mass; Collector gathers star power near a star to
   reverse Entropy
   (range 3800, gain 1.5/s at Mercury orbit 2800 so break-even sits just
   outside it, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800;
@@ -256,12 +257,12 @@ vanilla weapon damage was not isolated in decompilation.
 | Kinetic Turret | 15 | 0.20s | — |
 | Machine Gun | 12 | 0.12s | — |
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing |
-| Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 700mAs spike per launch (fix212), Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±130° from launcher slot normal then homing steering; 15s life, 50 HP (3 Defense hits) |
+| Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 700 spike per launch (fix212), Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±130° from launcher slot normal then homing steering; 15s life, 50 HP (3 Defense hits) |
 | Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1200 / stable 1800 |
 | Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > mining, never planets/satellites (only offense turrets destroy satellites); arc ±120° |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
 | Fighter Drone | 12 | 0.8s | Production 45m, 90s life, cap 3; the dedicated battle unit |
-| Energy Shield | Blocks 25%, except laser + Lance beams bypass it (fix211) | Shield Generator building placed (Energy Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |
+| Power Shield | Blocks 25%, except laser + Lance beams bypass it (fix211) | Shield Generator building placed (Power Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |
 
 - Manual fire: every turret whose arc can aim at the cursor fires on its own
   cooldown. Barrel mouth and facing are calculated per slot; machine-gun twin
@@ -313,9 +314,9 @@ scrolling, fix223), low performance mode default on for phones
 (Settings toggle). Costs/power are in `index.html` (`BLD` / `TECH` tables) with
 provenance comments. Notable overrides:
 
-- Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000mAs (vanilla 1500).
-- Geothermal Plant: invented building; 180 energy at full HP → 0 at 20% HP.
-- Energy Shields: research unlocks the Shield Generator building; effect only while placed (research = building), balance above.
+- Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000 (vanilla 1500).
+- Geothermal Plant: invented building; 180 power at full HP → 0 at 20% HP.
+- Power Shields: research unlocks the Shield Generator building; effect only while placed (research = building), balance above.
 - Mining/Fighter Drones: tech existed as dead research until proto8-costs
   implemented production, orbit, mining income and fighter fire.
 - Observatory/Magnet magnitudes are partly INFERENCE; verify against VM
@@ -345,11 +346,11 @@ provenance comments. Notable overrides:
 ### OVERRIDE (deliberate remake choices)
 
 - Beta1 world scale, sun r1400, gas belt 11000, far boundary 50000.
-- Wind +75/s, Battery 5000mAs, upgrade job 4.5×/1.5× costs.
+- Wind +75/s, Battery 5000, upgrade job 4.5×/1.5× costs.
 - All weapon damage/rates, production costs, shield effect/upkeep,
   geothermal plant, drone behaviour, emergency thruster overdrive.
 - Entity mass/density model, laser pierce threshold, rocket splash.
-- Collector curve/range, fuel capacity 30→60 min by slots, HP cap by slots.
+- Collector curve/range, maximum Entropy 30→60 min by slots, HP cap by slots.
 - 8 bots, `(bot)` name suffix, respawn unlocks/formula tuning.
 
 ### INFERENCE / UNVERIFIED

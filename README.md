@@ -19,17 +19,18 @@ rockets, satellites and drones — and do not fall into the sun.
   Battery charge demo, adaptive highlight pointer, story dialogue, and an
   Entropy/Collector ending; finishing it unlocks chat and Sirius Assault).
   Entropy rises (fix300): empty is safe, full destroys the planet; a
-  Collector gathers star energy near a star to reverse Entropy, research
+  Collector gathers star power near a star to reverse Entropy, research
   Fuel Collection is now Entropy Reversal, and orange order drops lower
   Entropy. Gas pays for buildings, research, upgrades, launches, thrust,
   laser. Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
-  overdrive (fix308; bots 0.67942/s); Mass Converter uses energy only, no gas (fix310). Entropy/Mass/Health words are coloured
-  like their bars, no icons (fix303). Energy is the coupled pool again (fix284,
+  overdrive (fix308; bots 0.67942/s); Mass Converter uses power only, no gas (fix310). Entropy/Mass/Health words are coloured
+  like their bars, no icons (fix303). Power is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
   charge discharge, every building slows by the same percent in shortage,
-  surplus refills charge; while charge fully covers a shortage the HUD keeps the red net deficit
-  with yellow -0% under it, charge draining by that deficit
-  (fix309/316); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
+  Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Stored charge is released to compensate power shortage.
+  Performance restored at 0% loss until stored charge is depleted; while it
+  covers fully the HUD keeps the red net deficit with yellow -0% under it
+  (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals only (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
@@ -44,7 +45,7 @@ rockets, satellites and drones — and do not fall into the sun.
   all capturable; a captured planet reveals its whole orbit band
   4950-9115/9115-13651/13651-18000 (band width proportional to radius+1000,
   widths 4165/4536/4349, orbits 7033/11383/15825 at band centres, separation
-  40000) and enemies in the band lose 30% energy production; spawn belt
+  40000) and enemies in the band lose 30% power production; spawn belt
   4200-4800 sits below band 1 (inner edge 4950), outside every band). Holding
   a planet charges your own anchor (A1→Aegis, A2→Lance, A3→Crown; phase 2 at
   180s held, phase 3 at 480s, no phase down, charging stalls while an enemy Earth is in the planet ring, destruction time ×1/1.25/1.5).
@@ -77,7 +78,7 @@ rockets, satellites and drones — and do not fall into the sun.
   a single-target action-beat starting tutorial in the real Solar economy
   (32 beats, one ring target and one short label per beat; demolish step
   refunds in full once, normally a quarter; must finish to unlock chat and Sirius
-  Assault) covering build order, energy shortage/charge,
+  Assault) covering build order, power shortage/charge,
   gas-before-thrusters, and Entropy/Collector at the end.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
@@ -89,7 +90,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Fight:** hold/click to fire every turret whose arc can aim at the cursor.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
 - **Survive:** Entropy always rises; full Entropy destroys your planet.
-  A Collector gathers star energy near a star to reverse Entropy
+  A Collector gathers star power near a star to reverse Entropy
   (range 3800, break-even just outside Mercury orbit 2800, stronger closer
   to the star). Time to full Entropy grows from **30 minutes at 5 slots to
   60 minutes at 15 slots**. Destroyed planets
@@ -98,7 +99,7 @@ rockets, satellites and drones — and do not fall into the sun.
   headroom capped at 300s — collectable by flying over them or Magnet pull
   (mining drones take minerals only); order drops lower Entropy, never
   below empty.
-- **Grow:** Mass Converter / Quantum Mass Converter turn energy only (no gas) into mass,
+- **Grow:** Mass Converter / Quantum Mass Converter turn power only (no gas) into mass,
   slots and healing. There is no passive base heal.
 - **Chat:** unlocks after the tutorial; Enter opens chat, Tab switches team/all, Enter sends. Profanity in
   chat and player names is masked automatically (never blocked); Settings has
@@ -112,7 +113,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Kinetic Turret | 15 damage, 0.20s |
 | Machine Gun | 12 damage, 0.12s |
 | Laser Turret | 5 damage per 0.10s tick, 1 gas/s per laser while firing |
-| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700mAs battery spike per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±130° from launcher, then homing steering), 15s life, 50 HP (3 Defense hits) |
+| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700 battery spike per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±130° from launcher, then homing steering), 15s life, 50 HP (3 Defense hits) |
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1200, stable captured orbit 1800; red dot navigating, blue dot stable (own satellites only) |
 | Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120°, range 320 + planet radius |
 | Moon | 6 roaming moons, 750 HP; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
@@ -120,11 +121,11 @@ rockets, satellites and drones — and do not fall into the sun.
 | Electrolyser | Electrolysis research → Electrolyser building: converts minerals to gas anywhere; Gas Condenser is faster inside the gas belt |
 | Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s; seeks only inside Earth body vision (satellites do not guide drones) |
 | Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit); targets only inside Earth body vision |
-| Energy Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
-| Converter heal | Mass 15 HP/s, Quantum 22 HP/s, energy efficiency required, no gas |
-| Geothermal Plant | 180 energy at full HP → 0 at 20% HP and below |
+| Power Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
+| Converter heal | Mass 15 HP/s, Quantum 22 HP/s, power efficiency required, no gas |
+| Geothermal Plant | 180 power at full HP → 0 at 20% HP and below |
 | Collector | Range 3800; gain 1.5/s at Mercury orbit 2800 (break-even just outside it), 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800 (fix213 x1.5) |
-| Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 mAs/s per thruster: 101%~0, 125%=125, 150%=500 |
+| Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 charge/s per thruster: 101%~0, 125%=125, 150%=500 |
 | Entity mass | `radius² / 100 × density`; spawn Earth mass 25, max Earth 225 |
 | Laser vs asteroids | Pierces mass ≤ 25, blocked by mass > 25 and by planets |
 

@@ -1,4 +1,4 @@
-const BUILD='2026-12-31-beta2-fix317';
+const BUILD='2026-12-31-beta2-fix318';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -79,7 +79,7 @@ function energyCapOf(slots,x,y,hp,moonSlots){let d=Math.hypot(x||0,y||0),solar=6
 function energyUseOf(slots){return countId(slots,1)*30+countId(slots,2)*30+countId(slots,3)*90+countId(slots,4)*40
  +countId(slots,5)*50+countId(slots,6)*100+countId(slots,10)*10+countId(slots,11)*20
  +countId(slots,12)*20+countId(slots,13)*20+countId(slots,15)*40+countId(slots,17)*20+countId(slots,18)*100+countId(slots,22)*60+countId(slots,28)*60+countId(slots,29)*40+countId(slots,30)*40+countId(slots,31)*30+countId(slots,32)*50+countId(slots,33)*40}
-const ROCKET_SPIKE=700; /* fix212 rocket charge consumption nerfed 800->700 */ // parity client: rocket launch consumes 700mAs battery spike charge, Battery required
+const ROCKET_SPIKE=700; /* fix212 rocket charge consumption nerfed 800->700 */ // parity client: rocket launch consumes 700 charge battery spike charge, Battery required
 function rocketSpikeReady(b){return batteryCountOf(b.slots)>0&&(b.batteryCharge||0)>=ROCKET_SPIKE}
 const BLD_USE={1:30,2:30,3:90,4:40,5:50,6:100,10:10,11:20,12:20,13:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,31:30,32:50,33:40}; /* item6 parity client BLD power demand */
 function energyAllocOf(slots,moonSlots,gen,charge,dt,opts){gen=Math.max(0,gen||0);let _dt=dt>0?dt:1;let cons=[];(slots||[]).forEach((id,i)=>{if(opts&&opts.landed&&id===22)return;let demand=BLD_USE[id]||0;if(demand>0)cons.push({slot:i,id,demand,alloc:0})});if(opts&&opts.thrusting&&countId(slots,17))cons.push({slot:-1,id:17,demand:20,alloc:0,extra:1}); /* fix285 parity client: Thruster idle 20 in BLD_USE + firing extra 20; landed Gravity Tractor (id22) skipped, Shield is id28 */
@@ -126,7 +126,7 @@ function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('S
   else if(Math.hypot(x,y)<=sunHit||segCircleT(px0,py0,x,y,sunHit)!==null){hp=0;dead=true;break} // surface touching sun (<=SUN_R+radius) dies, swept, no pass-through
   if(!_sir){let fd=farDps(Math.hypot(x,y));if(fd>0){hp=Math.max(0,hp-fd*h);if(hp<=0){dead=true;break}}}}
  let out={...pub,x,y,vx,vy,age};
- let _ff=_sir?sirFieldFactor(sirPlanets,v.team,x,y,_mt0+age):1;let _gen=(_sir?energyCapOf(v.slots,sirStarDist(v.x,v.y,_mt0),0,v.hp,v.moonSlots)*_ff:energyCapOf(v.slots,v.x,v.y,v.hp,v.moonSlots));let _alloc=energyAllocOf(v.slots,v.moonSlots,_gen,v.batteryCharge,Math.max(age,.001),{thrusting:!!(v.thrX||v.thrY),landed:!!v.landed}),eff=_alloc.weighted,ea=dead?aliveAge:age; // fix133 enemy band -30% energy production in extrapolation; economy only while alive
+ let _ff=_sir?sirFieldFactor(sirPlanets,v.team,x,y,_mt0+age):1;let _gen=(_sir?energyCapOf(v.slots,sirStarDist(v.x,v.y,_mt0),0,v.hp,v.moonSlots)*_ff:energyCapOf(v.slots,v.x,v.y,v.hp,v.moonSlots));let _alloc=energyAllocOf(v.slots,v.moonSlots,_gen,v.batteryCharge,Math.max(age,.001),{thrusting:!!(v.thrX||v.thrY),landed:!!v.landed}),eff=_alloc.weighted,ea=dead?aliveAge:age; // fix133 enemy band -30% power production in extrapolation; economy only while alive
  out.batteryCharge=Math.max(0,Math.min(batteryCapOf(v.slots,v.moonSlots),(v.batteryCharge||0)+(_alloc.leftover-_alloc.discharge)*ea)); /* fix284 extrapolated charge fill/refill */
  out.min=Math.max(0,(v.min||0)+(1+mineralRateEffOf(v.slots,v.moonSlots,_alloc))*ea-((countId(v.slots,28)&&v.shieldOn)?4*ea:0));
  out.shieldOn=!!(countId(v.slots,28)&&(v.shieldOn?out.min>0:out.min>=20)); // hysteresis off0/on20, extractor cannot flicker shield
@@ -306,7 +306,7 @@ function botEconomyTick(b,h,eff){
   for(let tid of BOT_TECH_SEQ){ /* fix180 save minerals for Thruster build once tech10 known: other research starved it past star-crash */
    if(b.tech.includes(tid))continue;
    if(tid===10&&!countId(b.slots,4))break; /* fix226 Gas Condenser built before Thrusters research */
-   if(tid===11&&!batteryCountOf(b.slots))break; /* fix226 Battery built before Rockets research (700mAs spike) */
+   if(tid===11&&!batteryCountOf(b.slots))break; /* fix226 Battery built before Rockets research (700-charge spike) */
    let t=TECH_COST[tid];if(!t||!t[2].every(x=>b.tech.includes(x)))continue;
    if(b.min>=t[0]+30&&b.gas>=t[1]){b.min-=t[0];b.gas-=t[1];b.tech.push(tid);b.researchCd=18}
    break}}
@@ -326,7 +326,7 @@ function botEconomyTick(b,h,eff){
   {let capE=energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots),useE=energyUseOf(b.slots);
    let nx=null;for(let [id,n] of BOT_WISH){if(botCountTier(b,id)>=n)continue;let wb=BLD_COST[id];if(wb&&wb[2]>0&&!b.tech.includes(wb[2])&&![4,5,17].includes(id))continue;nx=id;break}
    let nxUse=nx?({1:30,2:30,4:40,5:50,10:10,12:20,13:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,32:50,33:40}[nx]||0):0;
-   /* fix226 compensate energy deficit before adding consumers: generation must cover use+next consumer (2 turbines=150, core use=150, Thruster+20 was eff.882/gas.926). Slot-full: upgrade turbine; cannot afford/upgrade: fall through, no deadlock. */
+   /* fix226 compensate power deficit before adding consumers: generation must cover use+next consumer (2 turbines=150, core use=150, Thruster+20 was eff.882/gas.926). Slot-full: upgrade turbine; cannot afford/upgrade: fall through, no deadlock. */
    if(nx&&![7,14,16,21].includes(nx)&&capE<useE+nxUse){
     if(botCountTier(b,7)<4){let tier=7;while((b.upg||[]).includes(tier)&&UPGRADE[tier])tier=UPGRADE[tier];let bc=BLD_COST[tier];if(bc&&b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tier}return}
     if(!b.upgFrom&&countId(b.slots,7)&&!(b.upg||[]).includes(7)){let c=UPGRADE_COST[7];if(b.min>=c[0]+reserve){b.min-=c[0];b.upgFrom=7;b.upgLeft=40;return}}}}
@@ -432,7 +432,7 @@ function sirNovaActive(mt){return ((mt%30)+30)%30<6} /* fix179 Crown P3 nova eve
 function sirMassFactor(mass){let f=Math.log(Math.max(15626,mass||15626)/15626)/Math.log(271854/15626);return 1+2*Math.max(0,Math.min(1,f))} /* 1x spawn mass -> 3x max mass, log scale */
 function sirTeamPower(list){let c=[...list].sort((a,b)=>b-a),t=0;for(let i=0;i<c.length;i++)t+=c[i]*Math.pow(.5,i);return Math.min(4,t)} /* diminishing teammates, cap 4x */
 function sirTotalsOf(st){let tot=[0,0],per=[[],[]];for(let team=0;team<2;team++)for(let k=0;k<3;k++){let an=st.anchors.find(a=>a.star===1-team&&a.kind===k);let pr=an?(an.destroyed?1:Math.max(0,Math.min(1,an.prog||0))):0;per[team].push(pr);tot[team]+=SIR_ANCHOR_W[k]*pr}return{totals:tot,perAnchor:per}} /* weighted anchor progress on ENEMY anchors */
-function sirFieldFactor(planets,team,x,y,mt){if(!planets||(team!==0&&team!==1))return 1;let own=false,enemy=false;for(let bd of planets){if(bd.owner!==0&&bd.owner!==1)continue;let i=sirBodyIdx(bd.name);if(sirExplodedIdx(i,mt||0))continue;let band=sirBand(i,mt||0);if(!band)continue;let st=sirStarAt(bd.sys,mt||0),d=Math.hypot(x-st.x,y-st.y);if(d>=band[0]&&d<=band[1]){if(bd.owner===team)own=true;else enemy=true}}return enemy&&!own?.7:1} /* -30% energy in enemy band, cancelled in own band, never stacks */
+function sirFieldFactor(planets,team,x,y,mt){if(!planets||(team!==0&&team!==1))return 1;let own=false,enemy=false;for(let bd of planets){if(bd.owner!==0&&bd.owner!==1)continue;let i=sirBodyIdx(bd.name);if(sirExplodedIdx(i,mt||0))continue;let band=sirBand(i,mt||0);if(!band)continue;let st=sirStarAt(bd.sys,mt||0),d=Math.hypot(x-st.x,y-st.y);if(d>=band[0]&&d<=band[1]){if(bd.owner===team)own=true;else enemy=true}}return enemy&&!own?.7:1} /* -30% power in enemy band, cancelled in own band, never stacks */
 function sirSpawnSafe(team,mt,cands){ /* fix190 spawn orbit safety: enemy star accel is ~23% of own at spawn belt, plain circular velocity decays into mother star (audit: 1720/1728 spawns hit star <600s no-thrust, worst 146s). Forward-simulate top candidates 300s exact two-star gravity, pick velocity (tangential scale + radial) maximizing periapsis, penalize leaving home system. Audit best periapsis >=2612 (935 above surface), maxD ~4900 pre-closing. */
  let stars=[];for(let i=0;i<=300;i++)stars.push([sirStarAt(0,mt+i),sirStarAt(1,mt+i)]);
  let s0=stars[0][team],best=null,bestSafe=null;
@@ -883,7 +883,7 @@ export class Room{
    if(b.upgFrom){b.upgLeft=(b.upgLeft||0)-h*Math.max(.15,allocEffOf(_alloc,[b.upgFrom]));if(b.upgLeft<=0){let from=b.upgFrom;b.slots=b.slots.map(id=>id===from?UPGRADE[from]:id);if(!b.upg.includes(from))b.upg.push(from);b.upgFrom=0}}
    else if(countId(b.slots,17))for(let from of[7,10,2,8,5,14]){if(!countId(b.slots,from)||b.upg.includes(from))continue; /* fix180 no upgrade spend before Thruster */let c=UPGRADE_COST[from];if(b.min>=c[0]+120&&b.gas>=c[1]+20){b.min-=c[0];b.gas-=c[1];b.upgFrom=from;b.upgLeft=40;break}}
    b.fuel-=h*fuelDrainOf(b);if(countId(b.slots,18)&&b.tech.includes(16))b.fuel=Math.min(fuelCapOf(b),b.fuel+collectorFactorEffOf(b.slots,b.moonSlots,_alloc)*h*collectorGain(this.isSir()?_sd/SIR_SCALE:_sd));
-   // Battle AI: fight/truce/flee by strength, health, range, energy, sun LOS.
+   // Battle AI: fight/truce/flee by strength, health, range, power, sun LOS.
    let tur=countId(b.slots,10)+countId(b.slots,11)*2+countId(b.slots,12)*2;
    b.fireCd=(b.fireCd||0)-h;b.laserCd=(b.laserCd||0)-h;b.rocketCd=(b.rocketCd||0)-h;b.satCd=(b.satCd||0)-h;b.hitCd=Math.max(0,(b.hitCd||0)-h);
    let cand=null,bd=1e18;
@@ -931,7 +931,7 @@ export class Room{
      else{let sd=src!=='laser'&&countId(cand.slots,28)&&cand.min>0&&cand.shieldOn!==false?dmg*.75:dmg;let _wa=cand.hp>0;cand.hp=Math.max(0,cand.hp-sd);queueKick(cand,mom.dvx,mom.dvy);
       if(_wa&&cand.hp<=0)this.sirCreditKill('bot:'+cand.name,cand.name,cand.team,scoreOf(cand),now,'direct')}return true};
     if(fight&&countId(b.slots,12)&&b.tech.includes(7)&&b.laserCd<=0){let _n=countId(b.slots,12),_hit=false;for(let _k=0;_k<_n;_k++){if(b.gas<.1)break;if(botHit(5,'laser',.95,[12],.5)){b.gas-=.1;_hit=true}}if(_hit)b.laserCd=.1/Math.max(allocEffOf(_alloc,[12]),.05);else{b.laserCd=.3}} // laser gas 1/s per laser // laser slot arc only, kinetic arc does not authorize
-    if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=rocketSlotOf(b,Math.atan2(dy,dx)),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 700mAs spike // spike consumed only on actual launch, not arc-blocked
+    if(fight&&countId(b.slots,20)&&b.tech.includes(11)&&b.rocketCd<=0&&dd<900){let _ri=rocketSlotOf(b,Math.atan2(dy,dx)),_rc=isMoonIdx(b.moonSlots,_ri)?[18,9]:[30,15];if(b.min<_rc[0]||b.gas<_rc[1]||!rocketSpikeReady(b))b.rocketCd=.4;else if(botHit(100,'rocket',.7,[20],2.2)){b.min-=_rc[0];b.gas-=_rc[1];b.batteryCharge-=ROCKET_SPIKE;b.rocketCd=4}else{b.rocketCd=.4}} // rocket 30 minerals + 15 gas + 700-charge spike // spike consumed only on actual launch, not arc-blocked
     // satellites do not fight: vision/crash/discovery only
     b.droneCd=(b.droneCd||0)-h;if(countId(b.slots,30)&&(b.fightDrones||[]).length&&b.droneCd<=0&&dd<700&&eff>.3){b.droneCd=.8;botHit(12,'drone',.8,null,0)}
     let battleWant=null;
@@ -1377,7 +1377,7 @@ export class Room{
     let _samp=0;{let _bp=sirBodyAt(bd.sys,i,mt);for(let p of[...this.bots,...this.active(now)]){if(!p||p.hp<=0||p.team!==bd.owner||!countId(p.slots,33))continue;let _landed=p.landed===bd.name||(Math.hypot(p.x-_bp.x,p.y-_bp.y)<bd.r+radiusOf(p)+90&&Math.hypot((p.vx||0)-_bp.vx,(p.vy||0)-_bp.vy)<90);if(_landed)_samp++}}
     an.charge=(an.charge||0)+dt*(1+.5*Math.min(2,_samp));let np=sirPhaseOf(an.charge); /* fix214 landed Sampler phasing +50% each cap x2 parity client */
     if(np>(an.phase||1)){an.phase=np;this.sirAnnounce(SIR_NAMES[an.star]+' '+an.name+' Phase '+np,now,{kind:'phase',star:an.star,kindIdx:an.kind,phase:np});changed=true}}
-   /* Crown energy aura on bots (humans apply own client-side, state syncs) */
+   /* Crown power aura on bots (humans apply own client-side, state syncs) */
    for(let an of st.anchors){if(an.kind!==2||an.destroyed)continue;
     let locked=mt<SIR_CLOSE_T&&st.anchors.some(x=>x.star===an.star&&x.kind<2&&!x.destroyed);if(locked)continue;
     let ap=sirAnchorAt(an,mt),ph=an.phase||1,rad=ph>=2?2600:1600;

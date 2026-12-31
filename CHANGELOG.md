@@ -9,6 +9,19 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix318
+
+- Terminology: power is the rate and charge is the stored amount, with no
+  unit. Player-facing energy wording is now power everywhere (Power build
+  category, Charge Storage, Power Shields, Geothermal Power, Help Power,
+  tutorial, descriptions, broadcasts, summary, README, DOCUMENTATION);
+  mAs and player-facing capacity wording are removed from HUD, tutorial, Help, descriptions and docs (maximum Health/Entropy). Earlier
+  Battery tutorial steps use the exact introduction: "Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions." The
+  charge-test beat plus Help Power/Charge use the exact explanation:
+  "Stored charge is released to compensate power shortage. Performance
+  restored at 0% loss until stored charge is depleted." HUD yellow -0%
+  alone and mechanics unchanged. Client + Worker fix318 protocol 9.
+
 ## 2026-12-31-beta2-fix317
 
 - Terminology: Battery stored energy is now called charge everywhere
