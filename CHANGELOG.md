@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix301
+
+- Thruster gas burn lowered: player 1.5 gas/s at 100% thrust, 2.25 gas/s at 150% overdrive (was 1.7 / 2.55), scaled by spool and thrust strength. Bot burn scaled proportionally 1.1 to 0.9706 gas/s in client and Worker. Descriptions, Help, tutorial and Thrusters tooltip updated.
+
 ## 2026-12-31-beta2-fix300
 
 - Entropy rises: Fuel bar renamed Entropy and reversed display direction (empty safe, fills with time, full destroys planet; internal fuel/protocol unchanged). Collector gathers star energy and reverses Entropy; research Fuel Collection renamed Entropy Reversal; orange drops are order drops lowering Entropy; death Entropy full. Tutorial/Help/achievements/broadcasts/Sirius updated; gas exact wording: gas pays for buildings, research, upgrades, launches, thrust, laser and Mass. Tutorial ending adds Entropy rise + Collector reversal observe beats after Thruster stop (32 beats, progress reset V5, Sirius/chat relocked; Collector build not gated: spot 9 wait, 250 mineral, -100 energy/s shortage and star-proximity reversal are infeasible as a tutorial gate at spawn). Held power/charge preview fix298 not included.
