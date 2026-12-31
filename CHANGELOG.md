@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-beta2-fix337
+
+- Charge icon is battery plus power bolt on every surface.
+  Descriptions and Help used battery only, while HUD and tutorial
+  already used battery plus bolt. Both now use the same bolt
+  geometry. Battery and Ultra Battery building sprites stay
+  battery only, with no bolt. Client + Worker fix337 protocol 9.
+
 ## 2027-01-01-beta2-fix336
 
 - General icon spacing rule in descriptions, Help and tutorial:
