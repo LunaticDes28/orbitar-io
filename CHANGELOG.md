@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix326
+
+- Tutorial: Upgrade joins Build, Destroy and Research as bold text only,
+  with no icon; Battery keeps its icon. Battery demo held longer: charge
+  fills to 300 and the discharge step watches the drain for 3 seconds;
+  the tutorial introduction drops the released-or-consumed clause.
+  Display only, mechanics unchanged. Client + Worker fix326 protocol 9.
+
 ## 2026-12-31-beta2-fix325
 
 - Help Grow: the Mass slot thresholds are now a table (Slots / Mass /
