@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix305">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix306">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -537,7 +537,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-31-beta2-fix305';
+window.__BUILD_ID__='2026-12-31-beta2-fix306';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -5538,7 +5538,7 @@ var STEPS=[ /* fix296 Gemini dialogue rewrite: cause-effect continuity, why befo
  {id:'16a',obs:1,ring:function(){return document.getElementById('fuel')},txt:function(){return '<b class=ent>Entropy</b> rises with time; more slots hold more. Full <span class=ent>Entropy</span> destroys you.'}},
  {id:'16b',obs:1,ring:function(){return document.getElementById('fuel')},txt:function(){return '<b>Collector</b> gathers star energy near a star to reverse <span class=ent>Entropy</span>. Research <b>Entropy Reversal</b> later. Finishing tutorial unlocked chat and Sirius gamemode.'}}
 ]; /* fix300 ending Entropy beats observe-only: Collector build at tutorial end needs spot 9 (63,244 mass, ~54s converter wait from spot 8) + 250 mineral and its -100 energy/s would drop net +30 to -70 (74%), and reversal needs star proximity the spawn orbit does not give; teaching beat must not gate on that */
-var idx=0,card=document.getElementById('tutCard'),started=false,enteredAt=0,entryDone=false;
+var idx=0,card=document.getElementById('tutCard'),started=false,finished=false,enteredAt=0,entryDone=false;
 function cur(){return STEPS[idx]}
 function isDemolish(){return cur().id==='4'}
 function syncState(){
@@ -5649,7 +5649,8 @@ function placePointer(tg,html,anchorCard){
  var r=tg?tg.getBoundingClientRect():null;
  var cR=card.getBoundingClientRect();
  var avoid=[card,document.getElementById('board'),document.getElementById('menu'),document.getElementById('fsBtn'),document.getElementById('bars')]
-  .filter(function(el){return el&&el!==tg&&getComputedStyle(el).display!=='none'});
+  .concat(Array.from(document.querySelectorAll('#panel [data-cat],#panel .card,#panel [data-t],#panel [data-upg],#panel [data-choose],#tabRes,#tabUpg,#doUpgrade')))
+  .filter(function(el){return el&&el!==tg&&getComputedStyle(el).display!=='none'}); /* fix306 pointer must not cover build categories/cards or research controls (demolish beat covered Combat) */
  var ovArea=function(x,y,er,pad){pad=pad||0;return Math.max(0,Math.min(x+pw,er.right+pad)-Math.max(x,er.left-pad))*Math.max(0,Math.min(y+ph,er.bottom+pad)-Math.max(y,er.top-pad))};
  var cands=[];
  if(r&&r.width>1&&r.height>1){
@@ -5699,13 +5700,17 @@ function placePointer(tg,html,anchorCard){
   arrowDy:r?+(((r.top+r.height/2)-best.y)-parseFloat(pt.style.getPropertyValue('--arrowY'))).toFixed(1):null};
 }
 function update(){
- if(card.style.display==='none')return;
- try{
-  if(typeof mode!=='undefined'&&mode==='sandbox'){card.style.display='none';document.getElementById('tutPointer').style.display='none';adaptHalo(null);document.body.classList.remove('tutOpen');window.__tutFullRefund=false;return}
-  var lob=document.getElementById('lobby');
-  if((typeof dead!=='undefined'&&dead)||(lob&&getComputedStyle(lob).display!=='none'))window.__tutFullRefund=false;
-  syncState();
- }catch(e){}
+ var lob=document.getElementById('lobby');
+ var inTutMode=typeof mode!=='undefined'&&(mode==='arena'||mode==='solo')&&!(typeof dead!=='undefined'&&dead)&&(!lob||getComputedStyle(lob).display==='none');
+ if(!inTutMode){ /* fix306 tutorial overlay never persists over lobby/menu/sandbox/death: hide pointer, halo and counter, keep idx for resume */
+  if(card.style.display!=='none'||document.getElementById('tutPointer').style.display!=='none'){
+   card.style.display='none';document.getElementById('tutPointer').style.display='none';adaptHalo(null);document.body.classList.remove('tutOpen');
+   document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
+  }
+  window.__tutActive=false;window.__tutFullRefund=false;return;
+ }
+ if(card.style.display==='none'){if(started&&!finished)show(idx);return} /* fix306 rejoin Arena/Solo resumes the same beat, counter and target */
+ try{syncState()}catch(e){}
  var s=cur(),doneAll=stepDone(s),nx=document.getElementById('tutNext'),isLast=idx===STEPS.length-1;
  nx.disabled=!doneAll;
  nx.textContent=isLast?'Play':(s.obs?'Got it':'Next');
@@ -5730,10 +5735,10 @@ function show(n){
  window.__tutFullRefund=(isDemolish()&&!window.__tutFullRefundUsed);
  if(isDemolish()||cur().id==='13c'){window.__tutEntryDemolishN=(window.__tutDemolished||{}).n||0;if(!window.__tutFullRefundUsed){L.demolish=false;L.fullRefund=false}}
  var tc=document.getElementById('tutCount');if(tc)tc.textContent=(idx+1)+' / '+STEPS.length;
- window.__tutActive=true;card.dataset.step=s.id;card.style.display='flex';document.body.classList.add('tutOpen');started=true;update();
+ window.__tutActive=true;card.dataset.step=s.id;card.style.display='flex';document.body.classList.add('tutOpen');started=true;finished=false;update();
 }
 function done(){
- window.__tutActive=false;window.__tutFullRefund=false;
+ finished=true;window.__tutActive=false;window.__tutFullRefund=false;
  try{if(typeof msg==='function')msg('Finishing tutorial unlocked chat and Sirius gamemode — watch Entropy and fight',4,{dedupe:0})}catch(e){}
  try{localStorage.setItem('orbitarTutDoneV5','1');localStorage.removeItem('orbitarTutDone');localStorage.removeItem('orbitarTutDoneV2');localStorage.removeItem('orbitarTutDoneV4')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});

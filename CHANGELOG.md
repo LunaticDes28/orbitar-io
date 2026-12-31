@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix306
+
+- Tutorial overlay no longer persists over the lobby: leaving a match (menu, sandbox, death or any non-Arena/Solo state) hides the tutorial pointer, halo and counter completely, and rejoining Solar Arena/Solo resumes the same beat with the same counter and target instead of pointing at lobby/fullscreen elements. Tutorial pointer placement now also avoids build category buttons, build cards and research controls (demolish beat pointer covered the Combat category in play). Client only; Worker remains fix301 protocol 9.
+
 ## 2026-12-31-beta2-fix305
 
 - Gemini dialogue audit implemented as local preview: tutorial merged 32 to 28 beats (minerals into Extractor beat, enough-energy into Turbine done state, short-energy into slot-6 wait, capacity refill into Turbine-rebuilt done state; gates, costs and mechanics unchanged). Owner Mass example compact in tutorial (Mass is planet size, up to 15 building slots, more Health capacity, keep Health up); exact Mass thresholds, Health and Entropy capacity tables moved to Help Grow/Entropy. Tutorial prose keeps only decision numbers (15 slots, slot 6, 150 mAs test target, 1.5 gas/s thrust); costs and rates stay on cards, HUD and wait labels. Help critical lines, long Help bodies, building/research descriptions, broadcasts and lobby rewritten meaning-first with one promise and one lock reason, no repeated swipe hint. Player-facing terminology standardized to building slots, Health and move; Rocket capacity message fixed /800 to /700. Final tutorial sentence: "Finishing tutorial unlocked chat and Sirius gamemode" with no Tap Play instruction. Tutorial pointer placement clear of bars; bar design and geometry unchanged, exact old labels restored with Mass and Entropy words white ("Mass - value", "Entropy - elapsed / capacity", Commander name only); tutorial Mass/Health/Entropy terms remain coloured. Client only; Worker remains fix301 protocol 9.
