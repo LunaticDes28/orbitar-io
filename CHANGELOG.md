@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix330
+
+- Description popover z-order: hover/long-press descriptions now
+  render below the tutorial highlight, card and pointer
+  (z-index 59 under halo/card 60 and pointer 61, was 90 above all).
+- Tutorial charge test wording: watch the power deficit, not the
+  red deficit. Charge is built to at least 1000 first (about
+  20 seconds at the typical +50 power surplus), then watching
+  charge compensate lasts 10 seconds at the 50/s deficit, about
+  500 charge drained. Client + Worker fix330 protocol 9.
+
 ## 2026-12-31-beta2-fix329
 
 - Gemini hover audit conversions applied to all 48 descriptions:
