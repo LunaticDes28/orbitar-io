@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix325
+
+- Help Grow: the Mass slot thresholds are now a table (Slots / Mass /
+  Max Health / Max Entropy, rows 5-15) instead of a paragraph listing
+  every number. Tutorial unchanged: it still shows only the decision
+  number for the next slot. Research joins Build and Destroy as bold
+  text only in the tutorial, with no icon. Display only, mechanics unchanged.
+  Client + Worker fix325 protocol 9.
+
 ## 2026-12-31-beta2-fix324
 
 - Negative resource explanations removed: tutorial, Help, building
