@@ -7,8 +7,8 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** local CHANGELOG head is `2026-12-31-beta2-fix328`;
-  Worker `/health` reports fix328, protocol 9. Recent work: 36 achievements
+- **Live vs local:** local CHANGELOG head is `2026-12-31-beta2-fix329`;
+  Worker `/health` reports fix329, protocol 9. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target

@@ -9,6 +9,24 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix329
+
+- Gemini hover audit conversions applied to all 48 descriptions:
+  duplicate bodies cleared (Mass/Quantum Converter, Magnet, Sampler),
+  Battery/Ultra Battery/Charge Storage charge wording, Gas Condenser,
+  Laser, Solar Panel, Geothermal, Gravity Tractor, Shield,
+  Electrolyser and Geothermal Power research wording.
+- Solar Panel mismatch fixed: live generation is 60-260 power/s by
+  star distance. The placeholder +20 no longer appears in hover meta
+  or stats. Duplicate Cost/Power stat bars removed. The primary stat
+  bar stays and Cost/Power appear once in meta.
+- Verified mechanics in copy: Mass Converter uses power and drains
+  no gas while growing. Satellite launch costs 40 minerals and
+  10 gas (24 and 6 from moon). Ultra Extractor digs 11.25/s on
+  moon. Collector outer range 3800 is distinct from break-even
+  inside about 2946 at full power. Client + Worker fix329
+  protocol 9.
+
 ## 2026-12-31-beta2-fix328
 
 - Tutorial Turret brief: Kinetic shots knock targets back and recoil
