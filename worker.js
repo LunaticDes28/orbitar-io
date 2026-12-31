@@ -1,4 +1,4 @@
-const BUILD='2026-12-30-beta2-fix291';
+const BUILD='2026-12-31-beta2-fix299';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -176,6 +176,13 @@ async function sha256Hex(s){
 }
 function constEq(a,b){a=String(a||'');b=String(b||'');let d=a.length^b.length;
  for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0}
+const TRACK_RETENTION_MS=30*86400000,TRACK_MAX_ROWS=5000; /* fix299 privacy player tracking: 30-day retention, milestone-only writes, no raw IP/fingerprint/account */
+function cleanTrackMeta(m){m=m||{};let country=/^[A-Z]{2}$/.test(String(m.country||''))?String(m.country):'',colo=/^[A-Z]{3}$/.test(String(m.colo||''))?String(m.colo):'';
+ let ref=String(m.referrer||'').toLowerCase().slice(0,253);if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(ref))ref='';
+ return{country,colo,referrer:ref}}
+function cleanTrackPayload(p){let t=p&&p.track&&typeof p.track==='object'?p.track:{};
+ let step=/^[0-9]{1,2}[a-z]?$/.test(String(t.tutStep||''))?String(t.tutStep):'';
+ return{tutStep:step,tutDone:!!t.tutDone,firstBuildId:Math.max(0,Math.min(34,Math.floor(+t.firstBuildId||0)))}}
 
 const BOT_COUNT=9;const BOT_NAMES=["Orbitalis","Kite","Drifter","Vesper","Comet","Nebula","Zenith","Aurora","Pulsar","Quasar","Eclipse","Solstice","Perihelion","Aphelion","Umbra","Corona","Meteor","Aster","Lyra","Vega","Orion","Cygnus","Kepler","Halley"];
 function pickBotDefs(){let p=[...BOT_NAMES];for(let i=p.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,BOT_COUNT).map(nm=>[nm])} // 8 bots; spawnFor golden-angle lanes place them
@@ -481,8 +488,8 @@ function normalizeSrc(src){
 }
 
 export class Room{
- constructor(state){
-  this.state=state;this.players=new Map();this.events=[];this.eventKeys=new Set();
+ constructor(state,env){
+  this.state=state;this.env=env||{};this.players=new Map();this.events=[];this.eventKeys=new Set();
   this.respawns=new Map();this.closedSessions=new Map();
   this.bots=freshBots();this.botsT=0;this.projectiles=[];this.shotSeq=0;this.shotEvents=[];
   this.dirty=new Set();this.dirtyBots=false;this.lastFlush=0;this.lastRollup=0;
@@ -509,13 +516,59 @@ export class Room{
       PRIMARY KEY(from_id,ev_id));
      CREATE INDEX IF NOT EXISTS idx_events_target ON events(target_id,created_at);
      CREATE TABLE IF NOT EXISTS closed_sessions(
-      key TEXT PRIMARY KEY,expires_at INTEGER NOT NULL);`);
+      key TEXT PRIMARY KEY,expires_at INTEGER NOT NULL);
+     CREATE TABLE IF NOT EXISTS player_sessions(
+      session_key TEXT PRIMARY KEY,player_id TEXT NOT NULL,mode TEXT NOT NULL,
+      team INTEGER NOT NULL,display_name TEXT NOT NULL,country TEXT NOT NULL,
+      colo TEXT NOT NULL,referrer TEXT NOT NULL,joined_at INTEGER NOT NULL,
+      last_seen INTEGER NOT NULL,left_at INTEGER,duration_ms INTEGER,
+      tutorial_step TEXT NOT NULL DEFAULT '',tutorial_done INTEGER NOT NULL DEFAULT 0,
+      first_build_at INTEGER,first_build_id INTEGER NOT NULL DEFAULT 0,
+      disconnect_reason TEXT NOT NULL DEFAULT '',build TEXT NOT NULL DEFAULT '');
+     CREATE INDEX IF NOT EXISTS idx_player_sessions_joined ON player_sessions(joined_at);`);
     this.loadSql();
    }
   }catch(e){this.sql=null;this.log('sql_init_fail',{reason:String(e&&e.message||e).slice(0,160)})}
   this._sqlRef=this.sql;
   if(this.room===ARENA_INSTANCE||this.room===SIRIUS_INSTANCE)this._servedRoom=this.room;
  }
+ trackPrune(now){if(!this.sql)return;try{
+   this.sql.exec('DELETE FROM player_sessions WHERE joined_at<?',now-TRACK_RETENTION_MS);
+   this.sql.exec(`DELETE FROM player_sessions WHERE session_key IN
+    (SELECT session_key FROM player_sessions ORDER BY joined_at DESC LIMIT -1 OFFSET ?)`,TRACK_MAX_ROWS);
+  }catch(e){this.log('track_prune_fail',{reason:String(e&&e.message||e).slice(0,120)})}}
+ trackStart(p,meta,now,track){if(!this.sql||!p._trackKey)return;try{
+   if(now-(this._lastTrackPrune||0)>3600000){this._lastTrackPrune=now;this.trackPrune(now)}
+   let mode=this.isSir()?'sirius':this.isArena()?'arena':'room';
+   this.sql.exec(`INSERT INTO player_sessions(session_key,player_id,mode,team,display_name,country,colo,referrer,joined_at,last_seen,left_at,duration_ms,tutorial_step,tutorial_done,first_build_at,first_build_id,disconnect_reason,build)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(session_key) DO UPDATE SET player_id=excluded.player_id,mode=excluded.mode,team=excluded.team,
+     display_name=excluded.display_name,country=CASE WHEN excluded.country<>'' THEN excluded.country ELSE player_sessions.country END,
+     colo=CASE WHEN excluded.colo<>'' THEN excluded.colo ELSE player_sessions.colo END,
+     referrer=CASE WHEN excluded.referrer<>'' THEN excluded.referrer ELSE player_sessions.referrer END,
+     last_seen=excluded.last_seen,left_at=NULL,duration_ms=NULL,disconnect_reason='',build=excluded.build`,
+    p._trackKey,p.id,mode,Number.isInteger(p.team)?p.team:-1,cleanName(p.name),meta.country,meta.colo,meta.referrer,
+    p._trackJoinedAt||now,now,null,null,track.tutStep,track.tutDone?1:0,
+    track.firstBuildId?now:null,track.firstBuildId,'',BUILD);
+   this.stats.dbWrites++;
+  }catch(e){this.log('track_start_fail',{reason:String(e&&e.message||e).slice(0,120)})}}
+ trackUpdate(p,now,track){if(!this.sql||!p._trackKey)return;
+   let sig=track.tutStep+'|'+(track.tutDone?1:0)+'|'+track.firstBuildId+'|'+p.name+'|'+p.team;
+   if(p._trackSig===sig)return;p._trackSig=sig;try{
+   this.sql.exec(`UPDATE player_sessions SET last_seen=?,display_name=?,team=?,
+    tutorial_step=CASE WHEN ?<>'' THEN ? ELSE tutorial_step END,
+    tutorial_done=MAX(tutorial_done,?),
+    first_build_at=CASE WHEN first_build_at IS NULL AND ?>0 THEN ? ELSE first_build_at END,
+    first_build_id=CASE WHEN first_build_id=0 THEN ? ELSE first_build_id END
+    WHERE session_key=?`,now,cleanName(p.name),Number.isInteger(p.team)?p.team:-1,
+    track.tutStep,track.tutStep,track.tutDone?1:0,track.firstBuildId,now,track.firstBuildId,p._trackKey);
+   this.stats.dbWrites++;
+  }catch(e){this.log('track_update_fail',{reason:String(e&&e.message||e).slice(0,120)})}}
+ trackEnd(p,now,reason){if(!this.sql||!p||!p._trackKey||p._trackEnded)return;p._trackEnded=1;try{
+   this.sql.exec(`UPDATE player_sessions SET last_seen=?,left_at=?,duration_ms=MAX(0,?-joined_at),disconnect_reason=?
+    WHERE session_key=? AND left_at IS NULL`,now,now,now,String(reason||'disconnect').slice(0,40),p._trackKey);
+   this.stats.dbWrites++;
+  }catch(e){this.log('track_end_fail',{reason:String(e&&e.message||e).slice(0,120)})}}
  log(ev,fields={}){
   try{console.log(JSON.stringify({ev,room:this.room,build:BUILD,...fields}))}catch(e){}
  }
@@ -664,15 +717,15 @@ export class Room{
   for(let[k,v]of this.players){
    if(v.idle&&!v.idleSince)v.idleSince=v.t||now;
    if(v.idleSince&&now-v.idleSince>IDLE_MS){ /* fix143 continuous idle 20m: properly kick, hidden-tab syncs do not reset the clock */
-    this.players.delete(k);this.respawns.delete(k);this.dirty.add(k);
+    this.trackEnd(v,now,'idle_kick');this.players.delete(k);this.respawns.delete(k);this.dirty.add(k);
     if(v.session){this.recordClosed(k+'\0'+v.session,now+RESTORE_MS);this.recordClosed('\0'+v.session,now+RESTORE_MS);this.closeSocketsFor(k,v.session,4001)}
     this.log('idle_kick',{id:k,idleMs:now-v.idleSince,activeN:this.active(now).length});continue}
    if(!v.leftAt&&now-v.t>30000){ /* fix280 heartbeat expiry: closed browser/idle ghost silent >30s becomes restore tombstone, stops counting/visible; hidden tab syncs 3s so live idle unaffected */
-    v.leftAt=v.t+30000;v.closedSession=v.session;this.dirty.add(k);this.closeSocketsFor(k,v.session,4001);
+    v.leftAt=v.t+30000;v.closedSession=v.session;this.trackEnd(v,v.leftAt,'heartbeat_expire');this.dirty.add(k);this.closeSocketsFor(k,v.session,4001);
     this.log('heartbeat_expire',{id:k,silentMs:now-v.t,idle:!!v.idle});}
    let limit=v.leftAt?RESTORE_MS:(v.idle||sockIds.has(k)?IDLE_MS:RESTORE_MS);
    if(now-Math.max(v.t,v.leftAt||0)>limit){ // restore window from leave time, not last sync
-    this.players.delete(k);this.dirty.add(k);this.log('expire',{id:k,idle:!!v.idle,activeN:this.active(now).length})}}
+    this.trackEnd(v,Math.max(v.t,v.leftAt||0),'expire');this.players.delete(k);this.dirty.add(k);this.log('expire',{id:k,idle:!!v.idle,activeN:this.active(now).length})}}
   this.events=this.events.filter(e=>now-e.t<EVENT_TTL_MS);
   if(this.events.length>MAX_EVENTS)this.events=this.events.slice(-MAX_EVENTS);
   this.eventKeys=new Set(this.events.map(e=>e.from+'\0'+e.id));
@@ -1498,7 +1551,7 @@ export class Room{
  }
  // Core join/sync/leave logic shared by HTTP fallback and WebSocket hello/sync.
  // Returns {status,body,accepted,presence}.
- async handlePayload(p,now){
+ async handlePayload(p,now,meta={}){meta=cleanTrackMeta(meta);let track=cleanTrackPayload(p);
   if(p.join&&this.botsT&&now-this.botsT>1000)this.botsT=now-350; /* fix144 join drops bot catch-up backlog, no stepped freeze */
   if(this.isSir()){this.sirEnsure(now);this.sirEnsureBots(now,false)}if(this.isArena())this.arenaEnsure(now);
   let session=String(p.session||'').slice(0,64);
@@ -1552,7 +1605,7 @@ export class Room{
    this.closeSocketsFor('',session,1000);
    let zombies=[...this.players.values()].filter(v=>v.session===session);
    for(let zombie of zombies){
-    if(p.terminate){this.players.delete(zombie.id);this.respawns.delete(zombie.id);
+    this.trackEnd(zombie,now,p.terminate?'terminate':'leave');if(p.terminate){this.players.delete(zombie.id);this.respawns.delete(zombie.id);
      this.dirty.add(zombie.id);this.log('terminate',{id:zombie.id,seq,sessTag:sessTag(session),activeN:this.active(now).length})}
     else{zombie.leftAt=now;zombie.closedSession=session;
      zombie.t=Math.min(zombie.t,now-ACTIVE_MS-1);this.dirty.add(zombie.id);
@@ -1572,6 +1625,8 @@ export class Room{
    }
    this.recordClosed(existing.id+'\0'+session,now+RESTORE_MS);
    if(existing.session&&existing.session!==session)this.recordClosed(existing.id+'\0'+existing.session,now+RESTORE_MS);
+   if(!existing._trackKey)existing._trackKey=await sha256Hex(session);
+   this.trackEnd(existing,now,p.terminate?'terminate':'leave');
    this.closeSocketsFor(existing.id,session,1000); // session leave closes ALL its sockets
    if(existing.session&&existing.session!==session)this.closeSocketsFor('',existing.session,1000);
    if(p.terminate){
@@ -1742,8 +1797,10 @@ export class Room{
     if(this.chats.filter(q=>q.from===id&&now-q.t<10000).length>=5)break;
     this.chats.push({id:String(c.id||now+Math.random()).slice(0,64),from:id,name:existing.name,team:existing.team,scope:c.scope==='team'?'team':'all',text,t:now})}
    this.chats=this.chats.filter(c=>now-c.t<30000).slice(-50)}
-  if(p.terminate){this.players.delete(id);this.dirty.delete(id);this.log('terminate',{id});return{terminated:true,build:BUILD,proto:PROTO}}
+  if(p.terminate){existing._trackKey=existing._trackKey||await sha256Hex(session);this.trackEnd(existing,now,'terminate');this.players.delete(id);this.dirty.delete(id);this.log('terminate',{id});return{terminated:true,build:BUILD,proto:PROTO}}
   existing.score=scoreOf(existing);
+  if(p.join){existing._trackKey=await sha256Hex(session);existing._trackJoinedAt=existing._trackJoinedAt||now;existing._trackEnded=0;existing._trackSig='';this.trackStart(existing,meta,now,track)}
+  else if(existing._trackKey)this.trackUpdate(existing,now,track);
   this.dirty.add(id);
   this.flushSql(!!(isNew||p.join||p.respawn),true); /* fix133 prompt join/respawn: player row only, bots blob on checkpoint */
   await this.scheduleAlarm(now);
@@ -1762,6 +1819,15 @@ export class Room{
   if(parts[parts.length-1]==='ws')parts.pop();
   let _now0=Date.now();
   if(parts[0]==='sirius'&&arenaPriority(_now0))return Response.json(siriusMaintenanceBody(),{status:503,headers:cors});
+  if(parts[0]==='admin'&&parts[1]==='sessions'){
+   let secret=String(this.env&&this.env.ADMIN_TOKEN||'');
+   let given=String(req.headers.get('x-orbitar-admin-internal')||'');
+   if(!secret||!constEq(await sha256Hex(given),await sha256Hex(secret)))
+    return Response.json({error:'unauthorized'},{status:401,headers:{'cache-control':'no-store'}});
+   let nowA=Date.now();this.trackPrune(nowA);
+   let limit=Math.max(1,Math.min(500,Math.floor(+url.searchParams.get('limit')||100)));
+   let rows=[];if(this.sql)for(let r of this.sql.exec('SELECT player_id,mode,team,display_name,country,colo,referrer,joined_at,last_seen,left_at,duration_ms,tutorial_step,tutorial_done,first_build_at,first_build_id,disconnect_reason,build FROM player_sessions ORDER BY joined_at DESC LIMIT ?',limit))rows.push(r);
+   return Response.json({build:BUILD,retentionDays:30,sessions:rows},{headers:{'cache-control':'no-store','content-type':'application/json'}})}
   let _targetRoom=parts[0]==='arena'?ARENA_INSTANCE:parts[0]==='sirius'?SIRIUS_INSTANCE:decodeURIComponent(parts[parts.length-1]||'?').toUpperCase();
   if(_targetRoom===ARENA_INSTANCE||_targetRoom===SIRIUS_INSTANCE)this.ensureServedRoom(_targetRoom,_now0);else{this.room=_targetRoom;this._servedRoom=_targetRoom}
   this.persistRoom();
@@ -1788,7 +1854,7 @@ export class Room{
    // attachment survives hibernation, no timers keep it awake.
    let pair=new WebSocketPair();
    this.state.acceptWebSocket(pair[1]);
-   try{pair[1].serializeAttachment({pending:true,room:this.room,connectedAt:now})}catch(e){}
+   try{pair[1].serializeAttachment({pending:true,room:this.room,connectedAt:now,meta:{country:req.headers.get('x-orbitar-country')||'',colo:req.headers.get('x-orbitar-colo')||'',referrer:req.headers.get('x-orbitar-referrer')||''}})}catch(e){}
    this.log('ws_open',{activeN:this.active(now).length,wsOpen:this.wsSockets().length});
    await this.scheduleAlarm(now);
    return new Response(null,{status:101,webSocket:pair[0]});
@@ -1809,7 +1875,7 @@ export class Room{
    return Response.json({error:'bad_body'},{status:400,headers:cors});
   if(!p.join&&!p.leave){this.advanceBots(now)}else this._skipSirAdvanceOnce=true; /* fix144 join defers catch-up */
   this.maybeRollup(now);
-  let res=await this.handlePayload(p,now);
+  let res=await this.handlePayload(p,now,{country:req.headers.get('x-orbitar-country')||'',colo:req.headers.get('x-orbitar-colo')||'',referrer:req.headers.get('x-orbitar-referrer')||''});
   if(res.presence)this.broadcastPresence(res.presence);
   if(this._phaseBroadcast){this.broadcastPresence('phase:'+this._phaseBroadcast);this._phaseBroadcast=null}
   if(res.accepted)this.broadcastDamage(res.accepted);
@@ -1851,12 +1917,12 @@ export class Room{
    try{ws.send(JSON.stringify({error:'hello_required',authFail:true,resetIdentity:true}))}catch(e){}
    return;
   }
-  let res=await this.handlePayload(p,now);
+  let res=await this.handlePayload(p,now,(att&&att.meta)||{});
   let body={...res.body,ackSeq:Math.max(0,Math.floor(+p.seq||0)),ws:true};
   try{ws.send(JSON.stringify(body))}catch(e){}
   if(body.you&&body.you.id){
    try{ws.serializeAttachment({id:body.you.id,session:String(p.session||'').slice(0,64),
-    room:this.room,joinedAt:now})}catch(e){}
+    room:this.room,joinedAt:now,meta:(att&&att.meta)||{}})}catch(e){}
    if(p.join)this.closeOldSockets(body.you.id,String(p.session||''));
   }
   if(res.presence)this.broadcastPresence(res.presence,ws);
@@ -1887,7 +1953,7 @@ export class Room{
     this.log('idle_socket_close',{id:p.id,code,activeN:this.active(now).length});
     this.broadcastPresence('idle',ws);
    }else if(p&&p.session===att.session&&!p.leftAt){
-    p.leftAt=now;p.closedSession=att.session; // planet remains visible 2m for reconnect restore
+    p.leftAt=now;p.closedSession=att.session;this.trackEnd(p,now,'ws_close'); // planet remains visible 2m for reconnect restore
     this.recordClosed(p.id+'\0'+att.session,now+RESTORE_MS);
     this.dirty.add(p.id);this.flushSql(true);
     this.log('leave',{id:p.id,reason:'ws_close',activeN:this.active(now).length});
@@ -1902,10 +1968,31 @@ export class Room{
  }
 }
 export{BUILD,PROTO_VER,MIN_PROTO_VER,ARENA_INSTANCE,SIRIUS_INSTANCE}; /* Oracle Node adapter imports the same logic/constants, no forked rules */
-export class ArenaRoom extends Room{constructor(state){super(state);this._arenaRoomClass=true}} /* fix193 fresh SQLite namespace for Arena/generic rooms; Sirius stays on existing Room object */
+export class ArenaRoom extends Room{constructor(state,env){super(state,env);this._arenaRoomClass=true}} /* fix193 fresh SQLite namespace for Arena/generic rooms; Sirius stays on existing Room object */
 export default{async fetch(req,env){const u=new URL(req.url);let now=Date.now();
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','cache-control':'no-store','access-control-allow-headers':'content-type'};
 if(req.method==='OPTIONS'&&(u.pathname.startsWith('/sirius')||u.pathname.startsWith('/arena')||u.pathname.startsWith('/room/')))return new Response(null,{headers:cors});
+if(u.pathname==='/admin/sessions'){
+ if(req.method!=='GET')return Response.json({error:'method_not_allowed'},{status:405,headers:{'cache-control':'no-store'}});
+ let secret=String(env.ADMIN_TOKEN||'');
+ let auth=String(req.headers.get('authorization')||'');
+ let given=auth.startsWith('Bearer ')?auth.slice(7):'';
+ if(!secret)return Response.json({error:'admin_not_configured'},{status:503,headers:{'cache-control':'no-store'}});
+ if(!constEq(await sha256Hex(given),await sha256Hex(secret)))
+  return Response.json({error:'unauthorized'},{status:401,headers:{'cache-control':'no-store','www-authenticate':'Bearer'}});
+ let limit=Math.max(1,Math.min(500,Math.floor(+u.searchParams.get('limit')||100)));
+ let heads=new Headers({'x-orbitar-admin-internal':secret});
+ let fetchRoom=async(ns,name)=>{let stub=ns.get(ns.idFromName(name));
+  let r=await stub.fetch(new Request('https://orbitar.internal/admin/sessions?limit='+limit,{headers:heads}));
+  if(!r.ok)throw new Error('admin_room_'+r.status);return (await r.json()).sessions||[]};
+ try{
+  let arenaNs=env.ARENA_ROOMS||env.ROOMS;
+  let [arena,sirius]=await Promise.all([fetchRoom(arenaNs,ARENA_INSTANCE),fetchRoom(env.ROOMS,SIRIUS_INSTANCE)]);
+  let sessions=[...arena,...sirius].sort((a,b)=>b.joined_at-a.joined_at).slice(0,limit);
+  return Response.json({build:BUILD,retentionDays:30,count:sessions.length,sessions},
+   {headers:{'cache-control':'no-store','content-type':'application/json'}});
+ }catch(e){return Response.json({error:'admin_unavailable'},{status:502,headers:{'cache-control':'no-store'}})}
+}
 let isSirius=u.pathname==='/sirius'||u.pathname.startsWith('/sirius/');
 let isArena=u.pathname==='/arena'||u.pathname.startsWith('/arena/');
 if(isSirius&&arenaPriority(now))return Response.json(siriusMaintenanceBody(),{status:503,headers:cors});
@@ -1931,4 +2018,10 @@ if(req.method==='GET'&&(u.pathname==='/arena/state'||u.pathname==='/sirius/state
   try{await caches.default.put(key,new Response(body,{status:200,headers:{'content-type':'application/json','cache-control':'public, max-age=5'}}))}catch(e){}
   return new Response(body,{status:200,headers:{...cors,'content-type':'application/json'}})}
  return res}
-return stub.fetch(req)}} /* fix195 before quota refresh Arena borrows existing Sirius Room object memory-only; Sirius maintenance at router; automatic normal routing at cutoff */
+let _h=new Headers(req.headers);
+_h.set('x-orbitar-country',String(req.cf&&req.cf.country||''));
+_h.set('x-orbitar-colo',String(req.cf&&req.cf.colo||''));
+let _ref='';try{_ref=new URL(req.headers.get('referer')||'').hostname}catch(e){}
+_h.set('x-orbitar-referrer',_ref);
+_h.delete('x-orbitar-admin-internal');
+return stub.fetch(new Request(req,{headers:_h}))}} /* fix195 before quota refresh Arena borrows existing Sirius Room object memory-only; Sirius maintenance at router; automatic normal routing at cutoff */
