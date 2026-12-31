@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix315
+
+- Tutorial highlight precision: the power-deficit highlight now rings the deficit rate and the percent line below it together (the percent hangs outside the rate box, so the halo missed it); the capacity-test beat rings deficit + percent + capacity as one cluster. Drag-to-destroy highlight rings only the dashed Destroy box, not the Destroy word above it. Display/highlight only, mechanics unchanged. Client + Worker fix315 protocol 9.
+
 ## 2026-12-31-beta2-fix314
 
 - HUD energy percent is now performance drop, display only (mechanics/efficiency unchanged): Battery capacity fully covering a shortage shows yellow -0% compensated, uncovered shortage shows red negative percent lost (e.g. -58%), -100% means all performance lost, surplus percent hidden. Tutorial, Help and docs wording updated. Bundles local fix313 tutorial pointer arrow reach + Mass Converter aura at zero gas. Client + Worker fix314 protocol 9.
