@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix318">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix319">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -537,7 +537,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-31-beta2-fix318';
+window.__BUILD_ID__='2026-12-31-beta2-fix319';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -1608,12 +1608,38 @@ function saveRespawnProg(){try{localStorage.setItem('planetarRespawnProg',JSON.s
 function adoptRespawnProg(q){if(!q||!q.respawnProg)return;respawnProg.spent=Math.max(respawnProg.spent|0,q.respawnProg.spent|0);respawnProg.milestones=(respawnProg.milestones|0)|(q.respawnProg.milestones|0);respawnProg.pendingDeathSlots=Math.max(respawnProg.pendingDeathSlots||5,Math.min(MAX_SLOTS,q.respawnProg.pendingDeathSlots|0||5));respawnProg.pendingMass=Math.max(respawnProg.pendingMass||0,q.respawnProg.pendingMass||0);respawnProg.pendingPreMass=Math.max(respawnProg.pendingPreMass||0,q.respawnProg.pendingPreMass||0);respawnProg.pendingMass=respawnRetainedMass(respawnProg.pendingPreMass,respawnProg.pendingDeathSlots);respawnProg.pendingTech=respawnFixedTech(respawnProg.pendingDeathSlots);saveRespawnProg()}
 function renderDeathTech(){let box=document.getElementById('deathTech'),prog=document.getElementById('deathProg');if(!box||!dead)return;
  let fixed=dead.fixedTech||[];
+ if(dead.tutSnap){prog.innerHTML='<div id=deathRows><div class=deathRow><canvas width=76 height=76 data-spr="planet"></canvas><span class=dLab>Tutorial</span><span class=dVal>Respawn and continue — buildings and resources stay, normally they would not</span></div></div>';box.innerHTML='';paintCardSprites(prog);return}
  prog.innerHTML='<div id=deathRows>'
   +'<div class=deathRow><canvas width=76 height=76 data-spr="planet"></canvas><span class=dLab>Respawn</span><span class=dVal>'+respawnSlotsFor(dead.deathSlots||5)+' slots</span></div>'
   +'<div class=deathRow><canvas width=76 height=76 data-spr="planet"></canvas><span class=dLab>Mass</span><span class=dVal>Mass - '+(dead.retainedMass||0).toFixed(1)+'</span></div>'
   +fixed.map(id=>{let t=TECH.find(x=>x[0]===id);return '<div class=deathRow><canvas width=76 height=76 data-spr="'+(TECH_SPR[id]||'b1')+'"></canvas><span class=dLab>'+t[1]+'</span><span class=dVal>Unlocked</span></div>'}).join('')
   +'</div>';
  box.innerHTML='';paintCardSprites(prog)} // concise: no formula/thresholds, locked techs omitted, no duplicate tech button
+function tutSnapTake(){ /* fix319 tutorial death: everything stays, normally it would not */
+ try{if(localStorage.getItem('orbitarTutDoneV6')==='1')return null}catch(e){return null}
+ if(!(mode==='arena'||mode==='solo'))return null;
+ return{idx:(window.__tutState?window.__tutState().idx:0),slots:[...me.slots],moonSlots:[...(me.moonSlots||[])],
+  min:me.min,gas:me.gas,charge:me.batteryCharge||0,mass:me.mass,tech:[...me.tech],upg:[...(me.upgraded||[])],
+  upgChoice:me.upgChoice||{},labUp:[...(me.labUp||[])],discovered:[...discovered],specialRes:{...specialRes},
+  discScore,battleScore,score:me.score,shieldOn:!!me.shieldOn,
+  research:researchId,researchLeft:researchId?Math.max(0,(researchEndAt-performance.now())/1000):0,paid:[...paidResearch],
+  upgFrom:upgradeFrom,upgTo:upgradeTo,upgLeft:upgradeFrom?Math.max(0,(upgradeEndAt-performance.now())/1000):0};}
+function tutSnapApply(snap){if(!snap)return false;
+ me.slots=[...snap.slots];me.moonSlots=[...(snap.moonSlots||[])];me.min=snap.min;me.gas=snap.gas;
+ me.batteryCharge=snap.charge||0;me.mass=snap.mass;me.tech=new Set(snap.tech||[]);me.upgraded=new Set(snap.upg||[]);
+ me.upgChoice=snap.upgChoice||{};me.labUp=new Set(snap.labUp||[]);discovered=new Set(snap.discovered||[]);
+ specialRes=snap.specialRes||{};discScore=snap.discScore||0;battleScore=snap.battleScore||0;me.score=snap.score||me.score;
+ me.shieldOn=!!snap.shieldOn;syncSlots(me);me.hp=me.maxhp||1000;me.fuel=fuelCap(me);
+ fuelEndAt=performance.now()+me.fuel*1000;lastFuelShown=Infinity;
+ paidResearch=new Set(snap.paid||[]);
+ if(snap.research){researchId=snap.research;paidResearch.add(snap.research);researchEndAt=performance.now()+(snap.researchLeft||0)*1000;
+  researchDur=researchSecs(TECH.find(x=>x[0]===snap.research)||[0,'',0,0])||45;
+  researchProg=Math.max(0,Math.min(1,1-(snap.researchLeft||0)/researchDur));lastResearchShown=Infinity}
+ if(snap.upgFrom&&UPGRADE[snap.upgFrom]){upgradeFrom=snap.upgFrom;upgradeTo=snap.upgTo||UPGRADE[snap.upgFrom];
+  upgradeEndAt=performance.now()+(snap.upgLeft||0)*1000;upgradeProg=Math.max(0,Math.min(1,1-(snap.upgLeft||0)/40));
+  upgradeMsg='Upgrading '+BLDMAP[upgradeFrom][1]+' [arr] '+BLDMAP[upgradeTo][1]}
+ window.__tutKeepRespawn=true;renderPanel();return true;}
+window.__tutSnapApply=tutSnapApply;
 function spawnLanes(count){return count<=4?[5800,6400,7000]:count<=8?[5600,6130,6670,7200]:[5600,6000,6400,6800,7200]}
 function pickSpawn(others,index,seed){others=others||[];let lanes=spawnLanes(others.length+1),best=null;
  for(let k=0;k<144;k++){let a=seed+index*2.399963+k*2.399963;
@@ -2346,7 +2372,7 @@ function splitDropAmts(total,cap,perMin){total=Math.round(total);if(!(total>0))r
 function deathDropTotals(v){let tm=(v&&v.mass)||15625;let fuelLeft=v===me?Math.max(0,(fuelEndAt-performance.now())/1000):Math.max(0,(v&&v.fuel)||0);return{min:Math.round(tm/80),gas:Math.round(tm/240),fuel:Math.min(300,Math.floor(fuelLeft))}} /* fix231 totals: minerals mass/80, gas mass/240 (fix192), fuel = victim remaining fuel capped 300s (5:00) so a kill never refills a full 30:00 tank; fuel death drops ~0 fuel */
 function spawnDeathDrops(v){if(!v)return 0;let now=performance.now();if(v._dropsAt!==undefined&&now-v._dropsAt<5000)return 0; /* undefined guard: performance.now()<5000 early after load must not block first deaths */v._dropsAt=now;let t=deathDropTotals(v),made=0;for(let[kind,amts]of[['min',splitDropAmts(t.min,12,10)],['gas',splitDropAmts(t.gas,8,5)],['fuel',splitDropAmts(t.fuel,4,30)]])for(let amt of amts){let ang=Math.random()*6.28,sp=14+Math.random()*36;shards.push({x:v.x,y:v.y,px:v.x,py:v.y,rx:v.x,ry:v.y,vx:(v.vx||0)+Math.cos(ang)*sp,vy:(v.vy||0)+Math.sin(ang)*sp,kind,amt,mass:amt/100,life:240});made++}return made} /* fix231 one death = one drop set (5s guard: sendDamage kill + later snapshot death cannot double-spawn); client-local shards exactly like existing mineral/gas drops, Worker never synced shards, so no Worker parity change */
 function collectShard(p,s){if(!p||!s||s._collected)return 0;s._collected=1;s.life=0;let amt=s.amt||(s.kind==='min'?8:6);if(s.kind==='min'){p.min+=amt;return amt}if(s.kind==='gas'){p.gas+=amt;return amt}if(s.kind==='fuel'){let gained;if(p===me){let before=fuelEndAt;fuelEndAt=Math.min(performance.now()+fuelCapSeconds(me)*1000,Math.max(fuelEndAt,performance.now())+amt*1000);gained=Math.round((fuelEndAt-before)/1000);lastFuelShown=Infinity;msg(gained>0?('Entropy -'+Math.floor(gained/60)+':'+String(gained%60).padStart(2,'0')+(gained<amt?' (empty)':'')):'Entropy empty — drop wasted',2,{key:'fuelDrop',dedupe:0})}else{let before=p.fuel||0;p.fuel=Math.min(fuelCap(p),before+amt);gained=p.fuel-before}return gained}return 0} /* fix231 fuel pickup respects maximum (me: fuelEndAt vs fuelCapSeconds; bots: fuel vs fuelCap), exact gained feedback incl partial/full, _collected = no double pickup */
-function damageAsteroid(a,dmg,weapon,byMe,kinetic){if(a.dead)return true;let _vanDead=()=>{if(byMe&&!a._vanCounted){a._vanCounted=1;vanCount('astDestroyed');if(kinetic)vanCount('astKinetic')}}; /* fix230 asteroid counters: byMe/kinetic only from the player's own live weapon hits (bullet/laser/rocket call sites), never collisions, bots or visualOnly replays; _vanCounted + a.dead guard = once per asteroid */if(a.massive){let mult=weapon==='laser'?3:weapon==='rocket'?2:weapon==='satellite'?2:weapon==='bullet'?2.5:1;a.hp-=dmg*mult;if(Math.random()<.35)spawnDrops(a,.12);if(a.hp<=0){a.dead=true;_vanDead();spawnDrops(a,1);deathFx('massive',a.x,a.y,a.vx,a.vy);sfx('astBreak',{x:a.x,y:a.y,pri:1,vol:1.3,pitch:.7});return true}return false}a.r-=dmg;if(a.r<14){a.dead=true;_vanDead();spawnDrops(a,1);deathFx('asteroid',a.x,a.y,a.vx,a.vy,.6);sfx('astBreak',{x:a.x,y:a.y});return true}if(Math.random()<.45)spawnDrops(a,.25);return false}
+function damageAsteroid(a,dmg,weapon,byMe,kinetic){if(a.dead)return true;if(byMe&&kinetic)window.__tutAstHit=(window.__tutAstHit||0)+1; /* fix319 tutorial battle gate: own Kinetic asteroid hit */let _vanDead=()=>{if(byMe&&!a._vanCounted){a._vanCounted=1;vanCount('astDestroyed');if(kinetic)vanCount('astKinetic')}}; /* fix230 asteroid counters: byMe/kinetic only from the player's own live weapon hits (bullet/laser/rocket call sites), never collisions, bots or visualOnly replays; _vanCounted + a.dead guard = once per asteroid */if(a.massive){let mult=weapon==='laser'?3:weapon==='rocket'?2:weapon==='satellite'?2:weapon==='bullet'?2.5:1;a.hp-=dmg*mult;if(Math.random()<.35)spawnDrops(a,.12);if(a.hp<=0){a.dead=true;_vanDead();spawnDrops(a,1);deathFx('massive',a.x,a.y,a.vx,a.vy);sfx('astBreak',{x:a.x,y:a.y,pri:1,vol:1.3,pitch:.7});return true}return false}a.r-=dmg;if(a.r<14){a.dead=true;_vanDead();spawnDrops(a,1);deathFx('asteroid',a.x,a.y,a.vx,a.vy,.6);sfx('astBreak',{x:a.x,y:a.y});return true}if(Math.random()<.45)spawnDrops(a,.25);return false}
 function sunwardCap(p,dx,dy){if(!p.bot)return 1;let r=Math.hypot(p.x,p.y)||1;if((dx*p.x+dy*p.y)/r>=0||r>=1350)return 1;return Math.max(.12,Math.min(1,(r-680)/670))} // bot pushback toward sun capped near sun
 function queueKick(p,dvx,dvy){if(!p||!Number.isFinite(dvx)||!Number.isFinite(dvy))return;p._kickX=(p._kickX||0)+dvx;p._kickY=(p._kickY||0)+dvy} // knockback/recoil impulse queued, released smoothly (tau .18s), total dv preserved, never a velocity jump
 function bumpKick(p,dvx,dvy){let r=Math.hypot(p.x,p.y)||1;if(r<1350){let ux=p.x/r,uy=p.y/r,c=dvx*ux+dvy*uy;if(c<0){let f=Math.max(.15,Math.min(1,(r-680)/670));dvx-=ux*c*(1-f);dvy-=uy*c*(1-f)}}queueKick(p,dvx,dvy)} // collision shove: sunward radial part softened near sun (all planets), tangential preserved, smooth tau .18
@@ -3172,14 +3198,14 @@ let helpState={sec:'Basics',cat:null,sel:null,gamemode:'Solar'};
 const HELP_TOPICS={
 Basics:[
  {phase:'Phase 1 · Start and controls',items:[
-  {id:'goal',spr:'planet',name:'Your goal',body:'<p>You are a living planet. Place buildings on your planet, explore the star system, and finish with the highest score.</p><p>Two modes: Solar Arena is the open Mercury-to-Neptune arena, and Sirius Assault is a 60-minute twin-star team war. Both are covered under Gamemode.</p><p>Entropy always rises. Keep it below full or your planet is destroyed; a Collector gathers star power near a star to reverse it.</p><p><b>Tip:</b> a bigger planet earns more, but it is also a bigger target.</p>'},
+  {id:'goal',spr:'planet',name:'Your goal',body:'<p>You are a living planet. Place buildings on your planet, explore the star system, and finish with the highest score.</p><p>Two modes: Solar Arena is the open Mercury-to-Neptune arena, and Sirius Assault is a 60-minute twin-star team war. Both are covered under Gamemode.</p><p>Entropy always rises. Keep it below full or your planet is destroyed; a Collector gathers starlight near a star to reverse it.</p><p><b>Tip:</b> a bigger planet earns more, but it is also a bigger target.</p>'},
   {id:'first',spr:'b7',name:'First buildings',body:'<p>Open Build and drag a card onto a dashed building slot on your planet (tapping card then slot also works). Release anywhere else to cancel.</p><p>Start with an Extractor for minerals, a Wind Turbine for power, and a Research Lab to unlock new buildings.</p><p>Research Mass Conversion early and build a Mass Converter. It grows your planet from 5 building slots up to 15.</p><p>To remove a building, drag it onto Destroy to recycle a quarter of its cost.</p>'},
   {id:'move',spr:'b17',name:'Move',body:'<p>Research Thrusters, then build a Thruster. Tap Thrusters and drag in the direction you want to move your planet, then release: the thrust stays on and keeps burning gas (1.05 gas/s at 100% thrust, 1.575/s at 150% overdrive). To stop, open the Thrusters panel and drag back into the centre ring (tapping the centre also resets thrust to zero).</p><p>The dashed line shows the path gravity will carry you along. Use it to plan a safe orbit, a landing, or a swing past a planet.</p><p>Pushing past 100 percent thrust is emergency overdrive. It drains stored Battery charge fast, up to 500 per second per Thruster at 150 percent thrust, so save it for escaping danger.</p><p><b>Tip:</b> small burns are cheaper. Let gravity do most of the work.</p>'},
   {id:'sound',spr:'b15',name:'Chat and settings',body:'<p>Press Enter to chat, Tab to switch team or all chat, and Enter to send. Profanity is masked automatically; messages are never blocked.</p><p>Settings (top left) holds Chat On/Off, audio volumes, Low performance mode (default on phones), and the privacy policy. Press N to mute.</p><p><b>Audio cue:</b> calm music turns heavy during fights; Sirius adds Lance warnings, Aegis pulses, and anchor chimes.</p>'}]},
  {phase:'Phase 2 · Economy',items:[
   {id:'power',spr:'b14',name:'Power',body:'<p>Every building makes or uses power. If you use more than you make, every building loses the same percent of performance, shown negative under the rate: at -50% an Extractor digs +1.4 minerals/s instead of +2.8 minerals/s, and -100% means all performance lost. Stored charge is released to compensate power shortage. Performance restored at 0% loss until stored charge is depleted. While it covers fully, the red deficit stays visible with yellow -0% under it.</p><p>Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit and pays for rocket launches, at 700 each, and for emergency thruster overdrive. The Resources tab explains all four resources.</p>'},
   {id:'grow',spr:'b5',name:'Grow',body:'<p>Mass is the size of your planet. A Mass Converter uses power only, no gas, to increase Mass, open building slots (up to 15), raise maximum Health and Entropy, and slowly repair damage. Growing early pays off all game.</p><p><b>Thresholds:</b> 6 at 22,799 Mass, 7 at 32,812, 8 at 46,136, 9 at 63,244, 10 at 84,610, 11 at 110,706, 12 at 142,005, 13 at 178,981, 14 at 222,106, 15 at 271,854. Each extra slot adds +25 maximum Health (1,000 at 5 to 1,250 at 15) and +3:00 maximum Entropy (30:00 to 60:00).</p>'},
-  {id:'refuel',spr:'b18',name:'Entropy',body:'<p>Entropy rises with time. Full Entropy destroys your planet. A Collector gathers star power near a star to reverse Entropy, and orange order drops from destroyed planets lower it too.</p><p><b>Details:</b> Maximum Entropy is 30:00 at 5 building slots, +3:00 per extra slot, up to 60:00 at 15. Collector breaks even near Mercury orbit and reverses faster closer to the star — expect hunters there.</p>'}]},
+  {id:'refuel',spr:'b18',name:'Entropy',body:'<p>Entropy rises with time. Full Entropy destroys your planet. A Collector gathers starlight near a star to reverse Entropy, and orange order drops from destroyed planets lower it too.</p><p><b>Details:</b> Maximum Entropy is 30:00 at 5 building slots, +3:00 per extra slot, up to 60:00 at 15. Collector breaks even near Mercury orbit and reverses faster closer to the star — expect hunters there.</p>'}]},
  {phase:'Phase 3 · Explore and land',items:[
   {id:'vision',spr:'sat',name:'Vision',body:'<p>You can only see what your own planet and your satellites can see. The rest of the system stays hidden in fog.</p><p>A satellite with a red marker is still finding its orbit. When the marker turns blue, it has settled and watches a wider area.</p>'},
   {id:'land',spr:'techLand',name:'Land',body:'<p>Move slowly toward a planet and watch the landing light. Green means your approach is gentle enough to land safely. Red means you are coming in too fast or at a bad angle.</p><p>After you touch down you will settle for a moment, then you are landed. To leave, thrust outward and give your planet time to lift off.</p>'},
@@ -3208,7 +3234,7 @@ Exploration:[
  {id:'satellites',spr:'sat',name:'Satellites',body:'<p>Satellites drift out and settle into orbit around a planet, watching the space around it for you.</p><p>A red marker means the satellite is still navigating. A blue marker means it has settled and sees farther. Crashing into another planet destroys a satellite, so launch with care.</p>'},
  {id:'moon',spr:'b22',name:'Capture a moon',body:'<p>Research Gravity Manipulation, build a Gravity Tractor, then move close to a roaming moon. The tractor will pull it in and swing it into orbit around you.</p><p>Your moon gives you 3 extra building slots. Nobody can steal it from you. It has 750 Health, and if it is beaten down to 225 Health it is knocked out and lost. Click your own moon if you want to release it.</p>'},
  {id:'gasbelt',spr:'b4',name:'Gas belt',body:'<p>There is a belt of rich gas between Mars and Jupiter. A Gas Condenser gathers gas twice as fast inside it.</p><p>When you are in the belt, your gas number turns yellow so you know you are in the right place.</p>'},
- {id:'collector',spr:'b18',name:'Collector',body:'<p>Gathers star power near a star to reverse Entropy. It breaks even near Mercury orbit, and closer to the star it reverses Entropy faster.</p><p>It is the best place to reverse Entropy, which is exactly why other players hunt there.</p>'},
+ {id:'collector',spr:'b18',name:'Collector',body:'<p>Gathers starlight near a star to reverse Entropy. It breaks even near Mercury orbit, and closer to the star it reverses Entropy faster.</p><p>It is the best place to reverse Entropy, which is exactly why other players hunt there.</p>'},
  {id:'boundary',spr:'sun',name:'Edge of the system',body:'<p>The star system has an edge. Move beyond it and the cold dark starts damaging your planet, worse the farther you go.</p><p>Use the mouse wheel to zoom in for careful movement and out for planning long journeys.</p>'}],
 Solar:[
  {id:'solgoal',spr:'sun',name:'One-star arena',body:'<p>Solar is the public team arena around one star, in the full Mercury to Neptune system. Grow your planet, explore and land on planets, capture a moon, and fight beside your team while server bots fill the arena.</p><p>There is no anchor objective here. Your score comes from growing, discovering planets, collecting resources and battle results, so a strong economy and surviving matter as much as kills.</p>'},
@@ -3253,7 +3279,7 @@ const HELP_CRITICAL={
  satellites:'Red marker means travelling; blue means settled with wider vision.',
  moon:'Pull a roaming moon into orbit for extra building slots; losing it drops them.',
  gasbelt:'Gas Condensers work twice as fast inside the Mars-Jupiter gas belt.',
- collector:'Gathers star power near a star to reverse Entropy.',
+ collector:'Gathers starlight near a star to reverse Entropy.',
  boundary:'Beyond the system edge, cold damage worsens with distance.',
  solgoal:'Open one-star team arena scored by growth, discovery, resources, and combat.',
  solworld:'Eight planets, a rich gas belt, and roaming moons reward early scouting.',
@@ -3282,7 +3308,7 @@ const HELP_BLD_DESC={
  15:'Expands your vision radius so you see planets, loot, and enemies earlier.',
  16:'Generates power from starlight; works anywhere, strongest close to a star.',
  17:'Moves your planet. Drag to set thrust; it keeps burning gas until dragged back to centre. Overdrive past 100% drains Battery charge rapidly and locks when empty.',
- 18:'Gathers star power near a star to reverse Entropy.',
+ 18:'Gathers starlight near a star to reverse Entropy.',
  19:'Launches satellites that settle into orbit and widen your team vision.',
  20:'Fires mouse-steered rockets with wide blast damage. Needs a charged Battery to launch; uses no ongoing power/s.',
  21:'Generates high power from planet heat; weakens as Health drops.',
@@ -3316,7 +3342,7 @@ const HELP_TECH_DESC={
  13:'Unlocks Mining Drone Factory to gather minerals automatically.',
  14:'Unlocks Fighter Drone Factory to guard your planet and hunt enemies.',
  15:'Unlocks Geothermal Plant for high power tied to Health.',
- 16:'Unlocks Collector to gather star power and reverse Entropy near a star.',
+ 16:'Unlocks Collector to gather starlight and reverse Entropy near a star.',
  17:'Unlocks moon capture with Gravity Tractor for 3 extra building slots.',
  19:'Unlocks Electrolyser to convert minerals into gas anywhere.',
  20:'Unlocks Sampler to collect planetary resources while landed.'};
@@ -3428,6 +3454,7 @@ const CHANGELOG_ERAS=[
   'Landing and liftoff became a process: settling onto a surface, thruster alignment, and a charged liftoff, with soft/hard landing signals.',
   'Help with clickable building/research guides, Records with 21 achievements, Settings for sound and music, and a two-phase exploration/war soundtrack.']],
  ['beta2','Beta 2','Beta 2 \u00b7 27\u201331 Dec 2026',[
+   'Tutorial now teaches simple battle with a Kinetic Turret before Thrusters, then Entropy Reversal and building a Collector to gather starlight near a star. Every named building, resource and research in the tutorial shows its icon. If you are destroyed during the tutorial, respawn keeps your buildings and resources and continues the same step — normally death loses them.',
    'Mass Converter no longer consumes gas: growing and healing use power only. Thruster burn is 1.05 gas/s at full thrust.',
    'Entropy, Mass and Health words are coloured like their bars in tutorial, Help and descriptions, no icons; Mass and Entropy bar labels stay white. Collector wording everywhere: gathers star power near a star to reverse Entropy.',
    'Entropy rises: the red bar now fills with time and full Entropy destroys your planet. Collector: Gathers star power near a star to reverse Entropy; orange order drops lower it. Gas pays for buildings, research, upgrades, launches, thrust and laser. Mass Converter uses power only, no gas.',
@@ -3506,7 +3533,7 @@ function startMode(m,code){
  else setRoom(code||'')}
 
 /* fix94 gamemode box: animated Solar/Sirius preview, arrows, swipe, dots */
-function tutDone(){try{return localStorage.getItem('orbitarTutDoneV5')==='1'}catch(e){return false}} /* fix286 tutorial reset: completion key V3, previous V2/V1 unlocks invalid, Sirius and chat relocked for all until 26-beat tutorial finished */
+function tutDone(){try{return localStorage.getItem('orbitarTutDoneV6')==='1'}catch(e){return false}} /* fix286 tutorial reset: completion key V3, previous V2/V1 unlocks invalid, Sirius and chat relocked for all until 26-beat tutorial finished */
 const MODES=[
  {title:'Solar — Arena',sub:'One star · 3 Teams · 6 hours',tag:'Grow your planet, fight together, rule the system',play:'Play',disabled:false},
  {title:'Sirius — Assault',sub:'Two stars · 2 Teams · 60 min',tag:'Destroy the enemy Crown before time runs out',play:'Play',disabled:false}];
@@ -3654,10 +3681,15 @@ document.getElementById('respawnBtn').onclick=()=>{document.getElementById('deat
  // Respawn DIRECTLY in game, never reload to main page (update banner stays for later)
  let n=me.name,retained=dead?dead.retainedMass||0:respawnRetainedMass(respawnProg.pendingPreMass||0,respawnProg.pendingDeathSlots||5),chosen=dead?[...(dead.fixedTech||[])]:respawnFixedTech(respawnProg.pendingDeathSlots||5);
  respawnProg.pendingMass=0;respawnProg.pendingTech=[];respawnProg.pendingPreMass=0;respawnProg.pendingDeathSlots=5;saveRespawnProg();
- dead=null;if(mode==='sirius'&&room==='SIRIUS'){let _team=SIR.myTeam;reset();clearSelectionState();me.name=n;me.mass=retained;syncSlots(me);me.tech=new Set(chosen);me.team=_team;SIR.myTeam=_team;bots=[];spawnApplied=false;needRespawnSpawn=true;respawnGuardUntil=performance.now()+6000;syncNet(true);return}
+ let _tutSnap=dead?dead.tutSnap:null;
+ dead=null;if(_tutSnap){reset();clearSelectionState();me.name=n;tutSnapApply(_tutSnap);respawnSel=new Set();respawnGuardUntil=performance.now()+6000;
+  if(room){bots=[];spawnApplied=false;needRespawnSpawn=true;syncNet(true)}else window.__tutKeepRespawn=false;
+  msg('Respawned — tutorial continues, everything stayed',3);return}
+ if(mode==='sirius'&&room==='SIRIUS'){let _team=SIR.myTeam;reset();clearSelectionState();me.name=n;me.mass=retained;syncSlots(me);me.tech=new Set(chosen);me.team=_team;SIR.myTeam=_team;bots=[];spawnApplied=false;needRespawnSpawn=true;respawnGuardUntil=performance.now()+6000;syncNet(true);return}
  if(SIR.active&&room!=='SIRIUS'){resetThrusterState();me.batteryCharge=0;me.hp=me.maxhp;me.fuel=SIR.sandbox?3600:1800;fuelEndAt=performance.now()+30*60*1000;sirHomePlace(me,SIR.myTeam);cam.x=me.x;cam.y=me.y;clearSelectionState();msg('Respawned at '+SIR_NAMES[SIR.myTeam],3);return} /* fix133 home belt furthest, no forward respawn */reset();clearSelectionState();me.name=n;me.mass=retained;syncSlots(me);me.tech=new Set(chosen);respawnSel=new Set();respawnGuardUntil=performance.now()+6000;
  if(room){bots=[];spawnApplied=false;needRespawnSpawn=true;syncNet(true)}};
 document.getElementById('deathMenuBtn').onclick=()=>{document.getElementById('death').style.display='none';
+ if(dead&&dead.tutSnap){try{localStorage.setItem('orbitarTutSnap',JSON.stringify(dead.tutSnap))}catch(e){}}
  if(dead){respawnProg.pendingMass=dead.retainedMass||0;respawnProg.pendingPreMass=dead.preMass||0;respawnProg.pendingDeathSlots=dead.deathSlots||5;respawnProg.pendingTech=[...(dead.fixedTech||[])];saveRespawnProg()}
  dead=null;respawnSel=new Set();openMenu()};
 document.getElementById('roomCopy').onclick=async()=>{let link=roomLink();try{await navigator.clipboard.writeText(link);msg('Link copied',4)}catch(e){msg(link,4)}};
@@ -3671,7 +3703,7 @@ try{let savedName=sessionStorage.getItem('planetarTabName');if(savedName)documen
 let chatScope='all';
 addEventListener('keydown',e=>{
  let inp=document.getElementById('chatInput');
- if(e.key==='Enter'&&document.activeElement!==inp&&mode!=='menu'){if(!CHAT_ON)return;try{if(localStorage.getItem('orbitarTutDoneV5')!=='1')return}catch(_e){} /* fix279 chat unlocks only after tutorial finished */inp.style.display='block';inp.focus();e.preventDefault();return} /* fix222 Enter must not open hidden chat */
+ if(e.key==='Enter'&&document.activeElement!==inp&&mode!=='menu'){if(!CHAT_ON)return;try{if(localStorage.getItem('orbitarTutDoneV6')!=='1')return}catch(_e){} /* fix279 chat unlocks only after tutorial finished */inp.style.display='block';inp.focus();e.preventDefault();return} /* fix222 Enter must not open hidden chat */
  if(document.activeElement===inp){
   if(e.key==='Tab'){chatScope=chatScope==='all'?'team':'all';inp.placeholder='Chat ('+chatScope+') — Enter send, Tab team/all';e.preventDefault()}
   else if(e.key==='Enter'){let text=maskProfanity(inp.value.trim()).slice(0,120); /* fix222 own chat masked before send */inp.value='';inp.style.display='none';inp.blur();
@@ -3681,7 +3713,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Escape'){inp.style.display='none';inp.blur()}
   e.stopPropagation()}});
 let _trackSigSent='';
-function trackPayload(join){let tutDone=false,tutStep='';try{tutDone=localStorage.getItem('orbitarTutDoneV5')==='1'}catch(e){}
+function trackPayload(join){let tutDone=false,tutStep='';try{tutDone=localStorage.getItem('orbitarTutDoneV6')==='1'}catch(e){}
  if(!tutDone&&window.__tutState){try{tutStep=String(window.__tutState().id||'')}catch(e){}}
  let t={tutStep:tutStep,tutDone:tutDone,firstBuildId:window.__trackFirstBuildId||0};
  let sig=t.tutStep+'|'+(t.tutDone?1:0)+'|'+t.firstBuildId;
@@ -3693,7 +3725,7 @@ function buildPayload(seq){
   slots:me.slots,rocketCd:rocketCd,rocketCdTotal:rocketCdTotal,moonSlots:me.moonSlots||[],moonAng:myMoon?wrapAng(simTime*MOON_OMEGA+myMoon.phase):null,moonPhase:myMoon?myMoon.phase:null,moonHp:myMoon?Math.round(myMoon.hp??750):null,min:me.min,gas:me.gas,shieldOn:!!me.shieldOn,discScore,discovered:[...discovered],specialRes,labUp:[...(me.labUp||[])],battleScore,tech:[...me.tech],upg:[...(me.upgraded||[])],sats:satellites.filter(q=>q.owner===me).map(q=>({x:q.x,y:q.y,vx:q.vx,vy:q.vy,hp:q.hp,cap:q.captured?1:0,capStable:q.capStable?1:0,capName:q.captured?q.captured.name:null,capAng:q.ang||0})),
   mass:me.mass||15626,landed:landedOn?landedOn.name:null,landedNx:landedOn?(()=>{let bp=bodyPos(landedOn,simTime),d=Math.hypot(me.x-bp.x,me.y-bp.y)||1;return(me.x-bp.x)/d})():null,landedNy:landedOn?(()=>{let bp=bodyPos(landedOn,simTime),d=Math.hypot(me.x-bp.x,me.y-bp.y)||1;return(me.y-bp.y)/d})():null, /* fix185 surface normal survives refresh */aimAng:Number.isFinite(me.aimAng)?me.aimAng:null,aimPoint:me.aimPoint||null,fuel:dead?dead.fuelLeft:Math.max(0,(fuelEndAt-performance.now())/1000),
   research:researchId,researchLeft:dead?0:(researchId?Math.max(0,(researchEndAt-performance.now())/1000):0),upgFrom:dead?0:upgradeFrom,upgTo:dead?0:upgradeTo,upgChoice:me.upgChoice||{},upgLeft:dead?0:(upgradeFrom?Math.max(0,(upgradeEndAt-performance.now())/1000):0),
-  respawnProg:{spent:respawnProg.spent|0,milestones:respawnProg.milestones|0,pendingMass:respawnProg.pendingMass||0,pendingPreMass:respawnProg.pendingPreMass||0,pendingDeathSlots:respawnProg.pendingDeathSlots||5,pendingTech:respawnFixedTech(respawnProg.pendingDeathSlots||5)},chats:pendingChats.splice(0,5),events:pendingEvents.slice(0,20),shots:pendingShots.slice(0,40),respawn:needRespawnSpawn,track:trackPayload(needJoin),idle:document.visibilityState==='hidden',thrX:Math.round(thrust.x*100)/100,thrY:Math.round(thrust.y*100)/100,spool:Math.round((me.spool||0)*100)/100,sirT0:room==='SIRIUS'?(SIR._serverT0||0):0}} /* fix144 thrust state so others see my flame */
+  respawnProg:{spent:respawnProg.spent|0,milestones:respawnProg.milestones|0,pendingMass:respawnProg.pendingMass||0,pendingPreMass:respawnProg.pendingPreMass||0,pendingDeathSlots:respawnProg.pendingDeathSlots||5,pendingTech:respawnFixedTech(respawnProg.pendingDeathSlots||5)},chats:pendingChats.splice(0,5),events:pendingEvents.slice(0,20),shots:pendingShots.slice(0,40),respawn:needRespawnSpawn,tutKeep:!!window.__tutKeepRespawn,track:trackPayload(needJoin),idle:document.visibilityState==='hidden',thrX:Math.round(thrust.x*100)/100,thrY:Math.round(thrust.y*100)/100,spool:Math.round((me.spool||0)*100)/100,sirT0:room==='SIRIUS'?(SIR._serverT0||0):0}} /* fix144 thrust state so others see my flame */
 let pendingUpdateBuild='';
 function reloadForUpdate(build){let u=new URL(location.href);u.searchParams.set('v',build||Date.now());location.replace(u.toString())} // cache-bust: plain location.reload() can serve the stale cached HTML in Safari, so the banner looked dead
 function serverBuildNewer(build){let a=/fix(\d+)/.exec(build||''),b=/fix(\d+)/.exec(window.__BUILD_ID__||'');return !(a&&b&&+a[1]<=+b[1])}function maybeReloadForUpdate(build){if(!serverBuildNewer(build))return false;/* fix143: at most one auto-reload per server build; if Pages/cache still serves the old build, banner instead of infinite reload loop */let key='planetarAutoReload:'+(build||''),tried=false,v='';try{tried=!!sessionStorage.getItem(key)}catch(e){}try{v=new URL(location.href).searchParams.get('v')||''}catch(e){}if(tried||v===build){showUpdateBanner(build);return false}try{sessionStorage.setItem(key,'1')}catch(e){}reloadForUpdate(build);return true}
@@ -3816,7 +3848,7 @@ async function handleSnapshot(j,seq,gapAtStart,gen,roomAtStart,isAck){
   if(q.sats&&!satellites.some(z=>z.owner===me))satellites.push(...q.sats.map(z=>({owner:me,x:z.x,y:z.y,px:z.x,py:z.y,rx:z.x,ry:z.y,vx:z.vx,vy:z.vy,hp:z.hp||60,age:1,life:1e9,ang:z.capAng||0,cd:.6,flash:0,captured:z.capName?SOLAR_BODIES.find(b=>b.name===z.capName)||null:null,capStable:!!z.capStable,capT:z.capStable?3:0,capAng:z.capAng||0})));if(mode==='sirius'&&sirFreshQ(q)&&sirEnemyBelt(me.x,me.y,SIR.myTeam)){sirHomePlace(me,SIR.myTeam);cam.x=me.x;cam.y=me.y;needRespawnSpawn=true} /* fix260 restore fresh enemy-belt = spawn bug: home + server respawn */mySpawnIndex=q.index;spawnApplied=true;adoptLanded(q);renderPanel()}
  else if(j.spawn&&(!spawnApplied||needRespawnSpawn)){let sp=j.spawn;if(mode==='sirius'){let _os=sirStarPos(SIR.myTeam),_od=Math.hypot(sp.x-_os.x,sp.y-_os.y);if(!(_od>4000&&_od<4950&&Math.hypot(sp.x,sp.y)<sirFarAt(sirMatchT())))sirHomePlace(me,SIR.myTeam) /* fix258 own-star belt check: nearest-star check accepted enemy-base spawn */,sp={...sp,x:me.x,y:me.y,vx:me.vx,vy:me.vy}} /* fix133 spawn must be home belt 4200-4800 */else if(!safeSpawnState(sp.x,sp.y,sp.vx,sp.vy)){let a=Math.atan2(sp.y,sp.x)||0,ns=spawn(a,4800,true);sp={...sp,...ns}} // never accept unsafe spawn
   me.x=me.px=me.rx=sp.x;me.y=me.py=me.ry=sp.y;me.vx=sp.vx;me.vy=sp.vy;cam.x=me.x;cam.y=me.y;respawnGuardUntil=Math.max(respawnGuardUntil,performance.now()+2500);
-  resetThrusterState();mySpawnIndex=sp.index;spawnApplied=true;needRespawnSpawn=false;
+  resetThrusterState();mySpawnIndex=sp.index;spawnApplied=true;needRespawnSpawn=false;window.__tutKeepRespawn=false;
   }
  else if(isAck&&j.you&&wakePending&&gapAtStart>4000&&(j.wakeAge!==undefined?j.wakeAge:j.you.age)>2&&spawnApplied){wakePending=false;
   // Wake from idle/suspension: adopt the full server-extrapolated state.
@@ -4233,7 +4265,7 @@ function maybeDie(now){if(dead||!(me.hp<=0||now>fuelEndAt)||!(mode==='solo'||mod
  let cause=now>fuelEndAt&&me.hp>0?'Entropy full':lastDamageSrc==='sun'?'Crashed into the sun':lastDamageSrc==='far'?'Lost beyond the star system':lastDamageSrc?('Destroyed — '+lastDamageSrc):'Planet destroyed';
  {let _ta=topAttackers(me);let _min=cause==='Entropy full'?150:25;if(_ta.length&&_ta[0].amt>=_min)cause+=lastDamageSrc==='sun'?(' — knocked in by '+_ta[0].atk.name):(' — killed by '+_ta[0].atk.name);me._tags={}}
  let sunDeath=lastDamageSrc==='sun';if(sunDeath)vanCount('sunCrash'); /* fix230 maybeDie runs once per death (dead guard); respawn-guard sun teleports never reach here; Sandbox excluded inside vanCount */
- let _surv=Math.max(0,(now-lifeStartAt)/1000),_score=Math.floor(me.score||0);dead={cause,score:_score,fuelLeft:Math.max(0,(fuelEndAt-now)/1000),survived:_surv,preMass:me.mass||0,fixedTech:respawnFixedTech(earthSlotCount(me)),deathSlots:earthSlotCount(me),retainedMass:respawnRetainedMass(me.mass||0,earthSlotCount(me)),at:now,showAt:now+(sunDeath?1600:1100),shown:false,sun:sunDeath};respawnSel=new Set(dead.fixedTech);
+ let _surv=Math.max(0,(now-lifeStartAt)/1000),_score=Math.floor(me.score||0);dead={cause,score:_score,fuelLeft:Math.max(0,(fuelEndAt-now)/1000),survived:_surv,preMass:me.mass||0,fixedTech:respawnFixedTech(earthSlotCount(me)),deathSlots:earthSlotCount(me),retainedMass:respawnRetainedMass(me.mass||0,earthSlotCount(me)),tutSnap:tutSnapTake(),at:now,showAt:now+(sunDeath?1600:1100),shown:false,sun:sunDeath};respawnSel=new Set(dead.fixedTech);
  spawnDeathDrops(me); /* fix231 human death drops the same 12/8/4 set for others to collect */resetThrusterState();boardCd=0;hudCd=0;
  impactFx({weapon:sunDeath?'solar':'death',entity:'earth',dmg:120,x:me.x,y:me.y,nx:1,ny:0,vx:me.vx,vy:me.vy,lethal:true,tier:sunDeath?1.15:.85});
  addShake(sunDeath?12:8);return true}
@@ -4537,7 +4569,7 @@ laserCd-=dt;laserBeam=null;laserBeams=laserBeams.filter(b=>(b.life-=dt)>0);manua
       if(!shotSent)queueShot('laser',i,la,lm.x,lm.y,0,0,5,0,null,laserBeam.x,laserBeam.y)}
     }else{ // kinetic/machine projectile body from THIS slot
      me._turretCd[i]=(id===11?.12:.2)/Math.max(slotEff(me,i),.05);
-     {let _sid=queueShot('bullet',i,gunAim,me.x,me.y,me.vx+Math.cos(gunAim)*340,me.vy+Math.sin(gunAim)*340,id===11?12:15,2.2,null);let _b=fireBullet(me,gunAim,{dmg:id===11?12:15,slot:i,shotId:_sid});if(_b){if(!isMoonSlot(me,i))recoil(me,gunAim,.9);let _q= // moon turret: zero recoil
+     {let _sid=queueShot('bullet',i,gunAim,me.x,me.y,me.vx+Math.cos(gunAim)*340,me.vy+Math.sin(gunAim)*340,id===11?12:15,2.2,null);let _b=fireBullet(me,gunAim,{dmg:id===11?12:15,slot:i,shotId:_sid});if(_b)window.__tutFired=(window.__tutFired||0)+1; /* fix319 tutorial battle gate: own shots fired */if(_b){if(!isMoonSlot(me,i))recoil(me,gunAim,.9);let _q= // moon turret: zero recoil
 pendingShots[pendingShots.length-1];if(_q&&_q.uid===_sid.split(':').pop()){_q.x=_b.x;_q.y=_b.y;_q.vx=_b.vx;_q.vy=_b.vy}}}}
    }
    // manual rocket launchers in arc (spike-gated), homing body
@@ -5290,7 +5322,7 @@ hudCd-=frameDt;if(hudCd>0)return;hudCd=.25;try{
 let fuelLeft=dead?Math.ceil(dead.fuelLeft):Math.max(0,Math.ceil((fuelEndAt-now)/1000));lastFuelShown=fuelLeft;
 {let _rb=document.getElementById('resBtn'),_rok=(mode==='sandbox'||counts(me,1));_rb.style.background=_rok?'#2f9be8':'#666';_rb.classList.toggle('grey',!_rok)} /* fix258 greyed Research grey stroke */let tb=document.getElementById('thrBtn'),thrOk=me.tech.has(10)&&counts(me,17)>0;tb.style.background=thrOk?'#e57373':'#767c84';tb.style.opacity=thrOk?'1':'.65';tb.title=thrOk?'Thrusters — burns gas 1.05/s at full thrust, no gas = no thrust':'Locked — research Thrusters + build a Thruster';if(!counts(me,17)){document.getElementById('thr').style.display='none';thrust={x:0,y:0}}
 let cap=energyCap(me),use=energyUse(me),net=cap-use,battN=batteryCount(me),battMax=batteryCap(me);
-let _ea=energyAlloc(me,1),_cov=net<0&&_ea.discharge>0&&_ea.weighted>=0.999;let capEl=document.getElementById('charge');if(me.tech.has(5)||batteryCount(me)){let bm=batteryCap(me),frac=bm?Math.max(0,Math.min(1,(me.batteryCharge||0)/bm)):0;capEl.style.display='inline-flex';capEl.innerHTML='<svg width="15" height="29" viewBox="-28 -56 56 110" aria-hidden="true"><rect x="-11" y="-52" width="22" height="12" fill="#7d8b96" stroke="#65707a" stroke-width="4"/><rect x="-24" y="-40" width="48" height="90" fill="#aebfca" stroke="#8d9ba3" stroke-width="4"/><rect x="-17" y="-33" width="34" height="76" fill="#eef3f7" stroke="#c1c5c8" stroke-width="4"/><rect x="-10" y="'+(25-45*frac).toFixed(1)+'" width="20" height="'+(45*frac).toFixed(1)+'" fill="'+(counts(me,34)?'#ffe600':'#3cb54a')+'"/><path d="M-10 13.75H10M-10 2.5H10M-10 -8.75H10" stroke="rgba(30,90,45,.55)" stroke-width="1.4"/></svg><span>'+Math.floor(me.batteryCharge||0)+'/'+bm+'</span>'}else capEl.style.display='none';
+let _ea=energyAlloc(me,1),_cov=net<0&&_ea.discharge>0&&_ea.weighted>=0.999;let capEl=document.getElementById('charge');if(me.tech.has(5)||batteryCount(me)){let bm=batteryCap(me),frac=bm?Math.max(0,Math.min(1,(me.batteryCharge||0)/bm)):0;capEl.style.display='inline-flex';capEl.innerHTML='<svg width="15" height="29" viewBox="-28 -64 78 118" aria-hidden="true"><rect x="-11" y="-52" width="22" height="12" fill="#7d8b96" stroke="#65707a" stroke-width="4"/><rect x="-24" y="-40" width="48" height="90" fill="#aebfca" stroke="#8d9ba3" stroke-width="4"/><rect x="-17" y="-33" width="34" height="76" fill="#eef3f7" stroke="#c1c5c8" stroke-width="4"/><rect x="-10" y="'+(25-45*frac).toFixed(1)+'" width="20" height="'+(45*frac).toFixed(1)+'" fill="'+(counts(me,34)?'#ffe600':'#3cb54a')+'"/><path d="M-10 13.75H10M-10 2.5H10M-10 -8.75H10" stroke="rgba(30,90,45,.55)" stroke-width="1.4"/><polygon points="13.6,2 5.2,13.4 10.6,13.4 9,22 18.8,9.8 13.2,9.8" transform="translate(-14 -66) scale(3.1 3.1)" fill="#ffd83d" stroke="rgba(0,0,0,.55)" stroke-width="0.52" stroke-linejoin="round"/></svg><span>'+Math.floor(me.batteryCharge||0)+'/'+bm+'</span>'}else capEl.style.display='none';
 hudEls.min.textContent=Math.floor(me.min);hudEls.gas.textContent=Math.floor(me.gas);refreshPanelAfford();hudEls.gas.style.color=Math.abs(starDist(me.x,me.y)-(SIR.active?13950:BELT_R))<(SIR.active?6000:BELT_W)/2?'#ffe98a':'';
 let en=hudEls.energy,_dispNet=_cov?net:net+(_ea.discharge>0?_ea.discharge:0),rnet=Math.round(_dispNet);en.textContent=(rnet>0?'+':'')+rnet+'/s';let ee=hudEls.energyEff;if(_cov){ee.textContent='-0%';ee.style.color='#ffd83d';ee.style.visibility='visible'}else if(net<0&&use>0){ee.textContent='-'+Math.round((1-_ea.weighted)*100)+'%';ee.style.color='#ff5252';ee.style.visibility='visible'}else{ee.textContent='-0%';ee.style.visibility='hidden'} /* fix309 charge fully covering shortage: red raw net deficit stays visible, yellow -0% alone (fix316: no extra word, no yellow drain number after charge; the red deficit itself is the drain rate); uncovered/partial: remaining red net + red negative performance-drop percent (-100% = all performance lost); surplus normal, percent hidden */en.className=(_dispNet<0?'neg ':'')+(en.classList.contains('tutRing')?'tutRing':'');en.title='Made '+Math.round(cap)+'/s'+(_ea.discharge>0?' + charge '+Math.round(_ea.discharge)+'/s':'')+' · used '+Math.round(use)+'/s · net '+(rnet>0?'+':'')+rnet+'/s'+(battN?' · charge '+Math.floor(me.batteryCharge||0)+'/'+battMax+'':' · no battery')+(_cov?' · stored charge is released to compensate power shortage: performance restored at 0% loss until stored charge is depleted':net<0?' · uncovered short power: red percent is performance lost (-100% = all performance lost)':'');let conv=document.getElementById('converter');if(counts(me,5)||counts(me,6)){conv.style.display='block';let atMax=earthSlotCount(me)>=MAX_SLOTS,frac=atMax?1:slotLevel(me.mass).frac;conv.querySelector('i').style.width=(frac*100)+'%';conv.title='Mass';conv.querySelector('span b').innerHTML='<span class=barWord>Mass</span> - '+Math.floor(me.mass||15626).toLocaleString('en-US')}else conv.style.display='none';
 let _entCap=fuelCapSeconds(me),_ent=Math.max(0,Math.min(_entCap,_entCap-fuelLeft));hudEls.fuelBar.style.width=Math.min(100,_ent/_entCap*100)+'%'; /* fix300 Entropy rises empty->full, internal fuelLeft unchanged */
@@ -5448,9 +5480,39 @@ body.tutOpen.phone.inGame #fsBtn{bottom:170px} /* desktop/tablet phone-class: ca
 <div id=tutWait style="margin-top:8px;font-size:12.5px;font-weight:700;color:#9fd4ff"></div></div><div id=tutRow><div id=tutCount></div><button id=tutNext>Next</button></div></div>
 <script>
 (function(){ /* fix285 Gemini 26-beat tutorial: one target, one thought, energy+charge only, icons with units, no skip, action-detected, observe beats 0.8s */
+var _tutSprCache={};
+function tutSpr(id){if(_tutSprCache[id])return _tutSprCache[id];try{var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');var sp=SPR['b'+id];g.drawImage(ATLAS,sp.x,sp.y,256,256,0,0,128,128);if(id===14||id===34)drawBatteryCardFill(c,g,id);if(id===7||id===8||id===9){var r=SPR['rotor'+(id-4)];g.drawImage(ATLAS,r.x,r.y,256,256,20,3,87,87)}return _tutSprCache[id]=c.toDataURL()}catch(e){return ''}}
+function tutIcons(){ /* fix319 tutorial icons: every named resource/building/research/action, first mention per beat, .36em icon-to-word space; Build text only, no icon; Mass/Health/Entropy coloured words, no icons; starlight no power bolt */
+ var img=function(id,alt){return '<img data-tut-icon="'+alt+'" src="'+tutSpr(id)+'" style="height:1.25em;width:1.25em;object-fit:contain;display:inline-block;vertical-align:-.28em;margin:0 .36em 0 .12em" alt="">'};
+ var svgI=function(inner,alt,col){return '<span data-tut-icon="'+alt+'" style="display:inline-block;color:'+col+';vertical-align:-.18em;margin:0 .36em 0 .12em"><svg viewBox="0 0 24 24" style="height:1.05em;width:1.05em;display:block" aria-hidden="true">'+inner+'</svg></span>'};
+ var charge='<svg data-tut-icon="charge" viewBox="-28 -64 78 118" aria-hidden="true" style="height:1.15em;width:auto;display:inline-block;vertical-align:-.18em;margin:0 .36em 0 .12em"><rect x="-11" y="-52" width="22" height="12" fill="#7d8b96" stroke="#65707a" stroke-width="4"/><rect x="-24" y="-40" width="48" height="90" fill="#aebfca" stroke="#8d9ba3" stroke-width="4"/><rect x="-17" y="-33" width="34" height="76" fill="#eef3f7" stroke="#c1c5c8" stroke-width="4"/><rect x="-10" y="-2" width="20" height="27" fill="#3cb54a"/><path d="M-10 13.75H10M-10 2.5H10M-10 -8.75H10" stroke="rgba(30,90,45,.55)" stroke-width="1.4"/><polygon points="13.6,2 5.2,13.4 10.6,13.4 9,22 18.8,9.8 13.2,9.8" transform="translate(-14 -66) scale(3.1 3.1)" fill="#ffd83d" stroke="rgba(0,0,0,.55)" stroke-width="0.52" stroke-linejoin="round"/></svg>';
+ var res=function(kind,alt,col){return '<span data-tut-icon="'+alt+'" class="'+col+'" style="display:inline-block;vertical-align:-.12em;margin:0 .24em 0 0">'+OI[kind]+'</span>'};
+ return {
+  'Super Wind Turbine':img(8,'Super Wind Turbine'),'Research Lab':img(1,'Research Lab'),'Mass Converter':img(5,'Mass Converter'),
+  'Gas Condenser':img(4,'Gas Condenser'),'Mass Conversion':img(5,'Mass Conversion'),'Gas Condensation':img(4,'Gas Condensation'),
+  'Entropy Reversal':img(18,'Entropy Reversal'),'Kinetic Turret':img(10,'Kinetic Turret'),'Extractor':img(2,'Extractor'),
+  'Turbine':img(7,'Turbine'),'Battery':img(14,'Battery'),'Thrusters':img(17,'Thrusters'),'Thruster':img(17,'Thruster'),
+  'Collector':img(18,'Collector'),'Turrets':img(10,'Turrets'),'charges':charge,'Charge Storage':charge,'Charge':charge,'charge':charge,
+  'minerals':res('min','minerals','cyan'),'gas':res('gas','gas','green'),'power':res('en','power','yel'),
+  'Research':svgI('<path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 15h7" stroke="currentColor" stroke-width="2.2"/>','Research','#7ec8ff'),
+  'Destroy':svgI('<rect x="4" y="4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 3"/><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="2.4"/>','Destroy','#ff6b6b'),
+  'Upgrades':svgI('<path d="M12 20V7M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>','Upgrades','#7ec8ff'),
+  'Upgrade':svgI('<path d="M12 20V7M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>','Upgrade','#7ec8ff')};
+}
+var TUT_ICON_NAMES=['Super Wind Turbine','Research Lab','Mass Converter','Gas Condenser','Mass Conversion','Gas Condensation','Entropy Reversal','Kinetic Turret','Extractor','Turbine','Battery','Thrusters','Collector','charges','Charge Storage','Charge','charge','minerals','gas','power','Thruster','Turrets','Destroy','Upgrades','Upgrade','Research'];
+function iconify(html){
+ var ICON=tutIcons(),done=new Set(),SKIP={'Research':'Research Lab','Thrusters':'Thruster','charge':'charges','Charge':'charges','Charge Storage':'charges','Turbine':'Super Wind Turbine','Turrets':'Kinetic Turret'};
+ for(var k=0;k<TUT_ICON_NAMES.length;k++){var n=TUT_ICON_NAMES[k];
+  if(done.has(n)||(SKIP[n]&&done.has(SKIP[n])))continue;
+  if(n==='Research'||n==='Destroy'){var bre=new RegExp('<b>'+n+'</b>');if(bre.test(html)){html=html.replace(bre,ICON[n]+'<b>'+n+'</b>');done.add(n)}continue}
+  if((n==='minerals'||n==='gas'||n==='power')&&new RegExp('</span>\\s*'+n+'(?![A-Za-z])').test(html)){done.add(n);continue}
+  var re=new RegExp('(^|[^A-Za-z])('+n.replace(/ /g,'\\s+')+')(?![A-Za-z])');
+  if(re.test(html.replace(/<[^>]*>/g,' '))){html=html.replace(re,function(m,p1,p2){return p1+ICON[n]+p2});done.add(n)}}
+ return html;
+}
 function fmt(s){
  if(typeof OI==='undefined')return s.replace(/\[min\]/g,'minerals').replace(/\[gas\]/g,'gas').replace(/\[en\]/g,'power').replace(/\[ent\]/g,'Entropy').replace(/\[mass\]/g,'Mass').replace(/\[hp\]/g,'health');
- return s.replace(/\[min\]/g,'<span class="cyan">'+OI.min+'</span>').replace(/\[gas\]/g,'<span class="green">'+OI.gas+'</span>').replace(/\[en\]/g,'<span class="yel">'+OI.en+'</span>'); /* fix287 pointer resource icons match HUD colours; fix303 Entropy/Mass/Health coloured words, no icons */
+ return iconify(s.replace(/\[min\]/g,'<span class="cyan">'+OI.min+'</span>').replace(/\[gas\]/g,'<span class="green">'+OI.gas+'</span>').replace(/\[en\]/g,'<span class="yel">'+OI.en+'</span>')); /* fix287 pointer resource icons match HUD colours; fix303 Entropy/Mass/Health coloured words, no icons; fix319 named icons + spacing, Build none */
 }
 function inBuild(){return typeof panelMode!=='undefined'&&panelMode==='build'}
 function inRes(){return typeof panelMode!=='undefined'&&panelMode==='research'}
@@ -5494,7 +5556,7 @@ function gasRateSafe(){
   return Math.max(0,gasRateEff(me,belt));
  }catch(e){return 0}
 }
-var L={build:false,extractor:false,turbine:false,extractor2:false,demolish:false,fullRefund:false,lab:false,massRes:false,gasRes:false,converter:false,condenser:false,turbine2:false,upgrade:false,storageRes:false,battery:false,thrRes:false,thruster:false,thrustOn:false,thrustOff:false,demoDemolish:false,demoDischarge:false,demoRebuild:false};
+var L={build:false,extractor:false,turbine:false,extractor2:false,demolish:false,fullRefund:false,lab:false,massRes:false,gasRes:false,converter:false,condenser:false,turbine2:false,upgrade:false,storageRes:false,battery:false,thrRes:false,thruster:false,thrustOn:false,thrustOff:false,demoDemolish:false,demoDischarge:false,demoRebuild:false,turRes:false,turret:false,battle:false,entRes:false,collector:false};
 var STEPS=[ /* fix296 Gemini dialogue rewrite: cause-effect continuity, why before research name, percent stops clean, spare power wording, dynamic demo refund/rebuild cost */
  {id:'0',obs:0,doneTxt:'Build is open',done:function(){return L.build},ring:function(){return document.getElementById('buildBtn')},txt:function(){return 'Tap <b>Build</b> to start building on your planet.'}},
  {id:'1a',obs:0,min:50,doneTxt:'Extractor built — digs minerals for buildings',done:function(){return L.extractor},ring:function(){return buildTarget('Resources',2)},txt:function(){return navText('build','Resources','Drag <b>Extractor</b> onto a building slot. It digs [min] minerals for buildings.')}},
@@ -5532,13 +5594,18 @@ var STEPS=[ /* fix296 Gemini dialogue rewrite: cause-effect continuity, why befo
  {id:'13c',obs:0,doneTxt:'Turbine removed for the charge test',done:function(){return L.demoDemolish},ring:destroyTarget,txt:function(){return 'Remove one <b>Turbine</b>. Watch the red deficit and <b>charge</b> covering it.'}},
  {id:'13d',obs:0,doneTxt:'Stored charge compensated power shortage',done:function(){return L.demoDischarge},ring:function(){var c=document.getElementById('charge');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){var a=allocNow(),r=0;try{r=mineralRateEff(me)}catch(e){}return 'Stored <b>charge</b> is released to compensate power shortage. Performance restored at 0% loss until stored charge is depleted.'}},
  {id:'13e',obs:0,min:function(){return _rebuildCost()},doneTxt:'Turbine rebuilt. Excess power refills charge',done:function(){return L.demoRebuild},ring:function(){return buildTarget('Power',_rebuildTier())},txt:function(){return navText('build','Power','Rebuild <b>'+(_rebuildTier()===8?'Super Wind Turbine':'Turbine')+'</b> to end the test.')}},
+ {id:'13f',obs:0,min:100,gas:25,techId:3,doneTxt:'Kinetic Turret unlocked',done:function(){return L.turRes},ring:function(){return resTarget(3)},txt:function(){return researching(3)?'Unlocking Kinetic Turret… Wait for the timer.':navText('res',null,'Learn simple battle. Start <b>Turrets</b> research.')}},
+ {id:'13g',obs:0,min:125,slotWait:1,doneTxt:'Kinetic Turret built',done:function(){return L.turret},ring:function(){return slotWaitInfo()?document.getElementById('converter'):buildTarget('Combat',10)},txt:function(){return slotWaitTxt('Kinetic Turret')||navText('build','Combat','Build <b>Kinetic Turret</b>. It fires where you point.')}},
+ {id:'13h',obs:0,doneTxt:'Turret fired',done:function(){return L.battle},ring:function(){return slotScreenRect([10,11])?null:buildTarget('Combat',10)},txt:function(){return 'Aim Kinetic Turret at an asteroid and tap to fire. Never aim at teammates.'}},
  {id:'14',obs:0,min:125,gas:50,techId:10,doneTxt:'Thruster unlocked',done:function(){return L.thrRes},ring:function(){return resTarget(10)},txt:function(){return researching(10)?'Unlocking Thruster… Wait for the timer.':navText('res',null,'Thruster lets you choose where your planet moves. Start <b>Thrusters</b>.')}},
  {id:'15a',obs:0,min:250,slotWait:1,doneTxt:'Thruster built',done:function(){return L.thruster},ring:function(){return slotWaitInfo()?document.getElementById('converter'):buildTarget('Tech',17)},txt:function(){return slotWaitTxt('Thruster')||navText('build','Tech','Build <b>Thruster</b> to move your planet.')}},
- {id:'15b',obs:0,doneTxt:'Thrust is on',done:function(){return L.thrustOn},ring:function(){var p=document.getElementById('thr');return (p&&getComputedStyle(p).display!=='none')?p:document.getElementById('thrBtn')},txt:function(){var p=document.getElementById('thr');return (p&&getComputedStyle(p).display!=='none')?'Drag out from centre (1.05 [gas]/s).':'Tap <b>Thrusters</b> to move (1.05 [gas]/s).'}},
+ {id:'15b',obs:0,doneTxt:'Thrust is on',done:function(){return L.thrustOn},ring:function(){var p=document.getElementById('thr');return (p&&getComputedStyle(p).display!=='none')?p:document.getElementById('thrBtn')},txt:function(){var p=document.getElementById('thr');return (p&&getComputedStyle(p).display!=='none')?'Drag out from centre to manipulate trajectory (1.05 [gas] gas/s).':'Tap <b>Thrusters</b> to manipulate trajectory (1.05 [gas] gas/s).'}},
  {id:'15c',obs:0,doneTxt:'Thrust stopped at the centre ring',done:function(){return L.thrustOff},ring:function(){var p=document.getElementById('thr');return (p&&getComputedStyle(p).display!=='none')?p:document.getElementById('thrBtn')},txt:function(){return 'Thrust stays on. Drag to the centre ring to stop.'}},
  {id:'16a',obs:1,ring:function(){return document.getElementById('fuel')},txt:function(){return '<b class=ent>Entropy</b> rises with time; more slots hold more. Full <span class=ent>Entropy</span> destroys you.'}},
- {id:'16b',obs:1,ring:function(){return document.getElementById('fuel')},txt:function(){return '<b>Collector</b> gathers star power near a star to reverse <span class=ent>Entropy</span>. Research <b>Entropy Reversal</b> later. Finishing tutorial unlocked chat and Sirius gamemode.'}}
-]; /* fix300 ending Entropy beats observe-only: Collector build at tutorial end needs spot 9 (63,244 mass, ~54s converter wait from spot 8) + 250 mineral and its -100 power/s would drop net +30 to -70 (74%), and reversal needs star proximity the spawn orbit does not give; teaching beat must not gate on that */
+ {id:'16b',obs:0,min:50,gas:50,techId:16,doneTxt:'Collector unlocked',done:function(){return L.entRes},ring:function(){return resTarget(16)},txt:function(){return researching(16)?'Unlocking Collector… Wait for the timer.':navText('res',null,'<b>Collector</b> gathers starlight near a star to reverse <span class=ent>Entropy</span>. Start <b>Entropy Reversal</b>.')}},
+ {id:'16c',obs:0,min:250,slotWait:1,doneTxt:'Collector built',done:function(){return L.collector},ring:function(){return slotWaitInfo()?document.getElementById('converter'):buildTarget('Resources',18)},txt:function(){return slotWaitTxt('Collector')||navText('build','Resources','Build <b>Collector</b>. It uses 100 power.')}},
+ {id:'16d',obs:1,ring:function(){return document.getElementById('fuel')},txt:function(){return 'Manipulate trajectory toward the sun. Watch <span class=ent>Entropy</span> fall, then turn back before danger. Finishing tutorial unlocked chat and Sirius gamemode.'}}
+]; /* fix319 Turret battle before Thruster, Collector research+build gated, try-collect observe (sun trip is minutes + crash/hunter risk, hard gate soft-locks); final wording inside 16d */
 var idx=0,card=document.getElementById('tutCard'),started=false,finished=false,enteredAt=0,entryDone=false;
 function cur(){return STEPS[idx]}
 function isDemolish(){return cur().id==='4'}
@@ -5550,6 +5617,8 @@ function syncState(){
  L.converter=hasB([5,6]);L.condenser=hasB([4]);
  if(hasT(5))L.storageRes=true;L.battery=hasB([14,34]);
  if(hasT(10))L.thrRes=true;L.thruster=hasB([17]);
+ if(hasT(3))L.turRes=true;L.turret=hasB([10,11,31]);if(hasT(16))L.entRes=true;L.collector=hasB([18]);
+ if(cur().id==='13h'&&(((window.__tutFired||0)-(window.__tutEntryFired||0))>=3||((window.__tutAstHit||0)-(window.__tutEntryAstHit||0))>=1))L.battle=true;
  L.turbine2=countB(7)+countB(8)+countB(9)>=2;
  if(cur().id==='0'&&inBuild())L.build=true;
  try{var _tl=Math.hypot(thrust.x,thrust.y);if((cur().id==='15b'||cur().id==='15c')&&_tl>.05)L.thrustOn=true;if(cur().id==='15c'&&L.thrustOn&&_tl<=.05)L.thrustOff=true}catch(e){}
@@ -5565,9 +5634,11 @@ function syncState(){
   if(cur().id==='8a'&&b.id===5)L.converter=true;
   if(cur().id==='9a'&&b.id===4)L.condenser=true;
   if(cur().id==='10c'&&(b.id===7||b.id===8||b.id===9)&&countB(7)+countB(8)+countB(9)>=2)L.turbine2=true;
+  if(cur().id==='13g'&&b.id===10)L.turret=true;
+  if(cur().id==='16c'&&b.id===18)L.collector=true;
  }
  var r=window.__tutResearched;
- if(r){if(r.id===1)L.massRes=true;if(r.id===2)L.gasRes=true;if(r.id===5)L.storageRes=true;if(r.id===10)L.thrRes=true}
+ if(r){if(r.id===1)L.massRes=true;if(r.id===2)L.gasRes=true;if(r.id===5)L.storageRes=true;if(r.id===10)L.thrRes=true;if(r.id===3)L.turRes=true;if(r.id===16)L.entRes=true}
  window.__tutFullRefund=(isDemolish()&&!L.demolish&&!window.__tutFullRefundUsed&&!(typeof dead!=='undefined'&&dead));
  window.__tutSlotFree=!!(cur().slotWait&&slotWaitInfo()&&!stepDone(cur())); /* fix292 demolish allowed only while a build beat is spot-blocked */
  window.__tutDemoFree=cur().id==='13c'&&!L.demoDemolish; /* fix293 battery demo: demolish allowed only on demo beat */
@@ -5766,7 +5837,7 @@ function update(){
  try{ringEl=(!s.obs&&doneAll)?nx:s.ring()}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){if(e!==ringEl)e.classList.remove('tutRing')});
  if(ringEl&&!ringEl.classList.contains('tutRing'))ringEl.classList.add('tutRing');
- var slotR=(!ringEl&&(cur().id==='4'||cur().id==='13c'))?slotScreenRect(cur().id==='4'?[2]:[7,8,9]):null; /* fix312 pre-drag demolish: exact building slot; while dragging ringEl=Destroy box only (fix315) */
+ var slotR=(!ringEl&&(cur().id==='4'||cur().id==='13c'||cur().id==='13h'))?slotScreenRect(cur().id==='4'?[2]:cur().id==='13h'?[10,11]:[7,8,9]):null; /* fix312 pre-drag demolish: exact building slot; while dragging ringEl=Destroy box only (fix315) */
  var ringR=ringEl?ringUnionRect(ringEl,cur().id):slotR; /* fix315 deficit halo/arrow cover rate+percent, not rate alone */
  try{adaptHalo(ringEl,ringR)}catch(e){}
  try{
@@ -5779,7 +5850,7 @@ function update(){
 }
 function show(n){
  idx=Math.max(0,Math.min(STEPS.length-1,n));
- enteredAt=performance.now();window.__tutBuilt=null;window.__tutResearched=null;try{syncState();entryDone=!cur().obs&&!!cur().done()}catch(e){entryDone=false} /* fix287 beat already fulfilled before entry: brief Done then auto-advance */
+ enteredAt=performance.now();window.__tutBuilt=null;window.__tutResearched=null;window.__tutEntryFired=window.__tutFired||0;window.__tutEntryAstHit=window.__tutAstHit||0;try{syncState();entryDone=!cur().obs&&!!cur().done()}catch(e){entryDone=false} /* fix287 beat already fulfilled before entry: brief Done then auto-advance */
  var s=cur();
  window.__tutFullRefund=(isDemolish()&&!window.__tutFullRefundUsed);
  if(isDemolish()||cur().id==='13c'){window.__tutEntryDemolishN=(window.__tutDemolished||{}).n||0;if(!window.__tutFullRefundUsed){L.demolish=false;L.fullRefund=false}}
@@ -5789,7 +5860,7 @@ function show(n){
 function done(){
  finished=true;window.__tutActive=false;window.__tutFullRefund=false;
  try{if(typeof msg==='function')msg('Finishing tutorial unlocked chat and Sirius gamemode — watch Entropy and fight',4,{dedupe:0})}catch(e){}
- try{localStorage.setItem('orbitarTutDoneV5','1');localStorage.removeItem('orbitarTutDone');localStorage.removeItem('orbitarTutDoneV2');localStorage.removeItem('orbitarTutDoneV4')}catch(e){}
+ try{localStorage.setItem('orbitarTutDoneV6','1');localStorage.removeItem('orbitarTutDone');localStorage.removeItem('orbitarTutDoneV2');localStorage.removeItem('orbitarTutDoneV4');localStorage.removeItem('orbitarTutDoneV5');localStorage.removeItem('orbitarTutSnap')}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){e.classList.remove('tutRing')});
  card.style.display='none';document.getElementById('tutPointer').style.display='none';adaptHalo(null);document.body.classList.remove('tutOpen');
  try{if(typeof modeSelect==='function')modeSelect(modeSel)}catch(e){}
@@ -5804,10 +5875,11 @@ if(m){
  var target=byId>=0?byId:(+m[1]);
  setTimeout(function(){var b=document.getElementById('soloBtn');if(b)b.click();setTimeout(function(){show(target)},1200)},600);
 }else{
- var doneFlag=false;try{doneFlag=localStorage.getItem('orbitarTutDoneV5')==='1'}catch(e){}
+ var doneFlag=false;try{doneFlag=localStorage.getItem('orbitarTutDoneV6')==='1'}catch(e){}
  if(!doneFlag){var iv=setInterval(function(){
   var lob=document.getElementById('lobby');
-  if(lob&&getComputedStyle(lob).display==='none'&&typeof mode!=='undefined'&&(mode==='arena'||mode==='solo')){clearInterval(iv);setTimeout(function(){if(!started)show(0)},900)}
+  if(lob&&getComputedStyle(lob).display==='none'&&typeof mode!=='undefined'&&(mode==='arena'||mode==='solo')){clearInterval(iv);setTimeout(function(){if(started)return;var _snap=null;try{_snap=JSON.parse(localStorage.getItem('orbitarTutSnap')||'null')}catch(e){}
+   if(_snap&&window.__tutSnapApply){localStorage.removeItem('orbitarTutSnap');window.__tutSnapApply(_snap);if(typeof room!=='undefined'&&room){needRespawnSpawn=true;spawnApplied=false}show(_snap.idx||0)}else show(0)},900)}
  },500)}
 }
 })();

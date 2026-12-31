@@ -15,11 +15,14 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target
-  action beats in the real Solar economy (fix285-300: 32 beats with a
-  Battery charge demo, adaptive highlight pointer, story dialogue, and an
-  Entropy/Collector ending; finishing it unlocks chat and Sirius Assault).
+  action beats in the real Solar economy (fix285-319: 33 beats with a
+  Battery charge demo, simple Kinetic Turret battle before Thrusters,
+  Collector research/build and a try-collect ending, named icons in every
+  beat, adaptive highlight pointer and story dialogue; finishing it
+  unlocks chat and Sirius Assault; destroyed during the tutorial, respawn
+  keeps buildings/resources and the same beat — normally death loses them).
   Entropy rises (fix300): empty is safe, full destroys the planet; a
-  Collector gathers star power near a star to reverse Entropy, research
+  Collector gathers starlight near a star to reverse Entropy, research
   Fuel Collection is now Entropy Reversal, and orange order drops lower
   Entropy. Gas pays for buildings, research, upgrades, launches, thrust,
   laser. Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
@@ -76,10 +79,11 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Demolish:** drag a placed building onto the Destroy zone to recycle a
   quarter of its build cost; release elsewhere to keep it. New players get
   a single-target action-beat starting tutorial in the real Solar economy
-  (32 beats, one ring target and one short label per beat; demolish step
+  (33 beats, one ring target and one short label per beat; demolish step
   refunds in full once, normally a quarter; must finish to unlock chat and Sirius
-  Assault) covering build order, power shortage/charge,
-  gas-before-thrusters, and Entropy/Collector at the end.
+  Assault) covering build order, power shortage/charge, simple Turret
+  battle, Thrusters trajectory, and Entropy/Collector at the end. Death
+  during the tutorial respawns with everything kept; normally it does not.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
 - **Move:** drag in the Thrusters panel to set direction and power, then
@@ -90,7 +94,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Fight:** hold/click to fire every turret whose arc can aim at the cursor.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
 - **Survive:** Entropy always rises; full Entropy destroys your planet.
-  A Collector gathers star power near a star to reverse Entropy
+  A Collector gathers starlight near a star to reverse Entropy
   (range 3800, break-even just outside Mercury orbit 2800, stronger closer
   to the star). Time to full Entropy grows from **30 minutes at 5 slots to
   60 minutes at 15 slots**. Destroyed planets

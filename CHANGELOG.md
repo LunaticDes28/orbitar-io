@@ -9,6 +9,27 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix319
+
+- Tutorial expansion (33 beats, progress reset V6): every named resource,
+  building, research and action in tutorial text shows its icon before the
+  first mention per beat with .36em icon-to-word spacing; Build stays bold
+  text only; Mass/Health/Entropy stay coloured words. Charge icon is
+  battery + power bolt (bolt scale 3.1) in HUD and tutorial. Simple battle
+  before Thrusters: Turrets research, build Kinetic Turret, aim at an
+  asteroid and tap to fire (gate: 3 own shots or 1 own Kinetic asteroid
+  hit, never a player kill). Thruster beat: "Tap Thrusters to manipulate
+  trajectory (1.05 gas/s)". Collector gathers starlight (no power icon on
+  starlight) everywhere current; Entropy Reversal research and Collector
+  build are gated beats, try-collect toward the sun is observe-only with
+  Play always available. Death during the tutorial: no protection, other
+  players/bots can kill normally; respawn restores the death snapshot
+  (beat, buildings/upgrades, minerals/gas/charge, Mass/slots, research
+  incl. paid/in-progress) at a normal spawn with full Health and fresh
+  Entropy, server-accepted via tutKeep only while the tutorial is
+  unfinished — normally death loses everything. Client + Worker fix319
+  protocol 9.
+
 ## 2026-12-31-beta2-fix318
 
 - Terminology: power is the rate and charge is the stored amount, with no

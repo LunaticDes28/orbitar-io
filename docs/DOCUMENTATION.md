@@ -21,9 +21,12 @@ not independently confirmed this round). Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
 29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
-single-target action beats in the real Solar economy (fix285-300: 32 beats,
-Battery charge demo, adaptive contrast pointer, story dialogue, Entropy/
-Collector ending, progress reset V5; finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
+single-target action beats in the real Solar economy (fix285-319: 33 beats,
+Battery charge demo, Kinetic Turret battle, Thrusters trajectory,
+Collector research/build + try-collect observe ending, named icons with
+.36em spacing (Build text only), adaptive contrast pointer, story
+dialogue, progress reset V6, tutorial death respawn keeps everything
+(normally death loses it); finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
 demo Turbine refund 12 / rebuild 50), power back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
 charge discharge, uniform slowdown percent. Stored charge is released to
@@ -33,7 +36,7 @@ with yellow -0% under it, fix309/316/318; uncovered shortage
 shows red negative performance-drop percent (-100% = all performance lost, fix314), mining drones
 minerals-only (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
-planet, Collector gathers star power near a star to reverse Entropy,
+planet, Collector gathers starlight near a star to reverse Entropy,
 Fuel Collection research renamed Entropy Reversal, orange order drops
 lower Entropy, gas pays for buildings/research/upgrades/launches/thrust/
 laser), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
@@ -231,7 +234,7 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   Mass 15 HP/s, Quantum 22 HP/s. No base heal. Heal never resurrects hp≤0.
 - Entropy: rises with time, full destroys the planet (fix300); time to
   full **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
-  Rise scales with mass; Collector gathers star power near a star to
+  Rise scales with mass; Collector gathers starlight near a star to
   reverse Entropy
   (range 3800, gain 1.5/s at Mercury orbit 2800 so break-even sits just
   outside it, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800;

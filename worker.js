@@ -1,4 +1,4 @@
-const BUILD='2026-12-31-beta2-fix318';
+const BUILD='2026-12-31-beta2-fix319';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -1766,7 +1766,7 @@ export class Room{
    }
    let oldName=existing.name;
    if(!isNew&&!p.respawn&&existing.upgChoice&&[11,31].includes(existing.upgChoice[10]|0)){let _lock=existing.upgChoice[10]|0;st.upgChoice={10:_lock};if(!st.upg.includes(10))st.upg.push(10);st.slots=st.slots.map(id=>(id===11||id===31)?_lock:id);if(st.upgFrom===10&&st.upgTo!==_lock){st.upgFrom=0;st.upgTo=0;st.upgLeft=0}} // fork lock-in permanent: server ignores later switch attempts, converts other path to chosen
-   if(p.respawn){st.fuel=1800;st.upgChoice={};st.upg=[];st.upgFrom=0;st.upgTo=0;st.upgLeft=0}
+   if(p.respawn){st.fuel=1800;if(!(p.tutKeep&&p.track&&p.track.tutDone===false)){st.upgChoice={};st.upg=[];st.upgFrom=0;st.upgTo=0;st.upgLeft=0}} /* fix319 tutorial respawn keeps everything (client snapshot, server-accepted only while tutorial unfinished); normally death clears upgrades */
    if(existing.respawnProg&&st.respawnProg){st.respawnProg.spent=Math.max(existing.respawnProg.spent||0,st.respawnProg.spent||0);st.respawnProg.milestones=(existing.respawnProg.milestones||0)|(st.respawnProg.milestones||0)} // anti-farming: spent/milestones monotonic server-side
    if(this.isSir()&&!isNew&&!p.join&&!p.respawn&&sirFreshV(existing)&&sirFreshV(st)&&sirEnemyBelt(st.x,st.y,existing.team,this.sirElapsed(now))&&!sirEnemyBelt(existing.x,existing.y,existing.team,this.sirElapsed(now))){st.x=existing.x;st.y=existing.y;st.vx=existing.vx;st.vy=existing.vy;forceReset=true} /* fix260 reject fresh teleport into enemy base, force client adopt home state */
    let _prevHp=existing.hp;
