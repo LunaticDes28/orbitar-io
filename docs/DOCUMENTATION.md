@@ -27,8 +27,8 @@ Collector ending, progress reset V5; finishing unlocks chat and Sirius Assault; 
 demo Turbine refund 12 / rebuild 50), energy back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
 capacity discharge, uniform slowdown percent; while capacity fully covers
-a shortage the HUD keeps the red net deficit with yellow -0% compensated
-and the charge drain rate beside capacity, fix309; uncovered shortage
+a shortage the HUD keeps the red net deficit with yellow -0%
+under it, charge draining by that deficit, fix309/316; uncovered shortage
 shows red negative performance-drop percent (-100% = all performance lost, fix314), mining drones
 minerals-only (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the

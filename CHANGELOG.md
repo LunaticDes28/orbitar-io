@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix316
+
+- HUD capacity-covered shortage simplified, display only (mechanics/efficiency unchanged): yellow "-0%" alone under the red deficit, no "compensated" word, and no yellow drain number after the capacity count — the red deficit itself is the charge drain rate. Tutorial capacity-test beat, Help Energy/Capacity, Battery descriptions, in-game summary, README and DOCUMENTATION wording updated. Client + Worker fix316 protocol 9.
+
 ## 2026-12-31-beta2-fix315
 
 - Tutorial highlight precision: the power-deficit highlight now rings the deficit rate and the percent line below it together (the percent hangs outside the rate box, so the halo missed it); the capacity-test beat rings deficit + percent + capacity as one cluster. Drag-to-destroy highlight rings only the dashed Destroy box, not the Destroy word above it. Display/highlight only, mechanics unchanged. Client + Worker fix315 protocol 9.
