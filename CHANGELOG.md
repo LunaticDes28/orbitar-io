@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix324
+
+- Negative resource explanations removed: tutorial, Help, building
+  descriptions, in-game changelog, README and DOCUMENTATION now state the
+  action and effect directly (Mass Converter grows and heals with power;
+  mining drones gather minerals; Power is made and used every second).
+  Wording only, mechanics unchanged. Client + Worker fix324 protocol 9.
+
 ## 2026-12-31-beta2-fix323
 
 - Docs stale terminology audit: README and DOCUMENTATION now use Entropy

@@ -41,8 +41,8 @@ Entropy Reversal research, orange order drops
 lower Entropy; you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
-0.67942/s), Mass Converter power only, no gas (fix310), Entropy/Mass/Health words coloured like their bars with no
-icons (fix303). This file was last reconciled against code 2026-12-31 (fix304);
+0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no
+icons (fix303). This file was last reconciled against code 2026-12-31 (fix324);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·

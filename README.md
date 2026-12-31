@@ -7,7 +7,7 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** local CHANGELOG head is `2026-12-31-beta2-fix323`;
+- **Live vs local:** local CHANGELOG head is `2026-12-31-beta2-fix324`;
   Worker `/health` reports fix323, protocol 9. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
@@ -25,7 +25,7 @@ rockets, satellites and drones — and do not fall into the sun.
   firing Laser, and spend gas on buildings, research, upgrades, and rocket
   and satellite launches.
   Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
-  overdrive (fix308; bots 0.67942/s); Mass Converter uses power only, no gas (fix310). Entropy/Mass/Health words are coloured
+  overdrive (fix308; bots 0.67942/s); Mass Converter grows and heals with power (fix310). Entropy/Mass/Health words are coloured
   like their bars, no icons (fix303). Power is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
   charge discharge, every building slows by the same percent in shortage,
@@ -33,7 +33,7 @@ rockets, satellites and drones — and do not fall into the sun.
   Performance restored at 0% loss until stored charge is depleted; while it
   covers fully the HUD keeps the red net deficit with yellow -0% under it
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
-  minerals only (fix286). Player sessions are tracked privately for
+  minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
@@ -100,9 +100,9 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix231) split into up to 12 mineral / 8 gas / 4 orange order drops —
   minerals mass/80, gas mass/240, order from the victim's remaining
   headroom capped at 300s — collectable by moving over them or Magnet pull
-  (mining drones take minerals only); order drops lower Entropy, never
+  (mining drones gather minerals); order drops lower Entropy, never
   below empty.
-- **Grow:** Mass Converter / Quantum Mass Converter turn power only (no gas) into mass,
+- **Grow:** Mass Converter / Quantum Mass Converter turn power into mass,
   slots and healing. There is no passive base heal.
 - **Chat:** unlocks after the tutorial; Enter opens chat, Tab switches team/all, Enter sends. Profanity in
   chat and player names is masked automatically (never blocked); Settings has
@@ -125,7 +125,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s; seeks only inside Earth body vision (satellites do not guide drones) |
 | Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit); targets only inside Earth body vision |
 | Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
-| Converter heal | Mass 15 Health/s, Quantum 22 Health/s, power efficiency required, no gas |
+| Converter heal | Mass 15 Health/s, Quantum 22 Health/s, power efficiency required |
 | Geothermal Plant | 180 power at full Health → 0 at 20% Health and below |
 | Collector | Range 3800; gain 1.5/s at Mercury orbit 2800 (break-even just outside it), 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800 (fix213 x1.5) |
 | Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 charge/s per thruster: 101%~0, 125%=125, 150%=500 |
