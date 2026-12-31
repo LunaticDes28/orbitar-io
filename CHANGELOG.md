@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix299
+
+- Privacy player tracking: private first-party session records (join/disconnect time and duration, mode, team, display name, country, Cloudflare colo, referring domain only, tutorial progress, first building) with hashed random session id, no raw IP, fingerprint, account or chat stored. Milestone-only writes for quota safety, 30-day retention with oldest-first cap, authenticated private admin endpoint, privacy policy updated. Terminology preview fix298 remains held and is not in this build.
+
 ## 2026-12-31-beta2-fix297
 
 - Terminology: mineral name stated at introduction (beat 1b), gas name and complete function list at beat 9b and Help Gas (buildings, research, upgrades, rocket/satellite launches, thrust, laser, Mass growth); Fuel bar named as life timer, separate from gas. Short-energy example with live numbers: at 50 percent mining +1.4 minerals/s, not +2.8, ring on the minerals count while short. HUD: while Battery capacity fully covers short energy the rate reads 0/s with no percent (buildings at 100 percent) and the capacity count visibly drains; partial cover shows the remaining net and red percent.
