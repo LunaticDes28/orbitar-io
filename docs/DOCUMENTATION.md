@@ -37,7 +37,7 @@ shows red negative performance-drop percent (-100% = all performance lost, fix31
 minerals-only (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
 planet, Collector gathers starlight near a star to reverse Entropy,
-Fuel Collection research renamed Entropy Reversal, orange order drops
+Entropy Reversal research, orange order drops
 lower Entropy; you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
@@ -72,7 +72,7 @@ Related: [`../README.md`](../README.md) ·
   lose 50% speed); Lance P1 single 350, P2 piercing 350+175, P3 main shard
   350 + side shards 200+200 (fix202/204; beam bypasses shields, fix211);
   Crown power P1 aura 1600 own battery +40/s, P2 2600 +80/s
-  + repair 5 HP/s + enemy drain 60/s, P3 nova 45s (6s capture shield
+  + repair 5 Health/s + enemy drain 60/s, P3 nova 45s (6s capture shield
   halving anchor progress + push). Crown lock overrides phase:
   locked/invulnerable/dormant regardless of banked charge until Aegis+Lance
   destroyed or 45:00 forced unlock; earned phase activates on unlock.
@@ -86,7 +86,7 @@ Related: [`../README.md`](../README.md) ·
 - **Spawn** is always the home belt 4200-4800 (outside outer anchor 3871,
   below band-1 inner radius 4950). Safe-spawn picker: 300s periapsis at
   least 2300 is a threshold, separation from other Earths decides among
-  safe spawns (fix219). No forward respawn, planet score or refuel.
+  safe spawns (fix219). No forward respawn or planet score.
 - **Capture:** Earths only in the ring. Contribution 1x-3x by mass, landed
   x1.5 (landed with Sampler 2.25x, fix213; Sirius Sampler surveys, no
   samples/Engineering), teammates diminishing, cap 4x. Both teams =
@@ -125,7 +125,7 @@ Related: [`../README.md`](../README.md) ·
    where verified by decompilation or Wine VM play. Deliberate changes are
    labelled OVERRIDE in code comments and here.
 4. **Player = bot numbers.** Weapon damage/rates, production costs, upkeep,
-   HP and fuel rules are identical for players and bots. Bot *behaviour*
+   Health and Entropy rules are identical for players and bots. Bot *behaviour*
    (aim lead, stance, navigation, sun-peaceful recoil gate) may differ.
 5. **Push and verify.** Every finished change is pushed, Worker deployed if
    `worker.js` changed, and Pages build id checked live (plus API `/health`
@@ -160,7 +160,7 @@ GitHub repo (single source)
   records/achievements do not count there).
 - Player planet is client-simulated; damage to other planets is predicted
   locally at projectile surface hit and confirmed through the Worker.
-  A predicted HP ceiling prevents stale snapshots from re-adding HP
+  A predicted Health ceiling prevents stale snapshots from re-adding Health
   (deduct → readd → deduct flicker, fixed in proto8).
 - Projectile bodies: bullets/rockets are physical bodies; damage, knockback
   and FX happen at actual surface contact, never pre-launch estimation.
@@ -198,7 +198,7 @@ GitHub repo (single source)
 |---|---|---|
 | Sun radius | 1400 | OVERRIDE scale |
 | Solar system | Mercury orbit 2800 r260, Venus 4000 r340, Earth spawn 5600–7200, Mars 9000 r300, gas belt 11000 w1600, Jupiter 15000 r900, Saturn 22000 r800, Uranus 30000 r620, Neptune 40000 r600 | OVERRIDE; discovery score 500/700/1200/2500/4000/6500/10000 |
-| Moons | 6 roaming, r48, 750 HP, orbits 6000+4800k; captured moon +3 slots, orbits planet at radius+180, omega 0.22 rad/s; owned moon cannot be robbed | OVERRIDE |
+| Moons | 6 roaming, r48, 750 Health, orbits 6000+4800k; captured moon +3 slots, orbits planet at radius+180, omega 0.22 rad/s; owned moon cannot be robbed | OVERRIDE |
 | Spawn planet radius | 50, grows with slots (15 Earth + 3 moon = 18 max) | OVERRIDE scale |
 | Far boundary | 50000; leaving-system damage ramps beyond it, max 100 DPS | OVERRIDE |
 | Fog/vision | World visible only inside union of own Earth + own satellite FOV (satellite 1200, stable captured 1800, drones contribute no vision and recognise targets only inside Earth body vision (satellite FOV does not guide them)); enemy satellites never shine through fog | OVERRIDE |
@@ -207,10 +207,10 @@ GitHub repo (single source)
 | Entity mass | `radius² / 100 × density` | OVERRIDE, Beta 1 foundation |
 | Earth density / mass | 1.0; mass 25 at spawn → 225 at max | OVERRIDE |
 | Normal asteroid | Radius scales with spawn region (~7–21 inner, ~19–57 belt, cap ~26–78 outer), density 0.8; radial bands 1800–45000 maintained, belt richest | OVERRIDE |
-| Massive asteroid | 5 distributed inner/spawn/belt/outer, radius/hp/loot scale with region, drops 24 pieces scaled by size | OVERRIDE |
+| Massive asteroid | 5 distributed inner/spawn/belt/outer, radius/Health/loot scale with region, drops 24 pieces scaled by size | OVERRIDE |
 | Laser asteroid rule | Pierces mass ≤ 25; blocked by mass > 25 and planets | OVERRIDE |
 | Collision | Swept disc collision, impulse, restitution ≈0.22, damage capped, shake ∝ damage | OVERRIDE; vanilla elastic impulse verified |
-| Buildings | No individual HP/hitbox; all damage hits the planet | VANILLA |
+| Buildings | No individual Health/hitbox; all damage hits the planet | VANILLA |
 
 Beta 1 replaces the single-star arena layout with orbiting solar-system
 planets. Entity mass/density is the foundation for planet gravity, collision
@@ -218,21 +218,21 @@ and laser blocking there. See `BETA1_DESIGN.md`.
 
 ## 4. Economy and growth
 
-- Spawn: 5 empty slots, minerals/gas starting stock, fuel 30:00.
+- Spawn: 5 empty slots, minerals/gas starting stock, Entropy 0:00 / 30:00.
 - Passive minerals ≈1/s. Extractor +2.8/s, Ultra Extractor +7.5/s before
   power efficiency. Gas Condenser 1.05/s, 2.1/s inside the belt.
 - Power: buildings generate/use per second; efficiency scales production,
   research, upgrades, converter and Collector. Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). Stored charge is
   released to compensate power shortage. Performance restored at 0% loss
-  until stored charge is depleted. Rocket spike and emergency overdrive draw
+  until stored charge is depleted. Rocket launch and emergency overdrive draw
   stored charge. Powered animations/HUD use visual hysteresis (off after 2s
   empty-in-deficit, restore >100 or .5s surplus) so production
   oscillating around use does not flicker; gameplay efficiency is exact.
 - Mass: vanilla scale. Spawn mass 15626, slot thresholds `(25×slots)²`,
   max 140625 at 15 slots. Mass Converter 320 mass/s, Quantum 416/s
   (VANILLA rates), consuming gas and power.
-- HP cap: 1000 at 5 slots → 1250 at 15 slots. Heal only from converters:
-  Mass 15 HP/s, Quantum 22 HP/s. No base heal. Heal never resurrects hp≤0.
+- Health cap: 1000 at 5 slots → 1250 at 15 slots. Heal only from converters:
+  Mass 15 Health/s, Quantum 22 Health/s. No base heal. Heal never resurrects Health≤0.
 - Entropy: rises with time, full destroys the planet (fix300); time to
   full **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
   Rise scales with mass; Collector gathers starlight near a star to
@@ -248,7 +248,7 @@ and laser blocking there. See `BETA1_DESIGN.md`.
 - Demolish refund: 25% (VANILLA structure).
 - Respawn: slots `5 + round((deathSlots-5)/3)` (death 15 → 9), retained mass
   formula, fixed tech unlocks at death ≥10 slots (Mass+Gas) and ≥13
-  (+Thrusters+Fuel Collection). Respawn is direct, never via menu.
+  (+Thrusters+Entropy Reversal). Respawn is direct, never via menu.
 
 ## 5. Combat and production costs
 
@@ -261,12 +261,12 @@ vanilla weapon damage was not isolated in decompilation.
 | Kinetic Turret | 15 | 0.20s | — |
 | Machine Gun | 12 | 0.12s | — |
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing |
-| Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 700 spike per launch (fix212), Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±130° from launcher slot normal then homing steering; 15s life, 50 HP (3 Defense hits) |
+| Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 700 charge per launch (fix212), Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±130° from launcher slot normal then homing steering; 15s life, 50 Health (3 Defense hits) |
 | Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1200 / stable 1800 |
 | Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > mining, never planets/satellites (only offense turrets destroy satellites); arc ±120° |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
 | Fighter Drone | 12 | 0.8s | Production 45m, 90s life, cap 3; the dedicated battle unit |
-| Power Shield | Blocks 25%, except laser + Lance beams bypass it (fix211) | Shield Generator building placed (Power Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |
+| Shield | Blocks 25%, except laser + Lance beams bypass it (fix211) | Shield Generator building placed (Power Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |
 
 - Manual fire: every turret whose arc can aim at the cursor fires on its own
   cooldown. Barrel mouth and facing are calculated per slot; machine-gun twin
@@ -275,7 +275,7 @@ vanilla weapon damage was not isolated in decompilation.
   steering to predictive intercept, proximity fuse on point/small
   targets. Launch is not arc-gated like a fixed turret: nearest
   launcher fires, head clamped to disc-clearing cone, lock must be
-  near cursor. 15s life, 50 HP. Splash includes the owner if
+  near cursor. 15s life, 50 Health. Splash includes the owner if
   standing in the blast.
 - Laser: thin blue core / cyan glow. Pierces light asteroids with entry glow,
   blocked endpoint blast on large masses and planets.
@@ -295,7 +295,7 @@ Landing on a discovered planet + Sampler collects its special resource;
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
 Gamemode with selectable Solar/Sirius, Records) is the player-facing
 source (concise icon rows; Sample Analysis after Optics, Electrolysis
-after Fuel Collection in research order/tree). **Records** holds 36 local
+after Entropy Reversal in research order/tree). **Records** holds 36 local
 achievements grouped Exploration/Growth/Combat and survival/Sirius
 Assault/Vanilla classics (Sirius: planet capture, anchor destroyed,
 anchor phase 3, alive at the 45:00 closing, match win; Vanilla classics,
@@ -319,8 +319,8 @@ scrolling, fix223), low performance mode default on for phones
 provenance comments. Notable overrides:
 
 - Wind Turbine +75/s (Super 100, Ultra 125). Battery 5000 (vanilla 1500).
-- Geothermal Plant: invented building; 180 power at full HP → 0 at 20% HP.
-- Power Shields: research unlocks the Shield Generator building; effect only while placed (research = building), balance above.
+- Geothermal Plant: invented building; 180 power at full Health → 0 at 20% Health.
+- Shield: research unlocks the Shield Generator building; effect only while placed (research = building), balance above.
 - Mining/Fighter Drones: tech existed as dead research until proto8-costs
   implemented production, orbit, mining income and fighter fire.
 - Observatory/Magnet magnitudes are partly INFERENCE; verify against VM
@@ -341,7 +341,7 @@ provenance comments. Notable overrides:
   spread +1, each kind sums exactly to its total; order total is the
   victim's remaining headroom capped at 300s and lowers Entropy, never
   below empty (fix300);
-  shards are client-local, never Worker-synced), fuel 30:00 at spawn,
+  shards are client-local, never Worker-synced), Entropy empty at spawn with 30:00 to full,
   far damage 100/s.
 - Buildings have no individual health. Research icons match building designs.
 - VM build order and upgrade catalogue measured repeatedly
@@ -354,7 +354,7 @@ provenance comments. Notable overrides:
 - All weapon damage/rates, production costs, shield effect/upkeep,
   geothermal plant, drone behaviour, emergency thruster overdrive.
 - Entity mass/density model, laser pierce threshold, rocket splash.
-- Collector curve/range, maximum Entropy 30→60 min by slots, HP cap by slots.
+- Collector curve/range, maximum Entropy 30→60 min by slots, Health cap by slots.
 - 8 bots, `(bot)` name suffix, respawn unlocks/formula tuning.
 
 ### INFERENCE / UNVERIFIED

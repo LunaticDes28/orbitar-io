@@ -2,16 +2,13 @@
 
 A browser remake and evolution of m28's **planetar.io**: you are a living planet
 orbiting a star. Build on your surface, research technology, grow by converting
-mass, collect fuel from the star, fight other planets with turrets, lasers,
+mass, gather starlight near the star to reverse Entropy, fight other planets with turrets, lasers,
 rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** local CHANGELOG head is `2026-12-31-beta2-fix304`;
-  Worker `/health` reports fix301, protocol 9 (checked 2026-12-31 15:54 JST;
-  fix302-303 are client-only, so the Worker slug legitimately lags; no build
-  slug is visible in the lobby, so verify Pages against CHANGELOG rather
-  than trusting this line). Recent work: 36 achievements
+- **Live vs local:** local CHANGELOG head is `2026-12-31-beta2-fix323`;
+  Worker `/health` reports fix323, protocol 9. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target
@@ -23,7 +20,7 @@ rockets, satellites and drones — and do not fall into the sun.
   keeps buildings/resources and the same beat — normally death loses them).
   Entropy rises (fix300): empty is safe, full destroys the planet; a
   Collector gathers starlight near a star to reverse Entropy, research
-  Fuel Collection is now Entropy Reversal, and orange order drops lower
+  Entropy Reversal, and orange order drops lower
   Entropy. You burn gas for fueling thruster. You also burn gas for
   firing Laser, and spend gas on buildings, research, upgrades, and rocket
   and satellite launches.
@@ -102,7 +99,7 @@ rockets, satellites and drones — and do not fall into the sun.
   60 minutes at 15 slots**. Destroyed planets
   (fix231) split into up to 12 mineral / 8 gas / 4 orange order drops —
   minerals mass/80, gas mass/240, order from the victim's remaining
-  headroom capped at 300s — collectable by flying over them or Magnet pull
+  headroom capped at 300s — collectable by moving over them or Magnet pull
   (mining drones take minerals only); order drops lower Entropy, never
   below empty.
 - **Grow:** Mass Converter / Quantum Mass Converter turn power only (no gas) into mass,
@@ -115,21 +112,21 @@ rockets, satellites and drones — and do not fall into the sun.
 
 | System | Value |
 |---|---|
-| HP cap | 1000 at 5 slots → 1250 at 15 slots, player = bot |
+| Health cap | 1000 at 5 slots → 1250 at 15 slots, player = bot |
 | Kinetic Turret | 15 damage, 0.20s |
 | Machine Gun | 12 damage, 0.12s |
 | Laser Turret | 5 damage per 0.10s tick, 1 gas/s per laser while firing |
-| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700 battery spike per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±130° from launcher, then homing steering), 15s life, 50 HP (3 Defense hits) |
+| Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700 charge per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±130° from launcher, then homing steering), 15s life, 50 Health (3 Defense hits) |
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1200, stable captured orbit 1800; red dot navigating, blue dot stable (own satellites only) |
 | Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120°, range 320 + planet radius |
-| Moon | 6 roaming moons, 750 HP; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
+| Moon | 6 roaming moons, 750 Health; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
 | Landing / Engineering | Land slowly on a discovered planet; Sampler (Sample Analysis research) collects its special resource; 5 of a resource engineers a permanent Earth upgrade (7 planets, Mercury→Neptune) |
 | Electrolyser | Electrolysis research → Electrolyser building: converts minerals to gas anywhere; Gas Condenser is faster inside the gas belt |
 | Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s; seeks only inside Earth body vision (satellites do not guide drones) |
 | Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit); targets only inside Earth body vision |
-| Power Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
-| Converter heal | Mass 15 HP/s, Quantum 22 HP/s, power efficiency required, no gas |
-| Geothermal Plant | 180 power at full HP → 0 at 20% HP and below |
+| Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
+| Converter heal | Mass 15 Health/s, Quantum 22 Health/s, power efficiency required, no gas |
+| Geothermal Plant | 180 power at full Health → 0 at 20% Health and below |
 | Collector | Range 3800; gain 1.5/s at Mercury orbit 2800 (break-even just outside it), 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800 (fix213 x1.5) |
 | Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 charge/s per thruster: 101%~0, 125%=125, 150%=500 |
 | Entity mass | `radius² / 100 × density`; spawn Earth mass 25, max Earth 225 |

@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix323
+
+- Docs stale terminology audit: README and DOCUMENTATION now use Entropy
+  (not fuel), Health (not HP), starlight, charge with no unit, and current
+  Entropy Reversal / Shield names; README live-build line updated. Wording
+  only, mechanics unchanged. Client + Worker fix323 protocol 9.
+
 ## 2026-12-31-beta2-fix322
 
 - Gas wording connected everywhere current: "You burn gas for fueling
