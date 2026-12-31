@@ -7,12 +7,12 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** local CHANGELOG head is `2027-01-01-beta2-fix333`;
-  Worker `/health` reports fix333, protocol 9. Recent work: 36 achievements
+- **Live vs local:** local CHANGELOG head is `2027-01-01-beta2-fix335`;
+  Worker `/health` reports fix335, protocol 9. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target
-  action beats in the real Solar economy (fix285-319: 33 beats with a
+  action beats in the real Solar economy (fix285-319: 34 beats with a
   Battery charge demo, simple Kinetic Turret battle before Thrusters,
   Collector research/build and a try-collect ending, named icons in every
   beat, adaptive highlight pointer and story dialogue; finishing it
@@ -29,9 +29,9 @@ rockets, satellites and drones — and do not fall into the sun.
   like their bars, no icons (fix303). Power is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
   charge discharge, every building slows by the same percent in shortage,
-  Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Stored charge is released to compensate power shortage.
+  Excess power production is converted into charge, stored in a Battery. Stored charge covers shortages, rockets, and overdrive. Stored charge is released to cover power shortage.
   Performance restored at 0% loss until stored charge is depleted; while it
-  covers fully the HUD keeps the red net deficit with yellow -0% under it
+  covers fully the HUD keeps the red power shortage with yellow -0% under it
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).

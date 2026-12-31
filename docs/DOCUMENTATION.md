@@ -21,7 +21,7 @@ not independently confirmed this round). Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
 29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
-single-target action beats in the real Solar economy (fix285-319: 33 beats,
+single-target action beats in the real Solar economy (fix285-319: 34 beats,
 Battery charge demo, Kinetic Turret battle, Thrusters trajectory,
 Collector research/build + try-collect observe ending, named icons with
 .36em spacing (Build text only), adaptive contrast pointer, story
@@ -31,10 +31,10 @@ demo Turbine refund 12 / rebuild 50), power back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
 charge discharge, uniform slowdown percent. Stored charge is released to
 compensate power shortage. Performance restored at 0% loss until stored
-charge is depleted; while it covers fully the HUD keeps the red net deficit
+charge is depleted; while it covers fully the HUD keeps the red power shortage
 with yellow -0% under it, fix309/316/318; uncovered shortage
 shows red negative performance-drop percent (-100% = all performance lost, fix314), mining drones
-minerals-only (fix286), private player-session tracking (fix299, see
+gather minerals (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
 planet, Collector gathers starlight near a star to reverse Entropy,
 Entropy Reversal research, orange order drops
@@ -42,7 +42,7 @@ lower Entropy; you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no
-icons (fix303). This file was last reconciled against code 2026-12-31 (fix325);
+icons (fix303). This file was last reconciled against code 2027-01-01 (fix335);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -226,10 +226,10 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   released to compensate power shortage. Performance restored at 0% loss
   until stored charge is depleted. Rocket launch and emergency overdrive draw
   stored charge. Powered animations/HUD use visual hysteresis (off after 2s
-  empty-in-deficit, restore >100 or .5s surplus) so production
+  empty while short, restore >100 or .5s surplus) so production
   oscillating around use does not flicker; gameplay efficiency is exact.
 - Mass: vanilla scale. Spawn mass 15626, slot thresholds `(25×slots)²`,
-  max 140625 at 15 slots. Mass Converter 320 mass/s, Quantum 416/s
+  max 140625 at 15 slots. Mass Converter 250 Mass/s, Quantum 370 Mass/s
   (VANILLA rates), consuming gas and power.
 - Health cap: 1000 at 5 slots → 1250 at 15 slots. Heal only from converters:
   Mass 15 Health/s, Quantum 22 Health/s. No base heal. Heal never resurrects Health≤0.
@@ -293,11 +293,11 @@ Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
 Landing on a discovered planet + Sampler collects its special resource;
 5 engineers a permanent Engineering upgrade (7 planets). In-game
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
-Gamemode with selectable Solar/Sirius, Records) is the player-facing
+Game mode with selectable Solar/Sirius, Records) is the player-facing
 source (concise icon rows; Sample Analysis after Optics, Electrolysis
 after Entropy Reversal in research order/tree). **Records** holds 36 local
 achievements grouped Exploration/Growth/Combat and survival/Sirius
-Assault/Vanilla classics (Sirius: planet capture, anchor destroyed,
+Assault/Vanilla classics (Exploration includes Sun Skimmer: net Entropy reversal with a Collector, powered gain past break-even; Sirius: planet capture, anchor destroyed,
 anchor phase 3, alive at the 45:00 closing, match win; Vanilla classics,
 fix230: destroy an asteroid with a Kinetic Turret, get hit by an
 asteroid, destroy 1,000 asteroids, crash into the sun, destroy a

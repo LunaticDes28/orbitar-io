@@ -9,6 +9,31 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-beta2-fix335
+
+- Docs and achievements stale-wording sweep. Player-facing
+  "deficit" is now power shortage / short power in Help, the
+  tutorial charge demo and the in-game changelog. In-game
+  changelog "fuel" wording is now Entropy / order drops, matching
+  Entropy rising and orange order drops lowering it. Help section
+  "Gamemode" is now "Game mode" everywhere player-facing.
+  Sun Skimmer achievement now needs net Entropy reversal with a
+  Collector (powered gain past break-even), matching its wording.
+  README and DOCUMENTATION synced (34 tutorial beats, charge
+  wording, Game mode). Mechanics otherwise unchanged.
+  Client + Worker fix335 protocol 9.
+
+## 2027-01-01-beta2-fix334
+
+- Batch A fixes. Growth label aligned to live rate: Mass
+  Converter 250 Mass/s, Quantum 370 Mass/s (rate unchanged).
+  Figure listings in How to play are tables now: thrust burn,
+  exact gas costs, exact charge values, Mass growth readout,
+  satellite readout, kill drops, Sirius tie-break weights,
+  capture times and anchor durations. "Short power" wording
+  replaced with power shortage.
+  Client + Worker fix334 protocol 9.
+
 ## 2027-01-01-beta2-fix333
 
 - Description readability: "Needs X research" and "Upgrade tier"
