@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix300
+
+- Entropy rises: Fuel bar renamed Entropy and reversed display direction (empty safe, fills with time, full destroys planet; internal fuel/protocol unchanged). Collector gathers star energy and reverses Entropy; research Fuel Collection renamed Entropy Reversal; orange drops are order drops lowering Entropy; death Entropy full. Tutorial/Help/achievements/broadcasts/Sirius updated; gas exact wording: gas pays for buildings, research, upgrades, launches, thrust, laser and Mass. Tutorial ending adds Entropy rise + Collector reversal observe beats after Thruster stop (32 beats, progress reset V5, Sirius/chat relocked; Collector build not gated: spot 9 wait, 250 mineral, -100 energy/s shortage and star-proximity reversal are infeasible as a tutorial gate at spawn). Held power/charge preview fix298 not included.
+
 ## 2026-12-31-beta2-fix299
 
 - Privacy player tracking: private first-party session records (join/disconnect time and duration, mode, team, display name, country, Cloudflare colo, referring domain only, tutorial progress, first building) with hashed random session id, no raw IP, fingerprint, account or chat stored. Milestone-only writes for quota safety, 30-day retention with oldest-first cap, authenticated private admin endpoint, privacy policy updated. Terminology preview fix298 remains held and is not in this build.
