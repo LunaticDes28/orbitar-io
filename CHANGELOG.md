@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix320
+
+- Build card power stat fixed: the fix318 terminology sweep renamed the
+  stat span class from energy to power but the CSS still targeted the old
+  class, so the power number lost its positioning and fell inline inside
+  the card over the building name (Extractor -30 over "Extractor"). CSS
+  selectors renamed to match: cost stays small above the card box, power
+  stays small outside under the card box, uniformly for all 29 buildings
+  (Gravity Tractor oversized inline font removed, Solar Panel range text
+  no longer clipped). Display only, mechanics unchanged. Client + Worker
+  fix320 protocol 9.
+
 ## 2026-12-31-beta2-fix319
 
 - Tutorial expansion (33 beats, progress reset V6): every named resource,
