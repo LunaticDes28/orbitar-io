@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix327
+
+- Research popover: bodies no longer repeat the yellow critical
+  Unlocks line (Unlocks Mass Converter. appeared twice). Specified
+  colour overrides inside yellow words are kept. Display only,
+  mechanics unchanged. Client + Worker fix327 protocol 9.
+
 ## 2026-12-31-beta2-fix326
 
 - Tutorial: Upgrade joins Build, Destroy and Research as bold text only,
