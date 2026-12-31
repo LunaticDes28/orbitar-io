@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix321
+
+- Tutorial Destroy no longer shows an icon before the word (like Build):
+  bold text only in tutorial pointer and slot-wait text. The dashed
+  Destroy box highlight during drag is unchanged (box only, never the
+  word title). Display only, mechanics unchanged. Client + Worker
+  fix321 protocol 9.
+
 ## 2026-12-31-beta2-fix320
 
 - Build card power stat fixed: the fix318 terminology sweep renamed the
