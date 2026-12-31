@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix303
+
+- Entropy, Mass and Health icons removed (fix302 icons rejected in preview). The words are coloured like their bars instead: Entropy red #ff6b6b, Mass purple (bar fill #9b59d0, text tint #c792ff for contrast on the dark track), Health green/orange/red tracking its bar state, on the bars, in tutorial beats, Help, descriptions and the Sun Skimmer achievement. Numbers stay white. Collector wording exact everywhere: "Gathers star energy near a star to reverse Entropy". Client only; Worker remains fix301 protocol 9.
+
 ## 2026-12-31-beta2-fix302
 
 - Entropy, Mass and Health each have their own flat-polygon icon (orange scattered shards, purple ringed planet, green shield cross) on their bars, in tutorial beats, Help, descriptions, stat bars and the Sun Skimmer achievement; health bar now shows icon + name + hp/maxhp, no bare numbers, no emojis. Collector wording exact everywhere: "Gathers star energy near a star to reverse Entropy" (tutorial 16b, Help goal/Entropy/Collector, critical lines, building and research descriptions, achievement, in-game changelog). Portrait bar labels shrunk to fit icon + text.
