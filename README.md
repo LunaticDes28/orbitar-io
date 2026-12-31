@@ -29,7 +29,7 @@ rockets, satellites and drones — and do not fall into the sun.
   capacity discharge, every building slows by the same percent in shortage,
   surplus refills capacity; while capacity fully covers a shortage the HUD keeps the red net deficit
   with yellow -0% compensated and the charge drain rate beside capacity
-  (fix309); uncovered shortage shows red positive efficiency percent. Mining drones gather
+  (fix309); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals only (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the

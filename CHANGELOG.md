@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix314
+
+- HUD energy percent is now performance drop, display only (mechanics/efficiency unchanged): Battery capacity fully covering a shortage shows yellow -0% compensated, uncovered shortage shows red negative percent lost (e.g. -58%), -100% means all performance lost, surplus percent hidden. Tutorial, Help and docs wording updated. Bundles local fix313 tutorial pointer arrow reach + Mass Converter aura at zero gas. Client + Worker fix314 protocol 9.
+
+## 2026-12-31-beta2-fix313
+
+- Tutorial pointer arrow reach: label pockets whose arrow tip would stop far from the target (phone rotated capacity-test Turbine: label left of planet, arrow pointed at planet edge while halo correctly ringed the Turbine on the right) are now penalised, so the label sits near the exact Extractor/Turbine slot. Mass/Quantum Converter aura no longer switches off at zero gas (converter uses energy only since fix310). Client + Worker fix313 protocol 9.
+
 ## 2026-12-31-beta2-fix312
 
 - Tutorial demolish pointer exact building: beat 6/28 (Extractor) and capacity-test beat (Turbine) label, arrow and halo now anchor to the actual building slot screen coordinate (slotGeom render position), not planet centre — the arrow no longer points at the Research Lab or any other building near centre. While dragging, target switches to the Destroy zone destination as before. Bundles undeployed fix311 (old tutorial order restored, gas burn/spend wording, Converter 0 gas/s, Thruster 1.05 gas/s, HUD red deficit/yellow -0% compensated). Client + Worker fix312 protocol 9.
