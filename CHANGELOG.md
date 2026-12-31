@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix302
+
+- Entropy, Mass and Health each have their own flat-polygon icon (orange scattered shards, purple ringed planet, green shield cross) on their bars, in tutorial beats, Help, descriptions, stat bars and the Sun Skimmer achievement; health bar now shows icon + name + hp/maxhp, no bare numbers, no emojis. Collector wording exact everywhere: "Gathers star energy near a star to reverse Entropy" (tutorial 16b, Help goal/Entropy/Collector, critical lines, building and research descriptions, achievement, in-game changelog). Portrait bar labels shrunk to fit icon + text.
+
 ## 2026-12-31-beta2-fix301
 
 - Thruster gas burn lowered: player 1.5 gas/s at 100% thrust, 2.25 gas/s at 150% overdrive (was 1.7 / 2.55), scaled by spool and thrust strength. Bot burn scaled proportionally 1.1 to 0.9706 gas/s in client and Worker. Descriptions, Help, tutorial and Thrusters tooltip updated.
