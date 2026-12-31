@@ -1,4 +1,4 @@
-const BUILD='2026-12-31-beta2-fix316';
+const BUILD='2026-12-31-beta2-fix317';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -79,11 +79,11 @@ function energyCapOf(slots,x,y,hp,moonSlots){let d=Math.hypot(x||0,y||0),solar=6
 function energyUseOf(slots){return countId(slots,1)*30+countId(slots,2)*30+countId(slots,3)*90+countId(slots,4)*40
  +countId(slots,5)*50+countId(slots,6)*100+countId(slots,10)*10+countId(slots,11)*20
  +countId(slots,12)*20+countId(slots,13)*20+countId(slots,15)*40+countId(slots,17)*20+countId(slots,18)*100+countId(slots,22)*60+countId(slots,28)*60+countId(slots,29)*40+countId(slots,30)*40+countId(slots,31)*30+countId(slots,32)*50+countId(slots,33)*40}
-const ROCKET_SPIKE=700; /* fix212 rocket capacity consumption nerfed 800->700 */ // parity client: rocket launch consumes 700mAs battery spike charge, Battery required
+const ROCKET_SPIKE=700; /* fix212 rocket charge consumption nerfed 800->700 */ // parity client: rocket launch consumes 700mAs battery spike charge, Battery required
 function rocketSpikeReady(b){return batteryCountOf(b.slots)>0&&(b.batteryCharge||0)>=ROCKET_SPIKE}
 const BLD_USE={1:30,2:30,3:90,4:40,5:50,6:100,10:10,11:20,12:20,13:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,31:30,32:50,33:40}; /* item6 parity client BLD power demand */
 function energyAllocOf(slots,moonSlots,gen,charge,dt,opts){gen=Math.max(0,gen||0);let _dt=dt>0?dt:1;let cons=[];(slots||[]).forEach((id,i)=>{if(opts&&opts.landed&&id===22)return;let demand=BLD_USE[id]||0;if(demand>0)cons.push({slot:i,id,demand,alloc:0})});if(opts&&opts.thrusting&&countId(slots,17))cons.push({slot:-1,id:17,demand:20,alloc:0,extra:1}); /* fix285 parity client: Thruster idle 20 in BLD_USE + firing extra 20; landed Gravity Tractor (id22) skipped, Shield is id28 */
- let use=0;for(let c of cons)use+=c.demand;let deficit=Math.max(0,use-gen),discharge=Math.min(deficit,(charge||0)/_dt),eff=use>0?Math.min(1,(gen+discharge)/use):1; /* fix284 coupled pool parity client: capacity discharge fills deficit capped charge/dt, uniform eff, no priority bands */
+ let use=0;for(let c of cons)use+=c.demand;let deficit=Math.max(0,use-gen),discharge=Math.min(deficit,(charge||0)/_dt),eff=use>0?Math.min(1,(gen+discharge)/use):1; /* fix284 coupled pool parity client: charge discharge fills deficit capped charge/dt, uniform eff, no priority bands */
  let allocSum=0,effBySlot={},byId={};for(let c of cons){c.alloc=c.demand*eff;allocSum+=c.alloc;effBySlot[c.slot]=eff;let e=byId[c.id]||(byId[c.id]={demand:0,alloc:0});e.demand+=c.demand;e.alloc+=c.alloc}
  let effById={};for(let id in byId)effById[id]=eff;
  return{gen,use,net:gen-use,deficit,discharge,alloc:allocSum,leftover:Math.max(0,gen-use),weighted:eff,cons,effBySlot,effById}}
@@ -127,7 +127,7 @@ function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('S
   if(!_sir){let fd=farDps(Math.hypot(x,y));if(fd>0){hp=Math.max(0,hp-fd*h);if(hp<=0){dead=true;break}}}}
  let out={...pub,x,y,vx,vy,age};
  let _ff=_sir?sirFieldFactor(sirPlanets,v.team,x,y,_mt0+age):1;let _gen=(_sir?energyCapOf(v.slots,sirStarDist(v.x,v.y,_mt0),0,v.hp,v.moonSlots)*_ff:energyCapOf(v.slots,v.x,v.y,v.hp,v.moonSlots));let _alloc=energyAllocOf(v.slots,v.moonSlots,_gen,v.batteryCharge,Math.max(age,.001),{thrusting:!!(v.thrX||v.thrY),landed:!!v.landed}),eff=_alloc.weighted,ea=dead?aliveAge:age; // fix133 enemy band -30% energy production in extrapolation; economy only while alive
- out.batteryCharge=Math.max(0,Math.min(batteryCapOf(v.slots,v.moonSlots),(v.batteryCharge||0)+(_alloc.leftover-_alloc.discharge)*ea)); /* fix284 extrapolated capacity fill/refill */
+ out.batteryCharge=Math.max(0,Math.min(batteryCapOf(v.slots,v.moonSlots),(v.batteryCharge||0)+(_alloc.leftover-_alloc.discharge)*ea)); /* fix284 extrapolated charge fill/refill */
  out.min=Math.max(0,(v.min||0)+(1+mineralRateEffOf(v.slots,v.moonSlots,_alloc))*ea-((countId(v.slots,28)&&v.shieldOn)?4*ea:0));
  out.shieldOn=!!(countId(v.slots,28)&&(v.shieldOn?out.min>0:out.min>=20)); // hysteresis off0/on20, extractor cannot flicker shield
  let belt=_sir?Math.abs(sirStarDist(x,y,_mt0+ea)-13950)<6000/2:Math.abs(Math.hypot(x,y)-BELT_R)<BELT_W/2;
@@ -295,7 +295,7 @@ function planetStrength(p){let tur=countId(p.slots,10)+countId(p.slots,11)*2+cou
 function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l2));return Math.hypot(x1+t*dx,y1+t*dy)<SUN_R+20}
 
 // ===== Bot minimum competence parity client: gun+thruster+collect+upgrade+tech
-const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[17,1],[10,1],[4,2], /* fix139 Turbine/Extractor/Lab/Turbine/Mass Converter(5th)/Gas Condenser(6th)/Thruster(7th): Thruster in first 5 deadlocked slot growth */[14,1],[18,1],[20,1] /* fix226 Battery before Collector/Rocket Launcher: capacity charges before collector deficit */,[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[33,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
+const BOT_WISH=[[7,1],[2,1],[1,1],[7,2],[5,1],[4,1],[17,1],[10,1],[4,2], /* fix139 Turbine/Extractor/Lab/Turbine/Mass Converter(5th)/Gas Condenser(6th)/Thruster(7th): Thruster in first 5 deadlocked slot growth */[14,1],[18,1],[20,1] /* fix226 Battery before Collector/Rocket Launcher: charge charges before collector deficit */,[13,1],[16,1],[12,1],[19,1],[30,1],[29,1],[22,1],[28,1],[32,1],[15,1],[33,1],[21,1],[7,3],[2,2],[10,2],[18,2],[5,2],[12,2],[17,2],[14,2],[16,2],[7,4],[2,3],[10,3]]; // battery->rocket launcher early, fighter factory before mining: bots must field interceptable rockets/drones
 const BOT_TECH_SEQ=[1,2,10,3,16,19,5,4,6,7,11,8,9,13,14,12,15,20,17]; /* fix137 Thrusters tech third parity client */ // rockets right after lasers, mining/fighter before shields/geo/gravity
 function botCountTier(b,id){let n=countId(b.slots,id),t=id;while(UPGRADE[t]){t=UPGRADE[t];n+=countId(b.slots,t)}return n}
 function botUpgradeWant(b){b.upg=b.upg||[];if(b.upgFrom)return 0;
@@ -862,7 +862,7 @@ export class Room{
    let capE=(this.isSir()?energyCapOf(b.slots,_sd/SIR_SCALE,0,b.hp,b.moonSlots)*sirFieldFactor(this.sir&&this.sir.planets,b.team,b.x,b.y,_mt):energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)),useE=energyUseOf(b.slots),battMax=batteryCapOf(b.slots,b.moonSlots); /* fix133 band force field applies to server bots too */
    b.batteryCharge=Math.min(battMax,b.batteryCharge||0);
    let _alloc=energyAllocOf(b.slots,b.moonSlots,capE,b.batteryCharge,h,{thrusting:!!(b.thrX||b.thrY),landed:!!b.landed}),eff=_alloc.weighted;
-   if(_alloc.leftover>0)b.batteryCharge=Math.min(battMax,b.batteryCharge+_alloc.leftover*h);else if(_alloc.discharge>0)b.batteryCharge=Math.max(0,b.batteryCharge-_alloc.discharge*h); /* fix284 uniform, capacity fills deficit */
+   if(_alloc.leftover>0)b.batteryCharge=Math.min(battMax,b.batteryCharge+_alloc.leftover*h);else if(_alloc.discharge>0)b.batteryCharge=Math.max(0,b.batteryCharge-_alloc.discharge*h); /* fix284 uniform, charge fills deficit */
    b.rot=(b.rot||0)+h*.122;
    b.min+=(1+mineralRateEffOf(b.slots,b.moonSlots,_alloc))*h;
    if(!countId(b.slots,28))b.shieldOn=false;else{if(b.shieldOn===undefined)b.shieldOn=b.min>0;if(!b.shieldOn&&b.min>=20)b.shieldOn=true;if(b.shieldOn){b.min=Math.max(0,b.min-4*h);if(b.min<=0)b.shieldOn=false}} // shield hysteresis off0/on20 parity

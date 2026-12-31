@@ -16,7 +16,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target
   action beats in the real Solar economy (fix285-300: 32 beats with a
-  Battery capacity demo, adaptive highlight pointer, story dialogue, and an
+  Battery charge demo, adaptive highlight pointer, story dialogue, and an
   Entropy/Collector ending; finishing it unlocks chat and Sirius Assault).
   Entropy rises (fix300): empty is safe, full destroys the planet; a
   Collector gathers star energy near a star to reverse Entropy, research
@@ -26,8 +26,8 @@ rockets, satellites and drones — and do not fall into the sun.
   overdrive (fix308; bots 0.67942/s); Mass Converter uses energy only, no gas (fix310). Entropy/Mass/Health words are coloured
   like their bars, no icons (fix303). Energy is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
-  capacity discharge, every building slows by the same percent in shortage,
-  surplus refills capacity; while capacity fully covers a shortage the HUD keeps the red net deficit
+  charge discharge, every building slows by the same percent in shortage,
+  surplus refills charge; while charge fully covers a shortage the HUD keeps the red net deficit
   with yellow -0% under it, charge draining by that deficit
   (fix309/316); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals only (fix286). Player sessions are tracked privately for
@@ -77,7 +77,7 @@ rockets, satellites and drones — and do not fall into the sun.
   a single-target action-beat starting tutorial in the real Solar economy
   (32 beats, one ring target and one short label per beat; demolish step
   refunds in full once, normally a quarter; must finish to unlock chat and Sirius
-  Assault) covering build order, energy shortage/capacity,
+  Assault) covering build order, energy shortage/charge,
   gas-before-thrusters, and Entropy/Collector at the end.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
@@ -85,7 +85,7 @@ rockets, satellites and drones — and do not fall into the sun.
   release — thrust stays on with the panel closed, like the original, and
   keeps burning gas. Open the panel and drag back into the centre ring (or
   tap the centre) to reset thrust to zero. Emergency overdrive to 150%
-  unlocks only when falling into the sun and drains battery capacity.
+  unlocks only when falling into the sun and drains battery charge.
 - **Fight:** hold/click to fire every turret whose arc can aim at the cursor.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
 - **Survive:** Entropy always rises; full Entropy destroys your planet.

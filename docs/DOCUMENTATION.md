@@ -22,11 +22,11 @@ death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
 29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
 single-target action beats in the real Solar economy (fix285-300: 32 beats,
-Battery capacity demo, adaptive contrast pointer, story dialogue, Entropy/
+Battery charge demo, adaptive contrast pointer, story dialogue, Entropy/
 Collector ending, progress reset V5; finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
 demo Turbine refund 12 / rebuild 50), energy back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
-capacity discharge, uniform slowdown percent; while capacity fully covers
+charge discharge, uniform slowdown percent; while charge fully covers
 a shortage the HUD keeps the red net deficit with yellow -0%
 under it, charge draining by that deficit, fix309/316; uncovered shortage
 shows red negative performance-drop percent (-100% = all performance lost, fix314), mining drones

@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix317
+
+- Terminology: Battery stored energy is now called charge everywhere
+  player-facing (tutorial, Help, HUD tooltip, building/research descriptions,
+  stat labels, in-game summary, README, DOCUMENTATION), replacing the old
+  capacity wording for that concept. Health capacity and Entropy capacity
+  keep their names (different maximums). Mechanics unchanged. Client + Worker fix317 protocol 9.
+
 ## 2026-12-31-beta2-fix316
 
 - HUD capacity-covered shortage simplified, display only (mechanics/efficiency unchanged): yellow "-0%" alone under the red deficit, no "compensated" word, and no yellow drain number after the capacity count — the red deficit itself is the charge drain rate. Tutorial capacity-test beat, Help Energy/Capacity, Battery descriptions, in-game summary, README and DOCUMENTATION wording updated. Client + Worker fix316 protocol 9.
