@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix331
+
+- Turret tutorial split into two substeps (34 beats): zoom and
+  FOV first, then destroy an asteroid. FOV: Free drags the view
+  to look around and you cannot attack in Free. Switch back to
+  FOV: Focus to aim and fire. The destroy step repeats the
+  Focus prompt while Free is active.
+- Asteroid availability guaranteed on the destroy step: if no
+  normal asteroid is within 1400 units, one spawns 800 units
+  away matching your velocity, and respawns if lost.
+  Client + Worker fix331 protocol 9.
+
 ## 2026-12-31-beta2-fix330
 
 - Description popover z-order: hover/long-press descriptions now
