@@ -9,6 +9,22 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix328
+
+- Tutorial Turret brief: Kinetic shots knock targets back and recoil
+  pushes your planet opposite. Zoom out (pinch or scroll) to find
+  targets. FOV: Free drags the view and FOV: Focus follows you. The
+  battle gate is destroying an asteroid with your Kinetic Turret.
+- Last tutorial step: zoom out, the sun is highlighted, and a good
+  trajectory curves in a wide orbit around the sun and back out.
+  The gate is calculated Entropy reversal, with live sun distance,
+  reversal radius and Entropy rate shown to help the trajectory.
+- Wording: semicolons removed from Help, descriptions, in-game
+  changelog and tutorial. Entropy tolerance rises as growing Mass
+  after Mass Conversion research opens building slots.
+  Same 33 beats, mechanics unchanged. Client + Worker fix328
+  protocol 9.
+
 ## 2026-12-31-beta2-fix327
 
 - Research popover: bodies no longer repeat the yellow critical
