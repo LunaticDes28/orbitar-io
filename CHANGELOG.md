@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-beta2-fix333
+
+- Description readability: "Needs X research" and "Upgrade tier"
+  now sit on their own line under cost and power. Research names
+  are never split by a resource icon and keep exact capitalisation
+  (Charge Storage, Gas Condensation, Power Shields, Geothermal
+  Power). Resource words keep their case everywhere in
+  descriptions.
+  Client + Worker fix333 protocol 9.
+
 ## 2026-12-31-beta2-fix332
 
 - Research progress bar time fixed: when power-short, the timer
