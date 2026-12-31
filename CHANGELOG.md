@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix295
+
+- Resource icons restored next to research-tree cost numbers: the tree background rule `#panel .treeWrap svg` matched every cost icon inside the cards and blew them to 1015x545, clipped invisible by the card; scoped to the direct-child background svg (same for Help tree). Cost number spans no longer squeezed to icon width. Stat-bar Cost/Generation values and Help building-list costs now carry mineral/gas/energy icons, no bare numbers. Build-id meta and window id both fix295.
+
 ## 2026-12-31-beta2-fix294
 
 - Tutorial highlighting is now adaptive instead of a fixed white box: a transparent halo fits each target's shape and size (padding, corner radius, stroke and corner brackets scale with the target; wide bars get a pill), and its colour is chosen by measured contrast against the target and its surround (dark on yellow/green, white on dark/purple). The label pointer picks its side/position by scoring overlap against menu, leaderboard, tutorial card, fullscreen and bars plus distance to target, with the arrow on the exact target centre. Audited all 30 beats fresh and earlier-fulfilled on phone, desktop and portrait: pointer overlap 0 on phone/desktop, arrow offset 0, halo bounds = target bounds + padding on 162/162 measured targets.
