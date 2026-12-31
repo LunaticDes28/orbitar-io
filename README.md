@@ -17,18 +17,19 @@ rockets, satellites and drones — and do not fall into the sun.
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target
   action beats in the real Solar economy (fix285-300: 32 beats with a
   Battery capacity demo, adaptive highlight pointer, story dialogue, and an
-  Entropy/Collector ending; finishing it unlocks Sirius Assault and chat).
+  Entropy/Collector ending; finishing it unlocks chat and Sirius Assault).
   Entropy rises (fix300): empty is safe, full destroys the planet; a
   Collector gathers star energy near a star to reverse Entropy, research
   Fuel Collection is now Entropy Reversal, and orange order drops lower
   Entropy. Gas pays for buildings, research, upgrades, launches, thrust,
-  laser and Mass. Thruster gas is 1.5/s at 100% thrust, 2.25/s at 150%
-  overdrive (fix301; bots 0.9706/s). Entropy/Mass/Health words are coloured
+  laser. Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
+  overdrive (fix308; bots 0.67942/s); Mass Converter uses energy only, no gas (fix310). Entropy/Mass/Health words are coloured
   like their bars, no icons (fix303). Energy is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
   capacity discharge, every building slows by the same percent in shortage,
-  surplus refills capacity; while capacity fully covers a shortage the HUD
-  rate reads 0/s with no percent (fix297). Mining drones gather
+  surplus refills capacity; while capacity fully covers a shortage the HUD keeps the red net deficit
+  with yellow -0% compensated and the charge drain rate beside capacity
+  (fix309); uncovered shortage shows red positive efficiency percent. Mining drones gather
   minerals only (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
 - **Current build:** beta2-fix series (protocol 9); the exact live slug is the
@@ -75,8 +76,8 @@ rockets, satellites and drones — and do not fall into the sun.
   quarter of its build cost; release elsewhere to keep it. New players get
   a single-target action-beat starting tutorial in the real Solar economy
   (32 beats, one ring target and one short label per beat; demolish step
-  refunds in full once, normally a quarter; must finish to unlock Sirius
-  Assault and chat) covering build order, energy shortage/capacity,
+  refunds in full once, normally a quarter; must finish to unlock chat and Sirius
+  Assault) covering build order, energy shortage/capacity,
   gas-before-thrusters, and Entropy/Collector at the end.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
@@ -97,7 +98,7 @@ rockets, satellites and drones — and do not fall into the sun.
   headroom capped at 300s — collectable by flying over them or Magnet pull
   (mining drones take minerals only); order drops lower Entropy, never
   below empty.
-- **Grow:** Mass Converter / Quantum Mass Converter turn gas + energy into mass,
+- **Grow:** Mass Converter / Quantum Mass Converter turn energy only (no gas) into mass,
   slots and healing. There is no passive base heal.
 - **Chat:** unlocks after the tutorial; Enter opens chat, Tab switches team/all, Enter sends. Profanity in
   chat and player names is masked automatically (never blocked); Settings has
@@ -120,7 +121,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s; seeks only inside Earth body vision (satellites do not guide drones) |
 | Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit); targets only inside Earth body vision |
 | Energy Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
-| Converter heal | Mass 15 HP/s, Quantum 22 HP/s, gas + energy efficiency required |
+| Converter heal | Mass 15 HP/s, Quantum 22 HP/s, energy efficiency required, no gas |
 | Geothermal Plant | 180 energy at full HP → 0 at 20% HP and below |
 | Collector | Range 3800; gain 1.5/s at Mercury orbit 2800 (break-even just outside it), 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800 (fix213 x1.5) |
 | Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 mAs/s per thruster: 101%~0, 125%=125, 150%=500 |

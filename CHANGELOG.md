@@ -9,13 +9,25 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix312
+
+- Tutorial demolish pointer exact building: beat 6/28 (Extractor) and capacity-test beat (Turbine) label, arrow and halo now anchor to the actual building slot screen coordinate (slotGeom render position), not planet centre — the arrow no longer points at the Research Lab or any other building near centre. While dragging, target switches to the Destroy zone destination as before. Bundles undeployed fix311 (old tutorial order restored, gas burn/spend wording, Converter 0 gas/s, Thruster 1.05 gas/s, HUD red deficit/yellow -0% compensated). Client + Worker fix312 protocol 9.
+
+## 2026-12-31-beta2-fix311
+
+- Mass-first tutorial order killed: old order restored (Mass research, Gas research, Mass Converter, Mass meaning, Gas Condenser, Gas meaning). Gas wording: burn gas to move/fire laser, spend gas on buildings/research/upgrades/launches; Mass Converter uses energy only, no gas. Bundles fix307 pointer near target + 6th slot wording, fix308 Thruster 1.05 gas/s, fix309 HUD red deficit/yellow -0% compensated, fix310 Converter 0 gas/s. Client + Worker fix311 protocol 9.
+
+## 2026-12-31-beta2-fix310
+
+- Mass Converter gas consumption removed entirely (0 gas/s, was 0.05 live and briefly prepared 0.45 in undeployed fix308): Mass/Quantum Converter growth and healing now require energy allocation only, with no gas gate, for player, client bots, Worker bots and Worker human extrapolation. Thruster burn stays 1.05 gas/s at 100% and 1.575/s at 150% (bots 0.67942/s). Tutorial converter/gas beats, slot-wait ETA, Help Grow/Gas, building descriptions, README and DOCUMENTATION updated; gas no longer lists Mass growth as a cost. Bundles undeployed fix307 pointer placement, fix308 Thruster balance and fix309 HUD energy states. Client + Worker fix310 protocol 9.
+
 ## 2026-12-31-beta2-fix309
 
-- HUD energy states: Battery capacity fully covering a shortage no longer hides the deficit as 0/s with no percent. The raw net deficit stays red, yellow "-0% compensated" shows under it (buildings at full speed, no slowdown), and the charge drain rate shows beside the capacity count. Uncovered or partially covered shortage keeps the remaining red net with a red positive efficiency percent; surplus is normal with no percent. Tutorial capacity-test beats, Help Energy/Capacity, Battery descriptions, in-game changelog, README and DOCUMENTATION wording updated to match. Client only; Worker remains fix301 protocol 9 (build slug fix308).
+- HUD energy states: Battery capacity fully covering a shortage no longer hides the deficit as 0/s with no percent. The raw net deficit stays red, yellow "-0% compensated" shows under it (buildings at full speed, no slowdown), and the charge drain rate shows beside the capacity count. Uncovered or partially covered shortage keeps the remaining red net with a red positive efficiency percent; surplus is normal with no percent. Tutorial capacity-test beats, Help Energy/Capacity, Battery descriptions, in-game changelog, README and DOCUMENTATION wording updated to match. Client only; Bundled into fix310 before deploy; Worker build slug fix310 protocol 9.
 
 ## 2026-12-31-beta2-fix308
 
-- Gas balance: Thruster burn lowered to 1.05 gas/s at 100% thrust and 1.575 gas/s at 150% overdrive (proportional, spool/power scaled; was 1.5 / 2.25). Bot burn scaled proportionally 0.9706 to 0.67942 gas/s in client and Worker. Mass Converter burn raised to 0.45 gas/s while running (was 0.05), flat across Mass/Quantum tiers and scaled by energy allocation, for player, client bots, Worker bots and Worker human extrapolation. Descriptions, Help Move/Grow/Gas, tutorial converter/thrust beats, Thrusters tooltip, README and DOCUMENTATION updated. Client + Worker fix308 protocol 9.
+- Gas balance: Thruster burn lowered to 1.05 gas/s at 100% thrust and 1.575 gas/s at 150% overdrive (proportional, spool/power scaled; was 1.5 / 2.25). Bot burn scaled proportionally 0.9706 to 0.67942 gas/s in client and Worker. Descriptions, Help Move, tutorial thrust beat, Thrusters tooltip, README and DOCUMENTATION updated. Converter gas part superseded by fix310 (0 gas/s) before deploy; bundled client + Worker fix310 protocol 9.
 
 ## 2026-12-31-beta2-fix307
 

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix309">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>orbitar.io</title><meta name=build-id content="2026-12-31-beta2-fix312">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -537,7 +537,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2026-12-31-beta2-fix309';
+window.__BUILD_ID__='2026-12-31-beta2-fix312';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -2655,7 +2655,7 @@ let du=document.getElementById('doUpgrade');if(du){let r=du.dataset.uchosen==='1
 p.querySelectorAll('[data-labcard]').forEach(card=>{let u=LAB_UP.find(x=>x[0]===card.dataset.labcard);if(!u)return;let have=Math.floor(specialRes[u[2]]||0),owned=!!(me.labUp&&me.labUp.has(u[0])),col=card.dataset.col;card.querySelectorAll('i').forEach((pip,i)=>pip.style.background=(owned||i<have)?col:'rgba(255,255,255,.18)');let cnt=card.querySelector('[data-labcount]');if(cnt)cnt.innerHTML=owned?OI.ok:have+'/5';let btn=card.querySelector('[data-lab]');if(btn){btn.disabled=owned||have<5;btn.style.background=owned?'#35c759':have>=5?'#2f9be8':'#59636f';btn.textContent=owned?'Engineered':'Engineer'}})}
 
 /* fix239 custom description popover: hover/focus desktop, long-press phone; native title removed from cards */
-const BLD_EXTRA={2:'Digs 2.8 minerals/s (4.2 on moon).',3:'Digs 7.5 minerals/s.',4:'Gathers 1.05 gas/s, 2.1/s in the gas belt.',32:'Converts 2 minerals/s into 1.5 gas/s, anywhere.',14:'Saves spare energy as capacity: 5000 mAs (4000 on moon); covers short energy until empty; HUD keeps the red deficit with yellow -0% compensated while charge drains.',34:'Saves spare energy as capacity: 12000 mAs (9600 on moon); covers short energy until empty; HUD keeps the red deficit with yellow -0% compensated while charge drains.',22:'Captures 1 roaming moon (+3 building slots). Earth slot only, disabled while landed.',5:'Burns 0.45 gas/s while growing Mass.',6:'Burns 0.45 gas/s while growing Mass.',17:'Burns 1.05 gas/s at 100% thrust, 1.575/s at 150% overdrive.',20:'Each rocket: 30 minerals + 15 gas + 700 mAs capacity.',28:'Cuts damage taken by 25% while supplied minerals.',16:'Makes 60-260 energy/s, stronger near the sun.',21:'First plant +180 energy/s at full Health, fading with damage; each next x0.75.',18:'Breaks even near Mercury orbit; gain x1.5.',33:'Landed only: collects special resource, 5 engineer a permanent upgrade.',19:'Satellite vision 1200 navigating, 1800 stable.',13:'Pulls shards and small asteroids in.',15:'Vision 1000 to 1600 (2200 on moon).'};
+const BLD_EXTRA={2:'Digs 2.8 minerals/s (4.2 on moon).',3:'Digs 7.5 minerals/s.',4:'Gathers 1.05 gas/s, 2.1/s in the gas belt.',32:'Converts 2 minerals/s into 1.5 gas/s, anywhere.',14:'Saves spare energy as capacity: 5000 mAs (4000 on moon); covers short energy until empty; HUD keeps the red deficit with yellow -0% compensated while charge drains.',34:'Saves spare energy as capacity: 12000 mAs (9600 on moon); covers short energy until empty; HUD keeps the red deficit with yellow -0% compensated while charge drains.',22:'Captures 1 roaming moon (+3 building slots). Earth slot only, disabled while landed.',5:'Uses energy only, no gas, while growing Mass.',6:'Uses energy only, no gas, while growing Mass faster.',17:'Burns 1.05 gas/s at 100% thrust, 1.575/s at 150% overdrive.',20:'Each rocket: 30 minerals + 15 gas + 700 mAs capacity.',28:'Cuts damage taken by 25% while supplied minerals.',16:'Makes 60-260 energy/s, stronger near the sun.',21:'First plant +180 energy/s at full Health, fading with damage; each next x0.75.',18:'Breaks even near Mercury orbit; gain x1.5.',33:'Landed only: collects special resource, 5 engineer a permanent upgrade.',19:'Satellite vision 1200 navigating, 1800 stable.',13:'Pulls shards and small asteroids in.',15:'Vision 1000 to 1600 (2200 on moon).'};
 
 /* fix273 visual stat bars: own polygon bars, scaled to category maximum, exact numeric beside every bar, no emojis */
 const BLD_STAT={1:['Research',1,'opens panel','#7ec8ff'],2:['Minerals',2.8,'+2.8/s','#39d5e8'],3:['Minerals',7.5,'+7.5/s','#39d5e8'],4:['Gas',1.05,'+1.05/s','#51e07a'],5:['Growth',320,'320 mass/s','#c792ff'],6:['Growth',416,'416 mass/s','#c792ff'],7:['Generation',75,'+75/s','#ffd83d'],8:['Generation',100,'+100/s','#ffd83d'],9:['Generation',125,'+125/s','#ffd83d'],10:['Fire',1,'hand-aimed','#ff9a5c'],11:['Fire',2,'fast aim','#ff9a5c'],12:['Beam',18,'18 dmg/tick','#ff6b6b'],13:['Magnet',950,'range 950+','#7ec8ff'],14:['Capacity',5000,'5000 mAs','#51e07a'],15:['Vision',1600,'1600','#7ec8ff'],16:['Generation',260,'60-260/s','#ffd83d'],17:['Thrust',1,'1.05 gas/s','#ff9a5c'],18:['Range',3800,'3800','#ff6b6b'],19:['Vision',1800,'1800 stable','#7ec8ff'],20:['Rocket',700,'700 mAs/shot','#ff6b6b'],21:['Generation',180,'+180/s first','#ffd83d'],22:['Moon slots',3,'+3 slots','#c792ff'],28:['Damage cut',25,'-25%','#7ec8ff'],29:['Drones',1,'mining','#39d5e8'],30:['Drones',1,'fighter','#ff9a5c'],31:['Guard',1,'auto-fire','#ff9a5c'],32:['Gas',1.5,'+1.5/s','#51e07a'],33:['Samples',5,'5 to engineer','#c792ff'],34:['Capacity',12000,'12000 mAs','#51e07a']};
@@ -3178,7 +3178,7 @@ Basics:[
   {id:'sound',spr:'b15',name:'Chat and settings',body:'<p>Press Enter to chat, Tab to switch team or all chat, and Enter to send. Profanity is masked automatically; messages are never blocked.</p><p>Settings (top left) holds Chat On/Off, audio volumes, Low performance mode (default on phones), and the privacy policy. Press N to mute.</p><p><b>Audio cue:</b> calm music turns heavy during fights; Sirius adds Lance warnings, Aegis pulses, and anchor chimes.</p>'}]},
  {phase:'Phase 2 · Economy',items:[
   {id:'energy',spr:'b14',name:'Energy',body:'<p>Every building makes or uses energy. If you use more than you make, every building runs at the same percent: at 50 percent an Extractor digs +1.4 minerals/s instead of +2.8 minerals/s. Stored Battery capacity covers the short energy until empty; while it covers fully, the red deficit stays visible with yellow -0% compensated under it — buildings keep working while the charge drains at the rate shown beside capacity.</p><p>A Battery saves spare energy as capacity, measured in mAs. Capacity pays for rocket launches, at 700 mAs each, and for emergency thruster overdrive. The Resources tab explains all four resources.</p>'},
-  {id:'grow',spr:'b5',name:'Grow',body:'<p>Mass is the size of your planet. A Mass Converter burns 0.45 gas/s and uses energy to increase Mass, open building slots (up to 15), raise Health and Entropy capacity, and slowly repair damage. Growing early pays off all game.</p><p><b>Thresholds:</b> 6 at 22,799 Mass, 7 at 32,812, 8 at 46,136, 9 at 63,244, 10 at 84,610, 11 at 110,706, 12 at 142,005, 13 at 178,981, 14 at 222,106, 15 at 271,854. Each extra slot adds +25 Health capacity (1,000 at 5 to 1,250 at 15) and +3:00 Entropy capacity (30:00 to 60:00).</p>'},
+  {id:'grow',spr:'b5',name:'Grow',body:'<p>Mass is the size of your planet. A Mass Converter uses energy only, no gas, to increase Mass, open building slots (up to 15), raise Health and Entropy capacity, and slowly repair damage. Growing early pays off all game.</p><p><b>Thresholds:</b> 6 at 22,799 Mass, 7 at 32,812, 8 at 46,136, 9 at 63,244, 10 at 84,610, 11 at 110,706, 12 at 142,005, 13 at 178,981, 14 at 222,106, 15 at 271,854. Each extra slot adds +25 Health capacity (1,000 at 5 to 1,250 at 15) and +3:00 Entropy capacity (30:00 to 60:00).</p>'},
   {id:'refuel',spr:'b18',name:'Entropy',body:'<p>Entropy rises with time. Full Entropy destroys your planet. A Collector gathers star energy near a star to reverse Entropy, and orange order drops from destroyed planets lower it too.</p><p><b>Details:</b> Entropy capacity is 30:00 at 5 building slots, +3:00 per extra slot, up to 60:00 at 15. Collector breaks even near Mercury orbit and reverses faster closer to the star — expect hunters there.</p>'}]},
  {phase:'Phase 3 · Explore and land',items:[
   {id:'vision',spr:'sat',name:'Vision',body:'<p>You can only see what your own planet and your satellites can see. The rest of the system stays hidden in fog.</p><p>A satellite with a red marker is still finding its orbit. When the marker turns blue, it has settled and watches a wider area.</p>'},
@@ -3189,9 +3189,9 @@ Basics:[
   {id:'survive',spr:'b28',name:'Stay alive',body:'<p>Watch three things: Entropy, Health, and energy. Running out of any of them can end your run.</p><p>If a fight is going badly, break away early. Gravity, distance, and a shield can save a planet that a brave last stand cannot.</p>'}]}],
 Resources:[
  {id:'minerals',spr:'res:minerals',name:'Minerals',body:'<p>Minerals are your main building material, shown in cyan at the top left.</p><p><b>Where they come from:</b> Extractors dig them from your planet, mining drones gather them from asteroids and loose shards, and destroyed enemies drop shards you can collect.</p><p><b>What they pay for:</b> buildings, research, upgrades, and rockets. Your shield also feeds on minerals while it protects you, and an Electrolyser can turn minerals into gas.</p><p><b>Running out:</b> you cannot build, research, or upgrade, and your shield fades. Keep an Extractor running and send mining drones to nearby asteroids.</p>'},
- {id:'gas',spr:'res:gas',name:'Gas',body:'<p>Gas is a spendable resource shown in green at the top left. It fuels Thrusters and pays for buildings, research, upgrades, rocket and satellite launches, Laser fire, and Mass Converter growth. Entropy is separate and rises with time.</p><p><b>Sources:</b> Gas Condenser gathers it (x2 inside the Mars-Jupiter belt, where your gas number turns yellow), Electrolyser converts minerals to gas anywhere, and destroyed enemies drop gas shards.</p><p><b>Running out:</b> Thrusters cannot push, Laser cannot fire, and Mass growth stops — never spend your last gas far from home.</p><p><b>Exact costs:</b> Rocket 15 gas, Satellite 10 gas, Thruster 1.05 gas/s at 100% (1.575/s at 150%), Mass Converter 0.45 gas/s.</p>'},
+ {id:'gas',spr:'res:gas',name:'Gas',body:'<p>Gas is a spendable resource shown in green at the top left. You burn it to move and fire the Laser, and spend it on buildings, research, upgrades, and rocket and satellite launches. Entropy is separate and rises with time.</p><p><b>Sources:</b> Gas Condenser gathers it (x2 inside the Mars-Jupiter belt, where your gas number turns yellow), Electrolyser converts minerals to gas anywhere, and destroyed enemies drop gas shards.</p><p><b>Running out:</b> Thrusters cannot push and Laser cannot fire — never spend your last gas far from home.</p><p><b>Exact costs:</b> Rocket 15 gas, Satellite 10 gas, Thruster 1.05 gas/s at 100% (1.575/s at 150%).</p>'},
  {id:'energy',spr:'res:energy',name:'Energy',body:'<p>Energy is made and used every second, shown in yellow as a rate per second. It is not stored by itself: every second, your buildings make energy and use energy.</p><p><b>Where it comes from:</b> Wind Turbines, Solar Panels (much stronger near the sun), and Geothermal Plants.</p><p><b>What it pays for:</b> running almost every building on your planet and moon.</p><p><b>Running short:</b> every building runs at the same percent, shown in red under the rate: at 50 percent an Extractor digs +1.4 minerals/s instead of +2.8 minerals/s. While Battery capacity covers the short energy fully, the red deficit stays visible, yellow -0% compensated shows under it (no slowdown), and the capacity count drains at the rate beside it. Once capacity is empty or too low, the percent turns red and buildings slow. Spare energy refills capacity. Build Turbines before hungry buildings.</p>'},
- {id:'capacity',spr:'res:capacity',name:'Capacity',body:'<p>Capacity is stored energy saved by Batteries, shown beside your energy rate once Energy Storage is researched or a Battery is built. It covers short energy automatically until empty (red deficit stays visible, yellow -0% compensated, charge drain rate shown beside the count), launches rockets, and fuels emergency thruster overdrive. Empty capacity blocks rockets and overdrive.</p><p><b>Exact values:</b> measured in mAs. Battery holds 5,000 mAs (4,000 on moon); Ultra Battery holds 12,000 mAs (9,600 on moon). Rocket launch spends 700 mAs. Overdrive past 100% drains up to 500 mAs/s per Thruster at 150%.</p>'}],
+ {id:'capacity',spr:'res:capacity',name:'Capacity',body:'<p>Capacity is stored energy saved by Batteries, shown beside your energy rate once Energy Storage is researched or a Battery is built. It covers short energy automatically until empty (red deficit stays visible, yellow -0% compensated, charge drain rate shown beside the count), launches rockets, and runs emergency thruster overdrive. Empty capacity blocks rockets and overdrive.</p><p><b>Exact values:</b> measured in mAs. Battery holds 5,000 mAs (4,000 on moon); Ultra Battery holds 12,000 mAs (9,600 on moon). Rocket launch spends 700 mAs. Overdrive past 100% drains up to 500 mAs/s per Thruster at 150%.</p>'}],
 Combat:[
  {id:'kinetic',spr:'b10',name:'Kinetic Turret',bld:10,body:'<p>Your first hand-aimed weapon. It fires steady shots where you point, so your aim decides the fight.</p><p class=meta>Cost: 125 minerals. Uses 10 energy per second. Needs the Turrets research.</p><p>Later you upgrade it, and that is a real choice: Twin Turret for much faster hand-aimed fire, or Defense Turret for automatic protection. You pick one for your whole planet, and the choice is permanent. Tap either upgrade below to compare them before you commit.</p>'},
  {id:'twin',spr:'b11',name:'Twin Turret',bld:11,body:'<p>The Twin Turret fires much faster than the Kinetic Turret, still exactly where you point. Pick it if you like aiming your own shots and want raw damage.</p><p class=meta>Upgrade cost: 790 minerals and 75 gas. Building more costs 175 minerals and 50 gas. Uses 20 energy per second.</p><p>Choosing Twin means giving up the Defense Turret. The fork is permanent, so decide by how you play: Twin rewards good aim, Defense protects you while you are busy.</p>'},
@@ -3237,7 +3237,7 @@ const HELP_CRITICAL={
  aim:'Turrets fire where you point.',
  survive:'Watch Entropy, Health, and energy, and break away from bad fights early.',
  minerals:'Minerals pay for buildings, research, upgrades, rockets, and Shield protection.',
- gas:'Gas fuels thrust and pays for buildings, research, upgrades, launches, laser fire, and Mass.',
+ gas:'You burn gas to move and fire the laser, and spend it on buildings, research, upgrades, and launches.',
  capacity:'Battery stores spare energy for shortages, rocket launches, and thruster overdrive. Covering a shortage shows red deficit, yellow -0% compensated, draining charge.',
  kinetic:'Your first hand-aimed weapon; its upgrade fork is permanent.',
  twin:'Fast hand-aimed fire; picking Twin permanently gives up Defense.',
@@ -3269,7 +3269,7 @@ const HELP_BLD_DESC={
  2:'Digs a steady stream of minerals from your planet that never runs dry.',
  3:'Upgraded mineral digger for big economies. High energy draw, so expand Turbines alongside it.',
  4:'Gathers gas from space; doubles output inside the Mars-Jupiter gas belt (yellow gas number).',
- 5:'Uses gas and energy to add planet Mass, open building slots, and slowly repair Health.',
+ 5:'Uses energy only, no gas, to add planet Mass, open building slots, and slowly repair Health.',
  6:'Faster Mass Converter for larger planets pushing toward more building slots and repairs.',
  7:'Generates energy from wind. Cheap, simple starter energy source.',
  8:'Stronger wind generator for growing planets using more energy.',
@@ -3427,9 +3427,10 @@ const CHANGELOG_ERAS=[
   'New arsenal: fighter and mining drones, satellites that extend your field of view, Defense Turret interception, guided rockets, shield generator, and the Kinetic Twin / Defense upgrade fork.',
   'Landing and liftoff became a process: settling onto a surface, thruster alignment, and a charged liftoff, with soft/hard landing signals.',
   'Help with clickable building/research guides, Records with 21 achievements, Settings for sound and music, and a two-phase exploration/war soundtrack.']],
- ['beta2','Beta 2','Beta 2 \u00b7 27\u201330 Dec 2026',[
+ ['beta2','Beta 2','Beta 2 \u00b7 27\u201331 Dec 2026',[
+   'Mass Converter no longer consumes gas: growing and healing use energy only. Thruster burn is 1.05 gas/s at full thrust.',
    'Entropy, Mass and Health words are coloured like their bars in tutorial, Help and descriptions, no icons; Mass and Entropy bar labels stay white. Collector wording everywhere: gathers star energy near a star to reverse Entropy.',
-   'Entropy rises: the red bar now fills with time and full Entropy destroys your planet. Collector: Gathers star energy near a star to reverse Entropy; orange order drops lower it. Gas pays for buildings, research, upgrades, launches, thrust, laser and Mass.',
+   'Entropy rises: the red bar now fills with time and full Entropy destroys your planet. Collector: Gathers star energy near a star to reverse Entropy; orange order drops lower it. Gas pays for buildings, research, upgrades, launches, thrust and laser. Mass Converter uses energy only, no gas.',
    'Energy: all buildings share energy and run at one percent when short; Battery capacity covers short energy until empty — red deficit stays visible with yellow -0% compensated while charge drains — and spare energy refills it. Capacity also pays rocket launches and thruster overdrive.',
    'Thrusters now work like the original: drag in the Thrusters panel to set direction and thrust, release, and your planet keeps thrusting even with the panel closed. To stop, open the panel and drag back into the centre ring \u2014 tapping the centre resets thrust to zero at once. Thrust still burns gas the whole time, so do not forget a burn running.',
    'Destroyed planets now drop orange fuel shards as well as minerals and gas: the wreck splits into up to 12 mineral, 8 gas and 4 fuel drops, the fuel taken from what the victim had left (at most 5 minutes). Fly over a fuel drop, pull it in with a Magnet, it fills your tank up to capacity. Mining drones ignore fuel shards.',
@@ -4262,7 +4263,7 @@ me.min+=(1+mineralRateEff(me))*dt;shieldTick(me,dt); // shield upkeep 4 mineral/
 let belt=Math.abs(starDist(me.x,me.y)-(SIR.active?13950:BELT_R))<(SIR.active?6000:BELT_W)/2;
 me.gas+=gasRateEff(me,belt)*dt; // condenser payload 1.05 base/2.1 belt
 {let en=counts(me,32);if(en&&me.tech.has(19)){let conv=Math.min(en*allocEff(me,[32])*dt,me.min/2);me.min-=conv*2;me.gas+=conv*1.5;me.elecOn=conv>0}} // electrolyser 1.5 gas/s per 2 minerals/s, between condenser 1.05 and belt 2.1
-if(me.hp>0&&!dead&&(counts(me,5)||counts(me,6))&&me.gas>0){let _ce=allocEff(me,[5,6]);me.gas=Math.max(0,me.gas-dt*.45*_ce);let _heal=dt*(counts(me,6)?22:15)*_ce;me.hp=Math.min(me.maxhp,me.hp+_heal);if(myMoon&&!myMoon.dead)myMoon.hp=Math.min(750,(myMoon.hp??750)+_heal);me.mass=Math.min(271854,(me.mass||15626)+dt*converterMassEff(me));syncSlots(me)} // vanilla converter 320 mass/s, quantum 416/s
+if(me.hp>0&&!dead&&(counts(me,5)||counts(me,6))){let _ce=allocEff(me,[5,6]);let _heal=dt*(counts(me,6)?22:15)*_ce;me.hp=Math.min(me.maxhp,me.hp+_heal);if(myMoon&&!myMoon.dead)myMoon.hp=Math.min(750,(myMoon.hp??750)+_heal);me.mass=Math.min(271854,(me.mass||15626)+dt*converterMassEff(me));syncSlots(me)} // vanilla converter 320 mass/s, quantum 416/s
 fuelEndAt-=(fuelDrain(me)-1)*dt*1000;if(counts(me,18)&&me.tech.has(16)){let gain=collectorFactorEff(me)*dt*collectorGain(starDist(me.x,me.y)/(SIR.active?SIR.scale:1));if(gain>0){fuelEndAt=Math.min(performance.now()+fuelCap(me)/fuelDrain(me)*1000,fuelEndAt+gain/fuelDrain(me)*1000);lastFuelShown=Infinity}}
 if(upgradeFrom){let _ue=allocEff(me,[upgradeFrom]);if(_ue<1)upgradeEndAt+=dt*1000*(1-Math.max(0,_ue));upgradeProg=Math.max(0,Math.min(1,1-(upgradeEndAt-now)/40000));let ur=document.getElementById('upgClipRect');if(ur)ur.setAttribute('width',upgradeProg*96);let utm=document.getElementById('upgTime');if(utm)utm.textContent=Math.ceil(Math.max(0,upgradeEndAt-now)/1000)+'s'}
 if(researchId){let _re=allocEff(me,[1]);researchProg=Math.min(1,researchProg+dt*Math.max(0,_re)/(researchDur||45));if(_re<1)researchEndAt+=dt*1000*(1-Math.max(0,_re))} // eff=0 pauses, never Infinity
@@ -4335,7 +4336,7 @@ let bmove=[0,0];if(b.landed&&!SIR.active){let _bd=SOLAR_BODIES.find(z=>z.name===
 else if(LOW&&((_physTick+bi)%4!==0)&&b._bmoveCache)bmove=b._bmoveCache; /* fix217 low perf bot brain 15Hz staggered, cached thrust between decisions */
 else{let _bdt=LOW?dt*4:dt;bmove=botBattleTick(b,_bdt,be,_botTargets);if(SIR.active)bmove=sirBotMove(b,_bdt);if(LOW)b._bmoveCache=bmove}{let _mm=Math.hypot(bmove[0],bmove[1]);if(_mm>0&&counts(b,17)&&b.gas>0){b.thrX=bmove[0]/_mm;b.thrY=bmove[1]/_mm}else{b.thrX=0;b.thrY=0}} /* fix144 local/sandbox bot flame dir */ // shared list, tick skips self (was filter alloc per bot per step)
 applyKick(b,dt);verlet(b,dt,bmove[0],bmove[1],MOMENTUM_INERTIA);let bd=Math.hypot(b.x,b.y);if(sunTouch(b))b.hp=0;else if(bd>farR())b.hp=Math.max(0,b.hp-dt*farDps(bd));
-if(b.hp>0&&(counts(b,5)||counts(b,6))&&b.gas>0){let _ce=allocEff(b,[5,6]);b.gas=Math.max(0,b.gas-dt*.45*_ce);b.hp=Math.min(b.maxhp,b.hp+dt*(counts(b,6)?22:15)*_ce);b.mass=Math.min(271854,(b.mass||15626)+dt*converterMassEff(b));syncSlots(b)}
+if(b.hp>0&&(counts(b,5)||counts(b,6))){let _ce=allocEff(b,[5,6]);b.hp=Math.min(b.maxhp,b.hp+dt*(counts(b,6)?22:15)*_ce);b.mass=Math.min(271854,(b.mass||15626)+dt*converterMassEff(b));syncSlots(b)}
 if(b.hp<=0||b.fuel<=0){spawnDeathDrops(b); /* fix231 bot death (bot-killed, fuel, sun, far) drops 12/8/4 locally, Solar + local Sirius */creditDeath(b,sunTouch(b)?'sun':bd>farR()?'far':b.fuel<=0&&b.hp>0?'fuel':(b._lastSrc==='asteroid'?'crash':'direct'));if(sunTouch(b))sunCrashFx(b);let _bt=b.team,_br=b.role;let sp=pickSpawn([me,b,...bots.filter(q=>q!==b)],(Math.random()*12)|0,Math.random()*6.283);let nb=newPlanet(b.name,sp.angle,sp.radius,true); /* fix186 b = death spot obstacle */nb.fuel=1800;nb.team=_bt;Object.assign(b,nb);b.battleScore=0;b.discScore=0;b.disc=new Set();b.moonSlots=[];b.moonAng=undefined;b.moonHp=undefined;b.upgraded=new Set();b.upgChoice={};b.labUp=new Set();b.shieldOn=false;b.landed=null;b.aimAng=null;b.aimPoint=null;b._tags={};b._killCredited=false;b._hpCeil=undefined;b.satLife=[];b.mineDrones=[];b.fightDrones=[];b.batteryCharge=0;b.score=scoreOf(b,false); /* fix187 bot respawn clean: Object.assign fresh planet retained battle/disc score, moon buildings, upgrades (score/mass/buildings not cleared) */ b.role=_br;if(SIR.active)sirHomePlace(b,_bt);if(mode==='sandbox')sandboxBotMax(b,bots.indexOf(b))} // sandbox respawn restores maxed bot, never weak fresh planet
 b.score=scoreOf(b,false);if(!SIR.active&&bd<SUN_R+420){let a=Math.atan2(b.y,b.x);b.vx+=-Math.sin(a)*dt*3;b.vy+=Math.cos(a)*dt*3}});
 remotes.forEach(p=>{applyKick(p,dt);verlet(p,dt,0,0,MOMENTUM_INERTIA);if(p.tx!==undefined){p.tx+=p.vx*dt;p.ty+=p.vy*dt;let k=1-Math.exp(-6*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}});
@@ -5463,7 +5464,7 @@ function netNow(){try{return energyCap(me)-energyUse(me)}catch(e){return 0}}
 function allocNow(){try{return typeof energyAlloc==='function'?energyAlloc(me,1):null}catch(e){return null}}
 function effPctReal(){var a=allocNow();if(a)return Math.max(0,Math.min(100,Math.round(a.weighted*100)));try{var u=energyUse(me);return u>0?Math.max(0,Math.min(100,Math.round(energyCap(me)/u*100))):100}catch(e){return 100}}
 function emptySlotCount(){try{return me&&me.slots?me.slots.filter(function(x){return !x}).length:0}catch(e){return 0}}
-function slotWaitInfo(){try{if(!me||emptySlotCount()>0)return null;var spots=earthSlotCount(me),thr=SLOT_MASS[spots-4];if(thr===undefined)return null;var need=Math.max(0,thr-(me.mass||0)),mr=converterMassEff(me);return{spots:spots,next:spots+1,need:need,eta:(me.gas||0)<=0.01?'needs gas':(mr>0?Math.ceil(need/mr)+'s':'needs energy')}}catch(e){return null}} /* fix292 full-spot build beats name the wait instead of assuming players know */
+function slotWaitInfo(){try{if(!me||emptySlotCount()>0)return null;var spots=earthSlotCount(me),thr=SLOT_MASS[spots-4];if(thr===undefined)return null;var need=Math.max(0,thr-(me.mass||0)),mr=converterMassEff(me);return{spots:spots,next:spots+1,need:need,eta:(mr>0?Math.ceil(need/mr)+'s':'needs energy')}}catch(e){return null}} /* fix292 full-spot build beats name the wait instead of assuming players know */
 function slotWaitTxt(name){var w=slotWaitInfo();return w?'All '+w.spots+' slots full. Wait for the '+w.next+(['th','st','nd','rd'][(w.next%100>10&&w.next%100<14)?0:(w.next%10<4?w.next%10:0)]||'th')+' slot'+' ('+w.eta+') or <b>Destroy</b> one.':null} /* fix296 Gemini dialogue: short slot-wait, ETA kept */
 function _demoTurRf(){try{var slot=me.slots.findIndex(function(id){return id===7||id===8||id===9});if(slot<0)return 6;return demolishRefund(me.slots[slot],slot)[0]}catch(e){return 6}} /* fix296 dynamic refund: Super id8 cost50 refund12, Wind id7 cost25 refund6 */
 function _rebuildTier(){try{return me.upgraded&&me.upgraded.has(7)?8:7}catch(e){return 7}}
@@ -5503,11 +5504,11 @@ var STEPS=[ /* fix296 Gemini dialogue rewrite: cause-effect continuity, why befo
  {id:'4',obs:0,demolish:1,doneTxt:'Extractor removed, full refund received',done:function(){return L.demolish&&L.fullRefund},ring:destroyTarget,txt:function(){return 'Drag one Extractor to <b>Destroy</b>. Full refund now; normally a quarter.'}},
  {id:'5',obs:0,min:50,doneTxt:'Research Lab built',done:function(){return L.lab},ring:function(){return buildTarget('Tech',1)},txt:function(){return navText('build','Tech','Build <b>Research Lab</b> to unlock new buildings.')}},
  {id:'6',obs:0,min:50,techId:1,doneTxt:'Mass Converter unlocked',done:function(){return L.massRes},ring:function(){return resTarget(1)},txt:function(){return researching(1)?'Unlocking Mass Converter… Wait for the timer.':navText('res',null,'<b class=massc>Mass</b> is planet size. More Mass opens building slots and raises <b class=hpc>Health</b> capacity. Start <b>Mass Conversion</b>.')}},
- {id:'8a',obs:0,min:75,doneTxt:'Mass Converter built, adds Mass',done:function(){return L.converter},ring:function(){return buildTarget('Resources',5)},txt:function(){return navText('build','Resources','Build <b>Mass Converter</b> to grow your planet. It burns 0.45 [gas]/s and uses energy.')}},
+ {id:'7',obs:0,min:75,techId:2,doneTxt:'Gas Condenser unlocked',done:function(){return L.gasRes},ring:function(){return resTarget(2)},txt:function(){return researching(2)?'Unlocking Gas Condenser… Wait for the timer.':navText('res',null,'You burn gas to move, and spend it on later buildings and research. Start <b>Gas Condensation</b>.')}},
+ {id:'8a',obs:0,min:75,doneTxt:'Mass Converter built, adds Mass',done:function(){return L.converter},ring:function(){return buildTarget('Resources',5)},txt:function(){return navText('build','Resources','Build <b>Mass Converter</b> to grow your planet. It uses energy only, no gas.')}},
  {id:'8b',obs:1,ring:function(){var c=document.getElementById('converter');return c&&getComputedStyle(c).display!=='none'?c:null},txt:function(){return 'Watch <b class=massc>Mass</b> grow: up to 15 building slots, more <b class=hpc>Health</b> capacity. Keep <span class=hpc>Health</span> up.'}},
- {id:'7',obs:0,min:75,techId:2,doneTxt:'Gas Condenser unlocked',done:function(){return L.gasRes},ring:function(){return resTarget(2)},txt:function(){return researching(2)?'Unlocking Gas Condenser… Wait for the timer.':navText('res',null,'Gas fuels thrust and pays for later work, including <b class=massc>Mass</b> growth. Start <b>Gas Condensation</b>.')}},
  {id:'9a',obs:0,min:75,doneTxt:'Gas Condenser built, makes [gas] gas',done:function(){return L.condenser},ring:function(){return buildTarget('Resources',4)},txt:function(){return navText('build','Resources','Build <b>Gas Condenser</b> to gather [gas] gas.')}},
- {id:'9b',obs:1,ring:function(){return document.getElementById('gasWrap')},txt:function(){return 'Gas fuels thrust and pays for buildings, research, upgrades, launches, laser, and <b class=massc>Mass</b>.'}},
+ {id:'9b',obs:1,ring:function(){return document.getElementById('gasWrap')},txt:function(){return 'You burn gas to move and fire the laser. You also spend gas on buildings, research, upgrades, and launches.'}},
  {id:'10b',obs:0,massWait:1,doneTxt:'6th slot is open',done:function(){return typeof me!=='undefined'&&!!me&&me.slots.length>=6},ring:function(){var c=document.getElementById('converter');return c&&getComputedStyle(c).display!=='none'?c:null},txt:function(){return netNow()<0?'Short energy slows every building. Wait for <b class=massc>Mass</b> to open the 6th slot.':'Wait for <b class=massc>Mass</b> to open the 6th slot.'}},
  {id:'10c',obs:0,min:25,doneTxt:'Turbine built, energy is fixed',done:function(){return L.turbine2&&netNow()>=-0.5},ring:function(){return buildTarget('Energy',7)},txt:function(){return navText('build','Energy',L.turbine2?'Still short. Build another <b>Turbine</b>.':'6th slot open. Build <b>Turbine</b> to fix energy.')}},
  {id:'11',obs:0,min:225,doneTxt:'Turbines boosted',done:function(){return L.upgrade},ring:function(){
@@ -5597,8 +5598,7 @@ function waitHtml(s){
  if(s.capWait){var _ch=Math.floor(me.batteryCharge||0);if(_ch<s.capWait){var _nr=netNow();parts.push(_ch+'/'+s.capWait+' mAs ('+(_nr>0?Math.ceil((s.capWait-_ch)/_nr)+'s':'needs spare energy')+')')}}
  if(s.massWait&&me.slots.length<6){
   var need=Math.max(0,22799-(me.mass||0)),mr=converterMassEff(me);
-  if((me.gas||0)<=0.01)parts.push('needs gas');
-  else parts.push(mr>0?'6th slot in '+Math.ceil(need/mr)+'s':'needs energy');
+  parts.push(mr>0?'6th slot in '+Math.ceil(need/mr)+'s':'needs energy');
  }
  return fmt(parts.join(' · '));
 }
@@ -5609,19 +5609,19 @@ function _bgOf(el){var n=el;while(n&&n!==document.body){var c=_rgbOf(getComputed
 function _lum(c){var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2])}
 function _cr(a,b){var x=_lum(a),y=_lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
 var HALO_CANDS=[['#35c759',[53,199,89]],['#59d7f2',[89,215,242]],['#ffe45e',[255,228,94]],['#ff9f43',[255,159,67]],['#ff6b9d',[255,107,157]],['#ffffff',[255,255,255]],['#102a6b',[16,42,107]],['#111111',[17,17,17]],['#0b6e2f',[11,110,47]]];
-function adaptHalo(el){
+function adaptHalo(el,rect){ /* fix312 rect = exact canvas building slot (demolish beats): halo rings the Extractor/Turbine itself, not planet centre/Lab */
  var halo=document.getElementById('tutHalo');if(!halo)return;
- if(!el){halo.style.display='none';window.__tutHaloInfo=null;return}
- var r=el.getBoundingClientRect();
- if(r.width<2||r.height<2||getComputedStyle(el).display==='none'){halo.style.display='none';window.__tutHaloInfo=null;return}
- var cs=getComputedStyle(el),minD=Math.min(r.width,r.height);
+ if(!el&&!rect){halo.style.display='none';window.__tutHaloInfo=null;return}
+ var r=rect||el.getBoundingClientRect();
+ if(r.width<2||r.height<2||(el&&getComputedStyle(el).display==='none')){halo.style.display='none';window.__tutHaloInfo=null;return}
+ var cs=el?getComputedStyle(el):{borderTopLeftRadius:'25%'},minD=Math.min(r.width,r.height);
  var pad=Math.max(3,Math.min(8,minD*0.09));
  var stroke=minD<26?2:(minD<70?3:4);
  var rad=parseFloat(cs.borderTopLeftRadius)||0;
  if(/%$/.test(cs.borderTopLeftRadius))rad=minD*parseFloat(cs.borderTopLeftRadius)/100;
  rad=Math.min(rad+pad,(minD/2)+pad);
  if(r.height<30&&r.width>r.height*3)rad=r.height/2+pad; /* wide bar/HUD pill */
- var bg=_bgOf(el),sur=_bgOf(el.parentElement||el);
+ var bg=el?_bgOf(el):[16,20,28],sur=el?_bgOf(el.parentElement||el):[16,20,28];
  var best=HALO_CANDS[0],bestScore=-1,bestCr=0;
  HALO_CANDS.forEach(function(c){var score=_cr(c[1],bg)*Math.min(1,_cr(c[1],sur)/2.5);if(score>bestScore){bestScore=score;best=c;bestCr=_cr(c[1],bg)}});
  var x=r.left-pad,y=r.top-pad,w=r.width+pad*2,h=r.height+pad*2;
@@ -5636,7 +5636,7 @@ function adaptHalo(el){
   c.style.left=p[0]===null?'auto':p[0]+'px';c.style.right=p[0]===null?off+'px':'auto';
   c.style.top=p[1]===null?'auto':p[1]+'px';c.style.bottom=p[1]===null?off+'px':'auto';
  });
- window.__tutHaloInfo={target:el.id||el.getAttribute('data-b')||el.getAttribute('data-t')||el.getAttribute('data-cat')||el.className||el.tagName,
+ window.__tutHaloInfo={target:el?(el.id||el.getAttribute('data-b')||el.getAttribute('data-t')||el.getAttribute('data-cat')||el.className||el.tagName):'canvasSlot',
   targetRect:{x:+r.left.toFixed(1),y:+r.top.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)},
   haloRect:{x:+x.toFixed(1),y:+y.toFixed(1),w:+w.toFixed(1),h:+h.toFixed(1)},
   pad:+pad.toFixed(1),stroke:stroke,radius:+rad.toFixed(1),bracket:+L.toFixed(1),
@@ -5646,6 +5646,16 @@ function planetRect(){ /* fix307 own-planet screen rect: demolish beats have no 
  try{if(typeof me==='undefined'||!me||typeof cam==='undefined')return null;
   var sx=((me.rx??me.x)-cam.x)*cam.z+innerWidth/2,sy=((me.ry??me.y)-cam.y)*cam.z+innerHeight/2,pr=planetRadius(me)*cam.z+10; /* +10 slot ring around surface */
   return{left:sx-pr,top:sy-pr,right:sx+pr,bottom:sy+pr,width:pr*2,height:pr*2};
+ }catch(e){return null}
+}
+function slotScreenRect(ids){ /* fix312 exact demolish target: screen rect of the actual Extractor (beat4, id2 only per guard) / Turbine (13c, ids7-9) slot via slotGeom render coords; label+arrow+halo all use this, never planet centre */
+ try{if(typeof me==='undefined'||!me||!me.slots||typeof cam==='undefined'||typeof slotGeom!=='function')return null;
+  var slot=me.slots.findIndex(function(id){return ids.includes(id)});if(slot<0)return null;
+  var g=slotGeom(me,slot,true);
+  var sx=(g.x-cam.x)*cam.z+innerWidth/2,sy=(g.y-cam.y)*cam.z+innerHeight/2;
+  var sz=Math.max(30,slotSize(me)*cam.z*1.7);
+  window.__tutSlotTarget={slot:slot,id:me.slots[slot],x:+sx.toFixed(1),y:+sy.toFixed(1),size:+sz.toFixed(1)};
+  return{left:sx-sz/2,top:sy-sz/2,right:sx+sz/2,bottom:sy+sz/2,width:sz,height:sz};
  }catch(e){return null}
 }
 function placePointer(tg,html,anchorCard,anchorRect){
@@ -5680,6 +5690,9 @@ function placePointer(tg,html,anchorCard,anchorRect){
   cands.push({x:r.right-pw,y:r.bottom+gap,side:'below'});
   [-1,-0.75,-0.4,0.4,0.75,1].forEach(function(f){cands.push({x:cx-pw/2+f*pw,y:r.top-ph-gap,side:'above'});cands.push({x:cx-pw/2+f*pw,y:r.bottom+gap,side:'below'})});
   [-1.1,-0.6,0.6,1.1].forEach(function(f){cands.push({x:r.left-pw-gap,y:cy-ph/2+f*ph,side:'left'});cands.push({x:r.right+gap,y:cy-ph/2+f*ph,side:'right'})});
+  [0,50,110,180].forEach(function(d){ /* fix312 exact-arrow aligned pockets at several distances: arrow tip lands on target centre, never clamped to label edge */
+   cands.push({x:cx-pw/2,y:r.top-ph-gap-d,side:'above'});cands.push({x:cx-pw/2,y:r.bottom+gap+d,side:'below'});
+   cands.push({x:r.left-pw-gap-d,y:cy-ph/2,side:'left'});cands.push({x:r.right+gap+d,y:cy-ph/2,side:'right'});});
  }else if(anchorCard&&cR.width>1){
   cands.push({x:cR.right-pw-60,y:cR.top-ph-12,side:'above'});
   cands.push({x:cR.left,y:cR.top-ph-12,side:'above'});
@@ -5711,7 +5724,8 @@ function placePointer(tg,html,anchorCard,anchorRect){
  pt.style.left=best.x+'px';pt.style.top=best.y+'px';
  window.__tutPointerInfo={x:+best.x.toFixed(1),y:+best.y.toFixed(1),w:pw,h:ph,side:best.side,score:Math.round(bestScore),
   arrowDx:r?+(((r.left+r.width/2)-best.x)-parseFloat(pt.style.getPropertyValue('--arrowX'))).toFixed(1):null,
-  arrowDy:r?+(((r.top+r.height/2)-best.y)-parseFloat(pt.style.getPropertyValue('--arrowY'))).toFixed(1):null};
+  arrowDy:r?+(((r.top+r.height/2)-best.y)-parseFloat(pt.style.getPropertyValue('--arrowY'))).toFixed(1):null,
+  targetCx:r?+(r.left+r.width/2).toFixed(1):null,targetCy:r?+(r.top+r.height/2).toFixed(1):null};
 }
 function update(){
  var lob=document.getElementById('lobby');
@@ -5733,13 +5747,14 @@ function update(){
  try{ringEl=(!s.obs&&doneAll)?nx:s.ring()}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){if(e!==ringEl)e.classList.remove('tutRing')});
  if(ringEl&&!ringEl.classList.contains('tutRing'))ringEl.classList.add('tutRing');
- try{adaptHalo(ringEl)}catch(e){}
+ var slotR=(!ringEl&&(cur().id==='4'||cur().id==='13c'))?slotScreenRect(cur().id==='4'?[2]:[7,8,9]):null; /* fix312 pre-drag demolish: exact building slot; while dragging ringEl=Destroy zone destination */
+ try{adaptHalo(ringEl,slotR)}catch(e){}
  try{
   var body=(!s.obs&&doneAll)
    ?(isLast?OI.full+' Finishing tutorial unlocked chat and Sirius gamemode. Watch <b>Entropy</b>.':(entryDone&&s.doneTxt?OI.full+' Already done: '+fmt(s.doneTxt)+'. Tap <b>Next</b>.':OI.full+' Done. Tap <b>Next</b>.')) /* fix296 earlier-fulfilled keeps teaching clause */
    :fmt(s.txt()); /* fix305 dialogue: final sentence inside 16b, no duplicate append */
   if(!(!s.obs&&doneAll)){var w=waitHtml(s);if(w)body+=' <span style="color:#9fd4ff">'+w+'</span>'}
-  placePointer(ringEl,body,!s.obs&&!ringEl,ringEl?null:planetRect()); /* fix307 no DOM target (demolish pre-drag, hidden converter): anchor label to own planet, arrow to planet centre */
+  placePointer(ringEl,body,!s.obs&&!ringEl&&!slotR,ringEl?null:(slotR||planetRect())); /* fix312 demolish label/arrow anchor exact Extractor/Turbine slot; planet centre only as fallback (hidden converter) */
  }catch(e){}
 }
 function show(n){

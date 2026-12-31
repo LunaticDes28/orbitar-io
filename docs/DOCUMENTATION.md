@@ -23,19 +23,20 @@ chat safety + `privacy.html` (fix222), description stat bars for all
 29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
 single-target action beats in the real Solar economy (fix285-300: 32 beats,
 Battery capacity demo, adaptive contrast pointer, story dialogue, Entropy/
-Collector ending, progress reset V5; finishing unlocks Sirius Assault and
-chat; demolish full-refund once on the tutorial beat, quarter otherwise,
+Collector ending, progress reset V5; finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
 demo Turbine refund 12 / rebuild 50), energy back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
 capacity discharge, uniform slowdown percent; while capacity fully covers
-a shortage the HUD rate reads 0/s with no percent, fix297), mining drones
+a shortage the HUD keeps the red net deficit with yellow -0% compensated
+and the charge drain rate beside capacity, fix309; uncovered shortage
+shows red positive efficiency percent, mining drones
 minerals-only (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
 planet, Collector gathers star energy near a star to reverse Entropy,
 Fuel Collection research renamed Entropy Reversal, orange order drops
 lower Entropy, gas pays for buildings/research/upgrades/launches/thrust/
-laser/Mass), thruster gas 1.5/s at 100% and 2.25/s at 150% (fix301, bots
-0.9706/s), Entropy/Mass/Health words coloured like their bars with no
+laser), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
+0.67942/s), Mass Converter energy only, no gas (fix310), Entropy/Mass/Health words coloured like their bars with no
 icons (fix303). This file was last reconciled against code 2026-12-31 (fix304);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 

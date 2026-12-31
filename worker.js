@@ -1,4 +1,4 @@
-const BUILD='2026-12-31-beta2-fix301';
+const BUILD='2026-12-31-beta2-fix312';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -131,10 +131,9 @@ function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('S
  out.min=Math.max(0,(v.min||0)+(1+mineralRateEffOf(v.slots,v.moonSlots,_alloc))*ea-((countId(v.slots,28)&&v.shieldOn)?4*ea:0));
  out.shieldOn=!!(countId(v.slots,28)&&(v.shieldOn?out.min>0:out.min>=20)); // hysteresis off0/on20, extractor cannot flicker shield
  let belt=_sir?Math.abs(sirStarDist(x,y,_mt0+ea)-13950)<6000/2:Math.abs(Math.hypot(x,y)-BELT_R)<BELT_W/2;
- out.gas=Math.max(0,(v.gas||0)+gasRateEffOf(v.slots,v.moonSlots,belt,_alloc)*ea
-  -((countId(v.slots,5)||countId(v.slots,6))?ea*.05*allocEffOf(_alloc,[5,6]):0));
+ out.gas=Math.max(0,(v.gas||0)+gasRateEffOf(v.slots,v.moonSlots,belt,_alloc)*ea);
  out.hp=hp;
- if(!dead&&(countId(v.slots,5)||countId(v.slots,6))&&out.gas>0){
+ if(!dead&&(countId(v.slots,5)||countId(v.slots,6))){
   out.hp=Math.min(1000+25*Math.max(0,Math.min(15,(out.slots||[]).length)-5),out.hp+ea*((out.slots||[]).includes(6)?22:15)*allocEffOf(_alloc,[5,6])); // converter heal, never resurrects dead
   out.mass=Math.min(271854,(v.mass||15626)+ea*converterMassEffOf(v.slots,_alloc));
   let target=Math.min(MAX_TOTAL_SLOTS,slotLevel(out.mass).slots+Math.min(3,(v.moonSlots||[]).length));
@@ -875,8 +874,7 @@ export class Room{
    botEconomyTick(b,h,eff);b.disc=b.disc||[];for(let bd of this.isSir()?[]:SOLAR_BODIES){if(b.disc.includes(bd.name))continue;let bp=bodyPosOf(bd,now/1000);if(Math.hypot(b.x-bp.x,b.y-bp.y)<1000+(countAt(b.slots,b.moonSlots,15,false)?600:countAt(b.slots,b.moonSlots,15,true)?1200:0)+bd.r){b.disc.push(bd.name);b.discScore=(b.discScore||0)+bd.disc}} // bot discovery parity client
    let belt=this.isSir()?Math.abs(_sd-13950)<6000/2:Math.abs(Math.hypot(b.x,b.y)-BELT_R)<BELT_W/2;
    b.gas+=gasRateEffOf(b.slots,b.moonSlots,belt,_alloc)*h;{let en=countId(b.slots,32);if(en&&b.tech.includes(19)){let conv=Math.min(en*allocEffOf(_alloc,[32])*h,b.min/2);b.min-=conv*2;b.gas+=conv*1.5}}
-   if((countId(b.slots,5)||countId(b.slots,6))&&b.gas>0){
-    b.gas=Math.max(0,b.gas-h*.05*allocEffOf(_alloc,[5,6]));if(b.hp>0)b.hp=Math.min(1000+25*Math.max(0,Math.min(15,(b.slots||[]).length)-5),b.hp+h*(countId(b.slots,6)?22:15)*allocEffOf(_alloc,[5,6])); // heal never resurrects hp<=0
+   if(countId(b.slots,5)||countId(b.slots,6)){if(b.hp>0)b.hp=Math.min(1000+25*Math.max(0,Math.min(15,(b.slots||[]).length)-5),b.hp+h*(countId(b.slots,6)?22:15)*allocEffOf(_alloc,[5,6])); // heal never resurrects hp<=0
     b.mass=Math.min(271854,(b.mass||15626)+h*converterMassEffOf(b.slots,_alloc));
     let target=Math.min(MAX_TOTAL_SLOTS,slotLevel(b.mass).slots+Math.min(3,(b.moonSlots||[]).length));
     while(b.slots.length<target)b.slots.push(0)}
@@ -943,11 +941,11 @@ export class Room{
     else if(dd<520)battleWant=[-ux*.6-uy*.4,-uy*.6+ux*.4];
     else battleWant=null;
     let want=(this.isSir()&&b.stance!=='flee'&&countId(b.slots,17)&&b.gas>0)?null:botNavSlew(b,botNavWant(b,eff,battleWant,b.stance),h); /* fix225 Sirius objective steering overrides nav below: nav thrust+gas drain was double-charging bots (2.2/s vs 0.93/s income, gas empty 57s after Thruster, A3 never captured) */
-    if(want){b.spool=Math.min(1,(b.spool||0)+.55*h);if(b._spoolCapUntilMt&&this.isSir()&&this.sir&&(now-this.sir.t0)/1000<b._spoolCapUntilMt)b.spool=Math.min(b.spool,.4);let wl=Math.hypot(want[0],want[1])||1,power=want[2]||1,od=(b.stance==='sun-escape'&&batteryCountOf(b.slots)&&(b.batteryCharge||0)>0)?1.5:1,ta=thrustAccel(b.x,b.y,countId(b.slots,17),b.mass,this.isSir())*.8*power*od*b.spool;moveX=want[0]/wl*ta;moveY=want[1]/wl*ta;if(od>1)b.batteryCharge=Math.max(0,b.batteryCharge-500*countId(b.slots,17)*b.spool*h);b.gas=Math.max(0,b.gas-h*0.9706*b.spool*power*od)}
+    if(want){b.spool=Math.min(1,(b.spool||0)+.55*h);if(b._spoolCapUntilMt&&this.isSir()&&this.sir&&(now-this.sir.t0)/1000<b._spoolCapUntilMt)b.spool=Math.min(b.spool,.4);let wl=Math.hypot(want[0],want[1])||1,power=want[2]||1,od=(b.stance==='sun-escape'&&batteryCountOf(b.slots)&&(b.batteryCharge||0)>0)?1.5:1,ta=thrustAccel(b.x,b.y,countId(b.slots,17),b.mass,this.isSir())*.8*power*od*b.spool;moveX=want[0]/wl*ta;moveY=want[1]/wl*ta;if(od>1)b.batteryCharge=Math.max(0,b.batteryCharge-500*countId(b.slots,17)*b.spool*h);b.gas=Math.max(0,b.gas-h*0.67942*b.spool*power*od)}
     else b.spool=Math.max(0,(b.spool||0)-.9*h)}
    else{b.stance='truce';b.targetName=null;b.aimAng=null;b.aimPoint=null; // no hittable target: drop lock, barrel idle sway (client)
     let want=(this.isSir()&&countId(b.slots,17)&&b.gas>0)?null:botNavSlew(b,botNavWant(b,eff,null,'truce'),h); /* fix225 same double-drain guard, truce branch */
-    if(want){b.spool=Math.min(1,(b.spool||0)+.55*h);if(b._spoolCapUntilMt&&this.isSir()&&this.sir&&(now-this.sir.t0)/1000<b._spoolCapUntilMt)b.spool=Math.min(b.spool,.4);let wl=Math.hypot(want[0],want[1])||1,power=want[2]||1,od=(b.stance==='sun-escape'&&batteryCountOf(b.slots)&&(b.batteryCharge||0)>0)?1.5:1,ta=thrustAccel(b.x,b.y,countId(b.slots,17),b.mass,this.isSir())*.8*power*od*b.spool;moveX=want[0]/wl*ta;moveY=want[1]/wl*ta;if(od>1)b.batteryCharge=Math.max(0,b.batteryCharge-500*countId(b.slots,17)*b.spool*h);b.gas=Math.max(0,b.gas-h*0.9706*b.spool*power*od)}
+    if(want){b.spool=Math.min(1,(b.spool||0)+.55*h);if(b._spoolCapUntilMt&&this.isSir()&&this.sir&&(now-this.sir.t0)/1000<b._spoolCapUntilMt)b.spool=Math.min(b.spool,.4);let wl=Math.hypot(want[0],want[1])||1,power=want[2]||1,od=(b.stance==='sun-escape'&&batteryCountOf(b.slots)&&(b.batteryCharge||0)>0)?1.5:1,ta=thrustAccel(b.x,b.y,countId(b.slots,17),b.mass,this.isSir())*.8*power*od*b.spool;moveX=want[0]/wl*ta;moveY=want[1]/wl*ta;if(od>1)b.batteryCharge=Math.max(0,b.batteryCharge-500*countId(b.slots,17)*b.spool*h);b.gas=Math.max(0,b.gas-h*0.67942*b.spool*power*od)}
     else b.spool=Math.max(0,(b.spool||0)-.9*h)}
    if(this.isSir()&&b.stance!=='flee'&&countId(b.slots,17)&&b.gas>0){ /* fix152 objective steering overrides battle farm: planet bots actually travel A2/A3 */ // fix137 objective steering requires a real Thruster + gas like the player (was 45% free thrust with none: turbine-only bots landed/took off)
     let tg=this.sirBotTarget(b,now);
@@ -963,7 +961,7 @@ export class Room{
      let dl=Math.hypot(dvx,dvy)||1;b.spool=Math.min(1,(b.spool||0)+.55*h);if(b._spoolCapUntilMt&&_mt<b._spoolCapUntilMt)b.spool=Math.min(b.spool,.4);
      let ta=thrustAccel(_sd,0,countId(b.slots,17),b.mass,true)*.8*b.spool;
      let m=Math.min(ta,dl*1.4);moveX=dvx/dl*m;moveY=dvy/dl*m;
-     b.gas=Math.max(0,b.gas-h*0.9706*b.spool*(ta?m/ta:0))}} /* fix225 scaled drain parity client sirBotMove: flat 1.1/s emptied A3 bots at arrival */
+     b.gas=Math.max(0,b.gas-h*0.67942*b.spool*(ta?m/ta:0))}} /* fix225 scaled drain parity client sirBotMove: flat 1.1/s emptied A3 bots at arrival */
    {let _mm=Math.hypot(moveX,moveY);if(_mm>0&&countId(b.slots,17)&&b.gas>0){b.thrX=moveX/_mm;b.thrY=moveY/_mm}else if((b.spool||0)<=.02||!countId(b.slots,17)||b.gas<=0){b.thrX=0;b.thrY=0}} /* fix148 thr dir persists while spooling down, flame does not flicker off between steering ticks */ /* fix144 bot thrust dir for flame; spool already tracked */
    {let _sepX=0,_sepY=0;for(let q of[...humans,...this.bots.filter(z=>z!==b)]){if(!q||q.hp<=0)continue;let dx=b.x-q.x,dy=b.y-q.y,dd=Math.hypot(dx,dy),rr=radiusOf(b)+radiusOf(q)+110;if(dd>0.01&&dd<rr){let w=(1-dd/rr);_sepX+=dx/dd*w;_sepY+=dy/dd*w}}let _sl=Math.hypot(_sepX,_sepY);if(_sl>0.01&&countId(b.slots,17)&&b.gas>0){let _ta=thrustAccel(this.isSir()?_sd:Math.hypot(b.x,b.y),0,countId(b.slots,17),b.mass,this.isSir())*.9;b.spool=Math.min(1,(b.spool||0)+.55*h);moveX=moveX*.25+_sepX/_sl*_ta*Math.min(1,_sl*1.6);moveY=moveY*.25+_sepY/_sl*_ta*Math.min(1,_sl*1.6);b.thrX=moveX/(Math.hypot(moveX,moveY)||1);b.thrY=moveY/(Math.hypot(moveX,moveY)||1)}} /* fix185 bot separation steering: never bumper-push a landed/near Earth, thrust away inside rr+110 */
    if(b.landed&&!this.isSir()){let _bd=SOLAR_BODIES.find(z=>z.name===b.landed);if(_bd){let _bp=bodyPosOf(_bd,now/1000),_per=240*Math.pow(_bd.orbit/850,1.5),_aa=_bd.phase+6.283185307*((now/1000)/_per);b._landT=(b._landT||0)+h;b.x=_bp.x+(b._landNx||1)*(_bd.r+radiusOf(b));b.y=_bp.y+(b._landNy||0)*(_bd.r+radiusOf(b));b.vx=-Math.sin(_aa)*6.283185307*_bd.orbit/_per;b.vy=Math.cos(_aa)*6.283185307*_bd.orbit/_per;moveX=0;moveY=0;b.spool=0;b.thrX=0;b.thrY=0;b.specialRes=b.specialRes||{};let _have=b.specialRes[_bd.res]||0;b.specialRes[_bd.res]=_have+h*.08*countId(b.slots,33)*(_have<1?.45:1);
