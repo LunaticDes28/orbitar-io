@@ -38,8 +38,9 @@ minerals-only (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
 planet, Collector gathers starlight near a star to reverse Entropy,
 Fuel Collection research renamed Entropy Reversal, orange order drops
-lower Entropy, gas pays for buildings/research/upgrades/launches/thrust/
-laser), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
+lower Entropy; you burn gas for fueling thruster, also burn gas for firing
+Laser, and spend gas on buildings, research, upgrades, and rocket and
+satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter power only, no gas (fix310), Entropy/Mass/Health words coloured like their bars with no
 icons (fix303). This file was last reconciled against code 2026-12-31 (fix304);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.

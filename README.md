@@ -24,8 +24,10 @@ rockets, satellites and drones — and do not fall into the sun.
   Entropy rises (fix300): empty is safe, full destroys the planet; a
   Collector gathers starlight near a star to reverse Entropy, research
   Fuel Collection is now Entropy Reversal, and orange order drops lower
-  Entropy. Gas pays for buildings, research, upgrades, launches, thrust,
-  laser. Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
+  Entropy. You burn gas for fueling thruster. You also burn gas for
+  firing Laser, and spend gas on buildings, research, upgrades, and rocket
+  and satellite launches.
+  Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
   overdrive (fix308; bots 0.67942/s); Mass Converter uses power only, no gas (fix310). Entropy/Mass/Health words are coloured
   like their bars, no icons (fix303). Power is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery

@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix322
+
+- Gas wording connected everywhere current: "You burn gas for fueling
+  thruster. You also burn gas for firing Laser, and spend gas on buildings,
+  research, upgrades, and rocket and satellite launches." Tutorial gas
+  research and gas-observe beats, Help Gas body and critical line, README
+  and DOCUMENTATION use the same paragraph (tutorial research beat keeps
+  the shorter later-buildings/research spend list before Gas Condensation).
+  Wording only, mechanics unchanged. Client + Worker fix322 protocol 9.
+
 ## 2026-12-31-beta2-fix321
 
 - Tutorial Destroy no longer shows an icon before the word (like Build):
