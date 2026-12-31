@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-beta2-fix336
+
+- General icon spacing rule in descriptions, Help and tutorial:
+  an icon before a word sits .36em from the word and .12em from
+  the text before it. Number-plus-icon (100 minerals, 700 charge)
+  sits .12em both sides. Battery charge icon spacing fixed with
+  every other description icon. Thruster overdrive wording now
+  carries the gas unit on both rates (1.05 gas/s at 100% thrust,
+  1.575 gas/s at 150% overdrive) and the thrust table shows
+  0 charge/s at 100%. Client + Worker fix336 protocol 9.
+
 ## 2027-01-01-beta2-fix335
 
 - Docs and achievements stale-wording sweep. Player-facing
