@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix309
+
+- HUD energy states: Battery capacity fully covering a shortage no longer hides the deficit as 0/s with no percent. The raw net deficit stays red, yellow "-0% compensated" shows under it (buildings at full speed, no slowdown), and the charge drain rate shows beside the capacity count. Uncovered or partially covered shortage keeps the remaining red net with a red positive efficiency percent; surplus is normal with no percent. Tutorial capacity-test beats, Help Energy/Capacity, Battery descriptions, in-game changelog, README and DOCUMENTATION wording updated to match. Client only; Worker remains fix301 protocol 9 (build slug fix308).
+
+## 2026-12-31-beta2-fix308
+
+- Gas balance: Thruster burn lowered to 1.05 gas/s at 100% thrust and 1.575 gas/s at 150% overdrive (proportional, spool/power scaled; was 1.5 / 2.25). Bot burn scaled proportionally 0.9706 to 0.67942 gas/s in client and Worker. Mass Converter burn raised to 0.45 gas/s while running (was 0.05), flat across Mass/Quantum tiers and scaled by energy allocation, for player, client bots, Worker bots and Worker human extrapolation. Descriptions, Help Move/Grow/Gas, tutorial converter/thrust beats, Thrusters tooltip, README and DOCUMENTATION updated. Client + Worker fix308 protocol 9.
+
+## 2026-12-31-beta2-fix307
+
+- Tutorial pointer placement: demolish beats (6/28 Extractor, capacity-test Turbine) have no DOM target before dragging because the Destroy zone only appears mid-drag, so the label fell back to a top-left grid corner, covering Public arena / Copy link and sitting far from the Extractor and Destroy. The label now anchors to the player's own planet (arrow to planet centre, clear of planet and slots), grid-corner candidates only apply when truly targetless, and the avoid list covers the full HUD: room bar, resources, system title, FOV/Terminate, chat input, settings/changelog, plus own planet. Wording: "slot 6" is now "6th slot" everywhere player-facing (tutorial wait/done text, wait ETA, dynamic slot-wait ordinal). Client only; Worker remains fix301 protocol 9.
+
 ## 2026-12-31-beta2-fix306
 
 - Tutorial overlay no longer persists over the lobby: leaving a match (menu, sandbox, death or any non-Arena/Solo state) hides the tutorial pointer, halo and counter completely, and rejoining Solar Arena/Solo resumes the same beat with the same counter and target instead of pointing at lobby/fullscreen elements. Tutorial pointer placement now also avoids build category buttons, build cards and research controls (demolish beat pointer covered the Combat category in play). Client only; Worker remains fix301 protocol 9.
