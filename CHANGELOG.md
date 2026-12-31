@@ -9,6 +9,10 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2026-12-31-beta2-fix296
+
+- Tutorial dialogue rewritten as one continuous story (Gemini audit): cause-effect bridges, why before every research name, spare Extractor preview before Destroy, Gas not Fuel, spare energy wording, percent labels stop clean with no building-speed wording, short slot-wait with ETA, wait label no longer echoes the cost. Earlier-fulfilled beats keep their teaching clause (Already done: ...). Capacity demo refund and rebuild cost are dynamic: Super Wind Turbine demolish refunds 12, rebuild costs 50. Final beat sets Sirius, chat and Fuel expectation.
+
 ## 2026-12-31-beta2-fix295
 
 - Resource icons restored next to research-tree cost numbers: the tree background rule `#panel .treeWrap svg` matched every cost icon inside the cards and blew them to 1015x545, clipped invisible by the card; scoped to the direct-child background svg (same for Help tree). Cost number spans no longer squeezed to icon width. Stat-bar Cost/Generation values and Help building-list costs now carry mineral/gas/energy icons, no bare numbers. Build-id meta and window id both fix295.
