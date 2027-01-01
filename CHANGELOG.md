@@ -9,6 +9,22 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix342
+
+- Collector ending split into two tutorial beats, 35 beats total.
+  Beat 34 teaches Super Wind Turbine compensation first: Collector
+  uses 100 power, one Super Wind Turbine makes +100 power, and the
+  beat completes only when net power reaches 0/s, so stored charge
+  covering a shortage does not skip it. Beat 35 adds a cyan dashed
+  suggested trajectory with arrowhead and a dashed reversal ring at
+  the live break-even radius (2946 at full power, pulled closer when
+  power is short, never the 3800 outer range). When Entropy is
+  reversing, the path hides and the ring reads hold inside ring.
+  Tutorial completion key stays V6, so finished players stay
+  unlocked. A saved snapshot at the old final beat lands on the new
+  compensation beat, then the trajectory beat. Client + Worker
+  fix342 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix341
 
 - Tutorial research names take no icon, same rule as descriptions and

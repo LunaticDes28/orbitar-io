@@ -8,13 +8,13 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Orbitar 1.0 first official release,
-  `2027-01-01-v1.0.0-fix340`, protocol 9. Canonical address for now is
+  `2027-01-01-v1.0.0-fix342`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target
-  action beats in the real Solar economy (fix285-319: 34 beats with a
+  action beats in the real Solar economy (fix285-342: 35 beats with a
   Battery charge demo, simple Kinetic Turret battle before Thrusters,
   Collector research/build and a try-collect ending, named icons in every
   beat, adaptive highlight pointer and story dialogue; finishing it
@@ -80,7 +80,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Demolish:** drag a placed building onto the Destroy zone to recycle a
   quarter of its build cost; release elsewhere to keep it. New players get
   a single-target action-beat starting tutorial in the real Solar economy
-  (34 beats, one ring target and one short label per beat; demolish step
+  (35 beats, one ring target and one short label per beat; demolish step
   refunds in full once, normally a quarter; must finish to unlock chat and Sirius
   Assault) covering build order, power shortage/charge, simple Turret
   battle, Thrusters trajectory, and Entropy/Collector at the end. Death

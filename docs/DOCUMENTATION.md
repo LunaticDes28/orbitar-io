@@ -14,12 +14,12 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, home-belt respawn, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix337, Pages and Worker `/health` both fix337
-protocol 9, checked 2027-01-01 09:54 JST. Since fix230: 36 achievements,
+Local CHANGELOG head fix342, Pages and Worker `/health` both fix342
+protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
 29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
-single-target action beats in the real Solar economy (fix285-319: 34 beats,
+single-target action beats in the real Solar economy (fix285-342: 35 beats,
 Battery charge demo, Kinetic Turret battle, Thrusters trajectory,
 Collector research/build + try-collect observe ending, named icons with
 .36em spacing (Build text only), adaptive contrast pointer, story
