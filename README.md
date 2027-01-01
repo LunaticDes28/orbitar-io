@@ -8,18 +8,17 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Orbitar 1.0 first official release,
-  `2027-01-01-v1.0.0-fix344`, protocol 9. Canonical address for now is
+  `2027-01-01-v1.0.0-fix345`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
-  / 41 Help topics (fix273), and the tutorial rebuilt as single-target
+  / 40 Help topics (fix273), and the tutorial rebuilt as single-target
   action beats in the real Solar economy (fix285-342: 35 beats with a
   Battery charge demo, simple Kinetic Turret battle before Thrusters,
   Collector research/build and a try-collect ending, named icons in every
   beat, adaptive highlight pointer and story dialogue; finishing it
-  unlocks chat and Sirius Assault; destroyed during the tutorial, respawn
-  keeps buildings/resources and the same beat — normally death loses them).
+  unlocks chat and Sirius Assault).
   Entropy rises (fix300): empty is safe, full destroys the planet; a
   Collector gathers starlight near a star to reverse Entropy, research
   Entropy Reversal, and orange order drops lower
@@ -58,7 +57,7 @@ rockets, satellites and drones — and do not fall into the sun.
   Crown destroyed wins, otherwise weighted anchor progress (100/200/300)
   decides at 60 minutes. At 45:00 A1/A2/B1/B2 explode and the stars close
   40000→20500 by 48:00, dragging A3/B3 to orbit 7033. No team score, no
-  forward respawn; public fixed 5v5 bots humans extra, Sandbox Assault
+  public fixed 5v5 bots humans extra, Sandbox Assault
   10v10 bots + human, capture/ending server-run. Design history:
   [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md).
 
@@ -83,8 +82,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (35 beats, one ring target and one short label per beat; demolish step
   refunds in full once, normally a quarter; must finish to unlock chat and Sirius
   Assault) covering build order, power shortage/charge, simple Turret
-  battle, Thrusters trajectory, and Entropy/Collector at the end. Death
-  during the tutorial respawns with everything kept; normally it does not.
+  battle, Thrusters trajectory, and Entropy/Collector at the end.
 - **Research:** open Research; some buildings and systems need technology first.
   Upgrades convert every placed building of that type after a 40s job.
 - **Move:** drag in the Thrusters panel to set direction and power, then

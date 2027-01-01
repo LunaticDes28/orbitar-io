@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix345
+
+- How to Play no longer explains respawn. The Sirius Death and respawn
+  topic and the Solar respawn sentence are removed, leaving 40 Help
+  topics. Current README and documentation summaries match. No
+  mechanics change. Client + Worker fix345 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix344
 
 - Tutorial charge test no longer soft-locks on rejoin. The drain watch

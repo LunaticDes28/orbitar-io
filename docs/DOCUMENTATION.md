@@ -13,18 +13,17 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
-extra on top, home-belt respawn, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix344, Pages and Worker `/health` both fix344
+extra on top, no team score (fix133 rules in §2.1).
+Local CHANGELOG head fix345, Pages and Worker `/health` both fix345
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
-29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
+29 buildings / 19 research / 40 Help topics (fix273), tutorial rebuilt as
 single-target action beats in the real Solar economy (fix285-342: 35 beats,
 Battery charge demo, Kinetic Turret battle, Thrusters trajectory,
 Collector research/build + try-collect observe ending, named icons with
 .36em spacing (Build text only), adaptive contrast pointer, story
-dialogue, progress reset V6, tutorial death respawn keeps everything
-(normally death loses it); finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
+dialogue, progress reset V6; finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
 demo Turbine refund 12 / rebuild 50), power back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
 charge discharge, uniform slowdown percent. Stored charge is released to
@@ -84,7 +83,7 @@ Related: [`../README.md`](../README.md) ·
 - **Spawn** is always the home belt 4200-4800 (outside outer anchor 3871,
   below band-1 inner radius 4950). Safe-spawn picker: 300s periapsis at
   least 2300 is a threshold, separation from other Earths decides among
-  safe spawns (fix219). No forward respawn or planet score.
+  safe spawns (fix219). No planet score.
 - **Capture:** Earths only in the ring. Contribution 1x-3x by mass, landed
   x1.5 (landed with Sampler 2.25x, fix213; Sirius Sampler surveys, no
   samples/Engineering), teammates diminishing, cap 4x. Both teams =
@@ -163,7 +162,7 @@ GitHub repo (single source)
 - Projectile bodies: bullets/rockets are physical bodies; damage, knockback
   and FX happen at actual surface contact, never pre-launch estimation.
 - Update pill: when the API reports a newer build, the client offers a
-  cache-busting reload. Respawn never reloads.
+  cache-busting reload.
 
 ### Worker (`worker.js`)
 
@@ -245,9 +244,6 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   every placed building of that type. Building an upgraded tier directly
   costs its normal base price.
 - Demolish refund: 25% (VANILLA structure).
-- Respawn: slots `5 + round((deathSlots-5)/3)` (death 15 → 9), retained mass
-  formula, fixed tech unlocks at death ≥10 slots (Mass+Gas) and ≥13
-  (+Thrusters+Entropy Reversal). Respawn is direct, never via menu.
 
 ## 5. Combat and production costs
 
@@ -354,7 +350,7 @@ provenance comments. Notable overrides:
   geothermal plant, drone behaviour, emergency thruster overdrive.
 - Entity mass/density model, laser pierce threshold, rocket splash.
 - Collector curve/range, maximum Entropy 30→60 min by slots, Health cap by slots.
-- 8 bots, `(bot)` name suffix, respawn unlocks/formula tuning.
+- 8 bots, `(bot)` name suffix, formula tuning.
 
 ### INFERENCE / UNVERIFIED
 
