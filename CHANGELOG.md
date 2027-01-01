@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix341
+
+- Tutorial research names take no icon, same rule as descriptions and
+  Help. Beat 12 printed two charge icons in a row before Charge
+  Storage because the tutorial iconifier matched Charge Storage first
+  and Charge again inside it. Every research name is now protected
+  before tutorial iconifying, research-name icon entries are removed,
+  and overlapping names share one first-mention icon so no beat can
+  double-icon. Client + Worker fix341 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix340 — Orbitar 1.0 first official release
 
 - First official release, frozen from beta2-fix339 content with no
