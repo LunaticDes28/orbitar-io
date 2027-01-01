@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix351
+
+- Floating mineral and gas shards now use vanilla-like flat irregular
+  blob variants: mineral #53ffff, gas #53ff53, no facet, no stroke,
+  six seeded variants per kind with per-shard rotation. Nominal draw
+  sizes stay 15 for amount 20 or less and 30 above 20. HUD and
+  resource icons keep the Orbitar cyan hexagon and green pentagon
+  designs with facets. Magnet stays powerless at range 950. Client +
+  Worker fix351 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix350
 
 - Mineral and gas shards now use the exact HUD resource icon designs:
