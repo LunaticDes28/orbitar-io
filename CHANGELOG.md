@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix346
+
+- Entropy Reversal research now needs Mass Conversion instead of Gas
+  Condensation, in client and Worker. Cost and time unchanged.
+- Changelog eras read Proto, Beta 1, Beta 2, Official in time
+  sequence, Official selected by default, Proto expanded to eight
+  entries.
+- New Terms page. Lobby reference row is Settings, Changelog, Terms,
+  Privacy. Client + Worker fix346 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix345
 
 - How to Play no longer explains respawn. The Sirius Death and respawn

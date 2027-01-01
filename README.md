@@ -8,7 +8,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Orbitar 1.0 first official release,
-  `2027-01-01-v1.0.0-fix345`, protocol 9. Canonical address for now is
+  `2027-01-01-v1.0.0-fix346`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
