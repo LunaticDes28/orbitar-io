@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix348, Pages and Worker `/health` both fix348
+Local CHANGELOG head fix349, Pages and Worker `/health` both fix349
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -34,8 +34,8 @@ shows red negative performance-drop percent (-100% = all performance lost, fix31
 gather minerals (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
 planet, Collector gathers starlight near a star to reverse Entropy,
-Entropy Reversal research, orange order drops
-lower Entropy; you burn gas for fueling thruster, also burn gas for firing
+Entropy Reversal research; destroyed planets drop mineral and gas
+shards only (fix349); you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no
@@ -336,10 +336,9 @@ provenance comments. Notable overrides:
 - Spawn mass 15626, converter 320/s, Quantum 416/s, slot mass thresholds.
 - Camera zoom clamp `[0.017, 0.7]`, drop totals `mass/80` minerals,
   `mass/300` gas (remake uses `mass/240`, fix192), death split up to
-  12 mineral / 8 gas / 4 order drops (fix231: integer amounts, remainder
-  spread +1, each kind sums exactly to its total; order total is the
-  victim's remaining headroom capped at 300s and lowers Entropy, never
-  below empty (fix300);
+  12 mineral shards / 8 gas shards only (fix231 split, fix349 removal
+  of the third drop kind: integer amounts, remainder spread +1, each
+  kind sums exactly to its total;
   shards are client-local, never Worker-synced), Entropy empty at spawn with 30:00 to full,
   far damage 100/s.
 - Buildings have no individual health. Research icons match building designs.

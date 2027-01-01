@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix349
+
+- Destroyed planets now drop mineral and gas shards only, up to
+  12 mineral shards and 8 gas shards with the existing mass/80 and
+  mass/240 totals and split. The orange Entropy/order shard mechanic
+  is removed entirely: no spawn, no collection effect, no sprite, and
+  no current Help, HUD, Official changelog, README or documentation
+  wording claims it. Entropy is reversed by gathering starlight with
+  a Collector near a star, and growing Mass raises Entropy tolerance.
+  Shards stay client-local. Client + Worker fix349 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix348
 
 - Fighter Drones research now needs Lasers and Satellites instead of
