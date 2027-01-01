@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix347
+
+- How to Play research tree compacted so all 19 technologies fit the
+  desktop dialog, with Gravity Manipulation and Electrolysis no longer
+  below the fold. Long prerequisite lines route through column gaps,
+  and both Gravity Manipulation lines visibly end at its card instead
+  of passing behind Optics and Photovoltaics. Small screens scroll
+  down and sideways, as the intro now says.
+- Main research panel keeps a readable scale floor on phone and
+  portrait and scrolls instead of shrinking the tree unreadable.
+  Client + Worker fix347 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix346
 
 - Entropy Reversal research now needs Mass Conversion instead of Gas
