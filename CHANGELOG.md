@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-beta2-fix338
+
+- Gemini full-descriptions audit conversions: Help iconifier now
+  protects every research name (Mass Conversion no longer paints
+  Mass purple inside the name), Gas Condenser name protected,
+  phase progress naming, singular charge
+  everywhere player-facing, satellite vision and launch cost
+  split into separate tables, anchor phases and Sirius band
+  rules as tables, duplicate Help Power topic id split, and
+  building, Help and tutorial wording trimmed to the audit text.
+  Client + Worker fix338 protocol 9.
+
 ## 2027-01-01-beta2-fix337
 
 - Charge icon is battery plus power bolt on every surface.
