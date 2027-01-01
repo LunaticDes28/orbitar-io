@@ -41,7 +41,8 @@ and pentagon designs, and Magnet pulls loose mineral and gas shards
 within range 1000 and uses no power (fix350/fix351/fix352). Solar
 fields are richer (fix352): 865 natural shards with 1.75x bundles
 refilling at 24/s, and 361 asteroids respawning up to 8 every
-2 seconds with normal drop bundles of 12 minerals or 9 gas; you burn gas for fueling thruster, also burn gas for firing
+2 seconds with normal drop bundles of 12 minerals or 9 gas, and
+asteroids render above floating shards where they overlap (fix353); you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Orbitar</title><meta name=build-id content="2027-01-01-v1.0.0-fix352">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Orbitar</title><meta name=build-id content="2027-01-01-v1.0.0-fix353">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -546,7 +546,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2027-01-01-v1.0.0-fix352';
+window.__BUILD_ID__='2027-01-01-v1.0.0-fix353';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -5289,6 +5289,10 @@ let _tc=performance.now()-_tt;window._trajCost=_tc;__prof.traj=__prof.traj*.85+_
    ctx.beginPath();ctx.arc(mp.x,mp.y,m.r+12,-1.57,-1.57+6.29*_cp);ctx.strokeStyle='#ffd83d';ctx.lineWidth=5/cam.z;ctx.stroke()} // progress arc
   if(m.owner===me||Math.hypot(mp.x-me.rx,mp.y-me.ry)<420){text('Moon',mp.x,mp.y-m.r-8/cam.z,10/cam.z,'rgba(255,255,255,.8)')}
   if(m.owner===me||(m.hp??750)<750){let _bw=64,_bh=5;ctx.fillStyle='#333';ctx.fillRect(mp.x-_bw/2,mp.y+m.r+4,_bw,_bh);ctx.fillStyle=m.hp<225?'#e5484d':m.hp<450?'#f5a623':'#35c759';ctx.fillRect(mp.x-_bw/2,mp.y+m.r+4,_bw*Math.max(0,m.hp/750),_bh)}}ctx.restore()}
+/* fix353 shards below asteroids: draw shards first, asteroid bodies cover overlaps */
+for(let s of shards){if(!seenByMe(s.rx,s.ry))continue;
+ if(s._shardVar===undefined){let h=Math.abs(Math.sin(s.x*12.9898+s.y*78.233+(s.amt||0)*37.719+(s.kind==='gas'?19.19:0))*43758.5453)%1;let h2=Math.abs(Math.sin(s.x*26.651+s.y*41.313+(s.amt||0)*17.17+(s.kind==='gas'?7.77:0))*28001.8384)%1;s._shardVar=(h*6)|0;s._shardRot=h2*6.283185307} /* fix351 seeded variant and rotation cached per shard */
+ drawSpr((s.kind==='min'?'shardMin':'shardGas')+s._shardVar,s.rx,s.ry,(s.amt>20?30:15)*(s.shrink||1),s._shardRot)}
 {let vr2=vision(me);for(let a of asteroids){if(!seenByMe(a.rx,a.ry,a.r))continue;let dx=a.rx-me.rx,dy=a.ry-me.ry;
  if(dx*dx+dy*dy>vr2*vr2)continue;drawSpr('ast'+(a.variant??0),a.rx,a.ry,a.r*2.5,a.seed);if(a.massive){ctx.save(); // no red ring: size + HP bar + warning toast distinguish massive
  // subtle flat facets + craters (no dark crack stroke): deterministic from seed, clipped to body
@@ -5301,9 +5305,6 @@ let _tc=performance.now()-_tt;window._trajCost=_tc;__prof.traj=__prof.traj*.85+_
   ctx.beginPath();ctx.arc(cx2,cy2,cr,0,6.29);ctx.fillStyle='rgba(90,50,20,.22)';ctx.fill();
   ctx.beginPath();ctx.arc(cx2-cr*.25,cy2-cr*.3,cr*.62,0,6.29);ctx.fillStyle='rgba(255,220,180,.18)';ctx.fill()}
  ctx.restore();if(a.hp<a.maxHp){ctx.fillStyle='#333';ctx.fillRect(a.rx-a.r,a.ry-a.r-16,2*a.r,7);ctx.fillStyle='#e5484d';ctx.fillRect(a.rx-a.r,a.ry-a.r-16,2*a.r*Math.max(0,a.hp/a.maxHp),7)}ctx.restore()}}}
-for(let s of shards){if(!seenByMe(s.rx,s.ry))continue;
- if(s._shardVar===undefined){let h=Math.abs(Math.sin(s.x*12.9898+s.y*78.233+(s.amt||0)*37.719+(s.kind==='gas'?19.19:0))*43758.5453)%1;let h2=Math.abs(Math.sin(s.x*26.651+s.y*41.313+(s.amt||0)*17.17+(s.kind==='gas'?7.77:0))*28001.8384)%1;s._shardVar=(h*6)|0;s._shardRot=h2*6.283185307} /* fix351 seeded variant and rotation cached per shard */
- drawSpr((s.kind==='min'?'shardMin':'shardGas')+s._shardVar,s.rx,s.ry,(s.amt>20?30:15)*(s.shrink||1),s._shardRot)}
 bullets.forEach(b=>{if(Math.hypot(b.rx-me.rx,b.ry-me.ry)>vision(me)+24&&Math.hypot(b.rx-b.vx*.05-me.rx,b.ry-b.vy*.05-me.ry)>vision(me)+24)return; // fog cull: bullets never visible outside FOV (asteroids/shards/planets already culled, bullets were not)
  let col=b.src==='defense'?'#7df9ff':b.src==='mineDrone'?'#e5484d':b.src==='satellite'||b.src==='drone'?'#59d7f2':b.visualOnly?'#ff8c42':'#ffd83d'; // enemy tracer orange, own yellow
  let tailSec=b.src==='defense'?Math.min(.085,Math.max(.004,(b.age||0))):Math.min(.05,Math.max(.004,(b.age||0)+3/340)); // tail starts AT barrel mouth, never inside barrel/planet

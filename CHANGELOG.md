@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix353
+
+- Asteroids now render above floating mineral and gas shards where
+  they overlap. Draw order only: shard collection, Magnet pull,
+  mining drones, planet and building order, drone and satellite
+  order, projectile order and field-of-view culling are unchanged.
+  Client + Worker fix353 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix352
 
 - Magnet range rises to 1000 with one Magnet (900 + 100 per Magnet),
