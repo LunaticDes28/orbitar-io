@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix343
+
+- Description popover now renders above the tutorial highlight, card
+  and pointer, so research and building descriptions are never covered
+  while the tutorial is pointing at them.
+- Hovering the top-left minerals, gas, power and charge displays now
+  shows a description popup. The Mass, Entropy and Health bars show
+  descriptions on hover too. Touch uses tap.
+
 ## 2027-01-01-v1.0.0-fix342
 
 - Collector ending split into two tutorial beats, 35 beats total.
