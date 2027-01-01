@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-beta2-fix339
+
+- Brand display drops the unowned .io address: page title, rotate
+  hint and lobby heading now read Orbitar, and the blocked
+  fullscreen message says open this page in Chrome for fullscreen
+  on every host. Client + Worker fix339 protocol 9.
+
 ## 2027-01-01-beta2-fix338
 
 - Gemini full-descriptions audit conversions: Help iconifier now
