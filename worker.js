@@ -1,4 +1,4 @@
-const BUILD='2027-01-01-v1.0.0-fix349';
+const BUILD='2027-01-01-v1.0.0-fix350';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -78,10 +78,10 @@ function energyCapOf(slots,x,y,hp,moonSlots){let d=Math.hypot(x||0,y||0),solar=6
  return countAt(slots,moonSlots,7,false)*75+countAt(slots,moonSlots,7,true)*25+countAt(slots,moonSlots,8,false)*100+countAt(slots,moonSlots,8,true)*35+countAt(slots,moonSlots,9,false)*125+countAt(slots,moonSlots,9,true)*45+countAt(slots,moonSlots,16,false)*solar+countAt(slots,moonSlots,16,true)*solar*1.5+geoTotalSplitOf(slots,moonSlots)}
 function energyUseOf(slots){return countId(slots,1)*30+countId(slots,2)*30+countId(slots,3)*90+countId(slots,4)*40
  +countId(slots,5)*50+countId(slots,6)*100+countId(slots,10)*10+countId(slots,11)*20
- +countId(slots,12)*20+countId(slots,13)*20+countId(slots,15)*40+countId(slots,17)*20+countId(slots,18)*100+countId(slots,22)*60+countId(slots,28)*60+countId(slots,29)*40+countId(slots,30)*40+countId(slots,31)*30+countId(slots,32)*50+countId(slots,33)*40}
+ +countId(slots,12)*20+countId(slots,15)*40+countId(slots,17)*20+countId(slots,18)*100+countId(slots,22)*60+countId(slots,28)*60+countId(slots,29)*40+countId(slots,30)*40+countId(slots,31)*30+countId(slots,32)*50+countId(slots,33)*40}
 const ROCKET_SPIKE=700; /* fix212 rocket charge consumption nerfed 800->700 */ // parity client: rocket launch consumes 700 charge battery spike charge, Battery required
 function rocketSpikeReady(b){return batteryCountOf(b.slots)>0&&(b.batteryCharge||0)>=ROCKET_SPIKE}
-const BLD_USE={1:30,2:30,3:90,4:40,5:50,6:100,10:10,11:20,12:20,13:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,31:30,32:50,33:40}; /* item6 parity client BLD power demand */
+const BLD_USE={1:30,2:30,3:90,4:40,5:50,6:100,10:10,11:20,12:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,31:30,32:50,33:40}; /* item6 parity client BLD power demand */
 function energyAllocOf(slots,moonSlots,gen,charge,dt,opts){gen=Math.max(0,gen||0);let _dt=dt>0?dt:1;let cons=[];(slots||[]).forEach((id,i)=>{if(opts&&opts.landed&&id===22)return;let demand=BLD_USE[id]||0;if(demand>0)cons.push({slot:i,id,demand,alloc:0})});if(opts&&opts.thrusting&&countId(slots,17))cons.push({slot:-1,id:17,demand:20,alloc:0,extra:1}); /* fix285 parity client: Thruster idle 20 in BLD_USE + firing extra 20; landed Gravity Tractor (id22) skipped, Shield is id28 */
  let use=0;for(let c of cons)use+=c.demand;let deficit=Math.max(0,use-gen),discharge=Math.min(deficit,(charge||0)/_dt),eff=use>0?Math.min(1,(gen+discharge)/use):1; /* fix284 coupled pool parity client: charge discharge fills deficit capped charge/dt, uniform eff, no priority bands */
  let allocSum=0,effBySlot={},byId={};for(let c of cons){c.alloc=c.demand*eff;allocSum+=c.alloc;effBySlot[c.slot]=eff;let e=byId[c.id]||(byId[c.id]={demand:0,alloc:0});e.demand+=c.demand;e.alloc+=c.alloc}
@@ -325,7 +325,7 @@ function botEconomyTick(b,h,eff){
    return}
   {let capE=energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots),useE=energyUseOf(b.slots);
    let nx=null;for(let [id,n] of BOT_WISH){if(botCountTier(b,id)>=n)continue;let wb=BLD_COST[id];if(wb&&wb[2]>0&&!b.tech.includes(wb[2])&&![4,5,17].includes(id))continue;nx=id;break}
-   let nxUse=nx?({1:30,2:30,4:40,5:50,10:10,12:20,13:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,32:50,33:40}[nx]||0):0;
+   let nxUse=nx?({1:30,2:30,4:40,5:50,10:10,12:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,32:50,33:40}[nx]||0):0;
    /* fix226 compensate power deficit before adding consumers: generation must cover use+next consumer (2 turbines=150, core use=150, Thruster+20 was eff.882/gas.926). Slot-full: upgrade turbine; cannot afford/upgrade: fall through, no deadlock. */
    if(nx&&![7,14,16,21].includes(nx)&&capE<useE+nxUse){
     if(botCountTier(b,7)<4){let tier=7;while((b.upg||[]).includes(tier)&&UPGRADE[tier])tier=UPGRADE[tier];let bc=BLD_COST[tier];if(bc&&b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tier}return}

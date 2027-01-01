@@ -8,7 +8,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Orbitar 1.0 first official release,
-  `2027-01-01-v1.0.0-fix349`, protocol 9. Canonical address for now is
+  `2027-01-01-v1.0.0-fix350`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
@@ -22,7 +22,9 @@ rockets, satellites and drones — and do not fall into the sun.
   Entropy rises (fix300): empty is safe, full destroys the planet; a
   Collector gathers starlight near a star to reverse Entropy, research
   Entropy Reversal. Destroyed planets drop mineral and gas shards
-  only (fix349). You burn gas for fueling thruster. You also burn gas for
+  only (fix349). Mineral and gas shards use the same upright hexagon
+  and pentagon designs as their resource icons, and Magnet pulls loose
+  mineral and gas shards and uses no power (fix350). You burn gas for fueling thruster. You also burn gas for
   firing Laser, and spend gas on buildings, research, upgrades, and rocket
   and satellite launches.
   Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
@@ -36,7 +38,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** v1.0.0-fix349 (protocol 9); the exact live slug is the
+- **Current build:** v1.0.0-fix350 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.
@@ -102,7 +104,8 @@ rockets, satellites and drones — and do not fall into the sun.
   60 minutes at 15 slots**. Destroyed planets
   split into up to 12 mineral shards and 8 gas shards only (fix349) —
   minerals mass/80, gas mass/240 — collectable by moving over them or
-  Magnet pull (mining drones gather minerals).
+  Magnet pull of loose mineral and gas shards (mining drones gather
+  minerals).
 - **Grow:** Mass Converter / Quantum Mass Converter turn power into mass,
   slots and healing. There is no passive base heal.
 - **Chat:** unlocks after the tutorial; Enter opens chat, Tab switches team/all, Enter sends. Profanity in

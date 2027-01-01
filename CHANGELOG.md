@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix350
+
+- Mineral and gas shards now use the exact HUD resource icon designs:
+  cyan hexagon for minerals and green pentagon for gas, with the same
+  facet, stroke and colours, upright with no shard rotation. Nominal
+  draw sizes stay 15 for amount 20 or less and 30 above 20. Magnet
+  building and Magnetism descriptions now say loose mineral and gas
+  shards only, removing the incorrect small-asteroid pull claim.
+  Magnet power changes from -20/s to 0/s in client and Worker, with
+  range, pull, cost and research unchanged. Client + Worker fix350
+  protocol 9.
+
 ## 2027-01-01-v1.0.0-fix349
 
 - Destroyed planets now drop mineral and gas shards only, up to

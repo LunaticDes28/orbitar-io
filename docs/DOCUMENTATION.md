@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix349, Pages and Worker `/health` both fix349
+Local CHANGELOG head fix350, Pages and Worker `/health` both fix350
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -35,7 +35,9 @@ gather minerals (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
 planet, Collector gathers starlight near a star to reverse Entropy,
 Entropy Reversal research; destroyed planets drop mineral and gas
-shards only (fix349); you burn gas for fueling thruster, also burn gas for firing
+shards only (fix349); mineral and gas shards use the same upright
+hexagon and pentagon designs as their resource icons and Magnet pulls
+loose mineral and gas shards and uses no power (fix350); you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no
