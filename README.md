@@ -78,7 +78,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Demolish:** drag a placed building onto the Destroy zone to recycle a
   quarter of its build cost; release elsewhere to keep it. New players get
   a single-target action-beat starting tutorial in the real Solar economy
-  (33 beats, one ring target and one short label per beat; demolish step
+  (34 beats, one ring target and one short label per beat; demolish step
   refunds in full once, normally a quarter; must finish to unlock chat and Sirius
   Assault) covering build order, power shortage/charge, simple Turret
   battle, Thrusters trajectory, and Entropy/Collector at the end. Death

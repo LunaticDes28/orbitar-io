@@ -1,6 +1,6 @@
 # Beta 2 Design — Solar Arena + Sirius Assault (Beta 1 history inside)
 
-**Status (2026-12-29, fix224):** Beta 2 live as the beta2-fix series, protocol 9.
+**Status (2027-01-01, fix337):** Beta 2 live as the beta2-fix series, protocol 9.
 Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
 6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war;
 3 planets per star (A1-A3/B1-B3) = vision bands 4950-9115/9115-13651/
@@ -11,7 +11,7 @@ planet charges your own anchor (A1→Aegis, A2→Lance, A3→Crown; phase 2 at
 and the stars close 40000→20500 by 48:00. Spawn belt 4200-4800; anchors =
 Only your own planet charges your own anchor (fix199); both mode timers
 pause while empty (fix219); Lance 350/350+175/350+200+200, beam bypasses
-shields; Collector range 3800 gain x1.5; rocket launch 700mAs.
+shields; Collector range 3800 gain x1.5; rocket launch 700 charge.
 permanent siege inward Aegis 3871 / Lance 3226 / Crown 2581, Crown
 locked/dormant until the other two are destroyed or 45:00,
 Crown destroyed wins, weighted 100/200/300 anchor-progress tiebreak at

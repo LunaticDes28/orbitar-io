@@ -14,10 +14,8 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, home-belt respawn, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix304, Worker `/health` fix301 protocol 9, checked
-2026-12-31 15:54 JST (fix302-303 client-only; Worker slug lags
-legitimately; no build slug is visible in the lobby, so the Pages slug was
-not independently confirmed this round). Since fix230: 36 achievements,
+Local CHANGELOG head fix337, Pages and Worker `/health` both fix337
+protocol 9, checked 2027-01-01 09:54 JST. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
 29 buildings / 19 research / 41 Help topics (fix273), tutorial rebuilt as
@@ -42,7 +40,7 @@ lower Entropy; you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no
-icons (fix303). This file was last reconciled against code 2027-01-01 (fix335);
+icons (fix303). This file was last reconciled against code 2027-01-01 (fix337);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -228,9 +226,10 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   stored charge. Powered animations/HUD use visual hysteresis (off after 2s
   empty while short, restore >100 or .5s surplus) so production
   oscillating around use does not flicker; gameplay efficiency is exact.
-- Mass: vanilla scale. Spawn mass 15626, slot thresholds `(25×slots)²`,
-  max 140625 at 15 slots. Mass Converter 250 Mass/s, Quantum 370 Mass/s
-  (VANILLA rates), consuming gas and power.
+- Mass: vanilla scale. Spawn mass 15626, slot thresholds in the
+  `SLOT_MASS` table (6 slots at 22799 up to 15 slots at 271854, also
+  shown in Help Grow), max 271854 at 15 slots. Mass Converter 250 Mass/s, Quantum 370 Mass/s
+  (remake rates; vanilla 320/416 in §7), power only, 0 gas (fix310).
 - Health cap: 1000 at 5 slots → 1250 at 15 slots. Heal only from converters:
   Mass 15 Health/s, Quantum 22 Health/s. No base heal. Heal never resurrects Health≤0.
 - Entropy: rises with time, full destroys the planet (fix300); time to
