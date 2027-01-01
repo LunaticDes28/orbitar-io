@@ -18,7 +18,7 @@ Local CHANGELOG head fix351, Pages and Worker `/health` both fix351
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
-29 buildings / 19 research / 40 Help topics (fix273), tutorial rebuilt as
+31 buildings / 20 research / 40 Help topics (fix273), tutorial rebuilt as
 single-target action beats in the real Solar economy (fix285-342: 35 beats,
 Battery charge demo, Kinetic Turret battle, Thrusters trajectory,
 Collector research/build + try-collect observe ending, named icons with
@@ -39,10 +39,7 @@ shards only (fix349); floating mineral and gas shards are vanilla-like irregular
 blobs in seeded variants, resource icons keep the Orbitar hexagon
 and pentagon designs, and Magnet pulls loose mineral and gas shards
 within range 1000 and uses no power (fix350/fix351/fix352). Solar
-fields are richer (fix352): 865 natural shards with 1.75x bundles
-refilling at 24/s, and 361 asteroids respawning up to 8 every
-2 seconds with normal drop bundles of 12 minerals or 9 gas, and
-asteroids render above floating shards where they overlap (fix353); you burn gas for fueling thruster, also burn gas for firing
+ambient shards total 2500 mineral and 500 gas entities in bundle tiers 1, 5, 15 and 45 at ratio 80:17:6.5:1.5, visual sizes 15, 18, 21 and 24, refilling by same kind and tier (fix355); Magnet range 1000 and Ultra Magnet range 1600, each times Magnet count to the power 0.7; Gas Condenser 2.625 gas/s in the gas belt; Superconductivity unlocks Superconductor and neighbouring buildings use 10% power farther than 3800 from the star; you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no

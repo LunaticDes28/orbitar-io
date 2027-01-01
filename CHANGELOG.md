@@ -9,6 +9,20 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.0.0-fix355
+
+- Ambient shards total 2500 mineral and 500 gas entities in bundle
+  tiers 1, 5, 15 and 45 at ratio 80:17:6.5:1.5, visual sizes
+  15, 18, 21 and 24, refilling by same kind and tier.
+- Magnet range is 1000 times Magnet count to the power 0.7. Ultra
+  Magnet is the Magnet upgrade with one golden band, range 1600
+  times Magnet count to the power 0.7, and no power use.
+- Gas Condenser gathers 2.625 gas/s in the gas belt.
+- Superconductivity research unlocks Superconductor. Neighbouring
+  buildings use 10% power farther than 3800 from the star and
+  normal power inside 3800.
+  Client + Worker fix355 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix353
 
 - Asteroids now render above floating mineral and gas shards where
