@@ -1,4 +1,4 @@
-# orbitar.io
+# Orbitar
 
 A browser remake and evolution of m28's **planetar.io**: you are a living planet
 orbiting a star. Build on your surface, research technology, grow by converting
@@ -7,8 +7,10 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** local CHANGELOG head is `2027-01-01-beta2-fix338`;
-  Worker `/health` reports fix338, protocol 9. Recent work: 36 achievements
+- **Live vs local:** Orbitar 1.0 first official release,
+  `2027-01-01-v1.0.0-fix340`, protocol 9. Canonical address for now is
+  https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
+  orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 29 buildings / 19 research
   / 41 Help topics (fix273), and the tutorial rebuilt as single-target
@@ -35,11 +37,11 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** beta2-fix series (protocol 9); the exact live slug is the
+- **Current build:** v1.0.0-fix340 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.
-- **Status:** Beta 2 is live. Solar Arena: Mercury→Neptune solar system
+- **Status:** Orbitar 1.0 is live. Solar Arena: Mercury→Neptune solar system
   (Earth orbit is the spawn zone), moons, landing + Sampler/Engineering,
   Defense Turret fork, Electrolyser, achievements/records, 6-hour refresh.
   Sirius Assault: shared online 60-minute twin-star war, Sirius A vs Sirius B.

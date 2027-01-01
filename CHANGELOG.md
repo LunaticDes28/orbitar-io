@@ -1,4 +1,4 @@
-# Changelog — orbitar.io
+# Changelog — Orbitar
 
 Version history for the remake. Dates/times are HKT. Build ids in the client
 look like `2026-12-26-proto8-fuelcap`: date + prototype generation + change slug.
@@ -8,6 +8,20 @@ clients older than `minProto` are told to reload.
 > Honesty rule: a version row says what changed and how it was verified.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
+
+## 2027-01-01-v1.0.0-fix340 — Orbitar 1.0 first official release
+
+- First official release, frozen from beta2-fix339 content with no
+  mechanics change. Release slug keeps the fixNNN suffix so update
+  detection keeps working. In-game changelog gains a 1.0 era tab and
+  defaults to it. Beta 1 and Beta 2 stay as history tabs.
+- Brand is Orbitar on every surface. Canonical address for now is
+  https://orbitar-io.pages.dev/ with the legacy
+  https://planetar-io-replica.pages.dev/ mirror. The orbitar.eu.org
+  application is submitted and waiting for manual approval, so no
+  public address change yet and no localStorage reset for players.
+- Collector guidance, HUD resource hover and new content stay held
+  and are not in 1.0. Client + Worker fix340 protocol 9.
 
 ## 2027-01-01-beta2-fix339
 
