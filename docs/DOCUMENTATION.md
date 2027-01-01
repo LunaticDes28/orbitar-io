@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, home-belt respawn, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix343, Pages and Worker `/health` both fix343
+Local CHANGELOG head fix344, Pages and Worker `/health` both fix344
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all

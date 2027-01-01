@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Orbitar</title><meta name=build-id content="2027-01-01-v1.0.0-fix343">
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Orbitar</title><meta name=build-id content="2027-01-01-v1.0.0-fix344">
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@700&display=swap" rel=stylesheet>
 <style>#thrPad{border-radius:50%!important}
 :root{--ustroke:clamp(2px,.55dvh,3px);--safe-top:86px;--safe-left:16px;--safe-right:230px;--safe-bottom:118px}
@@ -544,7 +544,7 @@ body.phone.portrait.rotateOk #rotateHint{display:none}
 <div id=msg class=out></div><div id=chatLog></div><input id=chatInput maxlength="120" placeholder="Chat — Enter to send, Tab team/all" style="display:none"><button type=button id=netBanner></button><div id=termPop style="pointer-events:auto;display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:center;justify-content:center"><div class=sheet style="background:#1c222b;border-radius:14px;padding:22px 26px;text-align:center;color:#fff;max-width:340px"><h2 style="margin:0 0 8px">Terminate session?</h2><p style="opacity:.85">This planet is deleted fully. Refresh or rejoin starts a new session.</p><button id=termYes style="background:#d92b2b;color:#fff;padding:10px 18px;border-radius:9px;margin-right:8px">Terminate</button><button id=termNo style="padding:10px 18px;border-radius:9px">Cancel</button></div></div><div id=death><div class=sheet><h2 id=deathTitle>Planet destroyed</h2><p id=deathCause></p><p id=deathStats></p><div id=deathProg></div><div id=deathTech></div><button id=respawnBtn>Respawn</button><button id=deathMenuBtn>Menu</button></div></div><div id=arenaEnding style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.45);color:#fff;font-family:Ubuntu,system-ui,sans-serif;text-shadow:0 2px 14px #000;pointer-events:none;text-align:center"></div><div id=sirEnding><div class=sheet><div id=sirFlare></div><h2 id=sirEndTitle style="margin:0"></h2><div id=sirEndSub style="opacity:.8;margin-top:4px"></div><div class=teams id=sirEndTeams></div><div id=sirEndPlanets style="margin-top:16px"></div><div id=sirEndFoot style="opacity:.75;margin-top:16px;font-size:15px;font-weight:700">New match in 60s — click to skip</div></div></div><div id=fps class=out style="position:absolute;left:12px;bottom:12px;font-size:13px;opacity:.85"></div><pre id=prof style="display:none;position:absolute;left:8px;bottom:140px;z-index:9;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.3 monospace;padding:6px 8px;pointer-events:none;border:1px solid #333;margin:0"></pre>
 </div>
 <script>
-window.__BUILD_ID__='2027-01-01-v1.0.0-fix343';
+window.__BUILD_ID__='2027-01-01-v1.0.0-fix344';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -5201,7 +5201,7 @@ if(!dead&&!landedOn){let pts=trajN/2,chunks=LOW?24:64;ctx.save();if(SIR.active)c
  try{
   var _ts=window.__tutState&&window.__tutState();
   if(_ts&&_ts.id==='16e'&&window.__tutCollectorCalc&&!SIR.active&&!dead){
-   var _cc=window.__tutCollectorCalc(),_target=_cc.target||2946,_r=Math.hypot(me.rx,me.ry)||1,_a0=Math.atan2(me.ry,me.rx);
+   var _cc=window.__tutCollectorCalc(),_target=_cc.target||2946,_ahPx=0,_r=Math.hypot(me.rx,me.ry)||1,_a0=Math.atan2(me.ry,me.rx);
    var _cross=me.rx*(me.vy||0)-me.ry*(me.vx||0),_dir=_cross<0?-1:1;
    ctx.save();
    ctx.beginPath();ctx.arc(0,0,_target,0,6.29);
@@ -5222,7 +5222,7 @@ if(!dead&&!landedOn){let pts=trajN/2,chunks=LOW?24:64;ctx.save();if(SIR.active)c
     for(var _j=1;_j<_pts.length;_j++)ctx.lineTo(_pts[_j][0],_pts[_j][1]);
     ctx.strokeStyle='rgba(89,215,242,.95)';ctx.lineWidth=4/cam.z;ctx.lineCap='round';
     ctx.setLineDash([18/cam.z,10/cam.z]);ctx.lineDashOffset=-performance.now()/28;ctx.stroke();ctx.setLineDash([]);
-    var _ai=74,_ap=_pts[_ai],_bp=_pts[_ai+3],_aa=Math.atan2(_bp[1]-_ap[1],_bp[0]-_ap[0]),_ah=26/cam.z;
+    var _ai=74,_ap=_pts[_ai],_bp=_pts[_ai+3],_aa=Math.atan2(_bp[1]-_ap[1],_bp[0]-_ap[0]),_ah=14/cam.z;_ahPx=_ah*cam.z; /* fix344 arrowhead measured 49x25 screen px at 26/cam.z, oversized beside 4px line and 16px label, reduced to about 26x13px on every viewport */
     ctx.beginPath();ctx.moveTo(_ap[0]+Math.cos(_aa)*_ah,_ap[1]+Math.sin(_aa)*_ah);
     ctx.lineTo(_ap[0]+Math.cos(_aa+2.65)*_ah,_ap[1]+Math.sin(_aa+2.65)*_ah);
     ctx.lineTo(_ap[0]+Math.cos(_aa-2.65)*_ah,_ap[1]+Math.sin(_aa-2.65)*_ah);ctx.closePath();
@@ -5234,7 +5234,7 @@ if(!dead&&!landedOn){let pts=trajN/2,chunks=LOW?24:64;ctx.save();if(SIR.active)c
     text('reversal ring '+_target,Math.cos(_a0+_dir*.55)*_target,Math.sin(_a0+_dir*.55)*_target-16/cam.z,14/cam.z,'#9fd4ff');
    }
    ctx.restore();
-   window.__collectorGuide={target:_target,dist:_cc.dist,factor:_cc.factor,net:_cc.net,reversing:_cc.reversing,dir:_dir};
+   window.__collectorGuide={target:_target,dist:_cc.dist,factor:_cc.factor,net:_cc.net,reversing:_cc.reversing,dir:_dir,arrowLenPx:+(_ahPx*(1-Math.cos(2.65))).toFixed(1),arrowWidPx:+(2*_ahPx*Math.sin(2.65)).toFixed(1)};
   }
  }catch(e){window.__collectorGuide={error:String(e)}}
 }
@@ -5629,6 +5629,7 @@ function gasRateSafe(){
   return Math.max(0,gasRateEff(me,belt));
  }catch(e){return 0}
 }
+var _drainMs=0,_drainLast=0; /* fix344 drain watch accumulates only while charge actually discharges, rejoin or rebuilt Turbine cannot leave countdown at 0s forever */
 var L={build:false,extractor:false,turbine:false,extractor2:false,demolish:false,fullRefund:false,lab:false,massRes:false,gasRes:false,converter:false,condenser:false,turbine2:false,upgrade:false,storageRes:false,battery:false,thrRes:false,thruster:false,thrustOn:false,thrustOff:false,demoDemolish:false,demoDischarge:false,demoRebuild:false,turRes:false,turret:false,battle:false,entRes:false,collector:false,collectRev:false};
 var STEPS=[ /* fix296 Gemini dialogue rewrite: cause-effect continuity, why before research name, percent stops clean, spare power wording, dynamic demo refund/rebuild cost */
  {id:'0',obs:0,doneTxt:'Build is open',done:function(){return L.build},ring:function(){return document.getElementById('buildBtn')},txt:function(){return 'Tap <b>Build</b> to start building on your planet.'}},
@@ -5663,9 +5664,9 @@ var STEPS=[ /* fix296 Gemini dialogue rewrite: cause-effect continuity, why befo
   }},
  {id:'12',obs:0,min:150,gas:75,techId:5,doneTxt:'Battery unlocked',done:function(){return L.storageRes},ring:function(){return resTarget(5)},txt:function(){if(researching(5))return 'Unlocking Battery… Wait for the timer.';var intro='Excess power production is converted into <b>charge</b>, stored in a Battery. Start <b>Charge Storage</b>.';var nav=navText('res',null,intro);return nav===intro?intro:'Excess power production is converted into <b>charge</b>, stored in a Battery. '+nav}},
  {id:'13a',obs:0,min:100,gas:50,slotWait:1,doneTxt:'Battery built, it stores charge',done:function(){return L.battery},ring:function(){return slotWaitInfo()?document.getElementById('converter'):buildTarget('Power',14)},txt:function(){var intro='Build <b>Battery</b> to store spare power as <b>charge</b>.';var nav=navText('build','Power',intro);return slotWaitTxt('Battery')||(nav===intro?intro:'Excess power production is converted into <b>charge</b>, stored in a Battery. '+nav)}},
- {id:'13b',obs:0,capWait:1000,doneTxt:'Charge reached 1000',done:function(){return (me.batteryCharge||0)>=1000},ring:function(){var c=document.getElementById('charge');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){return 'Let excess power fill to 1000 <b>charge</b> for the test.'}},
+ {id:'13b',obs:0,capWait:500,doneTxt:'Charge reached 500',done:function(){return (me.batteryCharge||0)>=500},ring:function(){var c=document.getElementById('charge');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){return 'Let excess power fill to 500 <b>charge</b> for the test.'}},
  {id:'13c',obs:0,doneTxt:'Turbine removed for the charge test',done:function(){return L.demoDemolish},ring:destroyTarget,txt:function(){return 'Remove one <b>Turbine</b>. Watch short power while <b>charge</b> covers it.'}},
- {id:'13d',obs:0,doneTxt:'Stored charge covered the power shortage',done:function(){return L.demoDischarge},ring:function(){var c=document.getElementById('charge');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){var a=allocNow(),r=0;try{r=mineralRateEff(me)}catch(e){}return 'Stored <b>charge</b> covers short power. Performance is restored at 0% loss until charge runs out.'}},
+ {id:'13d',obs:0,doneTxt:'Stored charge covered the power shortage',done:function(){return L.demoDischarge},ring:function(){if(netNow()>=-0.5)return destroyTarget();var c=document.getElementById('charge');return c&&getComputedStyle(c).display!=='none'?c:document.getElementById('energyWrap')},txt:function(){return netNow()>=-0.5?'Power is covered again. Remove one <b>Turbine</b> so stored <b>charge</b> covers short power at 0% performance loss.':'Stored <b>charge</b> covers short power. Performance loss is 0% while stored charge covers the shortage, until charge runs out.'}} /* fix344 rejoin with surplus power re-prompts Turbine removal instead of soft-locking on a drain that never happens; exact 0% performance loss wording while charge covers short power */,
  {id:'13e',obs:0,min:function(){return _rebuildCost()},doneTxt:'Turbine rebuilt. Excess power refills charge',done:function(){return L.demoRebuild},ring:function(){return buildTarget('Power',_rebuildTier())},txt:function(){return navText('build','Power','Rebuild <b>'+(_rebuildTier()===8?'Super Wind Turbine':'Turbine')+'</b> to end the test.')}},
  {id:'13f',obs:0,min:100,gas:25,techId:3,doneTxt:'Kinetic Turret unlocked',done:function(){return L.turRes},ring:function(){return resTarget(3)},txt:function(){return researching(3)?'Unlocking Kinetic Turret… Wait for the timer.':navText('res',null,'Learn simple battle. Start <b>Turrets</b> research.')}},
  {id:'13g',obs:0,min:125,slotWait:1,doneTxt:'Kinetic Turret built',done:function(){return L.turret},ring:function(){return slotWaitInfo()?document.getElementById('converter'):buildTarget('Combat',10)},txt:function(){return slotWaitTxt('Kinetic Turret')||navText('build','Combat','Build <b>Kinetic Turret</b>. It fires where you point. Shots knock targets back and recoil pushes your planet opposite.') /* fix328 brief battle: knockback + recoil */}},
@@ -5724,10 +5725,11 @@ function syncState(){
  if(r){if(r.id===1)L.massRes=true;if(r.id===2)L.gasRes=true;if(r.id===5)L.storageRes=true;if(r.id===10)L.thrRes=true;if(r.id===3)L.turRes=true;if(r.id===16)L.entRes=true}
  window.__tutFullRefund=(isDemolish()&&!L.demolish&&!window.__tutFullRefundUsed&&!(typeof dead!=='undefined'&&dead));
  window.__tutSlotFree=!!(cur().slotWait&&slotWaitInfo()&&!stepDone(cur())); /* fix292 demolish allowed only while a build beat is spot-blocked */
- window.__tutDemoFree=cur().id==='13c'&&!L.demoDemolish; /* fix293 battery demo: demolish allowed only on demo beat */
+ window.__tutDemoFree=(cur().id==='13c'&&!L.demoDemolish)||(cur().id==='13d'&&!L.demoDischarge&&netNow()>=-0.5); /* fix293 demo Turbine demolish; fix344 also on drain beat while surplus so rejoin can restart the drain */
+ if(cur().id==='13c'&&netNow()<=-0.5)L.demoDemolish=true; /* fix344 rejoin already short of power: Turbine removal already happened, do not demand another */
  if(cur().id==='13c'&&window.__tutDemolished&&[7,8,9].includes(window.__tutDemolished.id)&&(window.__tutDemolished.n||0)>(window.__tutEntryDemolishN||0))L.demoDemolish=true;
- if(L.demoDemolish&&cur().id==='13d'){var _a=allocNow();if(((_a&&_a.discharge>0)&&performance.now()-enteredAt>=10000)||((me.batteryCharge||0)<=0&&netNow()<0))L.demoDischarge=true} /* fix330 charge built to at least 1000 (20s at typical +50 surplus), consuming demo held 10s at 50/s deficit so about 500 charge drains visibly */
- if(L.demoDemolish&&countB(7)+countB(8)+countB(9)>=2&&cur().id==='13e')L.demoRebuild=true;
+ if(cur().id==='13d'){var _a=allocNow(),_now=performance.now();if(_a&&_a.discharge>0){if(_drainLast)_drainMs+=Math.min(1000,_now-_drainLast);_drainLast=_now}else _drainLast=0;if(_drainMs>=5000||((me.batteryCharge||0)<=0&&netNow()<0))L.demoDischarge=true} /* fix344 charge target 500, drain watch 5s of actual discharge (about 250 charge at 50/s shortage), accumulated not wall-clock so surplus or rejoin pauses instead of expiring at 0s */
+ if(cur().id==='13e'&&(countB(7)+countB(8)+countB(9)>=2||netNow()>=-0.5))L.demoRebuild=true; /* fix344 rejoin at rebuild beat with power covered already counts as rebuilt */
  if(cur().id==='13i'&&!L.battle&&typeof asteroids!=='undefined'&&me&&!dead){var _near=asteroids.some(function(a){return !a.dead&&!a.massive&&Math.hypot(a.x-me.x,a.y-me.y)<1400});if(!_near&&performance.now()-(window.__tutAstSpawnAt||0)>2000){window.__tutAstSpawnAt=performance.now();var _ang=Math.random()*6.283,_d=800;asteroids.push({x:me.x+Math.cos(_ang)*_d,y:me.y+Math.sin(_ang)*_d,px:0,py:0,rx:0,ry:0,vx:me.vx,vy:me.vy,r:20,density:.8,mass:0,seed:Math.random()*6.28,artSeed:Math.random()*100,variant:(Math.random()*6)|0,rotV:(Math.random()-.5)*.08,hitCd:0,band:0,tutAst:1});window.__tutAstSpawned=(window.__tutAstSpawned||0)+1}} /* fix331 guarantee a destroyable asteroid near the tutorial player, respawned if lost */
  if(isDemolish()&&window.__tutDemolished&&window.__tutDemolished.id===2&&(window.__tutDemolished.n||0)>(window.__tutEntryDemolishN||0)){
   L.demolish=true;if(window.__tutDemolished.full&&window.__tutDemolished.min===50)L.fullRefund=true;
@@ -5753,7 +5755,7 @@ function waitHtml(s){
  if(s.id==='13i'&&!stepDone(s))parts.push('Destroy 1 asteroid');
  if(s.id==='16d'&&!stepDone(s))parts.push('Power '+Math.round(netNow())+'/s. Super Wind Turbine +100');
   if(s.id==='16e'&&!stepDone(s)){var _cc=tutCollectorCalc();parts.push('Sun distance '+_cc.dist+(_cc.target?'. Reverse inside '+_cc.target:'')+'. Entropy '+(_cc.net>0?'+':'')+_cc.net+'/s')}
- if(s.id==='13d'&&!stepDone(s))parts.push('Watch charge drain: '+Math.max(0,Math.ceil((10000-(performance.now()-enteredAt))/1000))+'s');
+ if(s.id==='13d'&&!stepDone(s))parts.push(netNow()>=-0.5?'Remove a Turbine to start the drain':'Watch charge drain: '+Math.max(0,Math.ceil((5000-_drainMs)/1000))+'s'); /* fix344 countdown follows accumulated discharge, never sits at 0s while nothing drains */
  if(s.capWait){var _ch=Math.floor(me.batteryCharge||0);if(_ch<s.capWait){var _nr=netNow();parts.push(_ch+'/'+s.capWait+' ('+(_nr>0?Math.ceil((s.capWait-_ch)/_nr)+'s':'needs excess power')+')')}}
  if(s.massWait&&me.slots.length<6){
   var need=Math.max(0,22799-(me.mass||0)),mr=converterMassEff(me);
@@ -5933,7 +5935,7 @@ function update(){
  try{ringEl=(!s.obs&&doneAll)?nx:s.ring()}catch(e){}
  document.querySelectorAll('.tutRing').forEach(function(e){if(e!==ringEl)e.classList.remove('tutRing')});
  if(ringEl&&!ringEl.classList.contains('tutRing'))ringEl.classList.add('tutRing');
- var slotR=(!ringEl&&cur().id==='16e')?sunScreenRect():(!ringEl&&(cur().id==='4'||cur().id==='13c'||cur().id==='13i'))?slotScreenRect(cur().id==='4'?[2]:cur().id==='13i'?[10,11]:[7,8,9]):null; /* fix328 sun highlight on last step */ /* fix312 pre-drag demolish: exact building slot; while dragging ringEl=Destroy box only (fix315) */
+ var slotR=(!ringEl&&cur().id==='16e')?sunScreenRect():(!ringEl&&(cur().id==='4'||cur().id==='13c'||cur().id==='13i'||(cur().id==='13d'&&netNow()>=-0.5)))?slotScreenRect(cur().id==='4'?[2]:cur().id==='13i'?[10,11]:[7,8,9]):null; /* fix344 drain beat surplus highlights the Turbine to remove again */ /* fix328 sun highlight on last step */ /* fix312 pre-drag demolish: exact building slot; while dragging ringEl=Destroy box only (fix315) */
  var ringR=ringEl?ringUnionRect(ringEl,cur().id):slotR; /* fix315 deficit halo/arrow cover rate+percent, not rate alone */
  try{adaptHalo(ringEl,ringR)}catch(e){}
  try{
@@ -5946,7 +5948,8 @@ function update(){
 }
 function show(n){
  idx=Math.max(0,Math.min(STEPS.length-1,n));
- enteredAt=performance.now();window.__tutBuilt=null;window.__tutResearched=null;window.__tutEntryFired=window.__tutFired||0;window.__tutEntryAstHit=window.__tutAstHit||0;window.__tutEntryAstKill=window.__tutAstKill||0;try{syncState();entryDone=!cur().obs&&!!cur().done()}catch(e){entryDone=false} /* fix287 beat already fulfilled before entry: brief Done then auto-advance */
+ enteredAt=performance.now();_drainMs=0;_drainLast=0;var _i13c=STEPS.findIndex(function(x){return x.id==='13c'}),_i13d=STEPS.findIndex(function(x){return x.id==='13d'}),_i13e=STEPS.findIndex(function(x){return x.id==='13e'});if(idx>_i13c)L.demoDemolish=true;if(idx>_i13d)L.demoDischarge=true;if(idx>_i13e)L.demoRebuild=true; /* fix344 snapshot or rejoin past a demo beat restores its latch from the beat index, latches are not in the snapshot */
+ window.__tutBuilt=null;window.__tutResearched=null;window.__tutEntryFired=window.__tutFired||0;window.__tutEntryAstHit=window.__tutAstHit||0;window.__tutEntryAstKill=window.__tutAstKill||0;try{syncState();entryDone=!cur().obs&&!!cur().done()}catch(e){entryDone=false} /* fix287 beat already fulfilled before entry: brief Done then auto-advance */
  var s=cur();
  window.__tutFullRefund=(isDemolish()&&!window.__tutFullRefundUsed);
  if(isDemolish()||cur().id==='13c'){window.__tutEntryDemolishN=(window.__tutDemolished||{}).n||0;if(!window.__tutFullRefundUsed){L.demolish=false;L.fullRefund=false}}

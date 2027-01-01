@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix344
+
+- Tutorial charge test no longer soft-locks on rejoin. The drain watch
+  now accumulates only while stored charge actually discharges, and if
+  power is covered again on that beat it asks the player to remove one
+  Turbine again instead of counting down to 0s forever. Snapshot and
+  rejoin past a demo beat restore its latch from the beat index.
+- Charge fill target lowered from 1000 to 500, drain watch 5 seconds of
+  actual discharge. The drain beat states performance loss is 0% while
+  stored charge covers the shortage.
+
 ## 2027-01-01-v1.0.0-fix343
 
 - Description popover now renders above the tutorial highlight, card
