@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix352
+
+- Magnet range rises to 1000 with one Magnet (900 + 100 per Magnet),
+  still powerless with pull unchanged. Solar natural shards rise to
+  865 across the bands (2.5x concentration) with 1.75x bundles and
+  refill 24/s. Solar asteroids rise to 361 across the bands with
+  respawn up to 8 every 2 seconds and normal asteroid drop bundles
+  of 12 minerals or 9 gas. Massive asteroid drops, death drops and
+  Sirius counts and bundles are unchanged. Client + Worker fix352
+  protocol 9.
+
 ## 2027-01-01-v1.0.0-fix351
 
 - Floating mineral and gas shards now use vanilla-like flat irregular
