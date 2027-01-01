@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix347, Pages and Worker `/health` both fix347
+Local CHANGELOG head fix348, Pages and Worker `/health` both fix348
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -318,6 +318,9 @@ provenance comments. Notable overrides:
 - Shield: research unlocks the Shield Generator building; effect only while placed (research = building), balance above.
 - Mining/Fighter Drones: tech existed as dead research until proto8-costs
   implemented production, orbit, mining income and fighter fire.
+  Fighter Drones needs Lasers and Satellites, beside Mining Drones from
+  Rockets and Satellites (fix348). This equal-tier drone choice is an
+  Orbitar improvement, not vanilla behaviour.
 - Observatory/Magnet magnitudes are partly INFERENCE; verify against VM
   before presenting as vanilla.
 - Kinetic/Machine firing power draw is known from vanilla/VM but not charged
@@ -327,7 +330,8 @@ provenance comments. Notable overrides:
 
 ### VANILLA (decompile / VM verified)
 
-- Building/research tables and prerequisites, research upfront/no refund,
+- Building/research tables and prerequisites except the fix348 Fighter
+  Drones Orbitar improvement above, research upfront/no refund,
   upgrade duration 40s, demolish refund structure.
 - Spawn mass 15626, converter 320/s, Quantum 416/s, slot mass thresholds.
 - Camera zoom clamp `[0.017, 0.7]`, drop totals `mass/80` minerals,

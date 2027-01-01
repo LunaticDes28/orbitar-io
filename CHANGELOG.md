@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-01-v1.0.0-fix348
+
+- Fighter Drones research now needs Lasers and Satellites instead of
+  Lasers and Mining Drones, in client and Worker. Mining Drones stays
+  Rockets and Satellites, so the two drone researches sit at the same
+  tier as parallel choices. Cost and time unchanged. This is an
+  Orbitar improvement, not vanilla behaviour. How to Play moves
+  Fighter Drones into the Mining Drones tier column. Main research
+  panel keeps its dashed orthogonal connector lines. Client + Worker
+  fix348 protocol 9.
+
 ## 2027-01-01-v1.0.0-fix347
 
 - How to Play research tree compacted so all 19 technologies fit the
