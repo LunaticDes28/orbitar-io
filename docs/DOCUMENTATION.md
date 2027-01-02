@@ -26,8 +26,8 @@ Collector research/build + try-collect observe ending, named icons with
 dialogue, progress reset V6; finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
 demo Turbine refund 12 / rebuild 50), power back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
-charge discharge, uniform slowdown percent. While stored charge covers a shortage, 0% performance loss; when
-charge is depleted, buildings return to a reduced performance state. While it
+charge discharge, uniform slowdown percent. While a Battery releases stored charge to cover a shortage, performance is restored with 0% performance loss; when
+charge is depleted, the shortage is no longer covered and building performance is reduced. While it
 covers fully the HUD keeps the red power shortage
 with yellow -0% under it, fix309/316/318; uncovered shortage
 shows red negative performance-drop percent (-100% = all performance lost, fix314), mining drones
@@ -223,9 +223,9 @@ and laser blocking there. See `BETA1_DESIGN.md`.
 - Passive minerals ≈1/s. Extractor +2.8/s, Ultra Extractor +7.5/s before
   power efficiency. Gas Condenser 1.05/s, 2.1/s inside the belt.
 - Power: buildings generate/use per second; efficiency scales production,
-  research, upgrades, converter and Collector. Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). Stored charge is
-  covers a shortage, 0% performance loss. When charge is depleted,
-  buildings return to a reduced performance state. Rocket launch and emergency overdrive draw
+  research, upgrades, converter and Collector. Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). While a Battery releases stored charge to
+  cover a shortage, performance is restored with 0% performance loss. When charge is depleted,
+  the shortage is no longer covered and building performance is reduced. Rocket launch and emergency overdrive draw
   stored charge. Powered animations/HUD use visual hysteresis (off after 2s
   empty while short, restore >100 or .5s surplus) so production
   oscillating around use does not flicker; gameplay efficiency is exact.

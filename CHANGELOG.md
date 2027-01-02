@@ -9,6 +9,18 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix365 — Official 1.1 update
+
+- Tutorial Got it button now stays on one line with adequate width on phone,
+  desktop, and portrait. Next and Play use the same nowrap button sizing.
+- Tutorial covering state now says the Battery is releasing stored charge to
+  cover the shortage and performance is restored with 0% performance loss.
+  Related Help, descriptions, README, and documentation use the same wording.
+- Depleted state now says the shortage is no longer covered and building
+  performance is reduced, replacing reduced-performance-state phrasing on
+  tutorial and related surfaces.
+- Client + Worker fix365 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix364 — Official 1.1 update
 
 - Collector terminology: the radius where Entropy starts falling is

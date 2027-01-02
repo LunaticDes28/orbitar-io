@@ -8,7 +8,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Official 1.1 update,
-  `2027-01-02-v1.1.0-fix364`, protocol 9. Canonical address for now is
+  `2027-01-02-v1.1.0-fix365`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
@@ -41,13 +41,13 @@ rockets, satellites and drones — and do not fall into the sun.
   like their bars, no icons (fix303). Power is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
   charge discharge, every building slows by the same percent in shortage,
-  Excess power production is converted into charge, stored in a Battery. Stored charge covers shortages, rockets, and overdrive. While stored charge covers a shortage, 0% performance loss; when
-  charge is depleted, buildings return to a reduced performance state. While it
+  Excess power production is converted into charge, stored in a Battery. Stored charge covers shortages, rockets, and overdrive. While a Battery releases stored charge to cover a shortage, performance is restored with 0% performance loss; when
+  charge is depleted, the shortage is no longer covered and building performance is reduced. While it
   covers fully the HUD keeps the red power shortage with yellow -0% under it
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** v1.1.0-fix364 (protocol 9); the exact live slug is the
+- **Current build:** v1.1.0-fix365 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.
