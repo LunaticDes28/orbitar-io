@@ -7,10 +7,11 @@ rockets, satellites and drones — and do not fall into the sun.
 
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
-- **Live vs local:** Official 1.1 update,
-  `2027-01-02-v1.1.0-fix376`, protocol 9. Canonical address for now is
+- **Live build:** Official 1.1 update,
+  `2027-01-03-v1.1.0-fix377`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
-  orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
+  orbitar.eu.org application is waiting for manual approval.
+- **Records and Help:** 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
   (fix232), descriptions with stat bars for all 31 buildings / 20 research
   / 40 Help topics (fix273), and the tutorial rebuilt as single-target
@@ -19,13 +20,13 @@ rockets, satellites and drones — and do not fall into the sun.
   Collector research/build and a try-collect ending, named icons in every
   beat, adaptive highlight pointer and story dialogue; finishing it
   unlocks chat and Sirius Assault).
-  Entropy rises (fix300): empty is safe, full destroys the planet; a
+- **Entropy and shards:** Entropy rises (fix300): empty is safe, full destroys the planet; a
   Collector gathers starlight near a star to reverse Entropy, research
   Negentropy. Destroyed planets drop mineral and gas shards
   only (fix349). Floating mineral and gas shards are vanilla-like irregular bright
   blobs in seeded variants, while resource icons keep the Orbitar
   hexagon and pentagon designs, and Magnet pulls loose mineral and
-  gas shards within range 1000 and uses no power (fix350/fix351/fix352).
+  gas shards toward your planet and uses no power (fix350/fix351/fix352).
   Ambient shards total 2500 mineral and 500 gas entities in bundle
   tiers 1, 5, 15 and 45 at ratio 80:17:6.5:1.5, visual sizes
   15, 18, 21 and 24, refilling by same kind and tier (fix355).
@@ -38,7 +39,8 @@ rockets, satellites and drones — and do not fall into the sun.
   and satellite launches.
   Thruster gas is 1.05/s at 100% thrust, 1.575/s at 150%
   overdrive (fix308; bots 0.67942/s); Mass Converter grows and heals with power (fix310). Entropy/Mass/Health words are coloured
-  like their bars, no icons (fix303). Power is the coupled pool again (fix284,
+  like their bars, no icons (fix303).
+- **Power and charge:** Power is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
   charge discharge, every building slows by the same percent in shortage,
   Excess power production is converted into charge, stored in a Battery. Stored charge covers shortages, rockets, and overdrive. While a Battery releases stored charge to cover a shortage, performance is restored with 0% performance loss; when
@@ -47,7 +49,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** v1.1.0-fix376 (protocol 9); the exact live slug is the
+- **Current build:** v1.1.0-fix377 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.

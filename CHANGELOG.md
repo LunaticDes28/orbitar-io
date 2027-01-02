@@ -9,6 +9,22 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-03-v1.1.0-fix377 — Official 1.1 update
+
+- Help accuracy fixes: landing now says touchdown locks to the landing
+  point at once with no sliding (binary landing, fix366), Solar Help
+  counts the seven discoverable planets Mercury to Neptune instead of
+  eight, and Magnet / Ultra Magnet descriptions say range starts at
+  1000 / 1600 and grows with each Magnet instead of a fixed range.
+  The Magnet build card gains the same range-grows note Ultra Magnet
+  already had.
+- Documentation readability: the README opening wall is split into
+  Live build / Records and Help / Entropy and shards / Power and
+  charge bullets with the same facts, the design-doc status header
+  anchor sentences are back in order, and stale Gas Condenser belt
+  comments now say 2.625 gas/s. Historical changelog entries unchanged.
+- Client + Worker fix377 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix376 — Official 1.1 update
 
 - Records achievement tiles with zero progress now show their condition

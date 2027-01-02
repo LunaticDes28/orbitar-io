@@ -1,6 +1,6 @@
 # Orbitar Design — Solar Arena + Sirius Assault (Beta 1/Beta 2 history inside)
 
-**Status (2027-01-02, fix376):** Official 1.1 live as v1.1.0-fix376, protocol 9. Historical Beta 1/Beta 2 design sections below are kept for provenance; current rules are in `docs/DOCUMENTATION.md`.
+**Status (2027-01-03, fix377):** Official 1.1 live as v1.1.0-fix377, protocol 9. Historical Beta 1/Beta 2 design sections below are kept for provenance; current rules are in `docs/DOCUMENTATION.md`.
 Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
 6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war;
 3 planets per star (A1-A3/B1-B3) = vision bands 4950-9115/9115-13651/
@@ -8,15 +8,14 @@ Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
 7033/11383/15825) with A1/B1 starting owned and all capturable; holding a
 planet charges your own anchor (A1→Aegis, A2→Lance, A3→Crown; phase 2 at
 180s held, phase 3 at 480s, no phase down, charging stalls while an enemy Earth is in the planet ring); at 45:00 A1/A2/B1/B2 explode
-and the stars close 40000→20500 by 48:00. Spawn belt 4200-4800; anchors =
-Only your own planet charges your own anchor (fix199); both mode timers
+and the stars close 40000→20500 by 48:00. Spawn belt 4200-4800. Anchors are
+permanent siege inward Aegis 3871 / Lance 3226 / Crown 2581, Crown
+locked/dormant until the other two are destroyed or 45:00, Crown destroyed wins, weighted 100/200/300 anchor-progress tiebreak at
+60 minutes; no team score, no forward respawn; server-run capture/ending,
+fixed 5v5 bots, humans extra on top. Only your own planet charges your own anchor (fix199); both mode timers
 pause while empty (fix219); Lance 350/350+175/350+200+200, beam bypasses
 shields; Collector outer range 3800 (exact current gains in `docs/DOCUMENTATION.md` §4); rocket launch 700 charge.
-permanent siege inward Aegis 3871 / Lance 3226 / Crown 2581, Crown
-locked/dormant until the other two are destroyed or 45:00,
-Crown destroyed wins, weighted 100/200/300 anchor-progress tiebreak at
-60 minutes; no team score, no forward respawn; server-run capture/ending,
-fixed 5v5 bots, humans extra on top) are both playable. Full live rules:
+Both modes are playable. Full live rules:
 `docs/DOCUMENTATION.md` §2.1. Sections below keep
 their Beta 1 wording as design history.
 Where this design and live code/CHANGELOG disagree, code + changelog win.

@@ -5,7 +5,7 @@ Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** Official 1.1 v1.1.0-fix376, protocol 9 (exact live slug: newest
+**Current build:** Official 1.1 v1.1.0-fix377, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry, must match Pages; API `/health` may lag on
 client-only fixes and must match only when `worker.js` changes).
 **Status:** Official 1.1 live. Solar Arena (Mercury→Neptune, moons,
@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix376, Pages and Worker `/health` both fix376
+Local CHANGELOG head fix377, Pages and Worker `/health` both fix377
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -38,12 +38,12 @@ Negentropy research; destroyed planets drop mineral and gas
 shards only (fix349); floating mineral and gas shards are vanilla-like irregular bright
 blobs in seeded variants, resource icons keep the Orbitar hexagon
 and pentagon designs, and Magnet pulls loose mineral and gas shards
-within range 1000 and uses no power (fix350/fix351/fix352). Solar
+toward your planet and uses no power (fix350/fix351/fix352). Solar
 ambient shards total 2500 mineral and 500 gas entities in bundle tiers 1, 5, 15 and 45 at ratio 80:17:6.5:1.5, visual sizes 15, 18, 21 and 24, refilling by same kind and tier (fix355); Magnet range 1000 and Ultra Magnet range 1600, each times Magnet count to the power 0.7; Gas Condenser 2.625 gas/s in the gas belt; Superconductivity unlocks Superconductor and neighbouring buildings use 1 power/s farther than 3800 from the star; you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no
-icons (fix303). This file was last reconciled against code 2027-01-02 (Official 1.1, fix376);
+icons (fix303). This file was last reconciled against code 2027-01-03 (Official 1.1, fix377);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
