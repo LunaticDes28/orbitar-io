@@ -8,7 +8,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Official 1.1 update,
-  `2027-01-02-v1.1.0-fix358`, protocol 9. Canonical address for now is
+  `2027-01-02-v1.1.0-fix364`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
@@ -41,13 +41,13 @@ rockets, satellites and drones — and do not fall into the sun.
   like their bars, no icons (fix303). Power is the coupled pool again (fix284,
   reverting the fix234 priority solver): supply = generation + Battery
   charge discharge, every building slows by the same percent in shortage,
-  Excess power production is converted into charge, stored in a Battery. Stored charge covers shortages, rockets, and overdrive. Stored charge is released to cover power shortage.
-  Performance restored at 0% loss until stored charge is depleted; while it
+  Excess power production is converted into charge, stored in a Battery. Stored charge covers shortages, rockets, and overdrive. While stored charge covers a shortage, 0% performance loss; when
+  charge is depleted, buildings return to a reduced performance state. While it
   covers fully the HUD keeps the red power shortage with yellow -0% under it
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** v1.1.0-fix358 (protocol 9); the exact live slug is the
+- **Current build:** v1.1.0-fix364 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.
@@ -108,8 +108,8 @@ rockets, satellites and drones — and do not fall into the sun.
   Guns, laser and rockets are manual; satellites and fighter drones are automatic.
 - **Survive:** Entropy always rises; full Entropy destroys your planet.
   A Collector gathers starlight near a star to reverse Entropy
-  (range 3800, break-even just outside Mercury orbit 2800, stronger closer
-  to the star). Time to full Entropy grows from **30 minutes at 5 slots to
+  (outer range 3800; inside the collection radius, about 2946 at full
+  power near Mercury orbit, Entropy falls, stronger closer to the star). Time to full Entropy grows from **30 minutes at 5 slots to
   60 minutes at 15 slots**. Destroyed planets
   split into up to 12 mineral shards and 8 gas shards only (fix349) —
   minerals mass/80, gas mass/240 — collectable by moving over them or
@@ -140,7 +140,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
 | Converter heal | Mass 15 Health/s, Quantum 22 Health/s, power efficiency required |
 | Geothermal Plant | 180 power at full Health → 0 at 20% Health and below |
-| Collector | Range 3800; gain 1.5/s at Mercury orbit 2800 (break-even just outside it), 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800 (fix213 x1.5) |
+| Collector | Outer range 3800; collection radius about 2946 at full power; gain 1.5/s at Mercury orbit 2800, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800 (fix213 x1.5) |
 | Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 charge/s per thruster: 101%~0, 125%=125, 150%=500 |
 | Entity mass | `radius² / 100 × density`; spawn Earth mass 25, max Earth 225 |
 | Laser vs asteroids | Pierces mass ≤ 25, blocked by mass > 25 and by planets |

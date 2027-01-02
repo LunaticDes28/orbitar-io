@@ -26,9 +26,9 @@ Collector research/build + try-collect observe ending, named icons with
 dialogue, progress reset V6; finishing unlocks chat and Sirius Assault; demolish full-refund once on the tutorial beat, quarter otherwise,
 demo Turbine refund 12 / rebuild 50), power back to the coupled pool
 (fix284, reverting the fix234 priority solver: generation + Battery
-charge discharge, uniform slowdown percent. Stored charge is released to
-compensate power shortage. Performance restored at 0% loss until stored
-charge is depleted; while it covers fully the HUD keeps the red power shortage
+charge discharge, uniform slowdown percent. While stored charge covers a shortage, 0% performance loss; when
+charge is depleted, buildings return to a reduced performance state. While it
+covers fully the HUD keeps the red power shortage
 with yellow -0% under it, fix309/316/318; uncovered shortage
 shows red negative performance-drop percent (-100% = all performance lost, fix314), mining drones
 gather minerals (fix286), private player-session tracking (fix299, see
@@ -224,8 +224,8 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   power efficiency. Gas Condenser 1.05/s, 2.1/s inside the belt.
 - Power: buildings generate/use per second; efficiency scales production,
   research, upgrades, converter and Collector. Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). Stored charge is
-  released to compensate power shortage. Performance restored at 0% loss
-  until stored charge is depleted. Rocket launch and emergency overdrive draw
+  covers a shortage, 0% performance loss. When charge is depleted,
+  buildings return to a reduced performance state. Rocket launch and emergency overdrive draw
   stored charge. Powered animations/HUD use visual hysteresis (off after 2s
   empty while short, restore >100 or .5s surplus) so production
   oscillating around use does not flicker; gameplay efficiency is exact.
@@ -239,8 +239,9 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   full **30 min at 5 slots → 60 min at 15 slots** (+3 min/slot).
   Rise scales with mass; Collector gathers starlight near a star to
   reverse Entropy
-  (range 3800, gain 1.5/s at Mercury orbit 2800 so break-even sits just
-  outside it, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800;
+  (outer range 3800; collection radius about 2946 at full power, near
+  Mercury orbit 2800, pulled closer when power is short; gain 1.5/s at
+  2800, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800;
   fix213 x1.5).
 - Research: 19 technologies (each unlocks exactly one building; effect only
   while that building is placed — no passive/stat-booster tier), upfront cost, no refund on cancel, paid research

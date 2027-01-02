@@ -1,4 +1,4 @@
-const BUILD='2027-01-02-v1.1.0-fix363';
+const BUILD='2027-01-02-v1.1.0-fix364';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -327,7 +327,7 @@ function botEconomyTick(b,h,eff){
   {let capE=energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots),useE=energyUseOf(b.slots);
    let nx=null;for(let [id,n] of BOT_WISH){if(botCountTier(b,id)>=n)continue;let wb=BLD_COST[id];if(wb&&wb[2]>0&&!b.tech.includes(wb[2])&&![4,5,17].includes(id))continue;nx=id;break}
    let nxUse=nx?({1:30,2:30,4:40,5:50,10:10,12:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,32:50,33:40}[nx]||0):0;
-   /* fix226 compensate power deficit before adding consumers: generation must cover use+next consumer (2 turbines=150, core use=150, Thruster+20 was eff.882/gas.926). Slot-full: upgrade turbine; cannot afford/upgrade: fall through, no deadlock. */
+   /* fix226 cover power shortage before adding consumers: generation must cover use+next consumer (2 turbines=150, core use=150, Thruster+20 was eff.882/gas.926). Slot-full: upgrade turbine; cannot afford/upgrade: fall through, no deadlock. */
    if(nx&&![7,14,16,21].includes(nx)&&capE<useE+nxUse){
     if(botCountTier(b,7)<4){let tier=7;while((b.upg||[]).includes(tier)&&UPGRADE[tier])tier=UPGRADE[tier];let bc=BLD_COST[tier];if(bc&&b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tier}return}
     if(!b.upgFrom&&countId(b.slots,7)&&!(b.upg||[]).includes(7)){let c=UPGRADE_COST[7];if(b.min>=c[0]+reserve){b.min-=c[0];b.upgFrom=7;b.upgLeft=40;return}}}}

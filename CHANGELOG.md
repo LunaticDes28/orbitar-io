@@ -9,6 +9,23 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix364 — Official 1.1 update
+
+- Collector terminology: the radius where Entropy starts falling is
+  now called the collection radius in the tutorial, HUD guide, Help,
+  descriptions, documentation and changelog. Mechanics, outer range
+  3800 and the full-power collection radius about 2946 are unchanged.
+  Client + Worker fix364 protocol 9.
+- Tutorial charge-cover beat is now a Got it button step. It unlocks
+  as soon as stored charge actually covers short power, with no
+  timed drain wait or countdown. Tutorial stays 35 beats.
+- Charge wording: tutorial states are separate and dynamic. While
+  Battery spends stored charge to cover the shortage, it shows only
+  0% performance loss. When depleted, it shows only that the shortage
+  is no longer covered and buildings have returned to a reduced
+  performance state, switching back if charge covers again. Help,
+  descriptions, documentation and changelog use the same wording.
+
 ## 2027-01-02-v1.1.0-fix358 — Official 1.1 update
 
 - Research tree lines no longer pass behind unrelated cards. The
@@ -147,7 +164,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
   Turbine again instead of counting down to 0s forever. Snapshot and
   rejoin past a demo beat restore its latch from the beat index.
 - Charge fill target lowered from 1000 to 500, drain watch 5 seconds of
-  actual discharge. The drain beat states performance loss is 0% while
+  actual discharge. The drain beat states 0% performance loss while
   stored charge covers the shortage.
 
 ## 2027-01-01-v1.0.0-fix343
@@ -162,17 +179,17 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 ## 2027-01-01-v1.0.0-fix342
 
 - Collector ending split into two tutorial beats, 35 beats total.
-  Beat 34 teaches Super Wind Turbine compensation first: Collector
+  Beat 34 teaches Super Wind Turbine power cover first: Collector
   uses 100 power, one Super Wind Turbine makes +100 power, and the
   beat completes only when net power reaches 0/s, so stored charge
   covering a shortage does not skip it. Beat 35 adds a cyan dashed
-  suggested trajectory with arrowhead and a dashed reversal ring at
-  the live break-even radius (2946 at full power, pulled closer when
+  suggested trajectory with arrowhead and a dashed collection radius ring at
+  the live collection radius (2946 at full power, pulled closer when
   power is short, never the 3800 outer range). When Entropy is
-  reversing, the path hides and the ring reads hold inside ring.
+  reversing, the path hides and the ring reads hold inside collection radius.
   Tutorial completion key stays V6, so finished players stay
   unlocked. A saved snapshot at the old final beat lands on the new
-  compensation beat, then the trajectory beat. Client + Worker
+  power-cover beat, then the trajectory beat. Client + Worker
   fix342 protocol 9.
 
 ## 2027-01-01-v1.0.0-fix341
@@ -302,7 +319,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 - Tutorial charge test wording: watch the power deficit, not the
   red deficit. Charge is built to at least 1000 first (about
   20 seconds at the typical +50 power surplus), then watching
-  charge compensate lasts 10 seconds at the 50/s deficit, about
+  charge cover the shortage lasts 10 seconds at the 50/s deficit, about
   500 charge drained. Client + Worker fix330 protocol 9.
 
 ## 2026-12-31-beta2-fix329
@@ -332,7 +349,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 - Last tutorial step: zoom out, the sun is highlighted, and a good
   trajectory curves in a wide orbit around the sun and back out.
   The gate is calculated Entropy reversal, with live sun distance,
-  reversal radius and Entropy rate shown to help the trajectory.
+  collection radius and Entropy rate shown to help the trajectory.
 - Wording: semicolons removed from Help, descriptions, in-game
   changelog and tutorial. Entropy tolerance rises as growing Mass
   after Mass Conversion research opens building slots.
@@ -438,8 +455,8 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
   mAs and player-facing capacity wording are removed from HUD, tutorial, Help, descriptions and docs (maximum Health/Entropy). Earlier
   Battery tutorial steps use the exact introduction: "Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions." The
   charge-test beat plus Help Power/Charge use the exact explanation:
-  "Stored charge is released to compensate power shortage. Performance
-  restored at 0% loss until stored charge is depleted." HUD yellow -0%
+  "While stored charge covers a shortage, 0% performance loss. When
+  charge is depleted, buildings return to a reduced performance state." HUD yellow -0%
   alone and mechanics unchanged. Client + Worker fix318 protocol 9.
 
 ## 2026-12-31-beta2-fix317
@@ -452,7 +469,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 
 ## 2026-12-31-beta2-fix316
 
-- HUD capacity-covered shortage simplified, display only (mechanics/efficiency unchanged): yellow "-0%" alone under the red deficit, no "compensated" word, and no yellow drain number after the capacity count — the red deficit itself is the charge drain rate. Tutorial capacity-test beat, Help Energy/Capacity, Battery descriptions, in-game summary, README and DOCUMENTATION wording updated. Client + Worker fix316 protocol 9.
+- HUD capacity-covered shortage simplified, display only (mechanics/efficiency unchanged): yellow "-0%" alone under the red deficit, no banned cover word, and no yellow drain number after the capacity count — the red deficit itself is the charge drain rate. Tutorial capacity-test beat, Help Energy/Capacity, Battery descriptions, in-game summary, README and DOCUMENTATION wording updated. Client + Worker fix316 protocol 9.
 
 ## 2026-12-31-beta2-fix315
 
@@ -460,7 +477,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 
 ## 2026-12-31-beta2-fix314
 
-- HUD energy percent is now performance drop, display only (mechanics/efficiency unchanged): Battery capacity fully covering a shortage shows yellow -0% compensated, uncovered shortage shows red negative percent lost (e.g. -58%), -100% means all performance lost, surplus percent hidden. Tutorial, Help and docs wording updated. Bundles local fix313 tutorial pointer arrow reach + Mass Converter aura at zero gas. Client + Worker fix314 protocol 9.
+- HUD energy percent is now performance drop, display only (mechanics/efficiency unchanged): Battery capacity fully covering a shortage shows yellow -0% covered, uncovered shortage shows red negative percent lost (e.g. -58%), -100% means all performance lost, surplus percent hidden. Tutorial, Help and docs wording updated. Bundles local fix313 tutorial pointer arrow reach + Mass Converter aura at zero gas. Client + Worker fix314 protocol 9.
 
 ## 2026-12-31-beta2-fix313
 
@@ -468,11 +485,11 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 
 ## 2026-12-31-beta2-fix312
 
-- Tutorial demolish pointer exact building: beat 6/28 (Extractor) and capacity-test beat (Turbine) label, arrow and halo now anchor to the actual building slot screen coordinate (slotGeom render position), not planet centre — the arrow no longer points at the Research Lab or any other building near centre. While dragging, target switches to the Destroy zone destination as before. Bundles undeployed fix311 (old tutorial order restored, gas burn/spend wording, Converter 0 gas/s, Thruster 1.05 gas/s, HUD red deficit/yellow -0% compensated). Client + Worker fix312 protocol 9.
+- Tutorial demolish pointer exact building: beat 6/28 (Extractor) and capacity-test beat (Turbine) label, arrow and halo now anchor to the actual building slot screen coordinate (slotGeom render position), not planet centre — the arrow no longer points at the Research Lab or any other building near centre. While dragging, target switches to the Destroy zone destination as before. Bundles undeployed fix311 (old tutorial order restored, gas burn/spend wording, Converter 0 gas/s, Thruster 1.05 gas/s, HUD red deficit/yellow -0% covered). Client + Worker fix312 protocol 9.
 
 ## 2026-12-31-beta2-fix311
 
-- Mass-first tutorial order killed: old order restored (Mass research, Gas research, Mass Converter, Mass meaning, Gas Condenser, Gas meaning). Gas wording: burn gas to move/fire laser, spend gas on buildings/research/upgrades/launches; Mass Converter uses energy only, no gas. Bundles fix307 pointer near target + 6th slot wording, fix308 Thruster 1.05 gas/s, fix309 HUD red deficit/yellow -0% compensated, fix310 Converter 0 gas/s. Client + Worker fix311 protocol 9.
+- Mass-first tutorial order killed: old order restored (Mass research, Gas research, Mass Converter, Mass meaning, Gas Condenser, Gas meaning). Gas wording: burn gas to move/fire laser, spend gas on buildings/research/upgrades/launches; Mass Converter uses energy only, no gas. Bundles fix307 pointer near target + 6th slot wording, fix308 Thruster 1.05 gas/s, fix309 HUD red deficit/yellow -0% covered, fix310 Converter 0 gas/s. Client + Worker fix311 protocol 9.
 
 ## 2026-12-31-beta2-fix310
 
@@ -480,7 +497,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 
 ## 2026-12-31-beta2-fix309
 
-- HUD energy states: Battery capacity fully covering a shortage no longer hides the deficit as 0/s with no percent. The raw net deficit stays red, yellow "-0% compensated" shows under it (buildings at full speed, no slowdown), and the charge drain rate shows beside the capacity count. Uncovered or partially covered shortage keeps the remaining red net with a red positive efficiency percent; surplus is normal with no percent. Tutorial capacity-test beats, Help Energy/Capacity, Battery descriptions, in-game changelog, README and DOCUMENTATION wording updated to match. Client only; Bundled into fix310 before deploy; Worker build slug fix310 protocol 9.
+- HUD energy states: Battery capacity fully covering a shortage no longer hides the deficit as 0/s with no percent. The raw net deficit stays red, yellow "-0% covered" shows under it (buildings at full speed, no slowdown), and the charge drain rate shows beside the capacity count. Uncovered or partially covered shortage keeps the remaining red net with a red positive efficiency percent; surplus is normal with no percent. Tutorial capacity-test beats, Help Energy/Capacity, Battery descriptions, in-game changelog, README and DOCUMENTATION wording updated to match. Client only; Bundled into fix310 before deploy; Worker build slug fix310 protocol 9.
 
 ## 2026-12-31-beta2-fix308
 
@@ -770,7 +787,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 - Lobby no longer simulates gameplay (client + Worker terminate hardening): the physics step returns immediately in menu mode, so a roaming moon drifting through the menu planet's capture field can no longer toast "Need Gravity Manipulation tech" / "Build a Gravity Tractor" / moon limit/cooldown on the main page, and no collisions, discovery, sampling, damage or economy run behind the lobby. In-game behaviour unchanged. Destroy box is now the vanilla transparent dotted frame (near-see-through interior, thick dark-red dashes), the drag ghost (destroy and build) uses the normal building category colour (Extractor purple) with ok/bad shown as outline, and phone upgrade/build card border, radius, sprite and font scale proportionally with the shrunk cards. Worker: terminate is accepted with a valid token even after session rotation, so a sole human returning to the lobby pauses Sirius immediately instead of holding a zombie record to the 20-minute idle kick.
 
 ## 2026-12-30-beta2-fix234
-- Strict vanilla energy priority solver (client + Worker, user decision "just follow vanilla"): generation is allocated in priority bands by building price, priority = min(20, int(mineral cost/25)), expensive buildings eat first and cheap buildings can starve to exactly 0% (Extractor/Research Lab stop in a hard deficit, research does not progress). Battery buffers surplus leftover only and no longer discharges into a deficit; capacity is reserved for the 700mAs rocket spike and thruster overdrive. HUD shows net rate with % fed and lists starved buildings in its title; tutorial, Help and Battery card teach the rule. Worker parity: server bots and extrapolated humans use the same allocator, research/upgrade timers scale by Lab/building allocation. Costs, rates and generation unchanged; bot deficit compensation (generation before consumers) unchanged, so normal bot build order sees no deficit. Also Sirius pause hardening: menu terminate is sent by WebSocket and beacon both, and an explicit client socket close counts as leaving even if the tab was idle-flagged, so a sole human returning to the lobby pauses the match timer immediately instead of leaving a counted zombie.
+- Strict vanilla energy priority solver (client + Worker, user decision "just follow vanilla"): generation is allocated in priority bands by building price, priority = min(20, int(mineral cost/25)), expensive buildings eat first and cheap buildings can starve to exactly 0% (Extractor/Research Lab stop in a hard deficit, research does not progress). Battery buffers surplus leftover only and no longer discharges into a deficit; capacity is reserved for the 700mAs rocket spike and thruster overdrive. HUD shows net rate with % fed and lists starved buildings in its title; tutorial, Help and Battery card teach the rule. Worker parity: server bots and extrapolated humans use the same allocator, research/upgrade timers scale by Lab/building allocation. Costs, rates and generation unchanged; bot deficit cover (generation before consumers) unchanged, so normal bot build order sees no deficit. Also Sirius pause hardening: menu terminate is sent by WebSocket and beacon both, and an explicit client socket close counts as leaving even if the tab was idle-flagged, so a sole human returning to the lobby pauses the match timer immediately instead of leaving a counted zombie.
 
 ## 2026-12-30-beta2-fix233
 - True vanilla Destroy box + phone panel fit (client only, Worker unchanged at fix226): drag-to-destroy now shows the original's small square dashed dark-red slot bottom-centre above the fuel/health bars, with "Destroy" above the box and the refund (mineral icon + amount, gas too when the building cost gas) inside it; the dragged building card snaps into the box and covers the refund on hover, exactly like the original. The wide red pill form is gone. Phone Research/Upgrades panel now fits the viewport with margin, the Sirius Assault/Copy link buttons hide while a panel is open so tabs are never overlapped, and upgrade/choose cards shrink on short landscape phones so the whole Choose upgrade row is visible with nothing clipped. Desktop panel unchanged.
@@ -794,7 +811,7 @@ Official 1.1 covers the fix355 package and fix357 visual corrections.
 - Starting tutorial (client only, Worker unchanged at fix226; live on Pages): an approved 8-step first-time tutorial card (Skip always available, non-blocking, pulsing ring on the real HUD button each step points at): goal, first buildings, research, grow + gas before thrusters, energy deficit and Battery capacity, thruster movement, fighting/score, and do not fall into the sun. It teaches the same order the bot guards enforce (gas before Thruster, Battery before Rockets).
 
 ## 2026-12-30-beta2-fix226
-- Bot build-order guards (client + Worker parity; live, Worker slug fix226): bots must build a Gas Condenser before researching/building Thrusters and a Battery before Rockets research / Rocket Launcher, so they no longer burn gas they cannot replace or queue rockets they cannot launch (700mAs spike). Battery moves ahead of Collector/Rocket Launcher in the bot wish list. Bots also compensate an energy deficit before adding consumers: generation must cover use plus the next consumer, upgrading a Wind Turbine when slot-full, and falling through without deadlock when they cannot afford it. Player numbers unchanged; this is bot behaviour only.
+- Bot build-order guards (client + Worker parity; live, Worker slug fix226): bots must build a Gas Condenser before researching/building Thrusters and a Battery before Rockets research / Rocket Launcher, so they no longer burn gas they cannot replace or queue rockets they cannot launch (700mAs spike). Battery moves ahead of Collector/Rocket Launcher in the bot wish list. Bots also cover a power shortage before adding consumers: generation must cover use plus the next consumer, upgrading a Wind Turbine when slot-full, and falling through without deadlock when they cannot afford it. Player numbers unchanged; this is bot behaviour only.
 
 ## 2026-12-29-beta2-fix225
 - Sirius bot early planet capture (client + Worker parity): objective steering already overrode nav movement, but nav still drained thruster gas first, so Worker bots burned 2.2 gas/s against 0.93/s income and ran dry about 57s after building their Thruster; A3/B3 bots never reached the capture ring. Nav thrust/drain is now skipped while Sirius objective steering runs (flee unchanged), and Worker objective drain is scaled by thrust fraction like the client. Harness: A2/B2 ring arrival 2/4 -> 4/4 (469-537s), A3/B3 0/4 -> 4/4 (593-713s).
@@ -2433,7 +2450,7 @@ Known-defects pack (audit + fix, no new systems/balance/art):
 ## 2026-12-27-beta1-fix46
 
 - Collector range rescaled to the beta1 map (deliberate buff: at current
-  scale sun-fall/crash risk is high, so collection range compensates;
+  scale sun-fall/crash risk is high, so collection range makes up for it;
   bots dive only as deep as their target gain needs): gain starts at Mercury's orbit
   (r=2800 break-even 1.0/s per Collector vs fuel drain, 1.9 at 2400,
   2.6 at 2150; inner gains unchanged from old curve: 3.0 at 2000, 5.7 at
