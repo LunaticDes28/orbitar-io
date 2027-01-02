@@ -9,6 +9,17 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix371 — Official 1.1 update
+
+- Kinetic, Twin, and Defense turrets now have magazines: Kinetic
+  50 ammo with a 5s reload, Twin 80 ammo with a 5s reload, and
+  Defense 30 ammo with a 10s reload. Barrels retract into the base
+  while reloading and the turret cannot fire. The ring around each
+  base shows ammo, then yellow reload progress. Sustained DPS at
+  full power is Kinetic 50.68, Twin 66.30, and Defense 15.38;
+  burst DPS inside a magazine is unchanged.
+- Client + Worker fix371 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix370 — Official 1.1 update
 
 - Kinetic Turret, Twin Turret, and Laser Turret firing arcs stay

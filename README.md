@@ -126,12 +126,12 @@ rockets, satellites and drones — and do not fall into the sun.
 | System | Value |
 |---|---|
 | Health cap | 1000 at 5 slots → 1250 at 15 slots, player = bot |
-| Kinetic Turret | 15 damage, 0.20s, arc ±80° total 160° |
-| Twin Turret | 12 damage, 0.12s, arc ±80° total 160° |
+| Kinetic Turret | 15 damage, 0.20s, arc ±80° total 160°, magazine 50 ammo, 5s reload with barrels retracted, sustained 50.68 DPS |
+| Twin Turret | 12 damage, 0.12s, arc ±80° total 160°, magazine 80 ammo, 5s reload with barrels retracted, sustained 66.30 DPS |
 | Laser Turret | 5 damage per 0.10s tick, 1 gas/s per laser while firing, arc ±80° total 160° |
 | Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700 charge per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±120° total 240° from launcher, then homing steering), 15s life, 50 Health (3 Defense hits) |
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1200, stable captured orbit 1800; red dot navigating, blue dot stable (own satellites only) |
-| Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120° total 240°, range 320 + planet radius |
+| Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120° total 240°, range 320 + planet radius, magazine 30 ammo, 10s reload with barrel retracted, sustained 15.38 DPS |
 | Moon | 6 roaming moons, 750 Health; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
 | Landing / Engineering | Binary landing lock at the capture surface normal, no settle slide; land slowly on a discovered planet; Sampler (Sample Analysis research) collects its special resource; 5 of a resource engineers a permanent Earth upgrade (7 planets, Mercury→Neptune) |
 | Electrolyser | Electrolysis research → Electrolyser building: converts minerals to gas anywhere; Gas Condenser is faster inside the gas belt |

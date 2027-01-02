@@ -258,12 +258,12 @@ vanilla weapon damage was not isolated in decompilation.
 
 | Weapon | Damage | Rate | Operating cost |
 |---|---:|---:|---|
-| Kinetic Turret | 15 | 0.20s | arc ±80° total 160° |
-| Twin Turret | 12 | 0.12s | arc ±80° total 160° |
+| Kinetic Turret | 15 | 0.20s | arc ±80° total 160°, magazine 50 ammo, 5s reload with barrels retracted, sustained 50.68 DPS |
+| Twin Turret | 12 | 0.12s | arc ±80° total 160°, magazine 80 ammo, 5s reload with barrels retracted, sustained 66.30 DPS |
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing; arc ±80° total 160° |
 | Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 700 charge per launch (fix212), Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±120° total 240° from launcher slot normal then homing steering; 15s life, 50 Health (3 Defense hits) |
 | Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1200 / stable 1800 |
-| Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > mining, never planets/satellites (only offense turrets destroy satellites); arc ±120° total 240° |
+| Defense Turret | 20 | 1.0s ÷ turrets | Kinetic fork vs Twin (500m 50g vs 790m 75g); auto-intercept rockets > fighter > mining, never planets/satellites (only offense turrets destroy satellites); arc ±120° total 240°, magazine 30 ammo, 10s reload with barrel retracted, sustained 15.38 DPS |
 | Mining Drone | +0.8 minerals/s | — | Production 30m, 90s life, cap 3 |
 | Fighter Drone | 12 | 0.8s | Production 45m, 90s life, cap 3; the dedicated battle unit |
 | Shield | Blocks 25%, except laser + Lance beams bypass it (fix211) | Shield Generator building placed (Power Shields research unlocks it; no effect without the building) | Upkeep 4 minerals/s; off at 0, recharge at 20 |

@@ -1,4 +1,4 @@
-const BUILD='2027-01-02-v1.1.0-fix370';
+const BUILD='2027-01-02-v1.1.0-fix371';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -96,13 +96,13 @@ function converterMassEffOf(slots,a){let t=0;(slots||[]).forEach((id,i)=>{let e=
 function energyEffOf(slots,x,y,hp,moonSlots){return energyAllocOf(slots,moonSlots,energyCapOf(slots,x,y,hp,moonSlots),0).weighted} /* fix284 uniform efficiency, generation-only probe */
 function publicPlayer(v){
  return{id:v.id,name:v.name,team:Number.isInteger(v.team)?v.team:-1,spawnIndex:v.spawnIndex,x:Math.round(v.x||0),y:Math.round(v.y||0),vx:Math.round((v.vx||0)*100)/100,vy:Math.round((v.vy||0)*100)/100,thrX:Math.round((v.thrX||0)*100)/100,thrY:Math.round((v.thrY||0)*100)/100,spool:v.spool||0,rot:v.rot||0,
-  hp:v.hp,slots:v.slots,moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
+  hp:v.hp,slots:v.slots,mag:magPublic(v),moonSlots:v.moonSlots||[],moonAng:v.moonAng??null,moonPhase:v.moonPhase??null,moonHp:v.moonHp??null,bldHp:(v.slots||[]).map(()=>100),min:v.min,gas:v.gas,shieldOn:!!v.shieldOn,tech:v.tech,upg:v.upg||[],mass:v.mass,
   fuel:v.fuel,sats:v.sats||[],discovered:v.discovered||[],specialRes:v.specialRes||{},labUp:Array.isArray(v.labUp)?v.labUp:[],battleScore:v.battleScore||0,discScore:v.discScore||0,landed:v.landed||null,landedNx:v.landedNx??null,landedNy:v.landedNy??null,aimAng:v.aimAng??null,aimPoint:v.aimPoint||null,joinedAt:v.joinedAt||v.t,research:v.research,researchLeft:v.researchLeft,rocketCd:v.rocketCd||0,rocketCdTotal:v.rocketCdTotal||4,upgFrom:v.upgFrom||0,upgTo:v.upgTo||0,upgChoice:v.upgChoice||{},upgLeft:v.upgLeft||0,idle:!!v.idle,idleSince:v.idleSince||0,respawnProg:v.respawnProg||{spent:0,milestones:0,pendingMass:0,pendingPreMass:0,pendingDeathSlots:5,pendingTech:[]},score:scoreOf(v)};
 }
 const _r1=v=>Math.round((+v||0)*10)/10,_r2=v=>Math.round((+v||0)*100)/100,_r0=v=>Math.round(+v||0);
 function publicBot(b,teamMode){ /* fix144 trimmed bot snapshot: only fields client reads, floats rounded (was full {...b} ~1.18KB/bot, 85% of snapshot) */
  return{bot:true,name:b.name,x:_r0(b.x),y:_r0(b.y),vx:_r2(b.vx),vy:_r2(b.vy),hp:_r0(b.hp),team:teamMode?b.team:-1,
-  slots:b.slots,moonSlots:b.moonSlots||[],moonAng:b.moonAng??null,moonPhase:b.moonPhase??null,moonHp:b.moonHp??null,
+  slots:b.slots,mag:magPublic(b),moonSlots:b.moonSlots||[],moonAng:b.moonAng??null,moonPhase:b.moonPhase??null,moonHp:b.moonHp??null,
   min:_r0(b.min),gas:_r1(b.gas),tech:b.tech||[],upg:b.upg||[],mass:_r0(b.mass),batteryCharge:_r0(b.batteryCharge),
   rot:_r2(b.rot),fuel:_r0(b.fuel),score:scoreOf(b),battleScore:b.battleScore||0,discScore:b.discScore||0,
   shieldOn:!!b.shieldOn,stance:b.stance||'truce',targetName:b.targetName||null,aimAng:b.aimAng==null?null:_r2(b.aimAng),
@@ -163,7 +163,7 @@ function stateFromPayload(p){
   min:clamp(p.min,0,1e6,130),gas:clamp(p.gas,0,1e6,25),shieldOn:!!p.shieldOn,discScore:clamp(p.discScore,0,25400,0),discovered:Array.isArray(p.discovered)?[...new Set(p.discovered.filter(x=>['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(x)))]:[],labUp:Array.isArray(p.labUp)?[...new Set(p.labUp.filter(x=>['heat','acid','iron','he3','ring','exotic','deep'].includes(x)))]:[],specialRes:(p.specialRes&&typeof p.specialRes==='object')?Object.fromEntries(Object.entries(p.specialRes).slice(0,12).map(([k,v])=>[String(k).slice(0,32),clamp(v,0,1e6,0)])):{},battleScore:clamp(p.battleScore,0,1e6,0),sats:Array.isArray(p.sats)?p.sats.slice(0,25).map(z=>({x:clamp(z.x,-42000,42000,0),y:clamp(z.y,-42000,42000,0),vx:clamp(z.vx,-400,400,0),vy:clamp(z.vy,-400,400,0),hp:clamp(z.hp,0,60,60),capName:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(z.capName)?z.capName:null,capStable:z.capStable?1:0,capAng:clamp(z.capAng,-7,7,0)})):[],tech:cleanTech(p.tech),
   mass:clamp(p.mass,15625,271854,15626),landed:typeof p.landed==='string'?p.landed.slice(0,8):null,landedNx:p.landedNx==null?null:clamp(p.landedNx,-1,1,0),landedNy:p.landedNy==null?null:clamp(p.landedNy,-1,1,0), /* fix185 */aimAng:p.aimAng==null?null:Number.isFinite(+p.aimAng)?clamp(p.aimAng,-Math.PI,Math.PI,0):null,aimPoint:(p.aimPoint&&Number.isFinite(+p.aimPoint.x)&&Number.isFinite(+p.aimPoint.y))?{x:clamp(p.aimPoint.x,-42000,42000,0),y:clamp(p.aimPoint.y,-42000,42000,0)}:null,fuel:clamp(p.fuel,0,3600,1800),
   research:clamp(p.research,0,21,0)|0,researchLeft:clamp(p.researchLeft,0,3600,0),upgFrom:[2,5,7,8,10,14,13].includes(p.upgFrom|0)?p.upgFrom|0:0,upgTo:[3,6,8,9,11,31,34,35].includes(p.upgTo|0)?p.upgTo|0:0,moonSlots:cleanMoonSlots(p.moonSlots,slots),moonAng:p.moonAng==null?null:clamp(p.moonAng,-3.2,3.2,0),moonPhase:p.moonPhase==null?null:clamp(p.moonPhase,-7,7,0),moonHp:p.moonHp==null?null:clamp(p.moonHp,0,750,750),upgChoice:(p.upgChoice&&[11,31].includes(p.upgChoice[10]|0))?{10:p.upgChoice[10]|0}:{},upgLeft:clamp(p.upgLeft,0,120,0),idle:!!p.idle,thrX:clamp(p.thrX,-1.5,1.5,0),thrY:clamp(p.thrY,-1.5,1.5,0),spool:clamp(p.spool,0,1,0),upg:Array.isArray(p.upg)?[...new Set(p.upg.map(x=>+x|0).filter(x=>[2,5,7,8,10,14,13].includes(x)))]:[],
-  slots:slots.slice(0,MAX_TOTAL_SLOTS),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
+  slots:slots.slice(0,MAX_TOTAL_SLOTS),mag:slots.map((id,i)=>{let s=Array.isArray(p.mag)?p.mag[i]:null;return MAG[id]&&Array.isArray(s)?[Math.max(0,Math.min(MAG[id][0],s[0]|0)),Math.max(0,Math.min(MAG[id][1],+s[1]||0))]:null}),respawnProg:(()=>{let pre=clamp(p.respawnProg&&p.respawnProg.pendingPreMass,0,120,0),ds=Math.max(5,Math.min(MAX_SLOTS,(p.respawnProg&&p.respawnProg.pendingDeathSlots)|0||5));return{spent:clamp(p.respawnProg&&p.respawnProg.spent,0,9,0)|0,milestones:clamp(p.respawnProg&&p.respawnProg.milestones,0,511,0)|0,pendingMass:respawnRetainedMass(pre,ds),pendingPreMass:pre,pendingDeathSlots:ds,pendingTech:respawnFixedTech(ds)}})()}; // respawn slots 5+round((death-5)/3), retained mass derived server-side grants exactly that
 }
 function b64url(bytes){let s='';for(let b of bytes)s+=String.fromCharCode(b);
  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -194,6 +194,13 @@ const KINETIC_ARC=80*Math.PI/180,LASER_ARC=80*Math.PI/180,DEF_ARC=120*Math.PI/18
 const ROCKET_ARC=120*Math.PI/180,ROCKET_LIFE=15; // parity client fix47: rocket launch head clamped +-120deg from launcher normal, life 15s fix55 parity client (range ~4125) // parity client: Kinetic/Twin/Laser +-80deg from slot outward normal, outside = no fire
 function wrapAng(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 function turretArcFor(id){return id===12?LASER_ARC:id===31?DEF_ARC:id===20?ROCKET_ARC:KINETIC_ARC} /* fix370 parity client arc source */
+const MAG={10:[50,5],11:[80,5],31:[30,10]}; /* fix371 magazine parity client */
+function magStateOf(p,i){let id=(p.slots||[])[i];if(!MAG[id])return null;p._mag=p._mag||[];let m=p._mag[i];
+ if(!m||m.id!==id)m=p._mag[i]={id,ammo:MAG[id][0],reload:0};return m}
+function magReadyOf(p,i){let m=magStateOf(p,i);return !m||(m.reload<=0&&m.ammo>0)}
+function magSpendOf(p,i){let m=magStateOf(p,i);if(!m)return true;if(m.reload>0||m.ammo<=0)return false;if(--m.ammo<=0){m.ammo=0;m.reload=MAG[m.id][1]}return true}
+function magTickOf(p,dt,effBySlot){for(let i=0;i<(p.slots||[]).length;i++){let m=magStateOf(p,i);if(m&&m.reload>0){let e=effBySlot&&effBySlot[i]!==undefined?effBySlot[i]:1;m.reload-=dt*Math.max(0,Math.min(1,e));if(m.reload<=0){m.reload=0;m.ammo=MAG[m.id][0]}}}}
+function magPublic(p){if(Array.isArray(p.mag)&&!p._mag)return p.mag;return (p.slots||[]).map((id,i)=>{let m=MAG[id]?magStateOf(p,i):null;return m?[m.ammo,Math.round(m.reload*100)/100]:null})}
 function slotGeomOf(p,i){ // parity client slotGeom: planet ring, or moon surface (orbit radius+180, slot ring 62, 120deg apart)
  if(isMoonIdx(p.moonSlots,i)){let ma=p.moonAng||0,or=radiusOf(p)+180,mx=p.x+Math.cos(ma)*or,my=p.y+Math.sin(ma)*or,rank=p.moonSlots.indexOf(i),a=ma+rank*6.283185307179586/3;
   return{x:mx+Math.cos(a)*62,y:my+Math.sin(a)*62,angle:a,cx:mx,cy:my,ring:62,moon:true}}
@@ -860,7 +867,7 @@ export class Room{
    let _mt=this.isSir()&&this.sir?Math.max(0,(now-this.sir.t0)/1000):0,_sd=this.isSir()?sirStarDist(b.x,b.y,_mt):Math.hypot(b.x,b.y);
    let capE=(this.isSir()?energyCapOf(b.slots,_sd/SIR_SCALE,0,b.hp,b.moonSlots)*sirFieldFactor(this.sir&&this.sir.planets,b.team,b.x,b.y,_mt):energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)),useE=energyUseOf(b.slots),battMax=batteryCapOf(b.slots,b.moonSlots); /* fix133 band force field applies to server bots too */
    b.batteryCharge=Math.min(battMax,b.batteryCharge||0);
-   let _alloc=energyAllocOf(b.slots,b.moonSlots,capE,b.batteryCharge,h,{thrusting:!!(b.thrX||b.thrY),landed:!!b.landed,sunDist:this.isSir()?sirStarDist(b.x,b.y,_mt)/SIR_SCALE:Math.hypot(b.x,b.y)}),eff=_alloc.weighted;
+   let _alloc=energyAllocOf(b.slots,b.moonSlots,capE,b.batteryCharge,h,{thrusting:!!(b.thrX||b.thrY),landed:!!b.landed,sunDist:this.isSir()?sirStarDist(b.x,b.y,_mt)/SIR_SCALE:Math.hypot(b.x,b.y)}),eff=_alloc.weighted;magTickOf(b,h,_alloc.effBySlot); /* fix371 */
    if(_alloc.leftover>0)b.batteryCharge=Math.min(battMax,b.batteryCharge+_alloc.leftover*h);else if(_alloc.discharge>0)b.batteryCharge=Math.max(0,b.batteryCharge-_alloc.discharge*h); /* fix284 uniform, charge fills deficit */
    b.rot=(b.rot||0)+h*.122;
    b.min+=(1+mineralRateEffOf(b.slots,b.moonSlots,_alloc))*h;
@@ -902,11 +909,11 @@ export class Room{
     b.stance=fight?'fight':(bd<520?'flee':'truce');b.targetName=cand.name;
     let dx=cand.x-b.x,dy=cand.y-b.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;
     if(fight){b._turretCd=b._turretCd||[];let tof=dd/340,tx=cand.x+(cand.vx||0)*tof,ty=cand.y+(cand.vy||0)*tof;
-     for(let i=0;i<b.slots.length;i++){let id=b.slots[i];if(![10,11].includes(id))continue;b._turretCd[i]=Math.max(0,(b._turretCd[i]||0)-h);if(b._turretCd[i]>0)continue;
+     for(let i=0;i<b.slots.length;i++){let id=b.slots[i];if(![10,11].includes(id))continue;b._turretCd[i]=Math.max(0,(b._turretCd[i]||0)-h);if(b._turretCd[i]>0||!magReadyOf(b,i))continue;
       let bAng=turretAimAngleOf(b,i,tx,ty);
       if(Math.abs(wrapAng(bAng-slotAngleOf(b,i)))>turretArcFor(id))continue;
       if(!sunPeaceFire(b,bAng,.35))continue;
-      b._turretCd[i]=(id===11?.12:.2)/Math.max(_alloc.effBySlot[i]!==undefined?_alloc.effBySlot[i]:1,.05);let dmg=id===11?12:15;
+      if(!magSpendOf(b,i))continue;b._turretCd[i]=(id===11?.12:.2)/Math.max(_alloc.effBySlot[i]!==undefined?_alloc.effBySlot[i]:1,.05);let dmg=id===11?12:15;
       b.shotAt=now;b.shotTx=tx;b.shotTy=ty;b.shotAng=bAng;b.shotSlot=i;b.shotKind='bullet';b.shotTarget=cand.name;b.shotDmg=dmg;
       b.shotId=this.spawnProjectile(b,i,bAng,340,dmg,'bullet',2.2,1.3,cand,now);if(!isMoonIdx(b.moonSlots,i))botRecoil(b,bAng,.35)}} // moon turret zero recoil
     // Higher weapons: laser (instant, arc), rocket (heavy, cd), satellite (orbit gun)
@@ -1034,6 +1041,9 @@ export class Room{
    let shotId=attacker.id+':'+String(sh.uid).slice(0,48);
    if((this.shotEvents||[]).some(q=>q.shotId===shotId))continue;
    if(!this.bucket('shots:'+attacker.id,now,40,1))continue;
+   if(sh.src==='bullet'){let _si=sh.slot|0;if(![10,11].includes(attacker.slots[_si]))continue;
+    let _el=Math.max(0,(now-(attacker._magAt||now))/1000);attacker._magAt=now;magTickOf(attacker,_el,null);
+    if(!magSpendOf(attacker,_si))continue} /* fix371 Worker owns human magazine validation */
    let x=clamp(sh.x,-20000,20000,attacker.x),y=clamp(sh.y,-20000,20000,attacker.y);
    if(Math.hypot(x-attacker.x,y-attacker.y)>600)continue; // muzzle near shooter
    this.recordShot({shotId,src:sh.src,slot:sh.slot|0,ang:clamp(sh.ang,-Math.PI,Math.PI,0),
