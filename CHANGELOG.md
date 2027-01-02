@@ -9,6 +9,13 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix368 — Official 1.1 update
+
+- Superconductor icon no longer spins in Build, Research, Help, or
+  description previews. It spins only when built in game and active
+  away from the sun; built inactive remains muted and still.
+- Client + Worker fix368 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix367 — Official 1.1 update
 
 - Omniscient now requires all 20 technologies. Text, progress

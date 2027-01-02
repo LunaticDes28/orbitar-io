@@ -5,7 +5,7 @@ Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** Official 1.1 v1.1.0-fix367, protocol 9 (exact live slug: newest
+**Current build:** Official 1.1 v1.1.0-fix368, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry, must match Pages; API `/health` may lag on
 client-only fixes and must match only when `worker.js` changes).
 **Status:** Official 1.1 live. Solar Arena (Mercury→Neptune, moons,
@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix367, Pages and Worker `/health` both fix367
+Local CHANGELOG head fix368, Pages and Worker `/health` both fix368
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
