@@ -8,7 +8,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Official 1.1 update,
-  `2027-01-02-v1.1.0-fix370`, protocol 9. Canonical address for now is
+  `2027-01-02-v1.1.0-fix373`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
@@ -47,7 +47,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** v1.1.0-fix370 (protocol 9); the exact live slug is the
+- **Current build:** v1.1.0-fix373 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.
@@ -126,12 +126,12 @@ rockets, satellites and drones — and do not fall into the sun.
 | System | Value |
 |---|---|
 | Health cap | 1000 at 5 slots → 1250 at 15 slots, player = bot |
-| Kinetic Turret | 15 damage, 0.20s, arc ±80° total 160°, magazine 50 ammo, 5s reload with barrels retracted, sustained 50.68 DPS |
-| Twin Turret | 12 damage, 0.12s, arc ±80° total 160°, magazine 80 ammo, 5s reload with barrels retracted, sustained 66.30 DPS |
+| Kinetic Turret | 15 damage, 0.20s, arc ±80° total 160°, magazine 50 ammo, 5s reload with barrels retracted, sustained 50.68 DPS; faint ball ring blue ammo/yellow reload |
+| Twin Turret | 12 damage, 0.12s, arc ±80° total 160°, magazine 80 ammo, 5s reload with barrels retracted, sustained 66.30 DPS; faint ball ring blue ammo/yellow reload |
 | Laser Turret | 5 damage per 0.10s tick, 1 gas/s per laser while firing, arc ±80° total 160° |
 | Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700 charge per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±120° total 240° from launcher, then homing steering), 15s life, 50 Health (3 Defense hits) |
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1200, stable captured orbit 1800; red dot navigating, blue dot stable (own satellites only) |
-| Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120° total 240°, range 320 + planet radius, magazine 30 ammo, 10s reload with barrel retracted, sustained 15.38 DPS |
+| Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120° total 240°, range 320 + planet radius, magazine 30 ammo, 10s reload with barrel retracted, sustained 15.38 DPS; faint ball ring blue ammo/yellow reload |
 | Moon | 6 roaming moons, 750 Health; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
 | Landing / Engineering | Binary landing lock at the capture surface normal, no settle slide; land slowly on a discovered planet; Sampler (Sample Analysis research) collects its special resource; 5 of a resource engineers a permanent Earth upgrade (7 planets, Mercury→Neptune) |
 | Electrolyser | Electrolysis research → Electrolyser building: converts minerals to gas anywhere; Gas Condenser is faster inside the gas belt |

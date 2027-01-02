@@ -9,6 +9,14 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix373 — Official 1.1 update
+
+- Magazine ring now circles the turret base ball only, with a faint
+  white whole-circle track under the progress arc. Colours are kept
+  simple: blue for ammo at every level, yellow for reload progress.
+  No orange or red low-ammo state.
+- Client + Worker fix373 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix372 — Official 1.1 update
 
 - Ultra Magnet gold coil bands are split: one band on each red/blue
