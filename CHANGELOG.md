@@ -9,6 +9,19 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix376 — Official 1.1 update
+
+- Records achievement tiles with zero progress now show their condition
+  with a lock, instead of a progress label such as 0 / 7 with the
+  in-progress badge. The half-filled badge and progress label appear
+  only once progress has actually started. Tapping a tile still shows
+  the condition and exact progress.
+- Documentation stale fixes: reconciled-build line, design-doc status,
+  Collector gain wording, garbled fixed-5v5 sentences, charge wording,
+  and the Electrolysis/Negentropy research-branch wording. Historical
+  changelog entries unchanged.
+- Client + Worker fix376 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix375 — Official 1.1 update
 
 - Entropy Reversal research is renamed **Negentropy**. Mechanics are

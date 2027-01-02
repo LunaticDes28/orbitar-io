@@ -1,6 +1,6 @@
 # Orbitar Design — Solar Arena + Sirius Assault (Beta 1/Beta 2 history inside)
 
-**Status (2027-01-02, fix368):** Official 1.1 live as v1.1.0-fix368, protocol 9. Historical Beta 1/Beta 2 design sections below are kept for provenance; current rules are in `docs/DOCUMENTATION.md`.
+**Status (2027-01-02, fix376):** Official 1.1 live as v1.1.0-fix376, protocol 9. Historical Beta 1/Beta 2 design sections below are kept for provenance; current rules are in `docs/DOCUMENTATION.md`.
 Solar Arena (Mercury→Neptune, moons, landing/Engineering, achievements,
 6-hour refresh) and Sirius Assault (shared online 60-minute twin-star war;
 3 planets per star (A1-A3/B1-B3) = vision bands 4950-9115/9115-13651/
@@ -11,7 +11,7 @@ planet charges your own anchor (A1→Aegis, A2→Lance, A3→Crown; phase 2 at
 and the stars close 40000→20500 by 48:00. Spawn belt 4200-4800; anchors =
 Only your own planet charges your own anchor (fix199); both mode timers
 pause while empty (fix219); Lance 350/350+175/350+200+200, beam bypasses
-shields; Collector range 3800 gain x1.5; rocket launch 700 charge.
+shields; Collector outer range 3800 (exact current gains in `docs/DOCUMENTATION.md` §4); rocket launch 700 charge.
 permanent siege inward Aegis 3871 / Lance 3226 / Crown 2581, Crown
 locked/dormant until the other two are destroyed or 45:00,
 Crown destroyed wins, weighted 100/200/300 anchor-progress tiebreak at

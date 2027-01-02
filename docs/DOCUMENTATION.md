@@ -5,7 +5,7 @@ Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** Official 1.1 v1.1.0-fix375, protocol 9 (exact live slug: newest
+**Current build:** Official 1.1 v1.1.0-fix376, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry, must match Pages; API `/health` may lag on
 client-only fixes and must match only when `worker.js` changes).
 **Status:** Official 1.1 live. Solar Arena (Mercury→Neptune, moons,
@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix375, Pages and Worker `/health` both fix375
+Local CHANGELOG head fix376, Pages and Worker `/health` both fix376
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -43,7 +43,7 @@ ambient shards total 2500 mineral and 500 gas entities in bundle tiers 1, 5, 15 
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no
-icons (fix303). This file was last reconciled against code 2027-01-02 (Official 1.1, fix358);
+icons (fix303). This file was last reconciled against code 2027-01-02 (Official 1.1, fix376);
 where it and `CHANGELOG.md`/code disagree, code + changelog win.
 
 Related: [`../README.md`](../README.md) ·
@@ -101,8 +101,8 @@ Related: [`../README.md`](../README.md) ·
 - **No team score.** Leaderboard team row: 3 columns, anchor icon above its
   charging planet dot; shaded wedge enemy capture, pips phase, no outer ring; charge to next
   phase, 3 phase pips, planet dot owner colour with capture conic +
-  charging pulse. Top 5 players per team + own row. Public fixed 5v5 bots
-  humans extra; Sandbox/local Assault 10v10 bots + human.
+  charging pulse. Top 5 players per team + own row. Public Assault is fixed 5v5 bots with humans extra;
+  Sandbox/local Assault is 10v10 bots + human.
 - **Ending:** 60 minutes; timeout = weighted anchor progress
   (100/200/300, max 600, exact tie draw). Grand 60s settlement overlay,
   server settlement phase broadcast, then fresh match full reset.
@@ -223,7 +223,7 @@ and laser blocking there. See `BETA1_DESIGN.md`.
 - Passive minerals ≈1/s. Extractor +2.8/s, Ultra Extractor +7.5/s before
   power efficiency. Gas Condenser 1.05/s, 2.625/s inside the belt (moon belt 1.575/s).
 - Power: buildings generate/use per second; efficiency scales production,
-  research, upgrades, converter and Collector. Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). While a Battery releases stored charge to
+  research, upgrades, converter and Collector. Excess power production is converted into charge, stored in a Battery. Stored charge is released to cover a shortage, and is spent on rocket launches and thruster overdrive. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). While a Battery releases stored charge to
   cover a shortage, performance is restored with 0% performance loss. When charge is depleted,
   the shortage is no longer covered and building performance is reduced. Rocket launch and emergency overdrive draw
   stored charge. Powered animations/HUD use visual hysteresis (off after 2s
@@ -295,8 +295,7 @@ Landing on a discovered planet is binary attached/detached: capture locks the su
 5 engineers a permanent Engineering upgrade (7 planets). In-game
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
 Game mode with selectable Solar/Sirius, Records) is the player-facing
-source (concise icon rows; Sample Analysis after Optics, Electrolysis
-after Negentropy in research order/tree). **Records** holds 36 local
+source (concise icon rows; Sample Analysis after Optics; Electrolysis and Negentropy are separate early branches (Gas Condensation and Mass Conversion)). **Records** holds 36 local
 achievements grouped Exploration/Growth/Combat and survival/Sirius
 Assault/Vanilla classics (Exploration includes Sun Skimmer: net Entropy reversal with a Collector, powered gain past break-even; Sirius: planet capture, anchor destroyed,
 anchor phase 3, alive at the 45:00 closing, match win; Vanilla classics,
