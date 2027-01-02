@@ -5,7 +5,7 @@ Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** Official 1.1 v1.1.0-fix370, protocol 9 (exact live slug: newest
+**Current build:** Official 1.1 v1.1.0-fix375, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry, must match Pages; API `/health` may lag on
 client-only fixes and must match only when `worker.js` changes).
 **Status:** Official 1.1 live. Solar Arena (Mercury→Neptune, moons,
@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix370, Pages and Worker `/health` both fix370
+Local CHANGELOG head fix375, Pages and Worker `/health` both fix375
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -34,7 +34,7 @@ shows red negative performance-drop percent (-100% = all performance lost, fix31
 gather minerals (fix286), private player-session tracking (fix299, see
 `privacy.html`), Entropy rises (fix300: empty safe, full destroys the
 planet, Collector gathers starlight near a star to reverse Entropy,
-Entropy Reversal research; destroyed planets drop mineral and gas
+Negentropy research; destroyed planets drop mineral and gas
 shards only (fix349); floating mineral and gas shards are vanilla-like irregular bright
 blobs in seeded variants, resource icons keep the Orbitar hexagon
 and pentagon designs, and Magnet pulls loose mineral and gas shards
@@ -296,7 +296,7 @@ Landing on a discovered planet is binary attached/detached: capture locks the su
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
 Game mode with selectable Solar/Sirius, Records) is the player-facing
 source (concise icon rows; Sample Analysis after Optics, Electrolysis
-after Entropy Reversal in research order/tree). **Records** holds 36 local
+after Negentropy in research order/tree). **Records** holds 36 local
 achievements grouped Exploration/Growth/Combat and survival/Sirius
 Assault/Vanilla classics (Exploration includes Sun Skimmer: net Entropy reversal with a Collector, powered gain past break-even; Sirius: planet capture, anchor destroyed,
 anchor phase 3, alive at the 45:00 closing, match win; Vanilla classics,

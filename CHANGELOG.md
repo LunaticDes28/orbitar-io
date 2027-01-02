@@ -9,6 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix375 — Official 1.1 update
+
+- Entropy Reversal research is renamed **Negentropy**. Mechanics are
+  unchanged: it still needs Mass Conversion, costs 50 minerals and
+  50 gas, and unlocks the Collector, which gathers starlight near
+  a star to reverse Entropy. Current research, tutorial, Help,
+  README, and documentation wording use Negentropy; historical
+  changelog entries keep the old name.
+- Client + Worker fix375 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix374 — Official 1.1 update
 
 - Superconductor neighbours now use exactly 1 power/s away from
