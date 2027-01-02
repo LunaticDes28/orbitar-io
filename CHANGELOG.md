@@ -9,15 +9,16 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
-## 2027-01-02-v1.1.0-fix356 — Official 1.1 update
+## 2027-01-02-v1.1.0-fix357 — Official 1.1 update
 
-Official 1.1 covers the fix355 package and fix356 visual corrections.
+Official 1.1 covers the fix355 package and fix357 visual corrections.
 
 - Ultra Magnet golden band is centred on the red and blue heads.
   Superconductor gold bands are centred on the red and blue boundaries,
   both buildings use plain consistent strokes, and the Superconductor
   disk spins while active.
-- Client + Worker fix356 protocol 9.
+- New buildings and research arranged in correct category and tree order. Research tree dynamically fits the full tree on phone landscape.
+- Client + Worker fix357 protocol 9.
 
 ## 2027-01-02-v1.0.0-fix355
 
