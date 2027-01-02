@@ -1,4 +1,4 @@
-const BUILD='2027-01-02-v1.1.0-fix368';
+const BUILD='2027-01-02-v1.1.0-fix369';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -190,9 +190,10 @@ const BLD_COST={1:[50,0,0],2:[50,0,0],3:[50,150,0],4:[75,0,2],5:[75,0,1],6:[150,
 const UPGRADE={2:3,5:6,7:8,8:9,10:11,14:34,13:35},UPGRADE_COST={2:[225,225],5:[675,150],7:[225,0],8:[340,0],10:[790,75],14:[450,100],13:[400,100]}; // 4.5x mineral/1.5x gas, upgrade job ONLY
 const TECH_COST={1:[50,0,[]],2:[75,0,[]],3:[100,25,[1]],4:[200,75,[2]],5:[150,75,[2]],6:[200,150,[4]],7:[400,200,[3,6]],8:[150,75,[5]],9:[300,250,[6,8,10]],10:[125,50,[1]],11:[300,400,[3,10]],12:[900,0,[7]],13:[500,500,[11,9]],14:[600,500,[7,9]],15:[200,100,[5]],16:[50,50,[1]],17:[600,300,[4,10]],19:[200,75,[2]],20:[250,100,[6]],21:[350,150,[4,5]]};
 
-const TURRET_ARC=80*Math.PI/180;
-const ROCKET_ARC=130*Math.PI/180,ROCKET_LIFE=15; // parity client fix47: rocket launch head clamped +-130deg from launcher normal, life 15s fix55 parity client (range ~4125) // parity client: +-80deg from slot outward normal, outside = no fire
+const KINETIC_ARC=60*Math.PI/180,LASER_ARC=80*Math.PI/180,DEF_ARC=120*Math.PI/180; /* fix369 Kinetic/Twin60 Laser80 Defense120 */
+const ROCKET_ARC=120*Math.PI/180,ROCKET_LIFE=15; // parity client fix47: rocket launch head clamped +-120deg from launcher normal, life 15s fix55 parity client (range ~4125) // parity client: Kinetic/Twin +-60deg, Laser +-80deg from slot outward normal, outside = no fire
 function wrapAng(a){return Math.atan2(Math.sin(a),Math.cos(a))}
+function turretArcFor(id){return id===12?LASER_ARC:id===31?DEF_ARC:id===20?ROCKET_ARC:KINETIC_ARC} /* fix369 parity client arc source */
 function slotGeomOf(p,i){ // parity client slotGeom: planet ring, or moon surface (orbit radius+180, slot ring 62, 120deg apart)
  if(isMoonIdx(p.moonSlots,i)){let ma=p.moonAng||0,or=radiusOf(p)+180,mx=p.x+Math.cos(ma)*or,my=p.y+Math.sin(ma)*or,rank=p.moonSlots.indexOf(i),a=ma+rank*6.283185307179586/3;
   return{x:mx+Math.cos(a)*62,y:my+Math.sin(a)*62,angle:a,cx:mx,cy:my,ring:62,moon:true}}
@@ -202,7 +203,7 @@ function slotGeomOf(p,i){ // parity client slotGeom: planet ring, or moon surfac
 function slotAngleOf(p,i){return slotGeomOf(p,i).angle}
 function turretSlotInArc(p,aim,ids){for(let i=0;i<(p.slots||[]).length;i++){let id=p.slots[i];
  if(!ids.includes(id))continue;
- if(Math.abs(wrapAng(aim-slotAngleOf(p,i)))<=TURRET_ARC)return i}return -1} // exact weapon slot or -1: recoil/shot/cooldown ONLY on >=0
+ if(Math.abs(wrapAng(aim-slotAngleOf(p,i)))<=turretArcFor(id))return i}return -1} // exact weapon slot or -1: recoil/shot/cooldown ONLY on >=0
 function turretInArc(p,aim,ids=[10,11,12]){return turretSlotInArc(p,aim,ids)>=0}
 function rocketSlotOf(p,aim){let best=-1,bd=1e9;for(let i=0;i<(p.slots||[]).length;i++){if(p.slots[i]!==20)continue;let d=Math.abs(wrapAng(aim-slotAngleOf(p,i)));if(d<bd){bd=d;best=i}}return best} // nearest launcher, no arc gate
 function rocketLaunchHeadOf(p,i,aim){let n=slotAngleOf(p,i),g=slotGeomOf(p,i),m=turretMuzzleOf(p,i,n);
@@ -226,7 +227,7 @@ function turretMuzzleOf(p,i,aim,advance){let n=Math.max(1,(p.slots||[]).filter((
 function turretAimAngleOf(p,i,tx,ty){let n=Math.max(1,(p.slots||[]).filter((v,k)=>!isMoonIdx(p.moonSlots,k)).length),ss=Math.max(18,Math.min(30,6.283*(radiusOf(p)+14)/n-5)),sc=(ss/38)*(76/128);
  let g=slotGeomOf(p,i),a=g.angle,rad=g.ring-groundSinkOf(p.slots[i],p,g.moon)-28*sc,bx=g.cx+Math.cos(a)*rad,by=g.cy+Math.sin(a)*rad,aim=Math.atan2(ty-by,tx-bx);
  for(let k=0;k<4;k++){let m=turretMuzzleOf(p,i,aim,false);aim=Math.atan2(ty-m.y,tx-m.x)}return aim} // barrel mouth -> target point, parity client
-function botWeaponInArc(b,aim){return ((countId(b.slots,10)||countId(b.slots,11))&&turretInArc(b,aim,[10,11]))||(countId(b.slots,12)&&turretInArc(b,aim,[12]))||(countId(b.slots,20)&&rocketSpikeReady(b))} // rocket: any aim direction, head clamped +-130deg // owned weapon exact arc, never another turret's arc
+function botWeaponInArc(b,aim){return ((countId(b.slots,10)||countId(b.slots,11))&&turretInArc(b,aim,[10,11]))||(countId(b.slots,12)&&turretInArc(b,aim,[12]))||(countId(b.slots,20)&&rocketSpikeReady(b))} // rocket: any aim direction, head clamped +-120deg // owned weapon exact arc, never another turret's arc
 function hitMomentumDv(p,dx,dy,dmg,cap=2.5){let l=Math.hypot(dx,dy)||1,R=radiusOf(p);
  let dv=Math.min(cap,dmg*.038/Math.pow(Math.max(.6,R*R/2500),1.15));let rr=Math.hypot(p.x,p.y)||1;if(p.bot&&(dx*p.x+dy*p.y)/(l*rr)<0&&rr<1350)dv*=Math.max(.12,Math.min(1,(rr-680)/670));return{dvx:dx/l*dv,dvy:dy/l*dv}} // bot sunward impact capped
 function planetMassOf(p){let R=radiusOf(p);return R*R/2500}
@@ -283,10 +284,11 @@ function collidePair(a,b,h,fixedA,positionalOnly){
    if(!fixedA){a.vx-=jt*invA*txv;a.vy-=jt*invA*tyv}if(!_anchB){b.vx+=jt*invB*txv;b.vy+=jt*invB*tyv}}} // instant friction parity client; fix185/186 fixed/landed no friction drag
  return impact}
 const COLLECTOR_RANGE=3800; /* fix213 collector buff: gain x1.5, range 3400->3800 (crowded sun in real multiplayer made fuel hard to get) */
-function collectorGain(d){if(!Number.isFinite(d)||d>=COLLECTOR_RANGE)return 0;
+function collectorGainBase(d){if(!Number.isFinite(d)||d>=COLLECTOR_RANGE)return 0;
  if(d>2800)return 1.5*Math.exp((2800-d)/592)*Math.max(0,(3800-d)/1000); // taper beyond Mercury: 2800=1.5, 3100=0.63, 3400=0.22, 3800=0
  const A=[[2800,1.5],[2400,2.85],[2150,3.9],[2000,4.5],[1900,8.55],[1750,11.7],[1600,16.05],[1500,18.75]]; /* fix213 x1.5 */ // 2800 break-even; r<=2000 anchors = old curve (2000:3.0 1900:5.7 1750:7.8 1600:10.7 1500:12.5), no silent inner buff
  if(d<=1500)return 18.75;for(let i=0;i<A.length-1;i++){let a=A[i],b=A[i+1];if(d<=a[0]&&d>=b[0])return Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*(a[0]-d)/(a[0]-b[0]))}return 1} // taper beyond Mercury orbit: 3100=0.29, 3400=0 // global buff3 parity rate>range
+function collectorGain(d){return collectorGainBase(d)*1.1} /* fix369 Collector rate +10% at every distance; outer range 3800 unchanged, full-power collection radius 2946->about 2979 */
 function fuelDrainOf(p){return 1}function fuelCapSecondsOf(p){return (1800+180*Math.max(0,Math.min(15,(p.slots||[]).length||5)-5))}function fuelCapOf(p){return fuelCapSecondsOf(p)*fuelDrainOf(p)} // parity client 30min@5 slots -> 60min@15
 function planetStrength(p){let tur=countId(p.slots,10)+countId(p.slots,11)*2+countId(p.slots,12)*2;return (p.hp||0)/1000+tur*.45+builtCount(p.slots)*.08+((p.tech||[]).length)*.04}
 function sunOccludes(x1,y1,x2,y2){let dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l2));return Math.hypot(x1+t*dx,y1+t*dy)<SUN_R+20}
@@ -902,7 +904,7 @@ export class Room{
     if(fight){b._turretCd=b._turretCd||[];let tof=dd/340,tx=cand.x+(cand.vx||0)*tof,ty=cand.y+(cand.vy||0)*tof;
      for(let i=0;i<b.slots.length;i++){let id=b.slots[i];if(![10,11].includes(id))continue;b._turretCd[i]=Math.max(0,(b._turretCd[i]||0)-h);if(b._turretCd[i]>0)continue;
       let bAng=turretAimAngleOf(b,i,tx,ty);
-      if(Math.abs(wrapAng(bAng-slotAngleOf(b,i)))>TURRET_ARC)continue;
+      if(Math.abs(wrapAng(bAng-slotAngleOf(b,i)))>turretArcFor(id))continue;
       if(!sunPeaceFire(b,bAng,.35))continue;
       b._turretCd[i]=(id===11?.12:.2)/Math.max(_alloc.effBySlot[i]!==undefined?_alloc.effBySlot[i]:1,.05);let dmg=id===11?12:15;
       b.shotAt=now;b.shotTx=tx;b.shotTy=ty;b.shotAng=bAng;b.shotSlot=i;b.shotKind='bullet';b.shotTarget=cand.name;b.shotDmg=dmg;
@@ -910,7 +912,7 @@ export class Room{
     // Higher weapons: laser (instant, arc), rocket (heavy, cd), satellite (orbit gun)
     let botHit=(dmg,src,hitP,arcIds,recoilDv)=>{let ang=Math.atan2(dy,dx),slot=src==='rocket'?rocketSlotOf(b,ang):(arcIds?turretSlotInArc(b,ang,arcIds):-2);
      if(slot===-1)return false;
-     if(slot>=0)ang=src==='rocket'?rocketLaunchHeadOf(b,slot,turretAimAngleOf(b,slot,cand.x,cand.y)):turretAimAngleOf(b,slot,cand.x,cand.y); // barrel mouth -> target centre; rocket head clamped +-130deg
+     if(slot>=0)ang=src==='rocket'?rocketLaunchHeadOf(b,slot,turretAimAngleOf(b,slot,cand.x,cand.y)):turretAimAngleOf(b,slot,cand.x,cand.y); // barrel mouth -> target centre; rocket head clamped +-120deg
      if(!sunPeaceFire(b,ang,recoilDv))return false; // no recoilable fire sunward near sun; satellite recoil0 exempt
      if(recoilDv&&!(src==='laser'&&slot>=0&&isMoonIdx(b.moonSlots,slot)))botRecoil(b,ang,recoilDv); // moon laser zero recoil, rocket recoil unchanged
      let tr=radiusOf(cand),hx=cand.x-Math.cos(ang)*tr,hy=cand.y-Math.sin(ang)*tr;

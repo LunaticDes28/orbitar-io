@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix369 — Official 1.1 update
+
+- Kinetic Turret and Twin Turret firing arc narrowed to ±60°,
+  total 120°. Laser Turret stays ±80° total 160°, Defense Turret
+  stays ±120° total 240°, and Rocket Launcher launch head is now
+  clamped to ±120° total 240° instead of ±130°. Client barrel aim,
+  manual fire, bot fire, and Worker shot validation use the same
+  per-weapon arc source.
+- Collector rate increased by 10% at every distance. Exact gain:
+  2800 Mercury orbit 1.5 -> 1.65/s, 2400 2.85 -> 3.135/s,
+  2000 4.5 -> 4.95/s, 1500 cap 18.75 -> 20.625/s, zero at outer
+  range 3800 unchanged. Full-power collection radius moves from
+  about 2946 to about 2979.
+- Client + Worker fix369 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix368 — Official 1.1 update
 
 - Superconductor icon no longer spins in Build, Research, Help, or
