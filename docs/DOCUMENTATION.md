@@ -39,7 +39,7 @@ shards only (fix349); floating mineral and gas shards are vanilla-like irregular
 blobs in seeded variants, resource icons keep the Orbitar hexagon
 and pentagon designs, and Magnet pulls loose mineral and gas shards
 within range 1000 and uses no power (fix350/fix351/fix352). Solar
-ambient shards total 2500 mineral and 500 gas entities in bundle tiers 1, 5, 15 and 45 at ratio 80:17:6.5:1.5, visual sizes 15, 18, 21 and 24, refilling by same kind and tier (fix355); Magnet range 1000 and Ultra Magnet range 1600, each times Magnet count to the power 0.7; Gas Condenser 2.625 gas/s in the gas belt; Superconductivity unlocks Superconductor and neighbouring buildings use 10% power farther than 3800 from the star; you burn gas for fueling thruster, also burn gas for firing
+ambient shards total 2500 mineral and 500 gas entities in bundle tiers 1, 5, 15 and 45 at ratio 80:17:6.5:1.5, visual sizes 15, 18, 21 and 24, refilling by same kind and tier (fix355); Magnet range 1000 and Ultra Magnet range 1600, each times Magnet count to the power 0.7; Gas Condenser 2.625 gas/s in the gas belt; Superconductivity unlocks Superconductor and neighbouring buildings use 1 power/s farther than 3800 from the star; you burn gas for fueling thruster, also burn gas for firing
 Laser, and spend gas on buildings, research, upgrades, and rocket and
 satellite launches), thruster gas 1.05/s at 100% and 1.575/s at 150% (fix308, bots
 0.67942/s), Mass Converter grows and heals with power (fix310), Entropy/Mass/Health words coloured like their bars with no

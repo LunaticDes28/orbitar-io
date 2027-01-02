@@ -9,6 +9,15 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix374 — Official 1.1 update
+
+- Superconductor neighbours now use exactly 1 power/s away from
+  the sun, instead of 10% of normal power. Zero-power buildings
+  stay at 0. A neighbouring Thruster stays at 1 power/s total
+  while firing, with no firing extra. Inside 3800 neighbours use
+  normal power. Client and Worker parity.
+- Client + Worker fix374 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix373 — Official 1.1 update
 
 - Magazine ring now circles the turret base ball only, with a faint

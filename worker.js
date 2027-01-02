@@ -1,4 +1,4 @@
-const BUILD='2027-01-02-v1.1.0-fix373';
+const BUILD='2027-01-02-v1.1.0-fix374';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -76,14 +76,13 @@ function geoTotalOf(n){let t=0;for(let i=1;i<=n;i++)t+=180*Math.pow(.8,Math.pow(
 function geoTotalSplitOf(slots,moonSlots){let pn=countAt(slots,moonSlots,21,false),mn=countAt(slots,moonSlots,21,true),t=0;for(let i=1;i<=pn;i++)t+=180*Math.pow(.8,Math.pow(i-1,1.4));for(let i=pn+1;i<=pn+mn;i++)t+=90*Math.pow(.8,Math.pow(i-1,1.4));return t}
 function energyCapOf(slots,x,y,hp,moonSlots){let d=Math.hypot(x||0,y||0),solar=60+200*Math.max(0,Math.min(1,(3600-d)/2800));
  return countAt(slots,moonSlots,7,false)*75+countAt(slots,moonSlots,7,true)*25+countAt(slots,moonSlots,8,false)*100+countAt(slots,moonSlots,8,true)*35+countAt(slots,moonSlots,9,false)*125+countAt(slots,moonSlots,9,true)*45+countAt(slots,moonSlots,16,false)*solar+countAt(slots,moonSlots,16,true)*solar*1.5+geoTotalSplitOf(slots,moonSlots)}
-function energyUseOf(slots){return countId(slots,1)*30+countId(slots,2)*30+countId(slots,3)*90+countId(slots,4)*40
- +countId(slots,5)*50+countId(slots,6)*100+countId(slots,10)*10+countId(slots,11)*20
- +countId(slots,12)*20+countId(slots,15)*40+countId(slots,17)*20+countId(slots,18)*100+countId(slots,22)*60+countId(slots,28)*60+countId(slots,29)*40+countId(slots,30)*40+countId(slots,31)*30+countId(slots,32)*50+countId(slots,33)*40}
+function energyUseOf(slots,moonSlots,sunDist){let a=0;(slots||[]).forEach((id,i)=>{let d=BLD_USE[id]||0;if(d>0)a+=superDemandOf(slots,moonSlots,i,sunDist,d)});return a}
 const ROCKET_SPIKE=700; /* fix212 rocket charge consumption nerfed 800->700 */ // parity client: rocket launch consumes 700 charge battery spike charge, Battery required
 function rocketSpikeReady(b){return batteryCountOf(b.slots)>0&&(b.batteryCharge||0)>=ROCKET_SPIKE}
 const BLD_USE={1:30,2:30,3:90,4:40,5:50,6:100,10:10,11:20,12:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,31:30,32:50,33:40}; /* item6 parity client BLD power demand */
-function superDiscountOf(slots,moonSlots,i,sunDist){if(!(sunDist>3800))return 1;let ring=(slots||[]).map((id,j)=>j).filter(j=>isMoonIdx(moonSlots,j)===isMoonIdx(moonSlots,i));let k=ring.indexOf(i);if(k<0||ring.length<2)return 1;return(slots[ring[(k+ring.length-1)%ring.length]]===36||slots[ring[(k+1)%ring.length]]===36)?.1:1}
-function energyAllocOf(slots,moonSlots,gen,charge,dt,opts){gen=Math.max(0,gen||0);let _dt=dt>0?dt:1;let cons=[];(slots||[]).forEach((id,i)=>{if(opts&&opts.landed&&id===22)return;let demand=(BLD_USE[id]||0)*superDiscountOf(slots,moonSlots,i,opts&&opts.sunDist);if(demand>0)cons.push({slot:i,id,demand,alloc:0})});if(opts&&opts.thrusting&&countId(slots,17))cons.push({slot:-1,id:17,demand:20,alloc:0,extra:1}); /* fix285 parity client: Thruster idle 20 in BLD_USE + firing extra 20; landed Gravity Tractor (id22) skipped, Shield is id28 */
+function superNeighbourOf(slots,moonSlots,i,sunDist){if(!(sunDist>3800))return false;let ring=(slots||[]).map((id,j)=>j).filter(j=>isMoonIdx(moonSlots,j)===isMoonIdx(moonSlots,i));let k=ring.indexOf(i);if(k<0||ring.length<2)return false;return slots[ring[(k+ring.length-1)%ring.length]]===36||slots[ring[(k+1)%ring.length]]===36} /* fix374 neighbour demand set to 1 power/s beyond 3800 */
+function superDemandOf(slots,moonSlots,i,sunDist,normal){return normal>0&&superNeighbourOf(slots,moonSlots,i,sunDist)?1:normal}
+function energyAllocOf(slots,moonSlots,gen,charge,dt,opts){gen=Math.max(0,gen||0);let _dt=dt>0?dt:1;let cons=[];(slots||[]).forEach((id,i)=>{if(opts&&opts.landed&&id===22)return;let demand=superDemandOf(slots,moonSlots,i,opts&&opts.sunDist,BLD_USE[id]||0);if(demand>0)cons.push({slot:i,id,demand,alloc:0})});if(opts&&opts.thrusting&&countId(slots,17)&&!(slots||[]).some((id,i)=>id===17&&superNeighbourOf(slots,moonSlots,i,opts.sunDist)))cons.push({slot:-1,id:17,demand:20,alloc:0,extra:1}); /* fix374 neighbouring Thruster total 1/s while firing */ /* fix285 parity client: Thruster idle 20 in BLD_USE + firing extra 20; landed Gravity Tractor (id22) skipped, Shield is id28 */
  let use=0;for(let c of cons)use+=c.demand;let deficit=Math.max(0,use-gen),discharge=Math.min(deficit,(charge||0)/_dt),eff=use>0?Math.min(1,(gen+discharge)/use):1; /* fix284 coupled pool parity client: charge discharge fills deficit capped charge/dt, uniform eff, no priority bands */
  let allocSum=0,effBySlot={},byId={};for(let c of cons){c.alloc=c.demand*eff;allocSum+=c.alloc;effBySlot[c.slot]=eff;let e=byId[c.id]||(byId[c.id]={demand:0,alloc:0});e.demand+=c.demand;e.alloc+=c.alloc}
  let effById={};for(let id in byId)effById[id]=eff;
@@ -306,7 +305,7 @@ const BOT_TECH_SEQ=[1,2,10,3,16,19,5,4,6,7,11,8,9,13,14,12,15,20,17,21]; /* fix1
 function botCountTier(b,id){let n=countId(b.slots,id),t=id;while(UPGRADE[t]){t=UPGRADE[t];n+=countId(b.slots,t)}return n}
 function botUpgradeWant(b){b.upg=b.upg||[];if(b.upgFrom)return 0;
  for(let from of[7,10,2,8,5,14]){if(countId(b.slots,from)&&!b.upg.includes(from))return from}return 0}
-function botEconomyTick(b,h,eff){
+function botEconomyTick(b,h,eff,sunDist){
  b.researchCd=Math.max(0,(b.researchCd||0)-h);
  if(countId(b.slots,1)&&b.researchCd<=0&&(!b.tech.includes(10)||countId(b.slots,17))){
   for(let tid of BOT_TECH_SEQ){ /* fix180 save minerals for Thruster build once tech10 known: other research starved it past star-crash */
@@ -317,7 +316,7 @@ function botEconomyTick(b,h,eff){
    if(b.min>=t[0]+30&&b.gas>=t[1]){b.min-=t[0];b.gas-=t[1];b.tech.push(tid);b.researchCd=18}
    break}}
  let empty=b.slots.indexOf(0),reserve=builtCount(b.slots)<5?10:40;
- if(empty<0&&energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)<energyUseOf(b.slots)&&!b.upgFrom&&countId(b.slots,7)&&!(b.upg||[]).includes(7)){let c=UPGRADE_COST[7];if(b.min>=c[0]+reserve){b.min-=c[0];b.upgFrom=7;b.upgLeft=40}} /* fix226 slot-full deficit: upgrade turbine, else proceed (no deadlock) */
+ if(empty<0&&energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)<energyUseOf(b.slots,b.moonSlots,sunDist)&&!b.upgFrom&&countId(b.slots,7)&&!(b.upg||[]).includes(7)){let c=UPGRADE_COST[7];if(b.min>=c[0]+reserve){b.min-=c[0];b.upgFrom=7;b.upgLeft=40}} /* fix226 slot-full deficit: upgrade turbine, else proceed (no deadlock) */
  if(empty>=0&&(b.fuel??1800)<600&&!countId(b.slots,18)&&b.tech.includes(16)){let bc=BLD_COST[18];if(bc&&b.min>=bc[0]&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=18;return}} /* fix179 bot fuel-death reset safeguard: emergency Collector before 30min fuel expiry (audit: resets were death/fuel, no accidental reset path) */
  let upFrom=botUpgradeWant(b),saving=upFrom&&b.min>UPGRADE_COST[upFrom][0]*.55&&(b.gas>=UPGRADE_COST[upFrom][1]*.5||countId(b.slots,4)>0);
  b.saveT=saving?(b.saveT||0)+h:0;if(b.saveT>240){saving=false;b.saveT=0}
@@ -329,7 +328,7 @@ function botEconomyTick(b,h,eff){
    let bc=BLD_COST[tier];
    if(bc&&b.min>=bc[0]+10&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tier}
    return}
-  {let capE=energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots),useE=energyUseOf(b.slots);
+  {let capE=energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots),useE=energyUseOf(b.slots,b.moonSlots,sunDist);
    let nx=null;for(let [id,n] of BOT_WISH){if(botCountTier(b,id)>=n)continue;let wb=BLD_COST[id];if(wb&&wb[2]>0&&!b.tech.includes(wb[2])&&![4,5,17].includes(id))continue;nx=id;break}
    let nxUse=nx?({1:30,2:30,4:40,5:50,10:10,12:20,15:40,17:20,18:100,22:60,28:60,29:40,30:40,32:50,33:40}[nx]||0):0;
    /* fix226 cover power shortage before adding consumers: generation must cover use+next consumer (2 turbines=150, core use=150, Thruster+20 was eff.882/gas.926). Slot-full: upgrade turbine; cannot afford/upgrade: fall through, no deadlock. */
@@ -344,7 +343,7 @@ function botEconomyTick(b,h,eff){
    let wb=BLD_COST[tier];if(!wb)continue;
    if(wb[2]>0&&!b.tech.includes(wb[2])){if(id===4||id===5||id===17)return;continue} /* fix137 reserve Thruster slot parity client */
    if(id===12&&!(b.tech.includes(3)&&b.tech.includes(6)&&b.tech.includes(7)))continue;
-   if(id===18&&energyCapOf(b.slots,b.x,b.y,b.hp)-energyUseOf(b.slots)<40&&botCountTier(b,7)<3){
+   if(id===18&&energyCapOf(b.slots,b.x,b.y,b.hp)-energyUseOf(b.slots,b.moonSlots,sunDist)<40&&botCountTier(b,7)<3){
     let tt=7;while((b.upg||[]).includes(tt)&&UPGRADE[tt])tt=UPGRADE[tt];
     let bc=BLD_COST[tt];if(b.min>=bc[0]+reserve&&b.gas>=bc[1]){b.min-=bc[0];b.gas-=bc[1];b.slots[empty]=tt}
     return}
@@ -865,7 +864,7 @@ export class Room{
   for(let s=0;s<steps;s++){
    for(let b of this.bots){b.px=b.x;b.py=b.y;b.bumpCd=Math.max(0,(b.bumpCd||0)-h);applyKick(b,h);
    let _mt=this.isSir()&&this.sir?Math.max(0,(now-this.sir.t0)/1000):0,_sd=this.isSir()?sirStarDist(b.x,b.y,_mt):Math.hypot(b.x,b.y);
-   let capE=(this.isSir()?energyCapOf(b.slots,_sd/SIR_SCALE,0,b.hp,b.moonSlots)*sirFieldFactor(this.sir&&this.sir.planets,b.team,b.x,b.y,_mt):energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)),useE=energyUseOf(b.slots),battMax=batteryCapOf(b.slots,b.moonSlots); /* fix133 band force field applies to server bots too */
+   let capE=(this.isSir()?energyCapOf(b.slots,_sd/SIR_SCALE,0,b.hp,b.moonSlots)*sirFieldFactor(this.sir&&this.sir.planets,b.team,b.x,b.y,_mt):energyCapOf(b.slots,b.x,b.y,b.hp,b.moonSlots)),useE=energyUseOf(b.slots,b.moonSlots,this.isSir()?sirStarDist(b.x,b.y,_mt)/SIR_SCALE:Math.hypot(b.x,b.y)),battMax=batteryCapOf(b.slots,b.moonSlots); /* fix133 band force field applies to server bots too */
    b.batteryCharge=Math.min(battMax,b.batteryCharge||0);
    let _alloc=energyAllocOf(b.slots,b.moonSlots,capE,b.batteryCharge,h,{thrusting:!!(b.thrX||b.thrY),landed:!!b.landed,sunDist:this.isSir()?sirStarDist(b.x,b.y,_mt)/SIR_SCALE:Math.hypot(b.x,b.y)}),eff=_alloc.weighted;magTickOf(b,h,_alloc.effBySlot); /* fix371 */
    if(_alloc.leftover>0)b.batteryCharge=Math.min(battMax,b.batteryCharge+_alloc.leftover*h);else if(_alloc.discharge>0)b.batteryCharge=Math.max(0,b.batteryCharge-_alloc.discharge*h); /* fix284 uniform, charge fills deficit */
@@ -877,7 +876,7 @@ export class Room{
    b.satProdT=Math.min(2,(b.satProdT||0)+h); /* launcher 0/s */if(countId(b.slots,19)&&b.tech.includes(9)&&b.satProdT>=2&&b.satLife.length<countId(b.slots,19)*5&&b.min>=40&&b.gas>=10){b.satProdT=0;b.min-=40;b.gas-=10;b.satLife.push(1e9)}
    b.mineDroneT=Math.min(2,(b.mineDroneT||0)+h*allocEffOf(_alloc,[29]));if(countId(b.slots,29)&&b.mineDroneT>=2&&b.mineDrones.length<3&&b.min>=30){b.mineDroneT=0;b.min-=30;b.mineDrones.push(90)}b.min+=b.mineDrones.length*.8*h;
    b.fightDroneT=Math.min(2,(b.fightDroneT||0)+h*allocEffOf(_alloc,[30]));if(countId(b.slots,30)&&b.fightDroneT>=2&&b.fightDrones.length<3&&b.min>=45){b.fightDroneT=0;b.min-=45;b.fightDrones.push(90)}
-   botEconomyTick(b,h,eff);b.disc=b.disc||[];for(let bd of this.isSir()?[]:SOLAR_BODIES){if(b.disc.includes(bd.name))continue;let bp=bodyPosOf(bd,now/1000);if(Math.hypot(b.x-bp.x,b.y-bp.y)<1000+(countAt(b.slots,b.moonSlots,15,false)?600:countAt(b.slots,b.moonSlots,15,true)?1200:0)+bd.r){b.disc.push(bd.name);b.discScore=(b.discScore||0)+bd.disc}} // bot discovery parity client
+   botEconomyTick(b,h,eff,this.isSir()?sirStarDist(b.x,b.y,_mt)/SIR_SCALE:Math.hypot(b.x,b.y));b.disc=b.disc||[];for(let bd of this.isSir()?[]:SOLAR_BODIES){if(b.disc.includes(bd.name))continue;let bp=bodyPosOf(bd,now/1000);if(Math.hypot(b.x-bp.x,b.y-bp.y)<1000+(countAt(b.slots,b.moonSlots,15,false)?600:countAt(b.slots,b.moonSlots,15,true)?1200:0)+bd.r){b.disc.push(bd.name);b.discScore=(b.discScore||0)+bd.disc}} // bot discovery parity client
    let belt=this.isSir()?Math.abs(_sd-13950)<6000/2:Math.abs(Math.hypot(b.x,b.y)-BELT_R)<BELT_W/2;
    b.gas+=gasRateEffOf(b.slots,b.moonSlots,belt,_alloc)*h;{let en=countId(b.slots,32);if(en&&b.tech.includes(19)){let conv=Math.min(en*allocEffOf(_alloc,[32])*h,b.min/2);b.min-=conv*2;b.gas+=conv*1.5}}
    if(countId(b.slots,5)||countId(b.slots,6)){if(b.hp>0)b.hp=Math.min(1000+25*Math.max(0,Math.min(15,(b.slots||[]).length)-5),b.hp+h*(countId(b.slots,6)?22:15)*allocEffOf(_alloc,[5,6])); // heal never resurrects hp<=0
