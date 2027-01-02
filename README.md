@@ -8,7 +8,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Official 1.1 update,
-  `2027-01-02-v1.1.0-fix369`, protocol 9. Canonical address for now is
+  `2027-01-02-v1.1.0-fix370`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
@@ -47,7 +47,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** v1.1.0-fix369 (protocol 9); the exact live slug is the
+- **Current build:** v1.1.0-fix370 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.
@@ -126,8 +126,8 @@ rockets, satellites and drones — and do not fall into the sun.
 | System | Value |
 |---|---|
 | Health cap | 1000 at 5 slots → 1250 at 15 slots, player = bot |
-| Kinetic Turret | 15 damage, 0.20s, arc ±60° total 120° |
-| Twin Turret | 12 damage, 0.12s, arc ±60° total 120° |
+| Kinetic Turret | 15 damage, 0.20s, arc ±80° total 160° |
+| Twin Turret | 12 damage, 0.12s, arc ±80° total 160° |
 | Laser Turret | 5 damage per 0.10s tick, 1 gas/s per laser while firing, arc ±80° total 160° |
 | Rocket | 100 damage, splash radius 100 decaying 100 → 25, 4s cooldown, launcher 0/s, 30 minerals + 15 gas + 700 charge per launch, crashes into enemy drones/satellites; aim any direction (launch head clamped ±120° total 240° from launcher, then homing steering), 15s life, 50 Health (3 Defense hits) |
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1200, stable captured orbit 1800; red dot navigating, blue dot stable (own satellites only) |
@@ -140,7 +140,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Shield | Blocks 25% damage except laser/Lance beams, which bypass shields (fix211); upkeep 4 minerals/s; off at 0 minerals, recharges at 20 |
 | Converter heal | Mass 15 Health/s, Quantum 22 Health/s, power efficiency required |
 | Geothermal Plant | 180 power at full Health → 0 at 20% Health and below |
-| Collector | Outer range 3800; collection radius about 2979 at full power; gain 1.65/s at Mercury orbit 2800, 3.135 at 2400, 4.95 at 2000, 20.625 cap at 1500, zero at 3800 (fix369 +10%) |
+| Collector | Outer range 3800; collection radius about 2979 at full power; gain 1.65/s at Mercury orbit 2800, 3.135 at 2400, 4.95 at 2000, 20.625 cap at 1500, zero at 3800 (fix370 +10%) |
 | Emergency thruster | 150% overdrive when sun-falling; squared drain 500*((power-1)/0.5)^2 charge/s per thruster: 101%~0, 125%=125, 150%=500 |
 | Entity mass | `radius² / 100 × density`; spawn Earth mass 25, max Earth 225 |
 | Laser vs asteroids | Pierces mass ≤ 25, blocked by mass > 25 and by planets |

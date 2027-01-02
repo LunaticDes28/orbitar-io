@@ -5,7 +5,7 @@ Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** Official 1.1 v1.1.0-fix369, protocol 9 (exact live slug: newest
+**Current build:** Official 1.1 v1.1.0-fix370, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry, must match Pages; API `/health` may lag on
 client-only fixes and must match only when `worker.js` changes).
 **Status:** Official 1.1 live. Solar Arena (Mercury→Neptune, moons,
@@ -14,7 +14,7 @@ landing/Engineering, Defense fork, Electrolyser, achievements/records,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix369, Pages and Worker `/health` both fix369
+Local CHANGELOG head fix370, Pages and Worker `/health` both fix370
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -242,7 +242,7 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   (outer range 3800; collection radius about 2979 at full power, near
   Mercury orbit 2800, pulled closer when power is short; gain 1.65/s at
   2800, 3.135 at 2400, 4.95 at 2000, 20.625 cap at 1500, zero at 3800;
-  fix369 +10%).
+  fix370 +10%).
 - Research: 20 technologies (each unlocks exactly one building; effect only
   while that building is placed — no passive/stat-booster tier), upfront cost, no refund on cancel, paid research
   restarts free. Upgrades: 40s job, cost 4.5× minerals / 1.5× gas, converts
@@ -258,8 +258,8 @@ vanilla weapon damage was not isolated in decompilation.
 
 | Weapon | Damage | Rate | Operating cost |
 |---|---:|---:|---|
-| Kinetic Turret | 15 | 0.20s | arc ±60° total 120° |
-| Twin Turret | 12 | 0.12s | arc ±60° total 120° |
+| Kinetic Turret | 15 | 0.20s | arc ±80° total 160° |
+| Twin Turret | 12 | 0.12s | arc ±80° total 160° |
 | Laser Turret | 5/tick | 0.10s tick | 1 gas/s per laser while firing; arc ±80° total 160° |
 | Rocket Launcher | 100, splash 100: 100→25 | 4s | launcher 0/s, 30 minerals + 15 gas + 700 charge per launch (fix212), Battery required, crashes into enemy drones/satellites; aim any direction, launch head clamped ±120° total 240° from launcher slot normal then homing steering; 15s life, 50 Health (3 Defense hits) |
 | Satellite | 6 | 0.8s | Production 40m + 10g (moon −40%), no life limit, cap 5/launcher; vision 1200 / stable 1800 |
