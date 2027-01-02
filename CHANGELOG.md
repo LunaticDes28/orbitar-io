@@ -9,6 +9,12 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix372 — Official 1.1 update
+
+- Ultra Magnet gold coil bands are split: one band on each red/blue
+  head, with no gold connection across the middle gap.
+- Client + Worker fix372 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix371 — Official 1.1 update
 
 - Kinetic, Twin, and Defense turrets now have magazines: Kinetic
