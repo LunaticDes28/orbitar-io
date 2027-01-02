@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix367 — Official 1.1 update
+
+- Omniscient now requires all 20 technologies. Text, progress
+  denominator, and unlock check agree, with progress and unlock derived
+  from the research table so the next research addition cannot stale it.
+- Records achievement tiles now show their condition when locked and
+  their progress when in progress. Progress tiles carry a half-filled
+  badge, distinct from the lock on no-progress tiles. Help and Records
+  group headers stick while scrolling.
+- Documentation stale fixes: Official 1.1 build/status headers,
+  31 buildings and 20 technologies, Gas Condenser belt 2.625 gas/s,
+  README balance/roadmap/scale labels and deploy slug check, design doc
+  status. Historical changelog entries unchanged.
+- Client + Worker fix367 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix366 — Official 1.1 update
 
 - Landing is binary: attached or detached, with no settle slide or

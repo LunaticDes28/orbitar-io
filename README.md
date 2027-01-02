@@ -8,7 +8,7 @@ rockets, satellites and drones — and do not fall into the sun.
 - **Play:** https://orbitar-io.pages.dev/ (legacy link https://planetar-io-replica.pages.dev/ still works)
 - **Multiplayer API:** https://planetar-api.tsaisteven1119.workers.dev/health
 - **Live vs local:** Official 1.1 update,
-  `2027-01-02-v1.1.0-fix366`, protocol 9. Canonical address for now is
+  `2027-01-02-v1.1.0-fix367`, protocol 9. Canonical address for now is
   https://orbitar-io.pages.dev/ and the legacy mirror stays live. The
   orbitar.eu.org application is waiting for manual approval. Recent work: 36 achievements
   (fix230), death-drop split (fix231), persistent vanilla thruster
@@ -47,7 +47,7 @@ rockets, satellites and drones — and do not fall into the sun.
   (fix309/316/318); uncovered shortage shows red negative performance-drop percent (-100% = all performance lost, fix314). Mining drones gather
   minerals (fix286). Player sessions are tracked privately for
   operations (fix299; see `privacy.html`).
-- **Current build:** v1.1.0-fix366 (protocol 9); the exact live slug is the
+- **Current build:** v1.1.0-fix367 (protocol 9); the exact live slug is the
   newest entry in [`CHANGELOG.md`](CHANGELOG.md) and must match Pages before a
   release is called live. Client-only fixes do not redeploy the Worker, so API
   `/health` may report an older slug; it must match when `worker.js` changes.
@@ -121,7 +121,7 @@ rockets, satellites and drones — and do not fall into the sun.
   chat and player names is masked automatically (never blocked); Settings has
   a remembered Chat On/Off toggle and links the privacy policy (`privacy.html`).
 
-## Balance snapshot (beta2; CHANGELOG wins on conflict)
+## Balance snapshot (Official 1.1; CHANGELOG wins on conflict)
 
 | System | Value |
 |---|---|
@@ -133,7 +133,7 @@ rockets, satellites and drones — and do not fall into the sun.
 | Satellite | 6 damage / 0.8s (exploration-first); production 40 minerals + 10 gas (moon launcher −40%), no life limit, cap 5/launcher; vision 1200, stable captured orbit 1800; red dot navigating, blue dot stable (own satellites only) |
 | Defense Turret | Kinetic upgrade fork instead of Twin Turret (500m 50g vs Twin 790m 75g, one only, permanent); auto-intercepts rockets > fighter drones > mining drones (never planets/satellites; only offense turrets destroy satellites); damage 20, arc ±120°, range 320 + planet radius |
 | Moon | 6 roaming moons, 750 Health; capture needs Gravity Manipulation research + Gravity Tractor building; +3 slots on the moon (15 Earth + 3 moon = 18 max); owned moon cannot be robbed; enemy fighter drones can attack it (priority Earth > moon > fighter drone > mining drone; drones/satellites never target satellites) |
-| Landing / Engineering | Land slowly on a discovered planet; Sampler (Sample Analysis research) collects its special resource; 5 of a resource engineers a permanent Earth upgrade (7 planets, Mercury→Neptune) |
+| Landing / Engineering | Binary landing lock at the capture surface normal, no settle slide; land slowly on a discovered planet; Sampler (Sample Analysis research) collects its special resource; 5 of a resource engineers a permanent Earth upgrade (7 planets, Mercury→Neptune) |
 | Electrolyser | Electrolysis research → Electrolyser building: converts minerals to gas anywhere; Gas Condenser is faster inside the gas belt |
 | Mining Drone | 30 minerals, 90s life, cap 3, +0.8 minerals/s; seeks only inside Earth body vision (satellites do not guide drones) |
 | Fighter Drone | 45 minerals, 90s life, cap 3, 12 damage / 0.8s (the battle unit); targets only inside Earth body vision |
@@ -171,7 +171,7 @@ changes, then verified:
 
 ```sh
 # client: push to GitHub main, wait for Pages, then check build id
-curl -s https://orbitar-io.pages.dev/ | grep -o '2026-[0-9-]*-beta2-fix[0-9]*' | head -1
+curl -s https://orbitar-io.pages.dev/ | grep -o '2027-[0-9-]*-v1.1.0-fix[0-9]*' | head -1
 curl -s https://planetar-api.tsaisteven1119.workers.dev/health
 ```
 
@@ -200,7 +200,7 @@ firing power were found, vanilla weapon damage was not isolated.
 
 ## Roadmap
 
-1. **Beta 2 (live):** Solar Arena (Mercury → Neptune, moons,
+1. **Official 1.1 (live):** Solar Arena (Mercury → Neptune, moons,
    landing/Engineering, achievements) plus Sirius Assault (60-minute
    twin-star war). Current work is playtest fixes plus docs/achievements
    kept in step. Both mode timers only move while a human is in the mode
@@ -216,7 +216,7 @@ firing power were found, vanilla weapon damage was not isolated.
 See [`CHANGELOG.md`](CHANGELOG.md) for version history and
 [`docs/BETA1_DESIGN.md`](docs/BETA1_DESIGN.md) for the Beta 1 plan.
 
-## Current scale (Solar Arena, beta2)
+## Current scale (Solar Arena, Official 1.1)
 Sun r1400; Mercury orbit 2800 r260; Venus 4000 r340; Earth spawn 5600–7200;
 Mars 9000 r300; gas belt 11000 (width 1600); Jupiter 15000 r900; Saturn
 22000 r800; Uranus 30000 r620; Neptune 40000 r600; boundary 50000

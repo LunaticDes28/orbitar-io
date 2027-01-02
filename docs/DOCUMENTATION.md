@@ -5,16 +5,16 @@ Cloudflare Pages project `orbitar-io`; Worker `planetar-api`).
 **Live:** https://orbitar-io.pages.dev/ (legacy
 https://planetar-io-replica.pages.dev/ still works)
 **API:** https://planetar-api.tsaisteven1119.workers.dev/health
-**Current build:** beta2-fix series, protocol 9 (exact live slug: newest
+**Current build:** Official 1.1 v1.1.0-fix367, protocol 9 (exact live slug: newest
 `CHANGELOG.md` entry, must match Pages; API `/health` may lag on
 client-only fixes and must match only when `worker.js` changes).
-**Status:** Beta 2 live. Solar Arena (Mercury→Neptune, moons,
+**Status:** Official 1.1 live. Solar Arena (Mercury→Neptune, moons,
 landing/Engineering, Defense fork, Electrolyser, achievements/records,
 6-hour refresh) plus Sirius Assault: shared online 60-minute twin-star war,
 Sirius A vs Sirius B, planets as vision/force-field territory, anchors as
 permanent siege, server-run capture/ending, fixed 5v5 bots with humans
 extra on top, no team score (fix133 rules in §2.1).
-Local CHANGELOG head fix351, Pages and Worker `/health` both fix351
+Local CHANGELOG head fix367, Pages and Worker `/health` both fix367
 protocol 9. Since fix230: 36 achievements,
 death-drop split (fix231), persistent vanilla thruster (fix232),
 chat safety + `privacy.html` (fix222), description stat bars for all
@@ -221,7 +221,7 @@ and laser blocking there. See `BETA1_DESIGN.md`.
 
 - Spawn: 5 empty slots, minerals/gas starting stock, Entropy 0:00 / 30:00.
 - Passive minerals ≈1/s. Extractor +2.8/s, Ultra Extractor +7.5/s before
-  power efficiency. Gas Condenser 1.05/s, 2.1/s inside the belt.
+  power efficiency. Gas Condenser 1.05/s, 2.625/s inside the belt (moon belt 1.575/s).
 - Power: buildings generate/use per second; efficiency scales production,
   research, upgrades, converter and Collector. Excess power production is converted into charges, stored in battery. Stored charge can be released or consumed in different occasions. Charge has no unit; Battery holds 5000 (OVERRIDE; vanilla 1500). While a Battery releases stored charge to
   cover a shortage, performance is restored with 0% performance loss. When charge is depleted,
@@ -243,7 +243,7 @@ and laser blocking there. See `BETA1_DESIGN.md`.
   Mercury orbit 2800, pulled closer when power is short; gain 1.5/s at
   2800, 2.85 at 2400, 4.5 at 2000, 18.75 cap at 1500, zero at 3800;
   fix213 x1.5).
-- Research: 19 technologies (each unlocks exactly one building; effect only
+- Research: 20 technologies (each unlocks exactly one building; effect only
   while that building is placed — no passive/stat-booster tier), upfront cost, no refund on cancel, paid research
   restarts free. Upgrades: 40s job, cost 4.5× minerals / 1.5× gas, converts
   every placed building of that type. Building an upgraded tier directly
@@ -287,9 +287,10 @@ vanilla weapon damage was not isolated in decompilation.
 
 ## 6. Buildings and research
 
-29 buildings (ids 1–22, 28–34; incl. Geothermal 21, Gravity Tractor 22,
+31 buildings (ids 1–22, 28–36; incl. Geothermal 21, Gravity Tractor 22,
 Shield Generator 28, drone factories 29/30, Defense Turret 31,
-Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
+Electrolyser 32, Sampler 33, Ultra Battery 34, Ultra Magnet 35,
+Superconductor 36) and 20 technologies.
 Landing on a discovered planet is binary attached/detached: capture locks the surface normal, no settle slide, two Earths keep respective landing positions, detach only when crash momentum gives at least 15 velocity change or by takeoff charge. Sampler collects its special resource;
 5 engineers a permanent Engineering upgrade (7 planets). In-game
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
@@ -383,7 +384,7 @@ diminishing returns versus VM measurement.
 - User play reports outrank builder claims. Screenshot/video evidence of a
   defect reopens the fix even if a harness passed.
 
-## 9. Known gaps (beta2)
+## 9. Known gaps (Official 1.1)
 
 1. Bot laser asteroid pierce/block parity (worker asteroid simulation).
 2. Room-mode bot satellites/drones are abstract counts, not rendered bodies.
@@ -397,6 +398,6 @@ diminishing returns versus VM measurement.
 
 ## 10. Next
 
-Beta 2 is live: Solar Arena plus Sirius Assault (two systems, two teams,
+Official 1.1 is live: Solar Arena plus Sirius Assault (two systems, two teams,
 60-minute matches, Stellar Anchors). Design history: [`BETA1_DESIGN.md`](BETA1_DESIGN.md). New designs/expansions
 are previewed and approved before going live; asked-for fixes deploy fast.
