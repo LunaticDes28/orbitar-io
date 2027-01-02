@@ -9,6 +9,19 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix358 — Official 1.1 update
+
+- Research tree lines no longer pass behind unrelated cards. The
+  Thrusters to Satellites line used to run behind Superconductivity
+  and emerge from its right edge, reading as a path out of
+  Superconductivity; it now routes through the gap above it, and
+  Superconductivity is clearly a terminal research. The Magnetism
+  and Thrusters lines to Gravity Manipulation likewise route around
+  Optics, and in Help the Turrets to Lasers line routes above
+  Superconductivity instead of behind it. Prerequisites, costs and
+  card positions are unchanged.
+- Client + Worker fix358 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix357 — Official 1.1 update
 
 Official 1.1 covers the fix355 package and fix357 visual corrections.
