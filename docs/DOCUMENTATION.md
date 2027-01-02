@@ -290,7 +290,7 @@ vanilla weapon damage was not isolated in decompilation.
 29 buildings (ids 1–22, 28–34; incl. Geothermal 21, Gravity Tractor 22,
 Shield Generator 28, drone factories 29/30, Defense Turret 31,
 Electrolyser 32, Sampler 33, Ultra Battery 34) and 19 technologies.
-Landing on a discovered planet + Sampler collects its special resource;
+Landing on a discovered planet is binary attached/detached: capture locks the surface normal, no settle slide, two Earths keep respective landing positions, detach only when crash momentum gives at least 15 velocity change or by takeoff charge. Sampler collects its special resource;
 5 engineers a permanent Engineering upgrade (7 planets). In-game
 **How to play** (Basics/Resources/Buildings/Research/Combat/Exploration/
 Game mode with selectable Solar/Sirius, Records) is the player-facing

@@ -9,6 +9,21 @@ clients older than `minProto` are told to reload.
 > "Deployed" means Pages + API build ids were checked live. It does not mean
 > the user has accepted the feel in play; acceptance is stated separately.
 
+## 2027-01-02-v1.1.0-fix366 — Official 1.1 update
+
+- Landing is binary: attached or detached, with no settle slide or
+  skating. Capture locks the surface normal once and the planet stays at
+  that landing point. Two Earths on one planet keep their respective
+  positions with no slide or push when they do not overlap, and a new
+  landing cannot attach into an attached Earth overlap.
+- A crash only knocks a landed planet off when the momentum model gives
+  it at least 15 velocity change: (1 + restitution) x impact x landed
+  inverse-mass share, with compressed square-root collision mass.
+  Detach keeps the resulting collision velocity, with no artificial
+  kick. Smaller impacts stay locked. Soft/hard landing thresholds and
+  takeoff charge are preserved.
+- Client + Worker fix366 protocol 9.
+
 ## 2027-01-02-v1.1.0-fix365 — Official 1.1 update
 
 - Tutorial Got it button now stays on one line with adequate width on phone,

@@ -1,4 +1,4 @@
-const BUILD='2027-01-02-v1.1.0-fix365';
+const BUILD='2027-01-02-v1.1.0-fix366';
 /* fix222 profanity filter (client+Worker parity): token match after leetspeak-lite normalisation (lowercase, leet digits/symbols to letters, separators dropped, repeated letters collapsed), so f.u.c.k / fuuuck / sh1t mask while assault/class/Scunthorpe pass. Masked with stars, message never blocked. */
 const _PROF=new Set(['fuck','fuk','shit','bitch','bastard','ashole','dick','pusy','cunt','whore','slut','niger','niga','fagot','retard','rape','rapist','porn','cock','pis','wanker','twat','prick','douche','as','sex','cum','jiz','blowjob','handjob','masturbate','motherfucker','bitchy','whorehouse']);
 const _PROF_SUB=['fuck','shit','bitch','niger','fagot','ashole','bastard','pusy','whore','retard','blowjob','motherfucker'];
@@ -106,7 +106,7 @@ function publicBot(b,teamMode){ /* fix144 trimmed bot snapshot: only fields clie
   min:_r0(b.min),gas:_r1(b.gas),tech:b.tech||[],upg:b.upg||[],mass:_r0(b.mass),batteryCharge:_r0(b.batteryCharge),
   rot:_r2(b.rot),fuel:_r0(b.fuel),score:scoreOf(b),battleScore:b.battleScore||0,discScore:b.discScore||0,
   shieldOn:!!b.shieldOn,stance:b.stance||'truce',targetName:b.targetName||null,aimAng:b.aimAng==null?null:_r2(b.aimAng),
-  aimPoint:b.aimPoint?{x:_r0(b.aimPoint.x),y:_r0(b.aimPoint.y)}:null,landed:b.landed||null,rocketCd:_r2(b.rocketCd),
+  aimPoint:b.aimPoint?{x:_r0(b.aimPoint.x),y:_r0(b.aimPoint.y)}:null,landed:b.landed||null,landedNx:(b._landNx??b.landedNx??null),landedNy:(b._landNy??b.landedNy??null),rocketCd:_r2(b.rocketCd),
   satLife:(b.satLife||[]).map(()=>1),mineDrones:(b.mineDrones||[]).length,fightDrones:(b.fightDrones||[]).length,
   thrX:_r2(b.thrX),thrY:_r2(b.thrY),spool:_r2(b.spool)}}
 function extrapolated(v,now,room,sirPlanets){let _sir=!!room&&room.startsWith('SIRIUS');let _mt0=_sir&&v._sirT0?Math.max(0,(v.t-v._sirT0)/1000):0; /* fix258 match elapsed at last sync, not now: wall-now double-counted age in star rotation during extrapolation */
@@ -257,11 +257,7 @@ function collidePair(a,b,h,fixedA,positionalOnly){
  let _vn0=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny,_imp0=_vn0<0?-_vn0:0,_e0=_imp0>8?.22:_imp0>2?.08:0;
  let _detA=!!_lbA&&(1+_e0)*_imp0*invA/invSum>=15,_detB=!!_lbB&&(1+_e0)*_imp0*invB/invSum>=15;
  if(_detB)b.landed=null;if(_detA&&!fixedA)a.landed=null;
- if(_lbA&&_lbA===_lbB&&!_detA&&!_detB){let _bp=bodyPosOf(_lbA,Date.now()/1000),_mx=(a.x+b.x)/2-_bp.x,_my=(a.y+b.y)/2-_bp.y,_ml=Math.hypot(_mx,_my)||1;
-  let _tx=-_my/_ml,_ty=_mx/_ml,_dot=nx*_tx+ny*_ty;if(Math.abs(_dot)<.2)_dot=_dot<0?-.2:.2;
-  let _pen=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(h||1/30)));
-  if(_pen>0){let _c=_pen/(2*_dot);if(!fixedA){a.x-=_tx*_c;a.y-=_ty*_c;b.x+=_tx*_c;b.y+=_ty*_c}else{b.x+=_tx*_c*2;b.y+=_ty*_c*2}}
-  return 0}
+ if(_lbA&&_lbA===_lbB&&!_detA&&!_detB&&a.landed===_lbA.name&&b.landed===_lbB.name)return 0; /* fix366 parity binary landing: two attached Earths locked at respective normals, no tangential slide/push; detach only momentum dv>=15 */
  let _anchB=!!_lbB&&!_detB;
  let posInvA=fixedA?0:invA,posInvB=_anchB?0:invB,posSum=posInvA+posInvB;if(posSum<=0){posInvB=invB;posSum=posInvB} /* fix185/186 human fixed or landed bot anchored: other takes full separation */
  let corr=Math.min(rr+0.02-dd,Math.max(4,(positionalOnly?180:420)*(h||1/30)))/posSum; // deep separation rate-capped ~780px/s, no teleport
@@ -967,7 +963,7 @@ export class Room{
    {let _sepX=0,_sepY=0;for(let q of[...humans,...this.bots.filter(z=>z!==b)]){if(!q||q.hp<=0)continue;let dx=b.x-q.x,dy=b.y-q.y,dd=Math.hypot(dx,dy),rr=radiusOf(b)+radiusOf(q)+110;if(dd>0.01&&dd<rr){let w=(1-dd/rr);_sepX+=dx/dd*w;_sepY+=dy/dd*w}}let _sl=Math.hypot(_sepX,_sepY);if(_sl>0.01&&countId(b.slots,17)&&b.gas>0){let _ta=thrustAccel(this.isSir()?_sd:Math.hypot(b.x,b.y),0,countId(b.slots,17),b.mass,this.isSir())*.9;b.spool=Math.min(1,(b.spool||0)+.55*h);moveX=moveX*.25+_sepX/_sl*_ta*Math.min(1,_sl*1.6);moveY=moveY*.25+_sepY/_sl*_ta*Math.min(1,_sl*1.6);b.thrX=moveX/(Math.hypot(moveX,moveY)||1);b.thrY=moveY/(Math.hypot(moveX,moveY)||1)}} /* fix185 bot separation steering: never bumper-push a landed/near Earth, thrust away inside rr+110 */
    if(b.landed&&!this.isSir()){let _bd=SOLAR_BODIES.find(z=>z.name===b.landed);if(_bd){let _bp=bodyPosOf(_bd,now/1000),_per=240*Math.pow(_bd.orbit/850,1.5),_aa=_bd.phase+6.283185307*((now/1000)/_per);b._landT=(b._landT||0)+h;b.x=_bp.x+(b._landNx||1)*(_bd.r+radiusOf(b));b.y=_bp.y+(b._landNy||0)*(_bd.r+radiusOf(b));b.vx=-Math.sin(_aa)*6.283185307*_bd.orbit/_per;b.vy=Math.cos(_aa)*6.283185307*_bd.orbit/_per;moveX=0;moveY=0;b.spool=0;b.thrX=0;b.thrY=0;b.specialRes=b.specialRes||{};let _have=b.specialRes[_bd.res]||0;b.specialRes[_bd.res]=_have+h*.08*countId(b.slots,33)*(_have<1?.45:1);
      if(b.specialRes[_bd.res]>=5||b._landT>110||b.hp<320){b.landed=null;b._sampleCd=now+90000;b.vx+=(b._landNx||1)*48;b.vy+=(b._landNy||0)*48}}else b.landed=null} /* fix189 worker bot landed+sample, takeoff at 5 pieces/110s/low hp */
-   else if(!this.isSir()&&countId(b.slots,33)&&!(b._sampleCd>now)){for(let _bd of SOLAR_BODIES){let _bp=bodyPosOf(_bd,now/1000),_dx=b.x-_bp.x,_dy=b.y-_bp.y,_dd=Math.hypot(_dx,_dy)||1;if(_dd<_bd.r+radiusOf(b)+26){let _per=240*Math.pow(_bd.orbit/850,1.5),_aa=_bd.phase+6.283185307*((now/1000)/_per),_bvx=-Math.sin(_aa)*6.283185307*_bd.orbit/_per,_bvy=Math.cos(_aa)*6.283185307*_bd.orbit/_per;let _rvx=b.vx-_bvx,_rvy=b.vy-_bvy,_nx=_dx/_dd,_ny=_dy/_dd,_imp=-(_rvx*_nx+_rvy*_ny),_tang=Math.abs(_rvx*(-_ny)+_rvy*_nx);if(_imp<34&&_tang<48){b.landed=_bd.name;b._landNx=_nx;b._landNy=_ny;b._landT=0;b.vx=_bvx;b.vy=_bvy;moveX=0;moveY=0}break}}} /* fix189 capture assist: worker bots had no planet collision, bumped/passed through */
+   else if(!this.isSir()&&countId(b.slots,33)&&!(b._sampleCd>now)){for(let _bd of SOLAR_BODIES){let _bp=bodyPosOf(_bd,now/1000),_dx=b.x-_bp.x,_dy=b.y-_bp.y,_dd=Math.hypot(_dx,_dy)||1;if(_dd<_bd.r+radiusOf(b)+26){let _per=240*Math.pow(_bd.orbit/850,1.5),_aa=_bd.phase+6.283185307*((now/1000)/_per),_bvx=-Math.sin(_aa)*6.283185307*_bd.orbit/_per,_bvy=Math.cos(_aa)*6.283185307*_bd.orbit/_per;let _rvx=b.vx-_bvx,_rvy=b.vy-_bvy,_nx=_dx/_dd,_ny=_dy/_dd,_imp=-(_rvx*_nx+_rvy*_ny),_tang=Math.abs(_rvx*(-_ny)+_rvy*_nx);if(_imp<34&&_tang<48&&![...humans,...this.bots].some(q=>q!==b&&q.hp>0&&q.landed===_bd.name&&Math.hypot(b.x-q.x,b.y-q.y)<radiusOf(b)+radiusOf(q))){b.landed=_bd.name; /* fix366 no attach into attached overlap */b._landNx=_nx;b._landNy=_ny;b._landT=0;b.vx=_bvx;b.vy=_bvy;moveX=0;moveY=0}break}}} /* fix189 capture assist: worker bots had no planet collision, bumped/passed through */
    let px0=b.x,py0=b.y;
    if(this.isSir()){let[gx,gy]=sirAccel(b.x,b.y,_mt,MOMENTUM_INERTIA);b.vx+=(gx+moveX)*h;b.vy+=(gy+moveY)*h}
    else{let d=Math.hypot(b.x,b.y)||1,k=-gravG(d)/d;let[pgx,pgy]=planetGravOf(b.x,b.y,now/1000,[...this.players.values()]);
